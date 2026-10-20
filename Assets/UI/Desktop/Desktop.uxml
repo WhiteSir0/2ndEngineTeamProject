@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Desktop.uss" />
+    <ui:VisualElement name="desktop" class="desktop">
+        <ui:VisualElement name="workspace" class="desktop-workspace" />
+        <ui:VisualElement name="taskbar" class="taskbar">
+            <ui:Button name="startButton" class="taskbar-button start-button" tooltip="Start">
+                <ui:VisualElement class="taskbar-icon start-icon" picking-mode="Ignore" />
+                <ui:Label text="start" class="start-label" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:VisualElement class="taskbar-divider" picking-mode="Ignore" />
+            <ui:VisualElement name="pinnedApps" class="taskbar-apps">
+                <ui:Button name="workspacesButton" class="taskbar-button" tooltip="Workspaces">
+                    <ui:VisualElement class="taskbar-icon workspace-icon" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="filesButton" class="taskbar-button" tooltip="Files">
+                    <ui:VisualElement class="taskbar-icon files-icon" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="terminalButton" class="taskbar-button" tooltip="Terminal">
+                    <ui:VisualElement class="taskbar-icon terminal-icon" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement class="taskbar-space" picking-mode="Ignore" />
+            <ui:VisualElement name="systemTray" class="system-tray">
+                <ui:Button name="volumeButton" class="taskbar-button tray-button" tooltip="Volume">
+                    <ui:VisualElement class="taskbar-icon volume-icon" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Label name="clock" text="00:00" class="clock" />
+                <ui:Button name="showDesktopButton" class="taskbar-button show-desktop" tooltip="Show desktop" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
