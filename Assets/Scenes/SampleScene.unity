@@ -370,6 +370,9 @@ GameObject:
   m_Component:
   - component: {fileID: 641878951}
   - component: {fileID: 641878950}
+  - component: {fileID: 641878952}
+  - component: {fileID: 641878954}
+  - component: {fileID: 641878953}
   m_Layer: 0
   m_Name: Desktop
   m_TagString: Untagged
@@ -415,6 +418,44 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &641878952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641878949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b100be4cae144f1893eec9d174df090, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallPaperManager
+  crtMaterial: {fileID: 2100000, guid: c7fbe211c4ecb4907bbf5dba32e5abe5, type: 2}
+--- !u!114 &641878953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641878949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8552201c4b1b84f349747330b47a9500, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DesktopVolume
+  mixer: {fileID: 24100000, guid: 57dfc8d9060cf478f8b98188c2a0bcbb, type: 2}
+--- !u!114 &641878954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641878949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b2fcece3a27b47389605525cbde5c39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DesktopClock
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
