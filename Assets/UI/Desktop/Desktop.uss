@@ -1,0 +1,161 @@
+.desktop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(0, 0, 0);
+    color: rgb(242, 242, 242);
+}
+
+.desktop-workspace {
+    flex-grow: 1;
+}
+
+.taskbar {
+    height: 48px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 8px;
+    padding-right: 8px;
+    background-color: rgb(0, 0, 0);
+    border-top-width: 1px;
+    border-top-color: rgb(140, 140, 140);
+}
+
+.taskbar-button {
+    height: 34px;
+    width: 38px;
+    flex-shrink: 0;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin-left: 0;
+    margin-right: 4px;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0);
+    border-radius: 2px;
+    background-color: rgb(0, 0, 0);
+    color: rgb(242, 242, 242);
+}
+
+.taskbar-button:hover {
+    background-color: rgb(29, 29, 29);
+    border-color: rgb(112, 112, 112);
+}
+
+.taskbar-button:focus {
+    border-color: rgb(190, 190, 190);
+}
+
+.taskbar-button:active {
+    background-color: rgb(53, 53, 53);
+    border-color: rgb(242, 242, 242);
+}
+
+.start-button {
+    width: 88px;
+    border-top-color: rgb(211, 211, 211);
+    border-left-color: rgb(211, 211, 211);
+    border-right-color: rgb(100, 100, 100);
+    border-bottom-color: rgb(100, 100, 100);
+}
+
+.start-label {
+    margin-left: 7px;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.taskbar-divider {
+    width: 1px;
+    height: 24px;
+    margin-left: 6px;
+    margin-right: 10px;
+    background-color: rgb(72, 72, 72);
+}
+
+.taskbar-apps,
+.system-tray {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.taskbar-space {
+    flex-grow: 1;
+}
+
+.taskbar-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: rgb(235, 235, 235);
+}
+
+.start-icon {
+    width: 20px;
+    height: 20px;
+    background-image: url("Icons/start.svg");
+}
+
+.workspace-icon {
+    background-image: url("Icons/workspaces.svg");
+}
+
+.files-icon {
+    background-image: url("Icons/files.svg");
+}
+
+.terminal-icon {
+    background-image: url("Icons/terminal.svg");
+}
+
+.volume-icon {
+    width: 20px;
+    height: 20px;
+    background-image: url("Icons/volume.svg");
+}
+
+.tray-button {
+    width: 30px;
+    margin-right: 2px;
+}
+
+.clock {
+    min-width: 62px;
+    margin-left: 6px;
+    margin-right: 12px;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 15px;
+    -unity-text-align: middle-center;
+}
+
+.show-desktop {
+    width: 7px;
+    height: 34px;
+    margin-right: 0;
+    border-left-color: rgb(100, 100, 100);
+    border-radius: 0;
+}
