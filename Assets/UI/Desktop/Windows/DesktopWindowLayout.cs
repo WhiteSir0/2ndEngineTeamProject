@@ -76,10 +76,23 @@ internal sealed class DesktopWindowLayout
         float sharedHeight = Mathf.Min(previous.height, size.y) * overlap;
         float minY = Mathf.Max(margin, previous.yMin + sharedHeight - size.y);
         float maxY = Mathf.Min(viewport.y - margin - size.y, previous.yMax - sharedHeight);
-        float lane = random.Next(3) * 0.5f;
-        float y = Mathf.Clamp(Mathf.Lerp(margin, viewport.y - margin - size.y, lane), minY, maxY);
+        float y = NextY(previous.y, minY, maxY, Mathf.Min(previous.height, size.y) * 0.4f);
         float x = previous.xMax - Mathf.Min(previous.width, size.x) * overlap;
         return new Rect(x, y, size.x, size.y);
+    }
+
+    private float NextY(float previousY, float minY, float maxY, float minimumStep)
+    {
+        float upperEnd = Mathf.Min(maxY, previousY - minimumStep);
+        float lowerStart = Mathf.Max(minY, previousY + minimumStep);
+
+        if (upperEnd >= minY && (lowerStart > maxY || random.Next(2) == 0))
+            return Mathf.Lerp(minY, upperEnd, (float)random.NextDouble());
+
+        if (lowerStart <= maxY)
+            return Mathf.Lerp(lowerStart, maxY, (float)random.NextDouble());
+
+        return previousY - minY > maxY - previousY ? minY : maxY;
     }
 
     private Vector2 NextSize()
