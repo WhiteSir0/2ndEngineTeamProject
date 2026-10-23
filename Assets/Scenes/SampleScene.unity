@@ -373,6 +373,7 @@ GameObject:
   - component: {fileID: 641878952}
   - component: {fileID: 641878954}
   - component: {fileID: 641878953}
+  - component: {fileID: 641878955}
   m_Layer: 0
   m_Name: Desktop
   m_TagString: Untagged
@@ -456,6 +457,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b2fcece3a27b47389605525cbde5c39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DesktopClock
+--- !u!114 &641878955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641878949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23ab3c41dc80d4c01a5195445f83cf5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DesktopWindowStream
+  windowTemplate: {fileID: 9197481963319205126, guid: 29d7eb90e82cd47a0aa54af6a7b6e8cb, type: 3}
+  speed: 120
+  windowWidth: {x: 360, y: 480}
+  windowHeight: {x: 230, y: 340}
+  overlap: 0.28
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

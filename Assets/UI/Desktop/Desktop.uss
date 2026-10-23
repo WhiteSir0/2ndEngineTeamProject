@@ -13,6 +13,15 @@
     flex-grow: 1;
 }
 
+.desktop-window-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
 .desktop .unity-text-element {
     color: rgb(20, 20, 20);
 }
