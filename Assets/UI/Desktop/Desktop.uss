@@ -22,6 +22,26 @@
     overflow: hidden;
 }
 
+.desktop-player-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+.desktop-player {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    border-width: 2px;
+    border-color: rgb(25, 25, 25);
+    visibility: hidden;
+}
+
 .desktop .unity-text-element {
     color: rgb(20, 20, 20);
 }

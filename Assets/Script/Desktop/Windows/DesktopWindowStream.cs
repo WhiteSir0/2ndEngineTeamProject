@@ -17,6 +17,10 @@ public sealed class DesktopWindowStream : MonoBehaviour
     private VisualElement layer;
     private DesktopWindowLayout layout;
 
+    internal IReadOnlyList<Rect> Windows => layout.Windows;
+    internal Vector2 Viewport => layer.contentRect.size;
+    internal float ScrollDistance { get; private set; }
+
     private void Awake()
     {
         document = GetComponent<UIDocument>();
@@ -50,12 +54,14 @@ public sealed class DesktopWindowStream : MonoBehaviour
 
     private void Update()
     {
+        ScrollDistance = 0f;
         float distance = speed * Time.deltaTime;
 
         if (views.Count == 0 || distance <= 0f)
             return;
 
         int recycled = layout.Advance(distance);
+        ScrollDistance = distance;
 
         for (int i = 0; i < recycled % views.Count; i++)
         {

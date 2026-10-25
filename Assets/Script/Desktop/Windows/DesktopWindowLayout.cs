@@ -40,7 +40,7 @@ internal sealed class DesktopWindowLayout
         if (windows.Count == 0)
         {
             Vector2 windowSize = NextSize();
-            windows.Add(new Rect(size.x, (size.y - windowSize.y) * 0.5f, windowSize.x, windowSize.y));
+            windows.Add(new Rect(size.x * 0.08f, (size.y - windowSize.y) * 0.5f, windowSize.x, windowSize.y));
         }
 
         while (windows.Count < count)

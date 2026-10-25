@@ -4,6 +4,9 @@
         <ui:VisualElement name="workspace" class="desktop-workspace">
             <ui:Image name="wallpaper" scale-mode="ScaleAndCrop" picking-mode="Ignore" class="desktop-wallpaper"/>
             <ui:VisualElement name="windowLayer" picking-mode="Ignore" class="desktop-window-layer"/>
+            <ui:VisualElement name="playerLayer" picking-mode="Ignore" class="desktop-player-layer">
+                <ui:Image name="player" picking-mode="Ignore" class="desktop-player"/>
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="taskbar" class="taskbar">
             <ui:Button name="startButton" tooltip="Start" class="taskbar-button start-button">
