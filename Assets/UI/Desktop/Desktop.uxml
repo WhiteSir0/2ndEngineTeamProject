@@ -1,32 +1,63 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <Style src="Desktop.uss" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Desktop/Desktop.uss?fileID=7433441132597879392&amp;guid=891ce47fb2f5f436189e7f1e9c621442&amp;type=3#Desktop"/>
+    <ui:Template name="BossHealth" src="Boss/BossHealth.uxml"/>
     <ui:VisualElement name="desktop" class="desktop">
-        <ui:VisualElement name="workspace" class="desktop-workspace" />
-        <ui:VisualElement name="taskbar" class="taskbar">
-            <ui:Button name="startButton" class="taskbar-button start-button" tooltip="Start">
-                <ui:VisualElement class="taskbar-icon start-icon" picking-mode="Ignore" />
-                <ui:Label text="start" class="start-label" picking-mode="Ignore" />
-            </ui:Button>
-            <ui:VisualElement class="taskbar-divider" picking-mode="Ignore" />
-            <ui:VisualElement name="pinnedApps" class="taskbar-apps">
-                <ui:Button name="workspacesButton" class="taskbar-button" tooltip="Workspaces">
-                    <ui:VisualElement class="taskbar-icon workspace-icon" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="filesButton" class="taskbar-button" tooltip="Files">
-                    <ui:VisualElement class="taskbar-icon files-icon" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="terminalButton" class="taskbar-button" tooltip="Terminal">
-                    <ui:VisualElement class="taskbar-icon terminal-icon" picking-mode="Ignore" />
-                </ui:Button>
-            </ui:VisualElement>
-            <ui:VisualElement class="taskbar-space" picking-mode="Ignore" />
-            <ui:VisualElement name="systemTray" class="system-tray">
-                <ui:Button name="volumeButton" class="taskbar-button tray-button" tooltip="Volume">
-                    <ui:VisualElement class="taskbar-icon volume-icon" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Label name="clock" text="00:00" class="clock" />
-                <ui:Button name="showDesktopButton" class="taskbar-button show-desktop" tooltip="Show desktop" />
+        <ui:VisualElement name="workspace" class="desktop-workspace">
+            <ui:Image name="wallpaper" scale-mode="ScaleAndCrop" picking-mode="Ignore" class="desktop-wallpaper"/>
+            <ui:VisualElement name="windowLayer" picking-mode="Ignore" class="desktop-window-layer"/>
+            <ui:VisualElement name="playerLayer" picking-mode="Ignore" class="desktop-player-layer">
+                <ui:Image name="player" picking-mode="Ignore" class="desktop-player"/>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="taskbar" class="taskbar">
+            <ui:Button name="startButton" tooltip="Start" class="taskbar-button start-button">
+                <ui:VisualElement picking-mode="Ignore" class="taskbar-icon start-icon"/>
+                <ui:Label text="start" picking-mode="Ignore" class="start-label"/>
+            </ui:Button>
+            <ui:VisualElement picking-mode="Ignore" class="taskbar-divider"/>
+            <ui:VisualElement name="pinnedApps" class="taskbar-apps">
+                <ui:Button name="workspacesButton" tooltip="Workspaces" class="taskbar-button">
+                    <ui:VisualElement picking-mode="Ignore" class="taskbar-icon workspace-icon"/>
+                </ui:Button>
+                <ui:Button name="filesButton" tooltip="Files" class="taskbar-button">
+                    <ui:VisualElement picking-mode="Ignore" class="taskbar-icon files-icon"/>
+                </ui:Button>
+                <ui:Button name="terminalButton" tooltip="Terminal" class="taskbar-button">
+                    <ui:VisualElement picking-mode="Ignore" class="taskbar-icon terminal-icon"/>
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement picking-mode="Ignore" class="taskbar-space"/>
+            <ui:VisualElement name="systemTray" class="system-tray">
+                <ui:Button name="volumeButton" tooltip="Volume" class="taskbar-button tray-button">
+                    <ui:VisualElement picking-mode="Ignore" class="taskbar-icon volume-icon"/>
+                </ui:Button>
+                <ui:Label name="clock" class="clock"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="volumePopup" class="volume-popup volume-popup-hidden">
+            <ui:VisualElement class="volume-titlebar">
+                <ui:VisualElement picking-mode="Ignore" class="taskbar-icon volume-icon"/>
+                <ui:Label text="volume control" class="volume-title"/>
+                <ui:Button name="volumeCloseButton" text="x" tooltip="Close" class="volume-close"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="volume-controls">
+                <ui:VisualElement class="volume-channel">
+                    <ui:Label text="main" class="volume-name"/>
+                    <ui:Slider name="mainVolume" low-value="0" high-value="100" value="100" direction="Vertical" class="volume-slider"/>
+                    <ui:Label name="mainVolumeValue" text="100%" class="volume-value"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="volume-channel volume-channel-separated">
+                    <ui:Label text="music" class="volume-name"/>
+                    <ui:Slider name="musicVolume" low-value="0" high-value="100" value="100" direction="Vertical" class="volume-slider"/>
+                    <ui:Label name="musicVolumeValue" text="100%" class="volume-value"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="volume-channel volume-channel-separated">
+                    <ui:Label text="sfx" class="volume-name"/>
+                    <ui:Slider name="sfxVolume" low-value="0" high-value="100" value="100" direction="Vertical" class="volume-slider"/>
+                    <ui:Label name="sfxVolumeValue" text="100%" class="volume-value"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Instance name="bossMount" template="BossHealth" class="boss-mount"/>
     </ui:VisualElement>
 </ui:UXML>

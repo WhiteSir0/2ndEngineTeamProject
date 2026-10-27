@@ -3,6 +3,13 @@
 /[Oo]bj/
 /[Bb]uild/
 /[Bb]uilds/
+/*.app/
+/*.exe
+/*_Data/
+/UnityPlayer.dll
+/MonoBleedingEdge/
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/*_BurstDebugInformation_DoNotShip/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
