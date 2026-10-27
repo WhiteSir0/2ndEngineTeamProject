@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Prototype2.uss"/>
+    <ui:Template name="Desktop" src="../Desktop.uxml"/>
+    <ui:Instance template="Desktop" class="prototype-desktop"/>
+</ui:UXML>
