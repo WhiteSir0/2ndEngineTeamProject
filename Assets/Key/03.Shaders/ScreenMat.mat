@@ -37,9 +37,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Glitch: 13.4
-    - _Noise: 23.7
-    - _ScanLine: 0.307
+    - _Glitch: 1
+    - _Noise: 1
+    - _ScanLine: 1
     m_Colors:
     - _TestColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
