@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="DesktopMenu.uss"/>
+    <ui:VisualElement class="desktop-menu-root" picking-mode="Ignore">
+        <ui:VisualElement name="startMenu" class="start-menu desktop-menu-hidden">
+            <ui:VisualElement class="start-menu-header">
+                <ui:Label text="menu" class="start-menu-title" picking-mode="Ignore"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="start-menu-content">
+                <ui:Button name="settingsButton" class="start-menu-setting">
+                    <ui:VisualElement class="menu-settings-icon" picking-mode="Ignore"/>
+                    <ui:Label text="settings" picking-mode="Ignore"/>
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement class="start-menu-footer">
+                <ui:Button name="quitButton" class="start-menu-quit">
+                    <ui:VisualElement class="menu-power-icon" picking-mode="Ignore"/>
+                    <ui:Label text="turn off" picking-mode="Ignore"/>
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="settingsLayer" class="settings-layer desktop-menu-hidden" picking-mode="Ignore">
+            <ui:VisualElement class="settings-blocker"/>
+            <ui:VisualElement name="settingsWindow" class="settings-window">
+                <ui:VisualElement name="settingsTitlebar" class="settings-titlebar">
+                    <ui:Label text="settings" class="settings-title" picking-mode="Ignore"/>
+                    <ui:Button name="settingsCloseButton" text="x" class="settings-close"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-body"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

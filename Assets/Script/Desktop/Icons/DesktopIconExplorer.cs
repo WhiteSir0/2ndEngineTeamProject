@@ -81,6 +81,9 @@ public sealed class DesktopIconExplorer : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale <= 0f)
+            return;
+
         Vector2 size = viewport.contentRect.size;
 
         if (!(size.x > 0f && size.y > 0f))

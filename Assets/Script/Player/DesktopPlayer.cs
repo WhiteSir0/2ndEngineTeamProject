@@ -52,6 +52,9 @@ public sealed class DesktopPlayer : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale <= 0f)
+            return;
+
         if (!windows.isActiveAndEnabled || windows.Windows.Count == 0)
             return;
 

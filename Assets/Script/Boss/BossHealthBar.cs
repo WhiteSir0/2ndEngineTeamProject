@@ -72,6 +72,9 @@ public sealed class BossHealthBar : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale <= 0f)
+            return;
+
         if (showAction.WasPressedThisFrame())
             Show();
 

@@ -1,0 +1,188 @@
+.desktop-menu-mount,
+.desktop-menu-root,
+.settings-layer,
+.settings-blocker,
+.settings-genie {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.desktop-menu-hidden {
+    display: none;
+}
+
+.start-menu {
+    position: absolute;
+    left: 8px;
+    bottom: 50px;
+    width: 260px;
+    max-width: 95%;
+    border-width: 2px;
+    border-color: rgb(25, 25, 25);
+    border-radius: 2px;
+    background-color: rgb(255, 255, 255);
+}
+
+.start-menu-header {
+    height: 30px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 8px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(25, 25, 25);
+    background-color: rgb(255, 255, 255);
+}
+
+.desktop .desktop-menu-root .start-menu-title {
+    margin: 0;
+    padding-bottom: 2px;
+    font-size: 16px;
+}
+
+.start-menu-content {
+    padding: 10px 8px;
+    justify-content: center;
+}
+
+.start-menu-setting,
+.start-menu-quit {
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    padding: 8px;
+    border-width: 2px;
+    border-top-color: rgb(255, 255, 255);
+    border-left-color: rgb(255, 255, 255);
+    border-right-color: rgb(70, 70, 70);
+    border-bottom-color: rgb(70, 70, 70);
+    border-radius: 1px;
+    background-color: rgb(224, 224, 224);
+}
+
+.start-menu-setting {
+    height: 52px;
+}
+
+.start-menu-setting:hover,
+.start-menu-quit:hover {
+    background-color: rgb(243, 243, 243);
+}
+
+.start-menu-setting:active,
+.start-menu-quit:active {
+    background-color: rgb(197, 197, 197);
+    border-top-color: rgb(70, 70, 70);
+    border-left-color: rgb(70, 70, 70);
+    border-right-color: rgb(255, 255, 255);
+    border-bottom-color: rgb(255, 255, 255);
+}
+
+.start-menu-setting .unity-text-element {
+    margin-left: 12px;
+    font-size: 20px;
+}
+
+.menu-settings-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    background-image: url("settings.svg");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.start-menu-footer {
+    height: 48px;
+    padding: 6px 8px;
+    align-items: flex-end;
+    border-top-width: 1px;
+    border-top-color: rgb(135, 135, 135);
+    background-color: rgb(209, 209, 209);
+}
+
+.start-menu-quit {
+    height: 34px;
+    padding: 0 8px;
+}
+
+.desktop .start-menu-quit .unity-text-element {
+    margin-left: 8px;
+    font-size: 17px;
+}
+
+.menu-power-icon {
+    width: 22px;
+    height: 22px;
+    background-image: url("power.svg");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.settings-blocker {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.settings-window {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 520px;
+    height: 340px;
+    border-width: 2px;
+    border-color: rgb(25, 25, 25);
+    background-color: rgb(218, 218, 218);
+    border-radius: 2px;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.settings-titlebar {
+    height: 30px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 4px 0 8px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(25, 25, 25);
+    background-color: rgb(255, 255, 255);
+}
+
+.desktop .desktop-menu-root .settings-title {
+    flex-grow: 1;
+    margin: 0;
+    padding-bottom: 2px;
+    font-size: 16px;
+}
+
+.desktop .settings-window .settings-close {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0 0 2px;
+    border-width: 1px;
+    border-color: rgb(25, 25, 25);
+    border-radius: 2px;
+    background-color: rgb(255, 106, 106);
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+
+.desktop .settings-window .settings-close:hover {
+    background-color: rgb(255, 150, 150);
+}
+
+.desktop .settings-window .settings-close:active {
+    background-color: rgb(218, 80, 80);
+}
+
+.settings-body {
+    flex-grow: 1;
+    margin: 5px;
+    border-width: 1px;
+    border-top-color: rgb(135, 135, 135);
+    border-left-color: rgb(135, 135, 135);
+    border-bottom-color: rgb(255, 255, 255);
+    border-right-color: rgb(255, 255, 255);
+    background-color: rgb(250, 250, 250);
+}

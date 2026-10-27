@@ -375,6 +375,7 @@ GameObject:
   - component: {fileID: 641878953}
   - component: {fileID: 641878955}
   - component: {fileID: 641878956}
+  - component: {fileID: 641878957}
   m_Layer: 0
   m_Name: Desktop
   m_TagString: Untagged
@@ -489,6 +490,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossHealthBar
   bossName: ADMINISTRATOR
   maximumHealth: 1000
+--- !u!114 &641878957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641878949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce6cb73eb2d174eb6a0c881c0be1187e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DesktopMenu
 --- !u!1 &885970854
 GameObject:
   m_ObjectHideFlags: 0

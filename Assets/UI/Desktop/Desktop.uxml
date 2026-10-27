@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/Desktop/Desktop.uss?fileID=7433441132597879392&amp;guid=891ce47fb2f5f436189e7f1e9c621442&amp;type=3#Desktop"/>
     <ui:Template name="BossHealth" src="Boss/BossHealth.uxml"/>
+    <ui:Template name="DesktopMenu" src="Menu/DesktopMenu.uxml"/>
     <ui:VisualElement name="desktop" class="desktop">
         <ui:VisualElement name="workspace" class="desktop-workspace">
             <ui:Image name="wallpaper" scale-mode="ScaleAndCrop" picking-mode="Ignore" class="desktop-wallpaper"/>
@@ -59,5 +60,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Instance name="bossMount" template="BossHealth" class="boss-mount"/>
+        <ui:Instance name="menuMount" template="DesktopMenu" class="desktop-menu-mount"/>
     </ui:VisualElement>
 </ui:UXML>

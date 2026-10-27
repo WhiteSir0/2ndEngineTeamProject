@@ -50,7 +50,7 @@ internal sealed class DesktopIconDrag : PointerManipulator
 
     private void OnDown(PointerDownEvent evt)
     {
-        if (evt.button != 0 || pointerId >= 0)
+        if (Time.timeScale <= 0f || evt.button != 0 || pointerId >= 0)
             return;
 
         pointerId = evt.pointerId;
@@ -69,6 +69,12 @@ internal sealed class DesktopIconDrag : PointerManipulator
     {
         if (evt.pointerId != pointerId)
             return;
+
+        if (Time.timeScale <= 0f)
+        {
+            Cancel();
+            return;
+        }
 
         Vector2 position = (Vector2)world.WorldToLocal(evt.position) - offset;
         Vector2 left = world.WorldToLocal(viewport.worldBound.min);
