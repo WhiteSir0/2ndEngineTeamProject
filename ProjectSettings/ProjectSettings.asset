@@ -304,7 +304,10 @@ PlayerSettings:
   m_BuildTargetShaderSettings: []
   m_BuildTargetGraphicsJobs: []
   m_BuildTargetGraphicsJobMode: []
-  m_BuildTargetGraphicsAPIs: []
+  m_BuildTargetGraphicsAPIs:
+  - m_BuildTarget: WindowsStandaloneSupport
+    m_APIs: 0200000012000000i
+    m_Automatic: 0
   m_DefaultShaderChunkSizeInMB: 16
   m_DefaultShaderChunkCount: 0
   openGLRequireES31: 0
@@ -589,7 +592,25 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   webProgressiveAssetLoading: 0
-  scriptingDefineSymbols: {}
+  scriptingDefineSymbols:
+    Android: DOTWEEN;DOTWEENPRO
+    EmbeddedLinux: DOTWEEN;DOTWEENPRO
+    GameCoreScarlett: DOTWEEN;DOTWEENPRO
+    GameCoreXboxOne: DOTWEEN;DOTWEENPRO
+    Kepler: DOTWEEN;DOTWEENPRO
+    LinuxHeadlessSimulation: DOTWEEN;DOTWEENPRO
+    Nintendo Switch: DOTWEEN;DOTWEENPRO
+    Nintendo Switch 2: DOTWEEN;DOTWEENPRO
+    PS4: DOTWEEN;DOTWEENPRO
+    PS5: DOTWEEN;DOTWEENPRO
+    QNX: DOTWEEN;DOTWEENPRO
+    Standalone: DOTWEEN;DOTWEENPRO
+    VisionOS: DOTWEEN;DOTWEENPRO
+    WebGL: DOTWEEN;DOTWEENPRO
+    Windows Store Apps: DOTWEEN;DOTWEENPRO
+    XboxOne: DOTWEEN;DOTWEENPRO
+    iPhone: DOTWEEN;DOTWEENPRO
+    tvOS: DOTWEEN;DOTWEENPRO
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:
@@ -613,7 +634,7 @@ PlayerSettings:
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
   metroPackageName: 2ndEngineTeamProject
-  metroPackageVersion: 
+  metroPackageVersion: 1.0.0.0
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
@@ -621,7 +642,7 @@ PlayerSettings:
   metroCertificateNotAfter: 0000000000000000
   metroApplicationDescription: 2ndEngineTeamProject
   wsaImages: {}
-  metroTileShortName: 
+  metroTileShortName: 2ndEngineTeamProject
   metroTileShowName: 0
   metroMediumTileShowName: 0
   metroLargeTileShowName: 0
