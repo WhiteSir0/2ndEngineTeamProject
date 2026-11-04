@@ -1731,7 +1731,7 @@
     "m_ObjectId": "4d3be9ada3684fdb9fa284bc4f11be43",
     "m_Title": "Glitch to screen",
     "m_Position": {
-        "x": 344.9997863769531,
+        "x": 345.0,
         "y": 468.0
     }
 }
@@ -2732,7 +2732,7 @@
     "m_Title": "noise",
     "m_Position": {
         "x": -1121.0,
-        "y": 72.9999771118164
+        "y": 73.0
     }
 }
 
@@ -4430,7 +4430,7 @@
     "m_ObjectId": "f20feb13399e4ad0b75ebac31af2b402",
     "m_Title": "Flickerling",
     "m_Position": {
-        "x": -1551.9998779296875,
+        "x": -1552.0,
         "y": 831.0
     }
 }
