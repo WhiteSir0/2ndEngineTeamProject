@@ -1,0 +1,65 @@
+.network-mount, .network-layer, .network-blocker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+.network-hidden { display: none; }
+.network-blocker { background-color: rgba(0, 0, 0, 0.12); }
+.network-window {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-width: 2px;
+    border-color: rgb(25, 25, 25);
+    border-radius: 2px;
+    background-color: rgb(218, 218, 218);
+    overflow: hidden;
+}
+.network-titlebar {
+    height: 30px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 4px 0 8px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(25, 25, 25);
+    background-color: white;
+}
+.desktop .network-title { flex-grow: 1; margin: 0 0 0 7px; font-size: 16px; }
+.desktop .network-close {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0 0 2px;
+    border-width: 1px;
+    border-color: rgb(25, 25, 25);
+    border-radius: 2px;
+    background-color: rgb(255, 106, 106);
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+.desktop .network-close:hover { background-color: rgb(255, 150, 150); }
+.network-address { height: 34px; flex-shrink: 0; justify-content: center; padding: 0 10px; background-color: rgb(242, 242, 242); border-bottom-width: 1px; border-bottom-color: rgb(140, 140, 140); }
+.desktop .network-address .unity-text-element { font-size: 15px; margin: 0; }
+.network-graph { flex-grow: 1; margin: 6px; background-color: rgb(250, 250, 250); border-width: 1px; border-top-color: rgb(135, 135, 135); border-left-color: rgb(135, 135, 135); border-right-color: white; border-bottom-color: white; }
+.network-lines { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.desktop .network-node {
+    position: absolute;
+    width: 96px;
+    height: 72px;
+    margin: -36px 0 0 -48px;
+    padding: 4px 0 2px;
+    align-items: center;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgb(250, 250, 250);
+    border-radius: 0;
+}
+.desktop .network-node:hover { background-color: rgb(227, 234, 247); border-color: rgb(120, 120, 120); }
+.desktop .network-current { background-color: rgb(222, 231, 248); border-color: rgb(54, 106, 205); }
+.network-computer { width: 40px; height: 40px; background-image: url("../Prototype2/Icons/computer.svg"); -unity-background-scale-mode: scale-to-fit; }
+.desktop .network-node .unity-text-element { margin: 2px 0 0; padding: 0; font-size: 14px; }
+.network-footer { height: 30px; flex-shrink: 0; justify-content: center; padding: 0 8px; border-top-width: 1px; border-top-color: rgb(140, 140, 140); }
+.desktop .network-footer .unity-text-element { margin: 0; font-size: 14px; }

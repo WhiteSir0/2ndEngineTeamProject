@@ -45,6 +45,8 @@ public sealed class DesktopIconExplorer : MonoBehaviour
         player = document.rootVisualElement.Q<Image>("player");
         player.sprite = square;
         player.tintColor = new Color(0.25f, 0.48f, 1f);
+        System.Array.Clear(computers, 0, computers.Length);
+        computer = 0;
         field = new DesktopIconField(seed);
         cameraX = 0f;
         move.Enable();
@@ -137,6 +139,51 @@ public sealed class DesktopIconExplorer : MonoBehaviour
             player.style.translate = new Translate(position.x, position.y);
             lastPlayerPosition = position;
         }
+    }
+
+    private sealed class ComputerState
+    {
+        internal DesktopIconField Field;
+        internal DesktopIconPlayerMotor Motor;
+        internal float CameraX;
+        internal Vector2 Size;
+    }
+
+    private readonly ComputerState[] computers = new ComputerState[5];
+    private int computer;
+
+    internal void SwitchComputer(int destination)
+    {
+        computers[computer] = new ComputerState { Field = field, Motor = motor, CameraX = cameraX, Size = viewportSize };
+        foreach (IconView view in views.Values)
+        {
+            view.CancelDrag();
+            view.Root.RemoveFromHierarchy();
+            pool.Push(view);
+        }
+        views.Clear();
+        computer = destination;
+        ComputerState saved = computers[destination];
+        field = saved != null ? saved.Field : new DesktopIconField(seed + destination * 7919);
+        motor = saved != null ? saved.Motor : null;
+        cameraX = saved != null ? saved.CameraX : 0f;
+        Vector2 size = viewport.contentRect.size;
+        if (saved != null && saved.Size.y > 0f && saved.Size.y != size.y)
+        {
+            field.Resize(saved.Size.y, size.y);
+            motor?.Resize(saved.Size.y, size.y);
+        }
+        if (motor == null)
+            motor = new DesktopIconPlayerMotor(player.resolvedStyle.width, moveSpeed, jumpSpeed, gravity, size.y);
+        viewportSize = size;
+        field.ShowRange(cameraX, cameraX + size.x, size.y);
+        RefreshViews();
+        world.style.translate = new Translate(-cameraX, 0f);
+        foreach (KeyValuePair<DesktopIcon, IconView> entry in views)
+            entry.Value.Place(entry.Key.Position);
+        lastPlayerPosition = motor.Bounds.position - new Vector2(cameraX, 0f);
+        player.style.translate = new Translate(lastPlayerPosition.x, lastPlayerPosition.y);
+        player.style.visibility = Visibility.Visible;
     }
 
     private void RefreshViews()

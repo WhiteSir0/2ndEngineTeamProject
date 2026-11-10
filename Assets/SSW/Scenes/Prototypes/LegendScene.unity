@@ -156,8 +156,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_RenderShadows: 1
   m_RequiresDepthTextureOption: 2
   m_RequiresOpaqueTextureOption: 2
@@ -283,8 +283,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_ComponentVersion: 4
   m_LightType: 4
   m_BlendStyleIndex: 0
@@ -373,8 +373,10 @@ GameObject:
   - component: {fileID: 641878952}
   - component: {fileID: 641878954}
   - component: {fileID: 641878953}
+  - component: {fileID: 641878955}
   - component: {fileID: 641878956}
   - component: {fileID: 641878957}
+  - component: {fileID: 641878958}
   m_Layer: 0
   m_Name: Desktop
   m_TagString: Untagged
@@ -392,11 +394,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: c65e080b63ad34c26b013f56c4e65f1f, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: cdf46d2cca3d143958d187c8401fe001, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: c2f4f8106ea804b7598f2f7c71b56ff5, type: 3}
   m_SortingOrder: 0
   m_Position: 0
   m_WorldSpaceSizeMode: 1
@@ -430,7 +432,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8b100be4cae144f1893eec9d174df090, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WallPaperManager
   crtMaterial: {fileID: 2100000, guid: c7fbe211c4ecb4907bbf5dba32e5abe5, type: 2}
 --- !u!114 &641878953
@@ -443,7 +445,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8552201c4b1b84f349747330b47a9500, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DesktopVolume
   mixer: {fileID: 24100000, guid: 57dfc8d9060cf478f8b98188c2a0bcbb, type: 2}
 --- !u!114 &641878954
@@ -456,8 +458,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4b2fcece3a27b47389605525cbde5c39, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DesktopClock
+--- !u!114 &641878955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641878949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23ab3c41dc80d4c01a5195445f83cf5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DesktopWindowStream
+  windowTemplate: {fileID: 9197481963319205126, guid: 29d7eb90e82cd47a0aa54af6a7b6e8cb, type: 3}
+  speed: 120
+  windowWidth: {x: 360, y: 480}
+  windowHeight: {x: 230, y: 340}
+  overlap: 0.28
 --- !u!114 &641878956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -468,7 +487,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d563cc7bf0d964d0794b5f78dbdc4b03, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHealthBar
   bossName: ADMINISTRATOR
   maximumHealth: 1000
@@ -484,6 +503,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce6cb73eb2d174eb6a0c881c0be1187e, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::DesktopMenu
+--- !u!114 &641878958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641878949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 592ec58a19a1f41a2acf4052522d7a4c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DesktopNetwork
+  icons: {fileID: 0}
+  windows: {fileID: 641878955}
+  player: {fileID: 885970855}
 --- !u!1 &885970854
 GameObject:
   m_ObjectHideFlags: 0
@@ -493,7 +527,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 885970856}
-  - component: {fileID: 885970857}
+  - component: {fileID: 885970855}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -501,6 +535,25 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &885970855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 885970854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed174048986094b679539e46ba3b2c41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DesktopPlayer
+  document: {fileID: 641878950}
+  windows: {fileID: 641878955}
+  square: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
+  color: {r: 0.25, g: 0.48, b: 1, a: 1}
+  moveSpeed: 360
+  jumpSpeed: 1080
+  gravity: 2000
 --- !u!4 &885970856
 Transform:
   m_ObjectHideFlags: 0
@@ -516,24 +569,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &885970857
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 885970854}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83334682cc255442e9426294ae74ce17, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::DesktopIconExplorer
-  document: {fileID: 641878950}
-  square: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  seed: 2710
-  moveSpeed: 360
-  jumpSpeed: 1080
-  gravity: 2000
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

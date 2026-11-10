@@ -13,6 +13,8 @@ public sealed class DesktopWindowStream : MonoBehaviour
     [SerializeField, Range(0.1f, 0.45f)] private float overlap = 0.28f;
 
     private readonly List<VisualElement> views = new List<VisualElement>();
+    private readonly DesktopWindowLayout[] computers = new DesktopWindowLayout[5];
+    private int computer;
     private UIDocument document;
     private VisualElement layer;
     private DesktopWindowLayout layout;
@@ -29,6 +31,8 @@ public sealed class DesktopWindowStream : MonoBehaviour
     private void OnEnable()
     {
         layer = document.rootVisualElement.Q("windowLayer");
+        System.Array.Clear(computers, 0, computers.Length);
+        computer = 0;
         layout = new DesktopWindowLayout(windowWidth, windowHeight, overlap);
         layer.RegisterCallback<GeometryChangedEvent>(OnGeometryChanged);
         Resize(layer.contentRect.size);
@@ -42,6 +46,15 @@ public sealed class DesktopWindowStream : MonoBehaviour
             view.RemoveFromHierarchy();
 
         views.Clear();
+    }
+
+    internal void SwitchComputer(int destination)
+    {
+        computers[computer] = layout;
+        computer = destination;
+        layout = computers[destination] ?? new DesktopWindowLayout(windowWidth, windowHeight, overlap);
+        ScrollDistance = 0f;
+        Resize(layer.contentRect.size);
     }
 
     private void OnValidate()
@@ -86,6 +99,13 @@ public sealed class DesktopWindowStream : MonoBehaviour
             return;
 
         layout.Resize(size);
+
+        while (views.Count > layout.Windows.Count)
+        {
+            int last = views.Count - 1;
+            views[last].RemoveFromHierarchy();
+            views.RemoveAt(last);
+        }
 
         while (views.Count < layout.Windows.Count)
         {
