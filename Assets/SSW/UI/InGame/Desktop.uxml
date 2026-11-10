@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Desktop.uss"/>
+    <ui:VisualElement name="desktop" class="desktop">
+        <ui:VisualElement name="workspace" class="workspace">
+            <ui:Label text="+" picking-mode="Ignore" class="corner corner-left"/>
+            <ui:Label text="+" picking-mode="Ignore" class="corner corner-right"/>
+            <ui:Image name="player" picking-mode="Ignore" class="player"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="taskbar" class="taskbar">
+            <ui:VisualElement class="start">
+                <ui:VisualElement class="start-symbol">
+                    <ui:VisualElement class="symbol-row"><ui:VisualElement class="symbol-cell"/><ui:VisualElement class="symbol-cell"/></ui:VisualElement>
+                    <ui:VisualElement class="symbol-row"><ui:VisualElement class="symbol-cell"/><ui:VisualElement class="symbol-cell"/></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label text="start" class="start-label"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="divider"/>
+            <ui:VisualElement class="taskbar-space"/>
+            <ui:Label name="clock" class="clock"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

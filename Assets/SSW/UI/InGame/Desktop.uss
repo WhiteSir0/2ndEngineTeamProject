@@ -1,0 +1,78 @@
+.desktop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-width: 1px;
+    border-color: rgb(31, 240, 5);
+    background-color: rgb(233, 236, 231);
+    color: rgb(33, 38, 33);
+    -unity-font-definition: url("../SettingsRemake/Fonts/Pretendard-SemiBold.otf");
+}
+.workspace {
+    flex-grow: 1;
+    overflow: hidden;
+}
+.corner {
+    position: absolute;
+    top: 12px;
+    font-size: 28px;
+    color: rgb(147, 153, 146);
+}
+.corner-left { left: 18px; }
+.corner-right { right: 18px; }
+.player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 32px;
+    border-width: 2px;
+    border-color: rgb(30, 35, 30);
+}
+.taskbar {
+    height: 52px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 10px;
+    border-top-width: 2px;
+    border-top-color: rgb(33, 38, 33);
+    background-color: rgb(201, 207, 199);
+}
+.start {
+    height: 36px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 16px;
+    background-color: rgb(31, 240, 5);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(143, 153, 137);
+    font-size: 18px;
+}
+.start-symbol { margin-right: 10px; }
+.start-label { color: rgb(33, 38, 33); }
+.symbol-row { flex-direction: row; }
+.symbol-cell {
+    width: 7px;
+    height: 7px;
+    margin: 1px;
+    background-color: rgb(30, 35, 30);
+}
+.divider {
+    width: 1px;
+    height: 26px;
+    margin-left: 14px;
+    background-color: rgb(147, 153, 146);
+}
+.taskbar-space { flex-grow: 1; }
+.clock {
+    min-width: 110px;
+    height: 36px;
+    padding: 0 10px;
+    background-color: rgb(30, 35, 30);
+    color: rgb(233, 236, 231);
+    font-size: 12px;
+    -unity-text-align: middle-center;
+}
