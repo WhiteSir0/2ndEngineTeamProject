@@ -14,6 +14,8 @@ public sealed class RemakeSettingsPanel : MonoBehaviour
     private Sequence transition;
     private Vector2[] rowPositions;
     private float previousTimeScale;
+    public event System.Action Opened;
+    public event System.Action Closed;
     public bool IsOpen { get; private set; }
 
     private void Awake()
@@ -74,6 +76,7 @@ public sealed class RemakeSettingsPanel : MonoBehaviour
             transition.Insert(delay, rows[i].DOFade(1f, 0.25f));
             transition.Insert(delay, rect.DOAnchorPos(rowPositions[i], 0.35f).SetEase(Ease.OutCubic));
         }
+        Opened?.Invoke();
     }
 
     public void Close()
@@ -93,6 +96,7 @@ public sealed class RemakeSettingsPanel : MonoBehaviour
         transition.Join(root.DOFade(0f, 0.25f));
         transition.Join(windowGroup.DOFade(0f, 0.25f).SetEase(Ease.InQuad));
         transition.Join(window.DOAnchorPos(new Vector2(0f, -60f), 0.25f).SetEase(Ease.InCubic));
+        transition.OnComplete(() => Closed?.Invoke());
     }
 
     private void OnDestroy()
