@@ -1383,7 +1383,7 @@
     "m_PerRendererData": false,
     "m_customAttributes": [],
     "m_Value": 0.10000000149011612,
-    "m_FloatType": 1,
+    "m_FloatType": 0,
     "m_LiteralFloatMode": false,
     "m_RangeValues": {
         "x": 0.0,
@@ -1428,7 +1428,7 @@
     "m_PerRendererData": false,
     "m_customAttributes": [],
     "m_Value": 1.0,
-    "m_FloatType": 1,
+    "m_FloatType": 0,
     "m_LiteralFloatMode": false,
     "m_RangeValues": {
         "x": 1.0,
@@ -1731,8 +1731,8 @@
     "m_ObjectId": "4d3be9ada3684fdb9fa284bc4f11be43",
     "m_Title": "Glitch to screen",
     "m_Position": {
-        "x": 345.0,
-        "y": 468.0
+        "x": 344.0,
+        "y": 466.3999938964844
     }
 }
 
@@ -2303,7 +2303,7 @@
     "m_PerRendererData": false,
     "m_customAttributes": [],
     "m_Value": 1.0,
-    "m_FloatType": 1,
+    "m_FloatType": 0,
     "m_LiteralFloatMode": false,
     "m_RangeValues": {
         "x": 1.0,
@@ -2731,8 +2731,8 @@
     "m_ObjectId": "859583b2fffd4ff6a4681a6058e77d09",
     "m_Title": "noise",
     "m_Position": {
-        "x": -1121.0,
-        "y": 73.0
+        "x": -1121.5999755859375,
+        "y": 71.19998168945313
     }
 }
 
@@ -4431,7 +4431,7 @@
     "m_Title": "Flickerling",
     "m_Position": {
         "x": -1552.0,
-        "y": 831.0
+        "y": 829.5999755859375
     }
 }
 
