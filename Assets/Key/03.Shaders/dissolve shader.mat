@@ -54,13 +54,13 @@ Material:
     - _BlendModePreserveSpecular: 1
     - _CastShadows: 1
     - _Cull: 2
-    - _DissloveAmount: 0.403
+    - _DissloveAmount: 0
     - _DissloveScale: 74.3
     - _DissloveWidth: 1
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _Matallic: 0
-    - _NormalStrength: 0
+    - _NormalStrength: 3.4
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ReceiveShadows: 1
@@ -74,7 +74,7 @@ Material:
     - _ZWriteControl: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _DissolveColor: {r: 0, g: 0.24259949, b: 128, a: 1}
+    - _DissolveColor: {r: 0.00002719779, g: 0, b: 228.1516, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &6418895594404726774
