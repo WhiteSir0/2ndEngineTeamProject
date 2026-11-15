@@ -6151,7 +6151,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1627608605710021252, guid: 3d28f496357b43241b6bc853810ed1f8, type: 3}
       propertyPath: m_Name
-      value: Slash Hit ???
+      value: Slash Hit Effect
       objectReference: {fileID: 0}
     - target: {fileID: 1926952963300940277, guid: 3d28f496357b43241b6bc853810ed1f8, type: 3}
       propertyPath: m_LocalPosition.x
