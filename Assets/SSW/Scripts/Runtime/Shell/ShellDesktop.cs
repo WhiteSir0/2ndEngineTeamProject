@@ -1,48 +1,38 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using SSW.Core.Audio;
 using SSW.PixelUI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace SSW.Shell
 {
-    public sealed class ShellOptions
-    {
-        public string UserName;
-        public Func<IReadOnlyList<PopupMenuItem>> StartMenuItems;
-        public Action VirusLaunched;
-    }
-
     public sealed class ShellDesktop : IDisposable
     {
-        private const int TaskbarHeight = 28;
-        private const int IconCellWidth = 64;
-        private const int IconCellHeight = 52;
-        private const int TrayWidth = 112;
+        private const float IconRevealInterval = 0.09f;
+        private const float BalloonDelay = 0.8f;
+        private const int BalloonTipX = 20;
+        private const int BalloonTipLift = 2;
+        private static readonly Vector2Int VirusHome = new Vector2Int(1, 0);
 
         private readonly PixelUi ui;
         private readonly ShellOptions options;
-        private readonly MonoBehaviour host;
-        private readonly List<DesktopIcon> icons = new List<DesktopIcon>();
         private readonly RectTransform desktopRoot;
-        private readonly RectTransform taskbar;
-        private readonly PixelButton startButton;
-        private readonly PixelLabel clock;
-        private readonly Vector2Int screenSize;
-        private Coroutine clockRoutine;
+        private readonly ShellSprites sprites;
+        private readonly ShellApps apps;
+        private readonly DesktopIcons icons;
+        private readonly Taskbar taskbar;
+        private readonly ShellKeys keys;
         private PixelBalloon balloon;
-        private OsWindow notepad;
-        private DesktopIcon selected;
 
         public ShellDesktop(PixelUi ui, ShellOptions options, MonoBehaviour host)
         {
             this.ui = ui;
             this.options = options;
-            this.host = host;
-            screenSize = ui.Screen.VirtualSize;
+            sprites = new ShellSprites();
+            apps = new ShellApps(ui, sprites, options);
 
             desktopRoot = PixelNode.Create("Desktop", ui.Layer(PixelLayer.Desktop));
             PixelNode.Stretch(desktopRoot, 0, 0, 0, 0);
@@ -50,41 +40,38 @@ namespace SSW.Shell
             PixelNode.Stretch(wallpaper, 0, 0, 0, 0);
             Image wallpaperImage = PixelNode.AddTiledImage(wallpaper, ui.Theme.Brand.WallpaperTile, Color.white);
             wallpaperImage.raycastTarget = true;
-            PixelPointerRelay.Attach(wallpaper.gameObject).Clicked += _ => Select(null);
+            PixelPointerRelay wallpaperRelay = PixelPointerRelay.Attach(wallpaper.gameObject);
+            wallpaperRelay.Down += _ => icons.ClearSelection();
+            wallpaperRelay.Clicked += OnWallpaperClicked;
 
-            CreateIcons();
+            RectTransform iconLayer = PixelNode.Create("Icons", desktopRoot);
+            PixelNode.Stretch(iconLayer, 0, 0, 0, 0);
+            taskbar = new Taskbar(ui, options.Settings, OpenStartMenu, host);
+            icons = new DesktopIcons(ui, sprites, iconLayer, ui.Windows.WorkArea);
+            icons.Add(new DesktopItem(PixelIcons.Computer, ShellTexts.MyComputer, apps.OpenMyComputer, ShellTexts.DeleteSystem));
+            icons.Add(new DesktopItem(PixelIcons.Folder, ShellTexts.MyDocuments, apps.OpenDocuments, ShellTexts.DeleteSystem));
+            icons.Add(new DesktopItem(PixelIcons.RecycleEmpty, ShellTexts.RecycleBin, apps.OpenRecycleBin, ShellTexts.DeleteRecycleBin, true));
+            icons.Add(new DesktopItem(PixelIcons.Network, ShellTexts.Network, apps.OpenNetwork, ShellTexts.DeleteSystem));
+            icons.Add(new DesktopItem(PixelIcons.Notepad, ShellTexts.Readme, apps.OpenReadme, ShellTexts.DeleteSystem));
+            icons.Add(new DesktopItem(PixelIcons.Virus, ShellTexts.Virus, _ => options.VirusLaunched(), ShellTexts.DeleteVirus, false, VirusHome));
 
-            taskbar = PixelNode.Create("Taskbar", ui.Layer(PixelLayer.Taskbar));
-            PixelNode.Place(taskbar, 0, screenSize.y, screenSize.x, TaskbarHeight);
-            PixelBuilder bar = ui.Build(taskbar);
-            bar.Panel(new RectInt(0, 0, screenSize.x, TaskbarHeight), PixelPanel.Taskbar, true);
-            startButton = bar.Button(new RectInt(2, 4, 54, 22), "시작", OpenStartMenu, PixelButtonOptions.Push(ui.Theme, ui.Theme.Brand.StartLogo, PixelFontStyle.Bold));
-            bar.Separator(60, 4, 22, true);
-            bar.Panel(new RectInt(screenSize.x - TrayWidth - 2, 4, TrayWidth, 22), PixelPanel.ThinSunken);
-            bar.Image(new RectInt(screenSize.x - TrayWidth + 3, 7, 16, 16), ui.Theme.Icon(PixelIcons.TrayNetwork, PixelIconSize.Small));
-            bar.Image(new RectInt(screenSize.x - TrayWidth + 21, 7, 16, 16), ui.Theme.Icon(PixelIcons.TraySpeaker, PixelIconSize.Small));
-            clock = bar.Label(new RectInt(screenSize.x - TrayWidth + 40, 4, TrayWidth - 46, 22), ClockText(DateTime.Now), PixelFontStyle.Regular, PixelTextAlign.Right, PixelTextVertical.Middle);
-            ui.Tooltips.Attach(clock.gameObject, DateText(DateTime.Now));
-            ui.Windows.SetWorkAreaInsets(0, 0, 0, TaskbarHeight);
+            keys = new ShellKeys(ui, icons, OpenStartMenu, options.ShutdownRequested);
+            ui.Windows.ActiveWindowChanged += OnActiveWindowChanged;
+            ui.Screen.MetricsChanged += OnMetricsChanged;
         }
 
-        public RectInt StartButtonRect => new RectInt(2, screenSize.y - TaskbarHeight + 4, 54, 22);
+        public RectInt StartButtonRect => taskbar.StartButtonRect;
 
         public IEnumerator PlayIntro()
         {
             yield return ui.Transition.FadeInRoutine(0.7f);
-            for (int i = 0; i < icons.Count; i++)
-            {
-                icons[i].Reveal(ui);
-                yield return new WaitForSecondsRealtime(0.09f);
-            }
-
-            PixelTweenHandle slide = ui.Tweens.Move(taskbar, new Vector2Int(0, screenSize.y), new Vector2Int(0, screenSize.y - TaskbarHeight), new PixelTweenSettings(0.3f, PixelEase.OutCubic).WithSteps(7));
-            ui.Sound.Play(UiSound.WindowOpen);
-            yield return slide.Wait();
-            clockRoutine = host.StartCoroutine(RunClock());
-            yield return new WaitForSecondsRealtime(0.8f);
-            balloon = ui.Balloons.Show(new Vector2Int(22, screenSize.y - TaskbarHeight + 6), "UIOS 98에 오신 것을 환영합니다", "여기를 눌러 시작하십시오.");
+            yield return icons.Reveal(IconRevealInterval);
+            yield return taskbar.SlideIn().Wait();
+            taskbar.StartClock();
+            ui.Keys.Push(keys);
+            yield return new WaitForSecondsRealtime(BalloonDelay);
+            string title = string.IsNullOrEmpty(options.UserName) ? ShellTexts.WelcomeTitle : string.Format(ShellTexts.WelcomeTitleForUserFormat, options.UserName);
+            balloon = ui.Balloons.Show(BalloonTip(), title, ShellTexts.WelcomeBody);
             balloon.Clicked += OpenStartMenu;
             balloon.Closed += () => balloon = null;
             ui.Sound.Play(UiSound.Notify);
@@ -98,11 +85,18 @@ namespace SSW.Shell
                 return;
             }
 
+            if (ui.Windows.HasModal)
+            {
+                ui.Sound.Play(UiSound.Deny);
+                return;
+            }
+
             if (balloon != null)
             {
                 balloon.Close();
             }
 
+            PixelButton startButton = taskbar.StartButton;
             startButton.IsLatched = true;
             PopupMenuOptions menuOptions = new PopupMenuOptions { IconSize = PixelIconSize.Large, BannerWidth = 21, MinWidth = 168 };
             PixelPopupMenu menu = ui.Menus.OpenAbove(options.StartMenuItems(), StartButtonRect, menuOptions, () => startButton.IsLatched = false);
@@ -115,112 +109,72 @@ namespace SSW.Shell
 
         public void Dispose()
         {
-            if (clockRoutine != null)
-            {
-                host.StopCoroutine(clockRoutine);
-            }
-
+            ui.Keys.Remove(keys);
+            ui.Windows.ActiveWindowChanged -= OnActiveWindowChanged;
+            ui.Screen.MetricsChanged -= OnMetricsChanged;
             if (balloon != null)
             {
                 balloon.Close();
             }
 
-            UnityEngine.Object.Destroy(desktopRoot.gameObject);
-            UnityEngine.Object.Destroy(taskbar.gameObject);
+            apps.Dispose();
+            icons.Dispose();
+            taskbar.Dispose();
+            Object.Destroy(desktopRoot.gameObject);
+            sprites.Dispose();
         }
 
-        private void CreateIcons()
+        private Vector2Int BalloonTip()
         {
-            AddIcon(PixelIcons.Computer, "내 컴퓨터", () => ShowInfo("내 컴퓨터", "바이러스 (C:)에 접근하려면\n관리자 권한이 필요합니다… 아직은.", MessageBoxIcon.Warning));
-            AddIcon(PixelIcons.Folder, "내 문서", () => ShowInfo("내 문서", "과제_최종_진짜최종.txt 파일이\n이미 감염되어 열 수 없습니다.", MessageBoxIcon.Info));
-            AddIcon(PixelIcons.RecycleEmpty, "휴지통", () => ShowInfo("휴지통", "휴지통이 비어 있습니다.", MessageBoxIcon.Info));
-            AddIcon(PixelIcons.Network, "네트워크 환경", () => ShowInfo("네트워크 환경", "학교 네트워크에 연결하는 중...\n아직 침입할 수 없습니다.", MessageBoxIcon.Error));
-            AddIcon(PixelIcons.Notepad, "읽어보세요.txt", OpenReadme);
-            AddIcon(PixelIcons.Virus, "바이러스.exe", () => options.VirusLaunched?.Invoke());
+            RectInt start = StartButtonRect;
+            return new Vector2Int(start.x + BalloonTipX, start.y + BalloonTipLift);
         }
 
-        private void AddIcon(string iconName, string label, Action launch)
+        private void OnActiveWindowChanged(OsWindow window)
         {
-            int index = icons.Count;
-            RectTransform cell = PixelNode.Create(label, desktopRoot);
-            PixelNode.Place(cell, 6, 6 + index * IconCellHeight, IconCellWidth, IconCellHeight);
-            Image hit = PixelNode.AddImage(cell, null, new Color(0f, 0f, 0f, 0f), true);
-            PixelBuilder builder = ui.Build(cell);
-            Image picture = builder.Image(new RectInt(16, 2, 32, 32), ui.Theme.Icon(iconName, PixelIconSize.Large));
-            PixelLabel caption = builder.Label(new RectInt(0, 35, IconCellWidth, 14), label, PixelFontStyle.Small, PixelTextAlign.Center, PixelTextVertical.Middle);
-            caption.SetColor(Color.white);
-            DesktopIcon icon = new DesktopIcon(cell, picture, caption, launch);
-            PixelPointerRelay relay = PixelPointerRelay.Attach(hit.gameObject);
-            relay.Clicked += eventData => OnIconClicked(icon, eventData);
-            cell.gameObject.SetActive(false);
-            icons.Add(icon);
+            icons.SetFocused(window == null);
         }
 
-        private void OnIconClicked(DesktopIcon icon, PointerEventData eventData)
+        private void OnMetricsChanged(PixelScreenMetrics metrics)
         {
-            Select(icon);
-            if (eventData.clickCount >= 2)
+            taskbar.Relayout();
+            icons.Relayout(ui.Windows.WorkArea);
+            if (balloon != null)
             {
-                ui.Sound.Play(UiSound.Click);
-                icon.Launch();
+                balloon.PointAt(BalloonTip());
             }
         }
 
-        private void Select(DesktopIcon icon)
+        private void OnWallpaperClicked(PointerEventData eventData)
         {
-            selected?.SetSelected(false, ui);
-            selected = icon;
-            selected?.SetSelected(true, ui);
-        }
-
-        private void OpenReadme()
-        {
-            if (notepad != null)
+            if (eventData.button != PointerEventData.InputButton.Right)
             {
-                notepad.Activate();
                 return;
             }
 
-            OsWindowSpec spec = new OsWindowSpec
+            Vector2Int point = ui.Screen.ScreenToVirtual(eventData.position);
+            PopupMenuItem[] newItems =
             {
-                Title = "읽어보세요.txt - 메모장",
-                Icon = ui.Theme.Icon(PixelIcons.Notepad, PixelIconSize.Small),
-                ClientSize = new Vector2Int(300, 180)
+                PopupMenuItem.Command(ShellTexts.MenuNewFolder, RefuseNewItem, ui.Theme.Icon(PixelIcons.Folder, PixelIconSize.Small)),
+                PopupMenuItem.Command(ShellTexts.MenuNewText, RefuseNewItem, ui.Theme.Icon(PixelIcons.Notepad, PixelIconSize.Small))
             };
-            notepad = ui.Windows.Open(spec, window => ui.Build(window).ScrollText(new RectInt(0, 0, 300, 180), ReadmeText.Body), new RectInt(6, 4 * IconCellHeight + 6, 32, 32));
-        }
-
-        private void ShowInfo(string title, string text, MessageBoxIcon icon)
-        {
-            ui.MessageBoxes.Show(title, text, icon, MessageBoxButtons.Ok, null);
-        }
-
-        private IEnumerator RunClock()
-        {
-            int shownMinute = DateTime.Now.Minute;
-            WaitForSecondsRealtime wait = new WaitForSecondsRealtime(1f);
-            while (true)
+            PopupMenuItem[] items =
             {
-                yield return wait;
-                DateTime now = DateTime.Now;
-                if (now.Minute != shownMinute)
-                {
-                    shownMinute = now.Minute;
-                    clock.SetText(ClockText(now));
-                }
-            }
+                PopupMenuItem.Command(ShellTexts.MenuArrange, icons.Arrange),
+                PopupMenuItem.Command(ShellTexts.MenuRefresh, icons.Refresh),
+                PopupMenuItem.Separator(),
+                PopupMenuItem.Command(ShellTexts.MenuPaste, null, null, false),
+                PopupMenuItem.Separator(),
+                PopupMenuItem.Submenu(ShellTexts.MenuNewItem, newItems),
+                PopupMenuItem.Separator(),
+                PopupMenuItem.Command(ShellTexts.MenuProperties, () => options.SettingsRequested(new RectInt(point.x, point.y, 1, 1)))
+            };
+            ui.Menus.OpenAt(items, point);
         }
 
-        private static string ClockText(DateTime time)
+        private void RefuseNewItem()
         {
-            int hour = time.Hour % 12 == 0 ? 12 : time.Hour % 12;
-            return (time.Hour < 12 ? "오전 " : "오후 ") + hour + ":" + time.Minute.ToString("00");
-        }
-
-        private static string DateText(DateTime time)
-        {
-            string[] days = { "일", "월", "화", "수", "목", "금", "토" };
-            return time.Year + "년 " + time.Month + "월 " + time.Day + "일 " + days[(int)time.DayOfWeek] + "요일";
+            ui.MessageBoxes.Show(ShellTexts.NewItemTitle, ShellTexts.NewItemFailed, MessageBoxIcon.Error, MessageBoxButtons.Ok);
         }
     }
 }

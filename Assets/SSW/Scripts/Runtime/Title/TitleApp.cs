@@ -79,8 +79,11 @@ namespace SSW.Title
             shell = new ShellDesktop(ui, new ShellOptions
             {
                 UserName = userName,
+                Settings = settings,
                 StartMenuItems = titleMenu.BuildStartMenuItems,
-                VirusLaunched = titleMenu.StartNewGame
+                VirusLaunched = titleMenu.StartNewGame,
+                SettingsRequested = titleMenu.OpenSettings,
+                ShutdownRequested = titleMenu.AskShutdown
             }, this);
             yield return shell.PlayIntro();
         }

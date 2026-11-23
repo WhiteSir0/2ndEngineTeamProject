@@ -48,7 +48,7 @@ namespace SSW.Title.Menu
             {
                 PopupMenuItem.Command(TitleMenuTexts.NewGameItem, StartNewGame, LargeIcon(PixelIcons.NewGame)),
                 PopupMenuItem.Command(TitleMenuTexts.ContinueItem, ContinueGame, LargeIcon(PixelIcons.Continue), hasSave),
-                PopupMenuItem.Command(TitleMenuTexts.SettingsItem, OpenSettings, LargeIcon(PixelIcons.Settings)),
+                PopupMenuItem.Command(TitleMenuTexts.SettingsItem, OpenSettingsFromStart, LargeIcon(PixelIcons.Settings)),
                 PopupMenuItem.Command(TitleMenuTexts.EraseItem, AskEraseSave, LargeIcon(PixelIcons.Erase), hasSave),
                 PopupMenuItem.Separator(),
                 PopupMenuItem.Command(TitleMenuTexts.ShutdownItem, AskShutdown, LargeIcon(PixelIcons.Shutdown))
@@ -155,15 +155,20 @@ namespace SSW.Title.Menu
             }
         }
 
-        private void OpenSettings()
+        public void OpenSettings(RectInt zoomFrom)
         {
             if (RefuseWhileBusy())
             {
                 return;
             }
 
+            settingsDialog.Open(zoomFrom);
+        }
+
+        private void OpenSettingsFromStart()
+        {
             Vector2Int screen = ui.Screen.VirtualSize;
-            settingsDialog.Open(new RectInt(StartButtonLeft, screen.y - StartButtonBottom - StartButtonHeight, StartButtonWidth, StartButtonHeight));
+            OpenSettings(new RectInt(StartButtonLeft, screen.y - StartButtonBottom - StartButtonHeight, StartButtonWidth, StartButtonHeight));
         }
 
         private void AskEraseSave()
@@ -196,7 +201,7 @@ namespace SSW.Title.Menu
             ShowBox(TitleMenuTexts.EraseTitle, TitleMenuTexts.EraseDone, MessageBoxIcon.Info, MessageBoxButtons.Ok);
         }
 
-        private void AskShutdown()
+        public void AskShutdown()
         {
             if (RefuseWhileBusy())
             {
