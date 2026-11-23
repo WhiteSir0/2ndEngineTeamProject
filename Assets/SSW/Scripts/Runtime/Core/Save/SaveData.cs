@@ -1,0 +1,29 @@
+using System;
+using System.Collections.Generic;
+
+namespace SSW.Core.Save
+{
+    [Serializable]
+    public sealed class SaveData
+    {
+        public const int CurrentVersion = 1;
+        public const int DefaultMaxHealth = 100;
+
+        public int version = CurrentVersion;
+        public bool tutorialCleared;
+        public List<string> clearedStageIds = new List<string>();
+        public string currentStageId = string.Empty;
+        public List<AugmentRecord> augments = new List<AugmentRecord>();
+        public int levels;
+        public int maxHealth = DefaultMaxHealth;
+        public int currentHealth = DefaultMaxHealth;
+
+        internal void Normalize()
+        {
+            clearedStageIds ??= new List<string>();
+            currentStageId ??= string.Empty;
+            augments ??= new List<AugmentRecord>();
+            augments.RemoveAll(augment => augment == null);
+        }
+    }
+}

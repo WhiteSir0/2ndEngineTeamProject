@@ -1,0 +1,299 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fd342200049a4d4dbb7538e46acbaed, type: 3}
+  m_Name: PixelTheme
+  m_EditorClassIdentifier: SSW.Runtime::SSW.PixelUI.PixelTheme
+  ui:
+    white: {fileID: 21300000, guid: eff95e39f74f74d8884dce26b709f18d, type: 3}
+    windowFrame: {fileID: 21300000, guid: 02b4d6eea8be04a4f811d43a37e19173, type: 3}
+    panelRaised: {fileID: 21300000, guid: 203d4ac01024b44e0b421aaf62e6f7f0, type: 3}
+    panelSunken: {fileID: 21300000, guid: 7cb77cf6b722f44aba49bf66dbd2f092, type: 3}
+    panelSunkenFace: {fileID: 21300000, guid: 4a2202ffc6be741389ea4600e11bdb97, type: 3}
+    panelThinSunken: {fileID: 21300000, guid: 563d8d56a5e39422291f71024c53f457, type: 3}
+    groupBox: {fileID: 21300000, guid: cad68dad88b204d8cb230bea29088d79, type: 3}
+    separatorH: {fileID: 21300000, guid: 3dedb60bfad084d49928264bb3c76055, type: 3}
+    separatorV: {fileID: 21300000, guid: 5e0cbe6432e7846e9a00504f72bf1468, type: 3}
+    buttonNormal: {fileID: 21300000, guid: 6c5b7596d60a3445d82808a9f9c4bb3d, type: 3}
+    buttonHover: {fileID: 21300000, guid: 0d9bd24e82dfb4fb48acc7ebb8559b4c, type: 3}
+    buttonPressed: {fileID: 21300000, guid: e9b24a15a03164100ba9d4940864e6d3, type: 3}
+    buttonDefault: {fileID: 21300000, guid: 008862eefeaf8417ab10957e383669b5, type: 3}
+    buttonDefaultPressed: {fileID: 21300000, guid: 639b2221a0db44612947b2a81560a34a, type: 3}
+    focusRect: {fileID: 21300000, guid: 4367575291651491ab11bdc55443f149, type: 3}
+    titlebarActive: {fileID: 21300000, guid: b04d887cb3ed64275a0ad3bd1ad959d3, type: 3}
+    titlebarInactive: {fileID: 21300000, guid: bbf7b07319d8c4b44a38d0715449d764, type: 3}
+    titleClose: {fileID: 21300000, guid: 9a403eb1ccd964f50ad4831a832a92f9, type: 3}
+    titleClosePressed: {fileID: 21300000, guid: a54bd2b70f3b84fa5bf74161fbe501ed, type: 3}
+    titleMin: {fileID: 21300000, guid: 111586d8c49bd41baafa356a6fe79313, type: 3}
+    titleMinPressed: {fileID: 21300000, guid: 9a1d92b53f0b04ff8abe81f69e3e7b62, type: 3}
+    titleMax: {fileID: 21300000, guid: baaf45a2cc14a428ca983aba7b75f866, type: 3}
+    titleMaxPressed: {fileID: 21300000, guid: 4807a4b0df8454b7b9cfb5227a014040, type: 3}
+    titleHelp: {fileID: 21300000, guid: 5439d04afbcb640908c6d9a0fc3661a8, type: 3}
+    titleHelpPressed: {fileID: 21300000, guid: 0e4b68b56ebcd41c181701cab4e7f4b8, type: 3}
+    checkbox: {fileID: 21300000, guid: 7f511f398c1ec4e5896166e25ca524c0, type: 3}
+    checkboxChecked: {fileID: 21300000, guid: 7eacc6a0842df44e1b527a09eeb80389, type: 3}
+    checkboxPressed: {fileID: 21300000, guid: 1f44800f9133a4d08ba945d3187bfa7a, type: 3}
+    checkboxCheckedPressed: {fileID: 21300000, guid: 96c6a63bcaa094fb5b1d3dc322bd95f6, type: 3}
+    checkboxDisabled: {fileID: 21300000, guid: dd66a6f2a459745d999caaf3653897b1, type: 3}
+    radio: {fileID: 21300000, guid: 164dc564d0f6c410a9aef529fe481d65, type: 3}
+    radioChecked: {fileID: 21300000, guid: ae6c43c5bf5cd4b688721f5f79fb0ec0, type: 3}
+    radioPressed: {fileID: 21300000, guid: f2e6c6986e14341f88bc08059a5292bd, type: 3}
+    sliderTrack: {fileID: 21300000, guid: 426354fbce7954b6db7dfb999c41bc09, type: 3}
+    sliderThumb: {fileID: 21300000, guid: c0d06f84979cd4ec8a1854a2907811da, type: 3}
+    sliderThumbPressed: {fileID: 21300000, guid: 113551d0488fa4812999b673b22948f7, type: 3}
+    sliderTick: {fileID: 21300000, guid: f6413fce7cd5445cdbf6a07d759ca286, type: 3}
+    progressFrame: {fileID: 21300000, guid: b9e21a186f9c041929e04bcf3a316499, type: 3}
+    progressBlock: {fileID: 21300000, guid: a568e64335dda4a6b9d739d8964a9021, type: 3}
+    tabActive: {fileID: 21300000, guid: de833f2dfc2a04d67b228918e60ddf11, type: 3}
+    tabInactive: {fileID: 21300000, guid: 86b6121c27a3640948e28bfd4916b78c, type: 3}
+    tabPage: {fileID: 21300000, guid: 4aaa1ae9c2a5942af98f8636ba4a9bc0, type: 3}
+    taskbar: {fileID: 21300000, guid: 85a2fbfdf637b436dad30f53c3fcf530, type: 3}
+    taskButton: {fileID: 21300000, guid: 480baf92ccab84f5badadd064e11feb9, type: 3}
+    taskButtonActive: {fileID: 21300000, guid: c928cb6ac193b4d4893c224c04134c3d, type: 3}
+    menuFrame: {fileID: 21300000, guid: 50792369fb65b446e9b9854c5ea8c7fb, type: 3}
+    menuArrow: {fileID: 21300000, guid: a6dd5730cf6f2464a88ece01b4dae182, type: 3}
+    menuArrowWhite: {fileID: 21300000, guid: edaef8071530d439791448feab6a5129, type: 3}
+    menuCheck: {fileID: 21300000, guid: a76446741a6544410bc171e7a3c13da2, type: 3}
+    tooltipFrame: {fileID: 21300000, guid: 5bfa91596ff9a4c5393ef43d9a7ee102, type: 3}
+    balloonFrame: {fileID: 21300000, guid: d9d6f4be5813341a593acf3a0b62432e, type: 3}
+    balloonTail: {fileID: 21300000, guid: 025f9c00a5fd44a5d80a7816a4dc6458, type: 3}
+    balloonClose: {fileID: 21300000, guid: ac56ed9c7361943c2bdc85610b4d63e8, type: 3}
+    scrollTrack: {fileID: 21300000, guid: c2d58c077456d44339af94d847d3f3b4, type: 3}
+    scrollUp: {fileID: 21300000, guid: ed33714c0d8894d68a7729b64f2d8496, type: 3}
+    scrollUpPressed: {fileID: 21300000, guid: 417740d81d4d04b15a7e1186effb189c, type: 3}
+    scrollDown: {fileID: 21300000, guid: 292f08caa502441eab73fd378dc1bfa0, type: 3}
+    scrollDownPressed: {fileID: 21300000, guid: e268cc2de5a5a40bbbd159b4b860838c, type: 3}
+    resizeGrip: {fileID: 21300000, guid: 9ccfb787093094296bdd1915954357a8, type: 3}
+    dither50: {fileID: 21300000, guid: 3eb800aa070ba41d5aa843d9803afd1d, type: 3}
+    ditherFade:
+    - {fileID: 21300000, guid: de8b0589ce520417f944825f7b17b406, type: 3}
+    - {fileID: 21300000, guid: 379a30f5bc57343859642e22644a1e86, type: 3}
+    - {fileID: 21300000, guid: 4e2ab7068d7bd40078beb8d384641e08, type: 3}
+    - {fileID: 21300000, guid: 91b283754fec44cf68989eb1f0b793e0, type: 3}
+    - {fileID: 21300000, guid: 2b1dea29f0a8b4c3e8502417144881c0, type: 3}
+    - {fileID: 21300000, guid: 52595bb83dddd4da0b02511335f8be12, type: 3}
+    - {fileID: 21300000, guid: 6f249b583bea4410ba1c46b64d62f090, type: 3}
+    - {fileID: 21300000, guid: 732554050940c4019a80de6331c5decc, type: 3}
+    - {fileID: 21300000, guid: db3a8cc3713b646dd8592dc37ff36220, type: 3}
+    - {fileID: 21300000, guid: 6143b9b09e7ef4369baca6d60a87d444, type: 3}
+    - {fileID: 21300000, guid: d9a9296aad87b4ea292d80c3eb7b3f8a, type: 3}
+    - {fileID: 21300000, guid: 693ed2e902cb542dc8ca41701ffcf54d, type: 3}
+    - {fileID: 21300000, guid: 98b0d5ec03ee14e7fa21831da1ce01c5, type: 3}
+    - {fileID: 21300000, guid: 6218b70bc80fa47c39bfa6d0b0f1b80a, type: 3}
+    - {fileID: 21300000, guid: 7505d310f18b34ff1b605e8ef54890aa, type: 3}
+    - {fileID: 21300000, guid: 0e0dd777932354caf95ce1d1fe0b1ee5, type: 3}
+    - {fileID: 21300000, guid: ffee5b5f03c394439be23556d7c92d13, type: 3}
+    messageError: {fileID: 21300000, guid: 6ae667684f08f470c809b373d187869d, type: 3}
+    messageWarning: {fileID: 21300000, guid: 0e6cd4b7bb88d4e8b9b0a7051d61d98e, type: 3}
+    messageInfo: {fileID: 21300000, guid: 0e596c986dd7d4be9b5a6e065824c832, type: 3}
+    messageQuestion: {fileID: 21300000, guid: 46cd19e6674734b399895e8eff52379b, type: 3}
+  cursors:
+    arrow: {fileID: 21300000, guid: 1b0308155da1f4dd38c233df199de5bf, type: 3}
+    hand: {fileID: 21300000, guid: f6704967fc81a4068b245ea618cd40da, type: 3}
+    text: {fileID: 21300000, guid: 13d5526e99cee4683afa7cb906b0ee9a, type: 3}
+    move: {fileID: 21300000, guid: 312ef0d76b1064417b36a1c2b1b48724, type: 3}
+    busy:
+    - {fileID: 21300000, guid: 516fa4c9329834939946d01a72f817ad, type: 3}
+    - {fileID: 21300000, guid: d303cf5cbe900403ea555ef4f5680d95, type: 3}
+    - {fileID: 21300000, guid: f72e881c4e7ba4c6aa51778a4e37910e, type: 3}
+    - {fileID: 21300000, guid: 5711ac5107c6e412f8628f31a6588d02, type: 3}
+    - {fileID: 21300000, guid: 82b9c24225244437295cd18fa2095fcc, type: 3}
+    - {fileID: 21300000, guid: cf7cc2d36f75c49e3aec6524185df449, type: 3}
+    - {fileID: 21300000, guid: 88ec2f22b082f42009a14e4bb5e8cef3, type: 3}
+    - {fileID: 21300000, guid: 54a7c20fe47bf4838bcc5ff988aeb150, type: 3}
+    working:
+    - {fileID: 21300000, guid: 6ad7c6652bbe2487181242e1dc1c2f89, type: 3}
+    - {fileID: 21300000, guid: cfce5bf8e88f04913ba16238bbc1f2d6, type: 3}
+    - {fileID: 21300000, guid: 7a6c0aa12355c4ad7806fba351337ae5, type: 3}
+    - {fileID: 21300000, guid: f4cbeb7e291974b19a40468e7116b138, type: 3}
+    - {fileID: 21300000, guid: 54cc42efdef034e7bae34d0a0990513e, type: 3}
+    - {fileID: 21300000, guid: 61c08c2c8896a48d4b3190ed8ef32b12, type: 3}
+    - {fileID: 21300000, guid: 5557339fcc5db4fa0bd200879bbe0dc9, type: 3}
+    - {fileID: 21300000, guid: afa94a4bfc938455c8f7b2a8900604f4, type: 3}
+  brand:
+    logoLarge: {fileID: 21300000, guid: 22ea60ffe4419430ea9e1707582b65c7, type: 3}
+    logoEmblem: {fileID: 21300000, guid: 4c5711b238ed943b5b104aad0ec0933f, type: 3}
+    logoWordmark: {fileID: 21300000, guid: 5a2387678855545929d500ffd712bf71, type: 3}
+    startLogo: {fileID: 21300000, guid: 5d59ab7cea0444c1b88b2f2ff520261a, type: 3}
+    startMenuBannerBackground: {fileID: 21300000, guid: 541c9d11606e449e3bec3ca1d2365a4f, type: 3}
+    startMenuBannerText: {fileID: 21300000, guid: 47c8570b38ea349feae0a1e992662276, type: 3}
+    splashBackground: {fileID: 21300000, guid: 141bfb99f35cf4fcd85c9aee32d06717, type: 3}
+    splashBar: {fileID: 21300000, guid: 57c43dcd03b1644c89676152e46e40df, type: 3}
+    biosBadge: {fileID: 21300000, guid: 59dc2d5a08f124912b339130d54c87af, type: 3}
+    wallpaperTile: {fileID: 21300000, guid: f9c21d1930ca649ea83e053c04259a32, type: 3}
+    crtScanline: {fileID: 21300000, guid: 2ebc5746d930447428a56fca2c5008ed, type: 3}
+    crtVignette: {fileID: 21300000, guid: 5695b8521bec74db4aee1c72b3f9a9ac, type: 3}
+    noise:
+    - {fileID: 21300000, guid: ed17e545cf90f4747b7dcf5e7ded7ed9, type: 3}
+    - {fileID: 21300000, guid: 9fb9770d496a247cfa7f10fe6a9dfddf, type: 3}
+    - {fileID: 21300000, guid: 808363e053d374736bd8296d0c7fb253, type: 3}
+    - {fileID: 21300000, guid: 55685f80ccaa14aa0a211073ed304e07, type: 3}
+    shutdownSafe: {fileID: 21300000, guid: 33c3c353b8aa2481b8d83ab0530eaba5, type: 3}
+  fonts:
+    regular: {fileID: 11400000, guid: d4fae1a5007f2400f8ec1d892056cda7, type: 2}
+    bold: {fileID: 11400000, guid: ecfd92bec884a49f7bb88249586d942e, type: 2}
+    small: {fileID: 11400000, guid: 6ac30728a9a9e46bcbe459d2381e9903, type: 2}
+    tiny: {fileID: 11400000, guid: fa3feb54be7e540b2992680609b147d4, type: 2}
+  palette:
+    black:
+      serializedVersion: 2
+      rgba: 4278190080
+    shadow:
+      serializedVersion: 2
+      rgba: 4286611584
+    face:
+      serializedVersion: 2
+      rgba: 4290822336
+    light:
+      serializedVersion: 2
+      rgba: 4292861919
+    highlight:
+      serializedVersion: 2
+      rgba: 4294967295
+    navy:
+      serializedVersion: 2
+      rgba: 4286578688
+    titleBlue:
+      serializedVersion: 2
+      rgba: 4291855376
+    desktop:
+      serializedVersion: 2
+      rgba: 4286611456
+    tooltip:
+      serializedVersion: 2
+      rgba: 4293001215
+    inactiveTitleLeft:
+      serializedVersion: 2
+      rgba: 4286611584
+    inactiveTitleRight:
+      serializedVersion: 2
+      rgba: 4290098613
+    inactiveTitleText:
+      serializedVersion: 2
+      rgba: 4290822336
+    text:
+      serializedVersion: 2
+      rgba: 4278190080
+    disabledText:
+      serializedVersion: 2
+      rgba: 4286611584
+    disabledTextShadow:
+      serializedVersion: 2
+      rgba: 4294967295
+    selectionBackground:
+      serializedVersion: 2
+      rgba: 4286578688
+    selectionText:
+      serializedVersion: 2
+      rgba: 4294967295
+    textFieldSelection:
+      serializedVersion: 2
+      rgba: 4292381828
+    zoomOutline:
+      serializedVersion: 2
+      rgba: 4278190080
+    hotPink:
+      serializedVersion: 2
+      rgba: 4288892927
+    magenta:
+      serializedVersion: 2
+      rgba: 4284160194
+    cyan:
+      serializedVersion: 2
+      rgba: 4294957135
+    orange:
+      serializedVersion: 2
+      rgba: 4282228479
+    deepPurple:
+      serializedVersion: 2
+      rgba: 4283374378
+    nightNavy:
+      serializedVersion: 2
+      rgba: 4281537556
+    terminalGreen:
+      serializedVersion: 2
+      rgba: 4285267836
+  icons:
+  - name: computer
+    small: {fileID: 21300000, guid: 6d1c6f27dd5434b41b329b4bbb284e2f, type: 3}
+    large: {fileID: 21300000, guid: 048c1bc5d17da46759eacff5f1a388ad, type: 3}
+  - name: recycle_empty
+    small: {fileID: 21300000, guid: ea26e406e08704e49aa6c0c769536566, type: 3}
+    large: {fileID: 21300000, guid: 82b5946dea8664fe8ad6d6e4ea536073, type: 3}
+  - name: recycle_full
+    small: {fileID: 21300000, guid: 6896e05e7c01f4d65b091b1b26397813, type: 3}
+    large: {fileID: 21300000, guid: c40c22c98157e4a18b90da56d7867441, type: 3}
+  - name: notepad
+    small: {fileID: 21300000, guid: 456a3515be5c84195a0279db5d71a466, type: 3}
+    large: {fileID: 21300000, guid: 53ec648959b414da997e313b4d3113f4, type: 3}
+  - name: folder
+    small: {fileID: 21300000, guid: 15e64b74240f14ff59b66a2b6d57ab64, type: 3}
+    large: {fileID: 21300000, guid: 8ab657c46405e4f8ab0ca8127df3ee93, type: 3}
+  - name: folder_open
+    small: {fileID: 21300000, guid: a0bd39b120ed64ee88b31f62eb8d531a, type: 3}
+    large: {fileID: 21300000, guid: d8ea12c1f098944c390299f016fb79f9, type: 3}
+  - name: network
+    small: {fileID: 21300000, guid: 19230d20e78a44684b2bc3f5fc1072cc, type: 3}
+    large: {fileID: 21300000, guid: fcf0b0a126b5d4bb99a92dd10be3f7df, type: 3}
+  - name: settings
+    small: {fileID: 21300000, guid: 91960f0900b9846e28772e60400ed383, type: 3}
+    large: {fileID: 21300000, guid: 5902c09a9037e4bb7b5f79eacbfbd66d, type: 3}
+  - name: display
+    small: {fileID: 21300000, guid: 590807c1c9a584c1ca042b93769db8f8, type: 3}
+    large: {fileID: 21300000, guid: c52c06266f5614251b2924cd536f8a4a, type: 3}
+  - name: sound
+    small: {fileID: 21300000, guid: 9771fc5c329374f119fb0ff51690fd03, type: 3}
+    large: {fileID: 21300000, guid: 75838607e5c224391a8b622a0760f79d, type: 3}
+  - name: joystick
+    small: {fileID: 21300000, guid: 1e653cb9d44964c1e9991a5553f8ec90, type: 3}
+    large: {fileID: 21300000, guid: c2f19573f9ef742b8ab42e11d0f94191, type: 3}
+  - name: newgame
+    small: {fileID: 21300000, guid: aea8a3e9e26674764836d5b8416228fa, type: 3}
+    large: {fileID: 21300000, guid: ef5c67d0b26ae4a95a4b784572af870c, type: 3}
+  - name: continue
+    small: {fileID: 21300000, guid: 3f7e9d56ab79349b5bf447b39ce464e2, type: 3}
+    large: {fileID: 21300000, guid: 3f583065509b2481abb17288bddc9646, type: 3}
+  - name: erase
+    small: {fileID: 21300000, guid: f323a12a320854935bd614b5a73c1594, type: 3}
+    large: {fileID: 21300000, guid: 096bc88dc44494af8bcf9798f8b99520, type: 3}
+  - name: shutdown
+    small: {fileID: 21300000, guid: 1f7bf8b946ec649c4ad223fb4243ed40, type: 3}
+    large: {fileID: 21300000, guid: 2be0c33e81706493cb623981aa8b9255, type: 3}
+  - name: drive_hdd
+    small: {fileID: 21300000, guid: 52f4a50bb404142f0a6ec609087e8959, type: 3}
+    large: {fileID: 21300000, guid: 94d5238886479412a908a01a7b58ce3f, type: 3}
+  - name: drive_floppy
+    small: {fileID: 21300000, guid: b063a6605d62b4bd9b3e14bd2412550c, type: 3}
+    large: {fileID: 21300000, guid: f70d0ead27e6d440ea8252f6c068ef96, type: 3}
+  - name: drive_cd
+    small: {fileID: 21300000, guid: 51e8a1edeeeff40edb4987f2c89fd8a3, type: 3}
+    large: {fileID: 21300000, guid: c8daaf8bbec0a4918ad7340b61744623, type: 3}
+  - name: keys
+    small: {fileID: 21300000, guid: 1d6c2a28bcf6e4cd7a58999a7feafa91, type: 3}
+    large: {fileID: 21300000, guid: 2a9d8136be25d4da48d14ef52575c11e, type: 3}
+  - name: help
+    small: {fileID: 21300000, guid: f61e5d58aa57d41c69f030c9f972c1b8, type: 3}
+    large: {fileID: 21300000, guid: 4700d36afa0544d289f362f424e127c2, type: 3}
+  - name: user
+    small: {fileID: 21300000, guid: 65cab502970c74d3cab82744f4ed405b, type: 3}
+    large: {fileID: 21300000, guid: 502ef898fec03492c93eb9da81790d68, type: 3}
+  - name: virus
+    small: {fileID: 21300000, guid: fc4b77344f6e641a09cfaa9a0e8181c8, type: 3}
+    large: {fileID: 21300000, guid: b9012ff03ea474ba38a432bd09233f47, type: 3}
+  - name: tray_speaker
+    small: {fileID: 21300000, guid: e9451670ea9dd4c35a558c6aec3e5e0f, type: 3}
+    large: {fileID: 0}
+  - name: tray_speaker_muted
+    small: {fileID: 21300000, guid: 644793c3496314720bc5685d61083d2e, type: 3}
+    large: {fileID: 0}
+  - name: tray_network
+    small: {fileID: 21300000, guid: 68b92e501d489472aa469ae8d9065689, type: 3}
+    large: {fileID: 0}

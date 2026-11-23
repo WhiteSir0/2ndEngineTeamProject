@@ -1,0 +1,141 @@
+{
+  "sprites": [
+    {
+      "file": "bios_badge.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "crt_scanline.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "crt_vignette.png",
+      "ppu": 16,
+      "filter": "bilinear",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "icon16_virus.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "icon32_virus.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "logo_emblem.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": true
+    },
+    {
+      "file": "logo_large.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "logo_wordmark.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": true
+    },
+    {
+      "file": "noise_00.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "noise_01.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "noise_02.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "noise_03.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "shutdown_safe.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "splash_bar.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "splash_bg.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "start_logo.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "startmenu_banner_bg.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "startmenu_banner_text.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "pivot": [
+        0.5,
+        0.0
+      ]
+    },
+    {
+      "file": "wallpaper_tile.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    }
+  ]
+}

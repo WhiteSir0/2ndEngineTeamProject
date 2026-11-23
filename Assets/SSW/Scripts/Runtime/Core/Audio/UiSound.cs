@@ -1,0 +1,30 @@
+namespace SSW.Core.Audio
+{
+    public enum UiSound
+    {
+        Click,
+        Hover,
+        WindowOpen,
+        WindowClose,
+        Minimize,
+        MenuOpen,
+        MenuClose,
+        Select,
+        KeyPress,
+        Error,
+        Warning,
+        Notify,
+        Deny,
+        Toggle,
+        SliderTick,
+        Drag,
+        Drop,
+        BiosBeep,
+        DiskSeek,
+        CrtOn,
+        CrtOff,
+        Startup,
+        Logon,
+        Shutdown
+    }
+}
