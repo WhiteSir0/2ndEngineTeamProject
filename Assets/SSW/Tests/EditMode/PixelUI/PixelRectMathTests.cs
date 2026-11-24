@@ -42,6 +42,16 @@ namespace SSW.Tests.PixelUI
         }
 
         [Test]
+        public void TitleClampLetsWindowHangBelowButKeepsTitleVisible()
+        {
+            RectInt dragged = PixelRectMath.ClampTitleInside(new RectInt(100, 300, 200, 120), Desktop, 22);
+            RectInt tooLow = PixelRectMath.ClampTitleInside(new RectInt(-40, 400, 200, 120), Desktop, 22);
+
+            Assert.That(dragged, Is.EqualTo(new RectInt(100, 300, 200, 120)));
+            Assert.That(tooLow.position, Is.EqualTo(new Vector2Int(0, 310)));
+        }
+
+        [Test]
         public void CenterInUsesFloorForOddRemainders()
         {
             Assert.That(PixelRectMath.CenterIn(new Vector2Int(101, 50), new RectInt(0, 0, 640, 332)), Is.EqualTo(new Vector2Int(269, 141)));

@@ -21,6 +21,9 @@ namespace SSW.Play
         private const float SwayWidth = 34f;
         private const float BulletSpeed = 150f;
         private const float PressedSeconds = 0.25f;
+        private const float HoverAbovePlayer = 114f;
+        private const float MinTop = 22f;
+        private const float ClimbSpeed = 40f;
 
         private readonly Playfield field;
         private readonly RectTransform root;
@@ -30,6 +33,8 @@ namespace SSW.Play
         private readonly Sprite buttonPressed;
         private readonly float phase;
         private readonly float spread;
+        private readonly float lift;
+        private float playerGround;
         private Vector2 anchor;
         private Vector2 topLeft;
         private float age;
@@ -39,11 +44,13 @@ namespace SSW.Play
         private PopupState state = PopupState.Appearing;
         private FrameClock eyeClock;
 
-        public ErrorPopup(Playfield field, Vector2 anchorTopLeft, float phase, float spread)
+        public ErrorPopup(Playfield field, Vector2 anchorTopLeft, float phase, float spread, float lift)
         {
             this.field = field;
             this.phase = phase;
             this.spread = spread;
+            this.lift = lift;
+            playerGround = field.Player.Body.Feet.y;
             anchor = anchorTopLeft;
             topLeft = anchorTopLeft;
             fireTimer = FireCooldown * 0.6f + phase;
@@ -80,6 +87,11 @@ namespace SSW.Play
         public Rect Hurtbox => new Rect(topLeft.x, topLeft.y, Width, Height);
         public bool CanBeHit => !IsDefeated && state != PopupState.Appearing;
         private Rect ButtonRect => new Rect(topLeft.x + (Width - ButtonWidth) / 2f, topLeft.y + Height - ButtonHeight + ButtonOverhang, ButtonWidth, ButtonHeight);
+
+        public static float HoverTop(float playerFeetY)
+        {
+            return Mathf.Max(MinTop, playerFeetY - HoverAbovePlayer);
+        }
 
         public void Tick(float deltaTime)
         {
@@ -165,8 +177,15 @@ namespace SSW.Play
 
         private void Hover(float deltaTime)
         {
-            float targetX = Mathf.Clamp(field.Player.Body.Center.x - Width * 0.5f + spread, 4f, field.World.Area.width - Width - 4f);
+            PlatformBody player = field.Player.Body;
+            if (player.Grounded)
+            {
+                playerGround = player.Feet.y;
+            }
+
+            float targetX = Mathf.Clamp(player.Center.x - Width * 0.5f + spread, 4f, field.World.Area.width - Width - 4f);
             anchor.x = Mathf.MoveTowards(anchor.x, targetX, DriftSpeed * deltaTime);
+            anchor.y = Mathf.MoveTowards(anchor.y, HoverTop(playerGround) - lift, ClimbSpeed * deltaTime);
             Vector2 next = new Vector2(anchor.x + Mathf.Sin(age * 0.7f + phase) * SwayWidth, anchor.y + Mathf.Sin(age * 1.4f + phase) * 5f);
             next.x = Mathf.Clamp(next.x, 2f, field.World.Area.width - Width - 2f);
             Vector2 delta = next - topLeft;

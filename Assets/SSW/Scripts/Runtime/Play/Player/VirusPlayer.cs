@@ -316,7 +316,7 @@ namespace SSW.Play
             view.Face(Facing);
             view.Place(Body.Feet);
             bool blinkOff = invulnerable > 0f && dashTime <= 0f && Mathf.FloorToInt(invulnerable / BlinkInterval) % 2 == 1;
-            view.SetColor(blinkOff ? new Color(1f, 1f, 1f, 0.25f) : Color.white);
+            view.SetColor(blinkOff ? new Color(1f, 1f, 1f, 0.5f) : Color.white);
         }
 
         private Sprite CurrentFrame()

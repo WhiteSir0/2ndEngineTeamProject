@@ -22,6 +22,7 @@ namespace SSW.Tutorial
         private readonly List<OsWindow> windows = new List<OsWindow>(4);
         private readonly PlayerInput input;
         private readonly Sprite photo;
+        private readonly FloorHint floorHint;
 
         public TutorialStage(PixelUi ui, PlaySprites sprites)
         {
@@ -47,6 +48,7 @@ namespace SSW.Tutorial
             Augments = new AugmentRuntime(Field);
             Programs = new AugmentDesktop(ui, Icons, Augments);
             Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart);
+            floorHint = new FloorHint(ui, Field.Player.Body, TutorialTexts.FloorHint);
         }
 
         public Playfield Field { get; }
@@ -80,6 +82,7 @@ namespace SSW.Tutorial
             Augments.Tick(deltaTime);
             Programs.Tick();
             Hud.Tick(deltaTime);
+            floorHint.Tick(deltaTime);
         }
 
         public void SetControls(bool enabled)
@@ -90,6 +93,7 @@ namespace SSW.Tutorial
 
         public void Dispose()
         {
+            floorHint.Destroy();
             Hud.Dispose();
             Programs.Dispose();
             Augments.Dispose();

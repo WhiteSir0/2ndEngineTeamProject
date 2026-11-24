@@ -8,7 +8,7 @@ namespace SSW.Play
     {
         private const float EdgeMargin = 10f;
         private const float GroupDelay = 1.2f;
-        private const float PopupTop = 88f;
+        private const float PopupLift = 14f;
         private const float PopupSpread = 150f;
 
         private readonly Playfield field;
@@ -99,7 +99,9 @@ namespace SSW.Play
                     float slot = (order + 1f) / (group.Count + 1f);
                     float left = Mathf.Lerp(area.xMin, area.xMax, slot) - 50f;
                     float spread = (order - (group.Count - 1) * 0.5f) * PopupSpread;
-                    field.Spawn(new ErrorPopup(field, new Vector2(left, PopupTop - order * 14f), order * 1.3f, spread));
+                    float lift = order * PopupLift;
+                    float top = ErrorPopup.HoverTop(field.Player.Body.Feet.y) - lift;
+                    field.Spawn(new ErrorPopup(field, new Vector2(left, top), order * 1.3f, spread, lift));
                     break;
             }
         }

@@ -216,7 +216,7 @@ namespace SSW.PixelUI
 
         internal void Move(OsWindow window, Vector2Int topLeft)
         {
-            window.ApplyBounds(PixelRectMath.ClampInside(new RectInt(topLeft, window.Bounds.size), WorkArea));
+            window.ApplyBounds(PixelRectMath.ClampTitleInside(new RectInt(topLeft, window.Bounds.size), WorkArea, OsWindowMetrics.ClientTop));
         }
 
         internal void Place(OsWindow window, RectInt target)

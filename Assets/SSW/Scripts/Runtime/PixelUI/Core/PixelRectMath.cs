@@ -33,6 +33,13 @@ namespace SSW.PixelUI
             return new RectInt(x, y, rect.width, rect.height);
         }
 
+        public static RectInt ClampTitleInside(RectInt rect, RectInt bounds, int titleHeight)
+        {
+            int x = ClampAxis(rect.x, rect.width, bounds.xMin, bounds.xMax);
+            int y = Mathf.Clamp(rect.y, bounds.yMin, Mathf.Max(bounds.yMin, bounds.yMax - titleHeight));
+            return new RectInt(x, y, rect.width, rect.height);
+        }
+
         public static RectInt Lerp(RectInt from, RectInt to, float t)
         {
             return new RectInt(

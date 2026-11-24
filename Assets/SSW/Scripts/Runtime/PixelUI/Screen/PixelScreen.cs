@@ -111,6 +111,7 @@ namespace SSW.PixelUI
             uiCamera.farClipPlane = CameraDistance * 4f;
             uiCamera.allowMSAA = false;
             uiCamera.allowHDR = false;
+            cameraObject.AddComponent<AudioListener>();
 
             if (mode != PixelScreenMode.UpscaleCamera)
             {

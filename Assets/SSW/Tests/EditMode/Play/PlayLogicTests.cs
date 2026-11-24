@@ -83,6 +83,55 @@ namespace SSW.Tests.Play
         }
 
         [Test]
+        public void Leap_PicksReachableSurfaceUnderTheGoal()
+        {
+            Surface[] surfaces =
+            {
+                new Surface(0f, 300f, 220f, "notes"),
+                new Surface(400f, 600f, 100f, "high")
+            };
+
+            bool found = LeapPlanner.TryPickLanding(surfaces, new Vector2(150f, 360f), new Vector2(160f, 220f), 240f, 90f, out Vector2 landing);
+
+            Assert.That(found, Is.True);
+            Assert.That(landing, Is.EqualTo(new Vector2(160f, 220f)));
+        }
+
+        [Test]
+        public void Leap_IgnoresSurfacesAboveGoalOrTooFarAway()
+        {
+            Surface[] surfaces =
+            {
+                new Surface(450f, 600f, 100f, "above"),
+                new Surface(400f, 600f, 300f, "far")
+            };
+
+            bool found = LeapPlanner.TryPickLanding(surfaces, new Vector2(100f, 360f), new Vector2(500f, 300f), 240f, 90f, out _);
+
+            Assert.That(found, Is.False);
+        }
+
+        [Test]
+        public void Leap_VelocityLandsOnTargetSurface()
+        {
+            PlatformWorld world = WorldWith(new Surface(140f, 260f, 220f, "notes"));
+            PlatformBody body = new PlatformBody(new Vector2(16f, 11f));
+            body.PlaceFeet(new Vector2(100f, world.FloorY));
+            Simulate(world, body, 0.1f);
+            Vector2 target = new Vector2(170f, 220f);
+
+            body.Detach();
+            body.Velocity = LeapPlanner.LaunchVelocity(body.Feet, target, PlatformWorld.Gravity, 14f);
+            for (float time = 0f; time < 2f && !body.Grounded; time += Step)
+            {
+                world.Step(body, Step);
+            }
+
+            Assert.That(body.Carrier, Is.EqualTo("notes"));
+            Assert.That(body.Feet.x, Is.EqualTo(target.x).Within(8f));
+        }
+
+        [Test]
         public void Health_ClampsDamageAndHealing()
         {
             Health health = new Health(100);

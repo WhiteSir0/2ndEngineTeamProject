@@ -49,6 +49,7 @@ namespace SSW.Play
         {
             body.BeginStep();
             Vector2 velocity = body.Velocity;
+            float startFall = velocity.y;
             if (!body.Grounded)
             {
                 velocity.y = Mathf.Min(velocity.y + Gravity * body.GravityScale * deltaTime, MaxFallSpeed);
@@ -63,7 +64,7 @@ namespace SSW.Play
 
             if (!body.Grounded || body.Velocity.y < 0f)
             {
-                MoveVertically(body, body.Velocity.y * deltaTime);
+                MoveVertically(body, (startFall + body.Velocity.y) * 0.5f * deltaTime);
             }
         }
 

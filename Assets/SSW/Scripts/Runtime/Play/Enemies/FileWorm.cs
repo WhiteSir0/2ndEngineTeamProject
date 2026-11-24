@@ -17,9 +17,13 @@ namespace SSW.Play
         private const float LungeCooldown = 2f;
         private const float HurtSeconds = 0.25f;
         private const int LungeDamage = 10;
-        private const float HopSpeed = 300f;
-        private const float HopCooldown = 1.4f;
-        private const float HopReach = 44f;
+        private const float CrouchSeconds = 0.3f;
+        private const float LeapCooldown = 1.2f;
+        private const float MaxLeapRise = 240f;
+        private const float MaxLeapRun = 90f;
+        private const float LeapClearance = 14f;
+        private const float LeapTimeout = 2.5f;
+        private const float AttackSpacing = 0.7f;
 
         private readonly Playfield field;
         private readonly PlatformBody body = new PlatformBody(new Vector2(16f, 11f));
@@ -28,7 +32,8 @@ namespace SSW.Play
         private WormState state = WormState.Spawning;
         private float stateTime;
         private float cooldown;
-        private float hopCooldown;
+        private float leapCooldown;
+        private Vector2 leapTarget;
         private int health = MaxHealth;
         private int facing;
         private bool lungeLanded;
@@ -52,7 +57,9 @@ namespace SSW.Play
             Windup,
             Lunge,
             Rest,
-            Hurt
+            Hurt,
+            Crouch,
+            Leap
         }
 
         public bool IsFinished { get; private set; }
@@ -65,7 +72,7 @@ namespace SSW.Play
             clock.Advance(deltaTime);
             stateTime += deltaTime;
             cooldown -= deltaTime;
-            hopCooldown -= deltaTime;
+            leapCooldown -= deltaTime;
             Think(deltaTime);
             field.World.Step(body, deltaTime);
             if (state == WormState.Lunge)
@@ -120,7 +127,23 @@ namespace SSW.Play
 
                     break;
                 case WormState.Walk:
-                    Walk(toPlayer);
+                    Walk(player, toPlayer);
+                    break;
+                case WormState.Crouch:
+                    Stop();
+                    if (stateTime >= CrouchSeconds)
+                    {
+                        Leap();
+                    }
+
+                    break;
+                case WormState.Leap:
+                    if ((body.Grounded && stateTime > 0.05f) || stateTime >= LeapTimeout)
+                    {
+                        leapCooldown = LeapCooldown;
+                        Enter(WormState.Walk);
+                    }
+
                     break;
                 case WormState.Windup:
                     Stop();
@@ -159,11 +182,18 @@ namespace SSW.Play
             }
         }
 
-        private void Walk(Vector2 toPlayer)
+        private void Walk(VirusPlayer player, Vector2 toPlayer)
         {
-            if (Mathf.Abs(toPlayer.x) > 2f)
+            float targetX = player.Body.Feet.x;
+            if (toPlayer.y > SameLevel && body.Grounded && !body.OnFloor)
             {
-                facing = toPlayer.x > 0f ? 1 : -1;
+                targetX = DropEdgeToward(targetX);
+            }
+
+            float dx = targetX - body.Feet.x;
+            if (Mathf.Abs(dx) > 2f)
+            {
+                facing = dx > 0f ? 1 : -1;
             }
 
             body.Velocity = new Vector2(facing * WalkSpeed, body.Velocity.y);
@@ -172,18 +202,36 @@ namespace SSW.Play
                 return;
             }
 
-            if (cooldown <= 0f && Mathf.Abs(toPlayer.x) <= TriggerRange && Mathf.Abs(toPlayer.y) <= SameLevel)
+            if (cooldown <= 0f && Mathf.Abs(toPlayer.x) <= TriggerRange && Mathf.Abs(toPlayer.y) <= SameLevel && field.TryReserveAttack(AttackSpacing))
             {
                 Enter(WormState.Windup);
                 return;
             }
 
-            if (hopCooldown <= 0f && toPlayer.y < -SameLevel && toPlayer.y > -HopReach && Mathf.Abs(toPlayer.x) < 56f)
+            if (leapCooldown <= 0f && player.Body.Grounded && toPlayer.y < -SameLevel && LeapPlanner.TryPickLanding(field.World.Surfaces, body.Feet, player.Body.Feet, MaxLeapRise, MaxLeapRun, out leapTarget))
             {
-                hopCooldown = HopCooldown;
-                body.Detach();
-                body.Velocity = new Vector2(facing * 70f, -HopSpeed);
+                Enter(WormState.Crouch);
             }
+        }
+
+        private float DropEdgeToward(float targetX)
+        {
+            if (!field.World.TryFindSupport(body.Left, body.Right, body.Bottom, out Surface support) || targetX < support.Left || targetX > support.Right)
+            {
+                return targetX;
+            }
+
+            return targetX - support.Left < support.Right - targetX ? support.Left - body.Size.x : support.Right + body.Size.x;
+        }
+
+        private void Leap()
+        {
+            Vector2 velocity = LeapPlanner.LaunchVelocity(body.Feet, leapTarget, PlatformWorld.Gravity, LeapClearance);
+            body.Detach();
+            body.Velocity = velocity;
+            facing = velocity.x >= 0f ? 1 : -1;
+            field.Effects.Play(field.Sprites.FxDust, body.Feet + new Vector2(0f, -4f), 16f);
+            Enter(WormState.Leap);
         }
 
         private void Stop()
@@ -219,7 +267,11 @@ namespace SSW.Play
                 case WormState.Windup:
                     frame = clock.Once(sprites.WormWindup, sprites.WormWindup.Count / WindupSeconds);
                     break;
+                case WormState.Crouch:
+                    frame = clock.Once(sprites.WormWindup, sprites.WormWindup.Count / CrouchSeconds);
+                    break;
                 case WormState.Lunge:
+                case WormState.Leap:
                     frame = clock.Loop(sprites.WormLunge, 12f);
                     break;
                 case WormState.Hurt:

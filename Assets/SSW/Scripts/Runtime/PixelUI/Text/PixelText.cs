@@ -45,7 +45,11 @@ namespace SSW.PixelUI
                 return 0;
             }
 
-            font.TryAddCharacters(plain);
+            if (font.atlasPopulationMode != AtlasPopulationMode.Static)
+            {
+                font.TryAddCharacters(plain);
+            }
+
             float scale = Metrics(font, pixelSize).Scale;
             float widest = 0f;
             float line = 0f;

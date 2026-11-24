@@ -16,6 +16,7 @@ namespace SSW.Play
         private readonly List<IHittable> targets = new List<IHittable>(16);
         private readonly RectTransform root;
         private float hitStop;
+        private float attackLock;
 
         public Playfield(PixelUi ui, PlaySprites sprites)
         {
@@ -99,6 +100,17 @@ namespace SSW.Play
             hitStop = Mathf.Max(hitStop, seconds);
         }
 
+        public bool TryReserveAttack(float seconds)
+        {
+            if (attackLock > 0f)
+            {
+                return false;
+            }
+
+            attackLock = seconds;
+            return true;
+        }
+
         public int CountActive<T>() where T : class
         {
             int count = 0;
@@ -157,6 +169,7 @@ namespace SSW.Play
                 return;
             }
 
+            attackLock -= deltaTime;
             CarryBodies();
             World.RefreshSurfaces();
             actors.AddRange(pending);
@@ -183,6 +196,7 @@ namespace SSW.Play
             actors.Clear();
             targets.Clear();
             Effects.Clear();
+            attackLock = 0f;
         }
 
         public void Dispose()
