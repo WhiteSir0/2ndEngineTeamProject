@@ -70,6 +70,7 @@ namespace SSW.Core.Audio
                 case UiSound.Install: return GameplaySounds.Install();
                 case UiSound.Alarm: return GameplaySounds.Alarm();
                 case UiSound.Victory: return GameplaySounds.Victory();
+                case UiSound.Static: return MachineSounds.Static(random);
                 default: throw new ArgumentOutOfRangeException(nameof(sound), sound, null);
             }
         }

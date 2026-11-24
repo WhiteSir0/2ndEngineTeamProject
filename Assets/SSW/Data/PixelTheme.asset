@@ -221,6 +221,8 @@ MonoBehaviour:
     terminalGreen:
       serializedVersion: 2
       rgba: 4285267836
+  effects:
+    analogGlitch: {fileID: 4800000, guid: 9ad107fa7c9094333863a3f63bc254c3, type: 3}
   icons:
   - name: computer
     small: {fileID: 21300000, guid: 6d1c6f27dd5434b41b329b4bbb284e2f, type: 3}

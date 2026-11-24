@@ -3,13 +3,6 @@ import random
 
 from brand_art_paint import (
     BLACK,
-    CYAN,
-    DEEP_PURPLE,
-    HOT_PINK,
-    MAGENTA,
-    NIGHT,
-    PINK_LIGHT,
-    PINK_PALE,
     TEAL,
     WHITE,
     bayer4_threshold,
@@ -24,9 +17,9 @@ from pixelpng import Canvas
 
 SPLASH_BAR_WIDTH = 64
 SPLASH_BAR_HEIGHT = 4
-SPLASH_BAR_RAMP_PINK = [NIGHT, DEEP_PURPLE, MAGENTA, HOT_PINK, PINK_LIGHT, PINK_PALE, WHITE]
-SPLASH_BAR_RAMP_CYAN = [NIGHT, DEEP_PURPLE, hex_color("#1F5F9A"), hex_color("#2FA6D8"), CYAN, hex_color("#BFF2FF"), WHITE]
-SPLASH_BAR_ROW_BIAS = (0.12, 0.0, -0.04, -0.22)
+SPLASH_BAR_RAMP = [BLACK, hex_color("#000080"), hex_color("#0000FF"), hex_color("#5555FF"), WHITE]
+SPLASH_BAR_FLOOR = 0.22
+SPLASH_BAR_ROW_BIAS = (0.1, 0.0, -0.06, -0.2)
 
 
 def splash_bar():
@@ -34,10 +27,9 @@ def splash_bar():
     for x in range(SPLASH_BAR_WIDTH):
         phase = (x + 0.5) / SPLASH_BAR_WIDTH
         glow = 0.5 - 0.5 * math.cos(2.0 * math.pi * phase)
-        glow = glow ** 1.6
-        ramp = SPLASH_BAR_RAMP_PINK if phase < 0.5 else SPLASH_BAR_RAMP_CYAN
+        level = SPLASH_BAR_FLOOR + (1.0 - SPLASH_BAR_FLOOR) * glow ** 1.6
         for y in range(SPLASH_BAR_HEIGHT):
-            canvas.set(x, y, dithered_pick(ramp, glow + SPLASH_BAR_ROW_BIAS[y], x, y, bayer4_threshold))
+            canvas.set(x, y, dithered_pick(SPLASH_BAR_RAMP, level + SPLASH_BAR_ROW_BIAS[y], x, y, bayer4_threshold))
     return canvas
 
 

@@ -53,6 +53,30 @@ namespace SSW.Core.Audio.Recipes
             return buffer;
         }
 
+        public static SampleBuffer Static(SynthRandom random)
+        {
+            const float length = 1.35f;
+            var buffer = SampleBuffer.Create(length);
+            SynthVoices.AddTone(buffer, 0f, length, Waveform.Square, 60f, 60f, 0.05f, Envelope.Adsr(0.01f, 0f, 1f, length - 0.15f, 0.12f), 0.5f);
+            float time = 0f;
+            while (time < length - 0.08f)
+            {
+                float burst = random.Range(0.03f, 0.11f);
+                float centerHz = random.Range(900f, 3200f);
+                SynthVoices.AddNoise(buffer, random, time, burst, FilterKind.BandPass, centerHz, centerHz * random.Range(0.6f, 1.4f), 0.6f, random.Range(0.25f, 0.6f), Envelope.Percussive(0.002f, burst));
+                time += burst + random.Range(0f, 0.04f);
+            }
+
+            for (int i = 0; i < 10; i++)
+            {
+                AddCrackle(buffer, random, random.Range(0f, length - 0.05f), random.Range(0.2f, 0.5f));
+            }
+
+            SynthVoices.ApplyLowPass(buffer, 7000f);
+            SynthVoices.FadeOut(buffer, 0.1f);
+            return buffer;
+        }
+
         public static SampleBuffer CrtOff(SynthRandom random)
         {
             var buffer = SampleBuffer.Create(0.65f);

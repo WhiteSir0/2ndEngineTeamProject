@@ -107,7 +107,7 @@ namespace SSW.Title.Boot
                 shadow.Text.maxVisibleCharacters = visible;
             }, null, caption);
 
-            Image track = PixelNode.CreateImage("Track", stage, new RectInt(269, 190, 102, 6), null, new Color32(0x45, 0x45, 0x7A, 0xFF));
+            Image track = PixelNode.CreateImage("Track", stage, new RectInt(269, 190, 102, 6), null, new Color32(0x80, 0x80, 0x80, 0xFF));
             PixelNode.CreateImage("TrackInner", track.rectTransform, new RectInt(1, 1, 100, 4), null, CaptionShadow);
             RectTransform runnerRect = PixelNode.Create("Runner", track.rectTransform);
             RawImage runner = runnerRect.gameObject.AddComponent<RawImage>();
@@ -140,8 +140,6 @@ namespace SSW.Title.Boot
 
     internal sealed class SplashBackdrop : IDisposable
     {
-        private static readonly Color SkyEdge = new Color32(0x08, 0x08, 0x1C, 0xFF);
-
         private readonly PixelScreen screen;
         private readonly RectTransform root;
         private readonly RectTransform stage;
@@ -152,7 +150,7 @@ namespace SSW.Title.Boot
             bool card = picture != null;
             root = PixelNode.Create("Backdrop", parent);
             PixelNode.Stretch(root, 0, 0, 0, 0);
-            PixelNode.CreateStretchedImage("Fill", root, null, card ? Color.black : SkyEdge);
+            PixelNode.CreateStretchedImage("Fill", root, null, Color.black);
             stage = PixelNode.Create("Stage", root);
             Sprite art = card ? picture : ui.Theme.Brand.SplashBackground;
             PictureHome = new RectInt(0, 0, SplashScreen.StageWidth, SplashScreen.StageHeight);

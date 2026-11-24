@@ -11,6 +11,7 @@ namespace SSW.PixelUI
         [SerializeField] private PixelBrandSprites brand = new PixelBrandSprites();
         [SerializeField] private PixelFonts fonts = new PixelFonts();
         [SerializeField] private PixelPalette palette = new PixelPalette();
+        [SerializeField] private PixelEffectShaders effects = new PixelEffectShaders();
         [SerializeField] private List<PixelIconEntry> icons = new List<PixelIconEntry>();
 
         private Dictionary<string, PixelIconEntry> iconLookup;
@@ -20,6 +21,7 @@ namespace SSW.PixelUI
         public PixelBrandSprites Brand => brand;
         public PixelFonts Fonts => fonts;
         public PixelPalette Palette => palette;
+        public PixelEffectShaders Effects => effects;
         public IReadOnlyList<PixelIconEntry> Icons => icons;
 
         public Sprite Icon(string name, PixelIconSize size)

@@ -62,6 +62,7 @@ namespace SSW.Core.Audio
                 case UiSound.Install: return Effect(0.6f, 0f, 0.2f);
                 case UiSound.Alarm: return Effect(0.6f, 0f, 0.3f);
                 case UiSound.Victory: return Music(0.85f);
+                case UiSound.Static: return Effect(0.5f, 0f, 0.3f);
                 default: throw new ArgumentOutOfRangeException(nameof(sound), sound, null);
             }
         }

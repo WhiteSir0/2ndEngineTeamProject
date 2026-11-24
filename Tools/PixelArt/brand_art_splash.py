@@ -26,20 +26,6 @@ HORIZON = 316
 GROUND_TOP = 344
 CALM_LEFT, CALM_TOP, CALM_RIGHT, CALM_BOTTOM = 160, 52, 480, 214
 
-SKY = [
-    hex_color("#08081C"),
-    hex_color("#0D0D26"),
-    NIGHT,
-    hex_color("#1B1740"),
-    DEEP_PURPLE,
-    hex_color("#33215F"),
-    hex_color("#2E2C72"),
-    hex_color("#254886"),
-    hex_color("#1D6690"),
-    hex_color("#1E8496"),
-    hex_color("#3AA3A3"),
-]
-
 MOON_CENTER = (560, 60)
 MOON_RADIUS = 13
 MOON_LIGHT = hex_color("#FFF1CF")
@@ -52,7 +38,6 @@ FAR_WINDOW_DIM = hex_color("#2A3C78")
 FAR_WINDOW_WARM = hex_color("#9C8450")
 NEAR = hex_color("#09091A")
 NEAR_RIM = hex_color("#1D2A5C")
-GROUND = hex_color("#07071A")
 WINDOW_DARK = hex_color("#15153A")
 WINDOW_WARM = hex_color("#E9C46E")
 WINDOW_WARM_DIM = hex_color("#A9884A")
@@ -60,16 +45,6 @@ WINDOW_CYAN = hex_color("#46B9E3")
 CLOCK_FACE = hex_color("#D6C990")
 STAR_DIM = hex_color("#45457A")
 STAR_MID = hex_color("#8C8CC4")
-
-
-def _sky_value(x, y):
-    return (min(y, GROUND_TOP) / GROUND_TOP) ** 1.35
-
-
-def _paint_sky(canvas):
-    for y in range(HEIGHT):
-        for x in range(WIDTH):
-            canvas.set(x, y, dithered_pick(SKY, _sky_value(x, y), x, y))
 
 
 def _in_calm(x, y):
@@ -339,8 +314,7 @@ def _street_lamp(canvas, x):
 
 def splash_bg():
     canvas = Canvas(WIDTH, HEIGHT)
-    _paint_sky(canvas)
-    canvas.fill_rect(0, GROUND_TOP, WIDTH, HEIGHT - GROUND_TOP, GROUND)
+    canvas.fill_rect(0, 0, WIDTH, HEIGHT, BLACK)
     return canvas
 
 

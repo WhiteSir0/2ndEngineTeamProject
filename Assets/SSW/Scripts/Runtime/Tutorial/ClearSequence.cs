@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using SSW.Core.Audio;
 using SSW.PixelUI;
 using UnityEngine;
@@ -9,22 +8,11 @@ namespace SSW.Tutorial
 {
     public sealed class ClearSequence
     {
-        private const float SlowSeconds = 1.3f;
-        private const float MinTimeScale = 0.08f;
-        private const float GlitchStep = 0.06f;
-        private const int GlitchBars = 7;
+        private const float GlitchSeconds = 1.4f;
         private const int ToastWidth = 196;
         private const int ToastHeight = 42;
-        private static readonly Color[] BarColors =
-        {
-            new Color32(0xFF, 0x4F, 0xA3, 0x99),
-            new Color32(0x4F, 0xD8, 0xFF, 0x99),
-            new Color32(0xFF, 0xFF, 0xFF, 0x66)
-        };
-        private static readonly Color HighlightColor = new Color32(0xFF, 0x4F, 0xA3, 0xFF);
 
         private readonly PixelUi ui;
-        private readonly System.Random random = new System.Random(98);
 
         public ClearSequence(PixelUi ui)
         {
@@ -33,42 +21,19 @@ namespace SSW.Tutorial
 
         public IEnumerator PlayGlitch()
         {
-            RectTransform overlay = PixelNode.Create("Glitch", ui.Layer(PixelLayer.Overlay));
-            PixelNode.Stretch(overlay, 0, 0, 0, 0);
-            Image noise = PixelNode.AddTiledImage(overlay, ui.Theme.Brand.Noise[0], new Color(1f, 1f, 1f, 0.16f));
-            List<RectTransform> bars = new List<RectTransform>(GlitchBars);
-            for (int i = 0; i < GlitchBars; i++)
-            {
-                Image bar = PixelNode.CreateImage("Bar", overlay, new RectInt(0, 0, 1, 1), null, BarColors[i % BarColors.Length]);
-                bars.Add(bar.rectTransform);
-            }
-
-            ui.Sound.Play(UiSound.Spawn);
+            AnalogGlitch glitch = null;
+            yield return AnalogGlitch.Freeze(ui, created => glitch = created);
+            ui.Sound.Play(UiSound.Static);
             float elapsed = 0f;
-            float stepTimer = 0f;
-            Vector2Int size = ui.Screen.VirtualSize;
-            while (elapsed < SlowSeconds)
+            while (elapsed < GlitchSeconds)
             {
-                elapsed += Time.unscaledDeltaTime;
-                stepTimer -= Time.unscaledDeltaTime;
-                Time.timeScale = Mathf.Lerp(1f, MinTimeScale, elapsed / SlowSeconds);
-                if (stepTimer <= 0f)
-                {
-                    stepTimer = GlitchStep;
-                    noise.sprite = ui.Theme.Brand.Noise[random.Next(ui.Theme.Brand.Noise.Count)];
-                    foreach (RectTransform bar in bars)
-                    {
-                        int height = 1 + random.Next(4);
-                        int width = 40 + random.Next(size.x - 40);
-                        PixelNode.Place(bar, random.Next(size.x - width + 1), random.Next(size.y), width, height);
-                    }
-                }
-
+                float delta = Time.unscaledDeltaTime;
+                elapsed += delta;
+                glitch.Advance(delta, elapsed / GlitchSeconds);
                 yield return null;
             }
 
-            Time.timeScale = 1f;
-            Object.Destroy(overlay.gameObject);
+            glitch.Dispose();
         }
 
         public void ShowToast()
@@ -78,7 +43,7 @@ namespace SSW.Tutorial
             PixelNode.Place(toast, size.x, 52, ToastWidth, ToastHeight);
             PixelBuilder builder = ui.Build(toast);
             builder.Panel(new RectInt(0, 0, ToastWidth, ToastHeight), PixelPanel.Window);
-            builder.Fill(new RectInt(3, 3, 3, ToastHeight - 6), HighlightColor);
+            builder.Fill(new RectInt(3, 3, 3, ToastHeight - 6), ui.Theme.Palette.Navy);
             builder.Image(new RectInt(10, 5, 32, 32), ui.Theme.Icon(PixelIcons.Virus, PixelIconSize.Large));
             builder.Label(new RectInt(48, 6, ToastWidth - 52, 16), TutorialTexts.ToastTitle, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
             builder.Label(new RectInt(48, 22, ToastWidth - 52, 14), TutorialTexts.ToastBody, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
@@ -117,9 +82,12 @@ namespace SSW.Tutorial
             Image[] edges = new Image[4];
             for (int i = 0; i < edges.Length; i++)
             {
-                edges[i] = PixelNode.CreateImage("Edge", frame, new RectInt(0, 0, 1, 1), null, HighlightColor);
+                edges[i] = PixelNode.CreateImage("Edge", frame, new RectInt(0, 0, 1, 1), null, Color.black);
             }
 
+            Color32 dark = ui.Theme.Palette.Black;
+            Color32 light = ui.Theme.Palette.Highlight;
+            int shownPulse = -1;
             ui.Tweens.Play(new PixelTweenSettings(0.6f).WithLoop(PixelTweenLoop.Restart), t =>
             {
                 RectInt bounds = window.Bounds;
@@ -128,6 +96,15 @@ namespace SSW.Tutorial
                 int w = OsWindowMetrics.TitleButtonWidth + 4;
                 int h = OsWindowMetrics.TitleButtonHeight + 4;
                 int pulse = t < 0.5f ? 0 : 1;
+                if (pulse != shownPulse)
+                {
+                    shownPulse = pulse;
+                    foreach (Image edge in edges)
+                    {
+                        edge.color = pulse == 0 ? dark : light;
+                    }
+                }
+
                 PixelNode.Place(frame, x - pulse, y - pulse, w + pulse * 2, h + pulse * 2);
                 PixelNode.Place(edges[0].rectTransform, 0, 0, w + pulse * 2, 2);
                 PixelNode.Place(edges[1].rectTransform, 0, h + pulse * 2 - 2, w + pulse * 2, 2);

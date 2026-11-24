@@ -39,6 +39,7 @@ namespace SSW.Core.Audio
         PowerUp,
         Install,
         Alarm,
-        Victory
+        Victory,
+        Static
     }
 }
