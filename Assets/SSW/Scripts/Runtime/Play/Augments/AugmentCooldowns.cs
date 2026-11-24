@@ -21,6 +21,11 @@ namespace SSW.Play
             remaining[info.Kind] = info.Cooldown;
         }
 
+        public void Reset()
+        {
+            remaining.Clear();
+        }
+
         public void Tick(float deltaTime)
         {
             foreach (AugmentKind kind in AugmentKindValues.All)

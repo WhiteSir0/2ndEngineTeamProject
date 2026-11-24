@@ -31,6 +31,20 @@ namespace SSW.Play
         public int GroupIndex => groupIndex;
         public int GroupCount => plan.Groups.Count;
 
+        public int PendingSpawns
+        {
+            get
+            {
+                int pending = 0;
+                for (int i = Mathf.Max(groupIndex, 0); i < plan.Groups.Count; i++)
+                {
+                    pending += plan.Groups[i].Count;
+                }
+
+                return groupIndex >= 0 ? pending - spawned : pending;
+            }
+        }
+
         public void Tick(float deltaTime)
         {
             if (IsComplete)

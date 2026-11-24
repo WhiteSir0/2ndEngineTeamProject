@@ -38,6 +38,11 @@ namespace SSW.Tutorial
 
         public void ShowToast()
         {
+            ShowToast(TutorialTexts.ToastTitle, TutorialTexts.ToastBody);
+        }
+
+        public void ShowToast(string title, string body)
+        {
             Vector2Int size = ui.Screen.VirtualSize;
             RectTransform toast = PixelNode.Create("Toast", ui.Layer(PixelLayer.Popups));
             PixelNode.Place(toast, size.x, 52, ToastWidth, ToastHeight);
@@ -45,8 +50,8 @@ namespace SSW.Tutorial
             builder.Panel(new RectInt(0, 0, ToastWidth, ToastHeight), PixelPanel.Window);
             builder.Fill(new RectInt(3, 3, 3, ToastHeight - 6), ui.Theme.Palette.Navy);
             builder.Image(new RectInt(10, 5, 32, 32), ui.Theme.Icon(PixelIcons.Virus, PixelIconSize.Large));
-            builder.Label(new RectInt(48, 6, ToastWidth - 52, 16), TutorialTexts.ToastTitle, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
-            builder.Label(new RectInt(48, 22, ToastWidth - 52, 14), TutorialTexts.ToastBody, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(48, 6, ToastWidth - 52, 16), title, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(48, 22, ToastWidth - 52, 14), body, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
             ui.Tweens.Move(toast, new Vector2Int(size.x, 52), new Vector2Int(size.x - ToastWidth - 6, 52), new PixelTweenSettings(0.45f, PixelEase.OutBack).WithSteps(9));
             ui.Sound.Play(UiSound.Victory);
         }
@@ -76,7 +81,7 @@ namespace SSW.Tutorial
             return window;
         }
 
-        private void HighlightCloseButton(OsWindow window)
+        public void HighlightCloseButton(OsWindow window)
         {
             RectTransform frame = PixelNode.Create("CloseHighlight", ui.Layer(PixelLayer.Overlay));
             Image[] edges = new Image[4];
