@@ -20,14 +20,16 @@ namespace SSW.EditorTools.Art
         public bool readable;
         public float[] border;
         public float[] pivot;
+        public bool sheet;
     }
 
     internal readonly struct SpriteImportSettings
     {
         public const int DefaultPixelsPerUnit = 16;
 
-        private SpriteImportSettings(int pixelsPerUnit, FilterMode filter, TextureWrapMode wrap, bool readable, Vector4 border, Vector2 pivot)
+        private SpriteImportSettings(int pixelsPerUnit, FilterMode filter, TextureWrapMode wrap, bool readable, Vector4 border, Vector2 pivot, bool sheet)
         {
+            Sheet = sheet;
             PixelsPerUnit = pixelsPerUnit;
             Filter = filter;
             Wrap = wrap;
@@ -42,8 +44,9 @@ namespace SSW.EditorTools.Art
         public bool Readable { get; }
         public Vector4 Border { get; }
         public Vector2 Pivot { get; }
+        public bool Sheet { get; }
 
-        public static SpriteImportSettings Default => new SpriteImportSettings(DefaultPixelsPerUnit, FilterMode.Point, TextureWrapMode.Clamp, false, Vector4.zero, new Vector2(0.5f, 0.5f));
+        public static SpriteImportSettings Default => new SpriteImportSettings(DefaultPixelsPerUnit, FilterMode.Point, TextureWrapMode.Clamp, false, Vector4.zero, new Vector2(0.5f, 0.5f), false);
 
         public static SpriteImportSettings From(SpriteImportEntry entry)
         {
@@ -56,7 +59,7 @@ namespace SSW.EditorTools.Art
             Vector2 pivot = entry.pivot != null && entry.pivot.Length == 2
                 ? new Vector2(entry.pivot[0], entry.pivot[1])
                 : new Vector2(0.5f, 0.5f);
-            return new SpriteImportSettings(ppu, filter, wrap, entry.readable, border, pivot);
+            return new SpriteImportSettings(ppu, filter, wrap, entry.readable, border, pivot, entry.sheet);
         }
     }
 

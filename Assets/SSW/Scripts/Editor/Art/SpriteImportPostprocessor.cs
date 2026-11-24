@@ -9,7 +9,7 @@ namespace SSW.EditorTools.Art
     internal sealed class SpriteImportPostprocessor : AssetPostprocessor
     {
         private const string ArtRoot = "Assets/SSW/Art/";
-        private const uint Version = 1;
+        private const uint Version = 2;
 
         public override uint GetVersion()
         {
@@ -98,14 +98,18 @@ namespace SSW.EditorTools.Art
             TextureImporterSettings textureSettings = new TextureImporterSettings();
             importer.ReadTextureSettings(textureSettings);
             textureSettings.textureType = TextureImporterType.Sprite;
-            textureSettings.spriteMode = (int)SpriteImportMode.Single;
+            textureSettings.spriteMode = (int)(settings.Sheet ? SpriteImportMode.Multiple : SpriteImportMode.Single);
             textureSettings.spritePixelsPerUnit = settings.PixelsPerUnit;
             textureSettings.spriteMeshType = SpriteMeshType.FullRect;
             textureSettings.spriteExtrude = 0;
             textureSettings.spriteGenerateFallbackPhysicsShape = false;
-            textureSettings.spriteAlignment = (int)SpriteAlignment.Custom;
-            textureSettings.spritePivot = settings.Pivot;
-            textureSettings.spriteBorder = settings.Border;
+            if (!settings.Sheet)
+            {
+                textureSettings.spriteAlignment = (int)SpriteAlignment.Custom;
+                textureSettings.spritePivot = settings.Pivot;
+                textureSettings.spriteBorder = settings.Border;
+            }
+
             textureSettings.filterMode = settings.Filter;
             textureSettings.wrapMode = settings.Wrap;
             textureSettings.mipmapEnabled = false;

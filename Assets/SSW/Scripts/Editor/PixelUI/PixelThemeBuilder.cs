@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using SSW.EditorTools.Art;
 using SSW.PixelUI;
 using UnityEditor;
 using UnityEngine;
@@ -128,7 +129,7 @@ namespace SSW.EditorTools.PixelUI
 
         private static Object Load(string path, Type type, bool optional, List<string> missing)
         {
-            Object asset = AssetDatabase.LoadAssetAtPath(path, type);
+            Object asset = type == typeof(Sprite) ? ArtSpriteLocator.Load(path) : AssetDatabase.LoadAssetAtPath(path, type);
             if (asset == null && !optional)
             {
                 missing.Add(path);

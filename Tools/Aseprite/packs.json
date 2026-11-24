@@ -1,0 +1,242 @@
+{
+  "sourceRoot": "../../Aseprite",
+  "pixelsPerUnit": 16,
+  "padding": 1,
+  "packs": [
+    {
+      "output": "Assets/SSW/Art/Play/virus.png",
+      "sources": [
+        {
+          "file": "Play/virus.aseprite",
+          "name": "player"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/file_worm.png",
+      "sources": [
+        {
+          "file": "Play/file_worm.aseprite",
+          "name": "worm"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/practice_dummy.png",
+      "sources": [
+        {
+          "file": "Play/practice_dummy.aseprite",
+          "name": "dummy"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/error_popup.png",
+      "sources": [
+        {
+          "file": "Play/error_popup.aseprite",
+          "name": "popup"
+        },
+        {
+          "file": "Play/error_titlebar.aseprite",
+          "name": "titlebar_error"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/effects.png",
+      "sources": [
+        {
+          "file": "Play/Effects/slash.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/hit.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/dust.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/poof.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/spawn.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/shockwave.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/overclock.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/bullet.aseprite",
+          "name": "fx"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Cursors/cursors.png",
+      "sources": [
+        {
+          "file": "Cursors/arrow.aseprite",
+          "name": "cursor_arrow"
+        },
+        {
+          "file": "Cursors/hand.aseprite",
+          "name": "cursor_hand"
+        },
+        {
+          "file": "Cursors/move.aseprite",
+          "name": "cursor_move"
+        },
+        {
+          "file": "Cursors/text.aseprite",
+          "name": "cursor_text"
+        },
+        {
+          "file": "Cursors/busy.aseprite",
+          "name": "cursor"
+        },
+        {
+          "file": "Cursors/working.aseprite",
+          "name": "cursor"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Icons/icons_16.png",
+      "sources": [
+        {
+          "file": "Icons/icons_16.aseprite",
+          "slices": true
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Icons/icons_32.png",
+      "sources": [
+        {
+          "file": "Icons/icons_32.aseprite",
+          "slices": true
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Avatars/avatars.png",
+      "sources": [
+        {
+          "file": "Avatars/avatars.aseprite",
+          "slices": true
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Brand/brand.png",
+      "sources": [
+        {
+          "file": "Brand/brand.aseprite",
+          "slices": true
+        }
+      ],
+      "pivots": {
+        "startmenu_banner_text": [
+          0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "output": "Assets/SSW/Art/UI/window.png",
+      "sources": [
+        {
+          "file": "UI/window.aseprite",
+          "slices": true
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/UI/controls.png",
+      "sources": [
+        {
+          "file": "UI/controls.aseprite",
+          "slices": true
+        }
+      ],
+      "borders": {
+        "slider_track": [
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "output": "Assets/SSW/Art/UI/menus.png",
+      "sources": [
+        {
+          "file": "UI/menus.aseprite",
+          "slices": true
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/UI/panels.png",
+      "sources": [
+        {
+          "file": "UI/panels.aseprite",
+          "slices": true
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/UI/dialog_icons.png",
+      "sources": [
+        {
+          "file": "UI/dialog_icons.aseprite",
+          "slices": true
+        }
+      ]
+    }
+  ],
+  "singles": [
+    {
+      "output": "Assets/SSW/Art/Play/hud_heart.png",
+      "file": "Play/hud_heart.aseprite"
+    },
+    {
+      "output": "Assets/SSW/Art/Brand/shutdown_safe.png",
+      "file": "Brand/shutdown_safe.aseprite"
+    },
+    {
+      "output": "Assets/SSW/Art/Brand/startmenu_banner_bg.png",
+      "file": "Brand/startmenu_banner_bg.aseprite"
+    },
+    {
+      "output": "Assets/SSW/Art/Brand/wallpaper_tile.png",
+      "file": "Brand/wallpaper_tile.aseprite"
+    },
+    {
+      "output": "Assets/SSW/Art/Brand/splash_bar.png",
+      "file": "Brand/splash_bar.aseprite"
+    },
+    {
+      "output": "Assets/SSW/Art/UI/dither_50.png",
+      "file": "UI/dither_50.aseprite"
+    },
+    {
+      "output": "Assets/SSW/Art/UI/scroll_track.png",
+      "file": "UI/scroll_track.aseprite"
+    },
+    {
+      "output": "Assets/SSW/Art/UI/dither_fade_{frame:02}.png",
+      "file": "UI/dither_fade.aseprite"
+    }
+  ]
+}

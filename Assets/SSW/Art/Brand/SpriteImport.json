@@ -1,11 +1,12 @@
 {
   "sprites": [
     {
-      "file": "bios_badge.png",
+      "file": "brand.png",
       "ppu": 16,
       "filter": "point",
       "wrap": "clamp",
-      "readable": false
+      "readable": false,
+      "sheet": true
     },
     {
       "file": "crt_scanline.png",
@@ -20,41 +21,6 @@
       "filter": "bilinear",
       "wrap": "clamp",
       "readable": false
-    },
-    {
-      "file": "icon16_virus.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "icon32_virus.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "logo_emblem.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": true
-    },
-    {
-      "file": "logo_large.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "logo_wordmark.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": true
     },
     {
       "file": "noise_00.png",
@@ -106,29 +72,11 @@
       "readable": false
     },
     {
-      "file": "start_logo.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
       "file": "startmenu_banner_bg.png",
       "ppu": 16,
       "filter": "point",
       "wrap": "clamp",
       "readable": false
-    },
-    {
-      "file": "startmenu_banner_text.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false,
-      "pivot": [
-        0.5,
-        0.0
-      ]
     },
     {
       "file": "wallpaper_tile.png",

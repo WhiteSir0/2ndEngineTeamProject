@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using SSW.EditorTools.Art;
 using SSW.Play;
 using UnityEditor;
 using UnityEngine;
@@ -76,7 +77,7 @@ namespace SSW.EditorTools.Play
 
             foreach ((string field, string file) in Singles)
             {
-                Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/" + file);
+                Sprite sprite = ArtSpriteLocator.Load(ArtFolder + "/" + file);
                 if (sprite == null)
                 {
                     missing.Add(file);
@@ -101,7 +102,7 @@ namespace SSW.EditorTools.Play
             List<Sprite> frames = new List<Sprite>();
             for (int i = 0; i < 100; i++)
             {
-                Sprite frame = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/" + prefix + "_" + i.ToString("00") + ".png");
+                Sprite frame = ArtSpriteLocator.Load(ArtFolder + "/" + prefix + "_" + i.ToString("00") + ".png");
                 if (frame == null)
                 {
                     break;

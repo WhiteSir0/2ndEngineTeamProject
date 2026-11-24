@@ -1,39 +1,12 @@
 {
   "sprites": [
     {
-      "file": "avatar_dayul.png",
+      "file": "avatars.png",
       "ppu": 16,
       "filter": "point",
       "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "avatar_locked.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "avatar_myeonghui.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "avatar_principal.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "avatar_seonhan.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
+      "readable": false,
+      "sheet": true
     }
   ]
 }

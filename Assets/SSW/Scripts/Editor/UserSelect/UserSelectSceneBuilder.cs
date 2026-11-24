@@ -1,6 +1,7 @@
 using System.IO;
 using SSW.Core.Scenes;
 using SSW.EditorTools.App;
+using SSW.EditorTools.Art;
 using SSW.UserSelect;
 using UnityEditor;
 using UnityEngine;
@@ -38,7 +39,7 @@ namespace SSW.EditorTools.UserSelect
         private static Sprite LoadAvatar(string name)
         {
             string path = AvatarFolder + "/avatar_" + name + ".png";
-            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            Sprite sprite = ArtSpriteLocator.Load(path);
             if (sprite == null)
             {
                 throw new FileNotFoundException("Avatar sprite not found: " + path, path);
