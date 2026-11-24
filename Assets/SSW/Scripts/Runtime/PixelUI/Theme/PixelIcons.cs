@@ -54,6 +54,8 @@ namespace SSW.PixelUI
         public const string TraySpeaker = "tray_speaker";
         public const string TraySpeakerMuted = "tray_speaker_muted";
         public const string TrayNetwork = "tray_network";
+        public const string Shockwave = "shockwave";
+        public const string Overclock = "overclock";
 
         public const string IconsFolder = "Icons";
         public const string BrandFolder = "Brand";
@@ -61,7 +63,8 @@ namespace SSW.PixelUI
         public static readonly IReadOnlyList<string> Standard = new[]
         {
             Computer, RecycleEmpty, RecycleFull, Notepad, Folder, FolderOpen, Network, Settings, Display, Sound,
-            Joystick, NewGame, Continue, Erase, Shutdown, DriveHdd, DriveFloppy, DriveCd, Keys, Help, User
+            Joystick, NewGame, Continue, Erase, Shutdown, DriveHdd, DriveFloppy, DriveCd, Keys, Help, User,
+            Shockwave, Overclock
         };
 
         public static readonly IReadOnlyList<string> BrandIcons = new[] { Virus };

@@ -45,6 +45,17 @@ namespace SSW.EditorTools.Art
             if (missing.Count > 0)
             {
                 Debug.LogError("Pixel font sources are missing: " + string.Join(", ", missing));
+                return;
+            }
+
+            PixelFontAtlasBaker.Bake();
+        }
+
+        public static IEnumerable<string> AssetPaths()
+        {
+            foreach (PixelFontSource source in Sources)
+            {
+                yield return AssetPathFor(source.FileName);
             }
         }
 
@@ -110,7 +121,6 @@ namespace SSW.EditorTools.Art
                 && asset.atlasPadding == Padding
                 && asset.atlasWidth == AtlasSize
                 && asset.atlasHeight == AtlasSize
-                && asset.atlasPopulationMode == AtlasPopulationMode.Dynamic
                 && asset.isMultiAtlasTexturesEnabled
                 && asset.sourceFontFile == font
                 && Mathf.Approximately(asset.faceInfo.pointSize, source.SamplingSize)
@@ -120,7 +130,7 @@ namespace SSW.EditorTools.Art
                 && asset.atlasTextures[0] != null;
         }
 
-        private static void ApplyPointFilter(TMP_FontAsset asset)
+        internal static void ApplyPointFilter(TMP_FontAsset asset)
         {
             foreach (Texture2D atlas in asset.atlasTextures)
             {

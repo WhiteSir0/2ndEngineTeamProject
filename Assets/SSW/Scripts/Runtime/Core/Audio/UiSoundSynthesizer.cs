@@ -56,6 +56,20 @@ namespace SSW.Core.Audio
                 case UiSound.Startup: return JingleSounds.Startup(random);
                 case UiSound.Logon: return JingleSounds.Logon(random);
                 case UiSound.Shutdown: return JingleSounds.Shutdown(random);
+                case UiSound.Jump: return GameplaySounds.Jump();
+                case UiSound.Land: return GameplaySounds.Land(random);
+                case UiSound.Dash: return GameplaySounds.Dash(random);
+                case UiSound.Slash: return GameplaySounds.Slash(random);
+                case UiSound.Hit: return GameplaySounds.Hit(random);
+                case UiSound.Hurt: return GameplaySounds.Hurt();
+                case UiSound.EnemyDie: return GameplaySounds.EnemyDie(random);
+                case UiSound.Shoot: return GameplaySounds.Shoot();
+                case UiSound.Spawn: return GameplaySounds.Spawn(random);
+                case UiSound.Shockwave: return GameplaySounds.Shockwave(random);
+                case UiSound.PowerUp: return GameplaySounds.PowerUp();
+                case UiSound.Install: return GameplaySounds.Install();
+                case UiSound.Alarm: return GameplaySounds.Alarm();
+                case UiSound.Victory: return GameplaySounds.Victory();
                 default: throw new ArgumentOutOfRangeException(nameof(sound), sound, null);
             }
         }

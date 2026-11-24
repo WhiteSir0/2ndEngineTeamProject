@@ -48,6 +48,20 @@ namespace SSW.Core.Audio
                 case UiSound.Startup: return Music(0.9f);
                 case UiSound.Logon: return Music(0.8f);
                 case UiSound.Shutdown: return Music(0.9f);
+                case UiSound.Jump: return Effect(0.35f, 0.04f, 0.05f);
+                case UiSound.Land: return Effect(0.4f, 0.05f, 0.06f);
+                case UiSound.Dash: return Effect(0.5f, 0.04f, 0.08f);
+                case UiSound.Slash: return Effect(0.5f, 0.08f, 0.05f);
+                case UiSound.Hit: return Effect(0.55f, 0.08f, 0.03f);
+                case UiSound.Hurt: return Effect(0.6f, 0.03f, 0.2f);
+                case UiSound.EnemyDie: return Effect(0.55f, 0.05f, 0.05f);
+                case UiSound.Shoot: return Effect(0.4f, 0.06f, 0.05f);
+                case UiSound.Spawn: return Effect(0.45f, 0.05f, 0.08f);
+                case UiSound.Shockwave: return Effect(0.75f, 0f, 0.2f);
+                case UiSound.PowerUp: return Effect(0.55f, 0f, 0.2f);
+                case UiSound.Install: return Effect(0.6f, 0f, 0.2f);
+                case UiSound.Alarm: return Effect(0.6f, 0f, 0.3f);
+                case UiSound.Victory: return Music(0.85f);
                 default: throw new ArgumentOutOfRangeException(nameof(sound), sound, null);
             }
         }

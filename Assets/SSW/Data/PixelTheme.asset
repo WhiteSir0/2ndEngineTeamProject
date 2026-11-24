@@ -285,6 +285,12 @@ MonoBehaviour:
   - name: user
     small: {fileID: 21300000, guid: 65cab502970c74d3cab82744f4ed405b, type: 3}
     large: {fileID: 21300000, guid: 502ef898fec03492c93eb9da81790d68, type: 3}
+  - name: shockwave
+    small: {fileID: 21300000, guid: c2dc83ada380743928210e5a23951c31, type: 3}
+    large: {fileID: 21300000, guid: 20a8caa5ad24549eeae784a81f65dc3d, type: 3}
+  - name: overclock
+    small: {fileID: 21300000, guid: 79bd4b7cd7f4b4d58adf57674552e2ba, type: 3}
+    large: {fileID: 21300000, guid: 36f18c87b7aa74c7fa6b9f4260571380, type: 3}
   - name: virus
     small: {fileID: 21300000, guid: fc4b77344f6e641a09cfaa9a0e8181c8, type: 3}
     large: {fileID: 21300000, guid: b9012ff03ea474ba38a432bd09233f47, type: 3}

@@ -25,6 +25,20 @@ namespace SSW.Core.Audio
         CrtOff,
         Startup,
         Logon,
-        Shutdown
+        Shutdown,
+        Jump,
+        Land,
+        Dash,
+        Slash,
+        Hit,
+        Hurt,
+        EnemyDie,
+        Shoot,
+        Spawn,
+        Shockwave,
+        PowerUp,
+        Install,
+        Alarm,
+        Victory
     }
 }

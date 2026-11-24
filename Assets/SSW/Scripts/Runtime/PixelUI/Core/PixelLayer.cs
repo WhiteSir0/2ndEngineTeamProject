@@ -5,6 +5,7 @@ namespace SSW.PixelUI
         Background,
         Desktop,
         Windows,
+        Actors,
         Taskbar,
         Popups,
         Modal,

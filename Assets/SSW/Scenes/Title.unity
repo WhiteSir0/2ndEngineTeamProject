@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &171331594
+--- !u!1 &1200277405
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 171331597}
-  - component: {fileID: 171331596}
-  - component: {fileID: 171331595}
+  - component: {fileID: 1200277408}
+  - component: {fileID: 1200277407}
+  - component: {fileID: 1200277406}
   m_Layer: 0
   m_Name: TitleApp
   m_TagString: Untagged
@@ -137,43 +137,44 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &171331595
+--- !u!114 &1200277406
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 171331594}
+  m_GameObject: {fileID: 1200277405}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0ae5723dd37f44a969fce41876a6fa54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SSW.Runtime::SSW.Title.TitleApp
-  theme: {fileID: 11400000, guid: 82c4705bff617483c96739a3351d9c8a, type: 2}
-  mixer: {fileID: 24100000, guid: 57dfc8d9060cf478f8b98188c2a0bcbb, type: 2}
-  sfxGroup: {fileID: -3985022966724949806, guid: 57dfc8d9060cf478f8b98188c2a0bcbb, type: 2}
-  musicGroup: {fileID: 6603678609344638966, guid: 57dfc8d9060cf478f8b98188c2a0bcbb, type: 2}
-  soundPlayer: {fileID: 171331596}
-  screenMode: 0
---- !u!114 &171331596
+  assets:
+    theme: {fileID: 11400000, guid: 82c4705bff617483c96739a3351d9c8a, type: 2}
+    mixer: {fileID: 24100000, guid: 57dfc8d9060cf478f8b98188c2a0bcbb, type: 2}
+    sfxGroup: {fileID: -3985022966724949806, guid: 57dfc8d9060cf478f8b98188c2a0bcbb, type: 2}
+    musicGroup: {fileID: 6603678609344638966, guid: 57dfc8d9060cf478f8b98188c2a0bcbb, type: 2}
+    screenMode: 0
+  soundPlayer: {fileID: 1200277407}
+--- !u!114 &1200277407
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 171331594}
+  m_GameObject: {fileID: 1200277405}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2bfbf52931e684afbbcab8cc797e2de4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SSW.Runtime::SSW.Core.Audio.SynthUiSoundPlayer
---- !u!4 &171331597
+--- !u!4 &1200277408
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 171331594}
+  m_GameObject: {fileID: 1200277405}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -186,4 +187,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 171331597}
+  - {fileID: 1200277408}

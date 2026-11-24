@@ -1,0 +1,173 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using SSW.Core.Save;
+using SSW.Play;
+using SSW.Tutorial;
+using UnityEngine;
+
+namespace SSW.Tests.Play
+{
+    public sealed class PlayLogicTests
+    {
+        private const float Step = 1f / 60f;
+
+        [Test]
+        public void Body_FallsOntoOneWaySurface()
+        {
+            PlatformWorld world = WorldWith(new Surface(0f, 100f, 50f, "window"));
+            PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
+            body.PlaceFeet(new Vector2(20f, 20f));
+
+            Simulate(world, body, 1f);
+
+            Assert.That(body.Grounded, Is.True);
+            Assert.That(body.Carrier, Is.EqualTo("window"));
+            Assert.That(body.Bottom, Is.EqualTo(50f).Within(0.001f));
+        }
+
+        [Test]
+        public void Body_PassesUpThroughSurfaceWhileJumping()
+        {
+            PlatformWorld world = WorldWith(new Surface(0f, 100f, 50f, "window"));
+            PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
+            body.PlaceFeet(new Vector2(20f, 60f));
+            body.Velocity = new Vector2(0f, -400f);
+
+            world.Step(body, 0.05f);
+
+            Assert.That(body.Bottom, Is.LessThan(50f));
+            Assert.That(body.Grounded, Is.False);
+        }
+
+        [Test]
+        public void Body_LandsOnFloorWhenNoSurfaceBelow()
+        {
+            PlatformWorld world = WorldWith();
+            PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
+            body.PlaceFeet(new Vector2(20f, 100f));
+
+            Simulate(world, body, 2f);
+
+            Assert.That(body.OnFloor, Is.True);
+            Assert.That(body.Carrier, Is.Null);
+            Assert.That(body.Bottom, Is.EqualTo(world.FloorY).Within(0.001f));
+        }
+
+        [Test]
+        public void Body_WalkingOffEdgeStartsFalling()
+        {
+            PlatformWorld world = WorldWith(new Surface(0f, 40f, 50f, "window"));
+            PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
+            body.PlaceFeet(new Vector2(20f, 50f));
+            Simulate(world, body, 0.1f);
+            body.Velocity = new Vector2(120f, 0f);
+
+            Simulate(world, body, 0.4f);
+
+            Assert.That(body.Carrier, Is.Not.EqualTo("window"));
+            Assert.That(body.Bottom, Is.GreaterThan(50f));
+        }
+
+        [Test]
+        public void Body_StaysInsideHorizontalBounds()
+        {
+            PlatformWorld world = WorldWith();
+            PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
+            body.PlaceFeet(new Vector2(630f, 360f));
+            body.Velocity = new Vector2(500f, 0f);
+
+            world.Step(body, 0.1f);
+
+            Assert.That(body.Right, Is.EqualTo(640f).Within(0.001f));
+            Assert.That(body.HitWall, Is.True);
+        }
+
+        [Test]
+        public void Health_ClampsDamageAndHealing()
+        {
+            Health health = new Health(100);
+            int died = 0;
+            health.Died += () => died++;
+
+            Assert.That(health.Damage(30), Is.EqualTo(30));
+            Assert.That(health.Heal(50), Is.EqualTo(30));
+            Assert.That(health.Damage(500), Is.EqualTo(100));
+            Assert.That(health.IsDead, Is.True);
+            Assert.That(health.Heal(10), Is.EqualTo(0));
+            Assert.That(died, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Cooldowns_CountDownToReady()
+        {
+            AugmentCooldowns cooldowns = new AugmentCooldowns();
+            cooldowns.Start(AugmentCatalog.Shockwave);
+
+            cooldowns.Tick(4f);
+
+            Assert.That(cooldowns.IsReady(AugmentKind.Shockwave), Is.False);
+            Assert.That(cooldowns.Remaining(AugmentKind.Shockwave), Is.EqualTo(6f).Within(0.001f));
+            Assert.That(cooldowns.IsReady(AugmentKind.Overclock), Is.True);
+
+            cooldowns.Tick(6.5f);
+
+            Assert.That(cooldowns.IsReady(AugmentKind.Shockwave), Is.True);
+        }
+
+        [Test]
+        public void Catalog_MatchesPlannedNumbers()
+        {
+            Assert.That(AugmentCatalog.Shockwave.Cooldown, Is.EqualTo(10f));
+            Assert.That(AugmentCatalog.Overclock.Cooldown, Is.EqualTo(15f));
+            Assert.That(AugmentCatalog.Overclock.Duration, Is.EqualTo(3f));
+            Assert.That(AugmentCatalog.FindById("overclock"), Is.SameAs(AugmentCatalog.Overclock));
+            Assert.That(AugmentCatalog.FindById("unknown"), Is.Null);
+        }
+
+        [Test]
+        public void TutorialProgress_MarksClearAndKeepsAugmentsUnique()
+        {
+            SaveData data = new SaveData();
+            data.augments.Add(new AugmentRecord("shockwave", false));
+
+            TutorialProgress.Complete(data, 72, 100, new List<string> { "shockwave", "overclock" });
+
+            Assert.That(data.tutorialCleared, Is.True);
+            Assert.That(data.currentHealth, Is.EqualTo(72));
+            Assert.That(data.maxHealth, Is.EqualTo(100));
+            Assert.That(data.augments.Count, Is.EqualTo(2));
+            Assert.That(data.augments[1].id, Is.EqualTo("overclock"));
+        }
+
+        private static PlatformWorld WorldWith(params Surface[] surfaces)
+        {
+            PlatformWorld world = new PlatformWorld(new Rect(0f, 0f, 640f, 360f));
+            world.AddSource(new FixedSurfaces(surfaces));
+            world.RefreshSurfaces();
+            return world;
+        }
+
+        private static void Simulate(PlatformWorld world, PlatformBody body, float seconds)
+        {
+            for (float time = 0f; time < seconds; time += Step)
+            {
+                world.Step(body, Step);
+            }
+        }
+
+        private sealed class FixedSurfaces : ISurfaceSource
+        {
+            private readonly Surface[] surfaces;
+
+            public FixedSurfaces(Surface[] surfaces)
+            {
+                this.surfaces = surfaces;
+            }
+
+            public void CollectSurfaces(List<Surface> into)
+            {
+                into.AddRange(surfaces);
+            }
+        }
+    }
+}

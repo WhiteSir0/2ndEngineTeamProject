@@ -1,0 +1,116 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using SSW.Play;
+using UnityEditor;
+using UnityEngine;
+
+namespace SSW.EditorTools.Play
+{
+    public static class PlaySpritesBuilder
+    {
+        public const string AssetPath = "Assets/SSW/Data/PlaySprites.asset";
+        private const string ArtFolder = "Assets/SSW/Art/Play";
+
+        private static readonly (string Field, string Prefix)[] Animations =
+        {
+            ("playerIdle", "player_idle"),
+            ("playerRun", "player_run"),
+            ("playerJump", "player_jump"),
+            ("playerFall", "player_fall"),
+            ("playerDash", "player_dash"),
+            ("playerAttack", "player_attack"),
+            ("playerHurt", "player_hurt"),
+            ("fxSlash", "fx_slash"),
+            ("fxHit", "fx_hit"),
+            ("fxDust", "fx_dust"),
+            ("fxPoof", "fx_poof"),
+            ("fxSpawn", "fx_spawn"),
+            ("fxShockwave", "fx_shockwave"),
+            ("fxOverclock", "fx_overclock"),
+            ("fxBullet", "fx_bullet"),
+            ("wormWalk", "worm_walk"),
+            ("wormWindup", "worm_windup"),
+            ("wormLunge", "worm_lunge"),
+            ("wormHurt", "worm_hurt"),
+            ("dummyIdle", "dummy_idle"),
+            ("dummyHit", "dummy_hit"),
+            ("popupEye", "popup_eye")
+        };
+
+        private static readonly (string Field, string File)[] Singles =
+        {
+            ("titlebarError", "titlebar_error.png"),
+            ("hudHeart", "hud_heart.png"),
+            ("photoHallway", "photo_hallway.png")
+        };
+
+        [MenuItem("SSW/Build/Play Sprites")]
+        public static PlaySprites Build()
+        {
+            PlaySprites sprites = AssetDatabase.LoadAssetAtPath<PlaySprites>(AssetPath);
+            if (sprites == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(AssetPath));
+                sprites = ScriptableObject.CreateInstance<PlaySprites>();
+                AssetDatabase.CreateAsset(sprites, AssetPath);
+            }
+
+            SerializedObject fields = new SerializedObject(sprites);
+            List<string> missing = new List<string>();
+            foreach ((string field, string prefix) in Animations)
+            {
+                List<Sprite> frames = LoadFrames(prefix);
+                if (frames.Count == 0)
+                {
+                    missing.Add(prefix + "_00.png");
+                }
+
+                SerializedProperty array = fields.FindProperty(field);
+                array.arraySize = frames.Count;
+                for (int i = 0; i < frames.Count; i++)
+                {
+                    array.GetArrayElementAtIndex(i).objectReferenceValue = frames[i];
+                }
+            }
+
+            foreach ((string field, string file) in Singles)
+            {
+                Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/" + file);
+                if (sprite == null)
+                {
+                    missing.Add(file);
+                }
+
+                fields.FindProperty(field).objectReferenceValue = sprite;
+            }
+
+            fields.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(sprites);
+            AssetDatabase.SaveAssets();
+            if (missing.Count > 0)
+            {
+                throw new FileNotFoundException("Missing play sprites in " + ArtFolder + ": " + string.Join(", ", missing));
+            }
+
+            return sprites;
+        }
+
+        private static List<Sprite> LoadFrames(string prefix)
+        {
+            List<Sprite> frames = new List<Sprite>();
+            for (int i = 0; i < 100; i++)
+            {
+                Sprite frame = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/" + prefix + "_" + i.ToString("00") + ".png");
+                if (frame == null)
+                {
+                    break;
+                }
+
+                frames.Add(frame);
+            }
+
+            return frames;
+        }
+    }
+}
