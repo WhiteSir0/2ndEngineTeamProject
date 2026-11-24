@@ -31,6 +31,7 @@ namespace SSW.Play
             Effects = new EffectPlayer(effectRoot);
             Vector2Int size = ui.Screen.VirtualSize;
             World = new PlatformWorld(new Rect(0f, 0f, size.x, size.y));
+            ui.Screen.MetricsChanged += OnMetricsChanged;
         }
 
         public PixelUi Ui { get; }
@@ -47,6 +48,10 @@ namespace SSW.Play
         public void Resize(Vector2Int virtualSize)
         {
             World.Area = new Rect(0f, 0f, virtualSize.x, virtualSize.y);
+            foreach (PlatformBody body in bodies)
+            {
+                World.Fit(body);
+            }
         }
 
         public void AddPlatform(WindowPlatform platform)
@@ -201,9 +206,15 @@ namespace SSW.Play
 
         public void Dispose()
         {
+            Ui.Screen.MetricsChanged -= OnMetricsChanged;
             ClearActors();
             Player?.Dispose();
             Object.Destroy(root.gameObject);
+        }
+
+        private void OnMetricsChanged(PixelScreenMetrics metrics)
+        {
+            Resize(metrics.VirtualSize);
         }
 
         private void CarryBodies()

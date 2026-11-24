@@ -98,6 +98,7 @@ namespace SSW.Tutorial
         {
             stage.Hud.SetStatus(TutorialTexts.StatusPractice);
             yield return Ui.Transition.FadeInRoutine(FadeInSeconds);
+            stage.LockLayout();
             stage.SetControls(true);
             yield return Wait(0.4f);
 

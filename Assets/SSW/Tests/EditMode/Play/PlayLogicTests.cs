@@ -83,6 +83,22 @@ namespace SSW.Tests.Play
         }
 
         [Test]
+        public void Fit_MovesFloorBodiesWhenAreaShrinks()
+        {
+            PlatformWorld world = new PlatformWorld(new Rect(0f, 0f, 905f, 609f));
+            PlatformBody body = new PlatformBody(new Vector2(16f, 11f));
+            body.PlaceFeet(new Vector2(800f, 500f));
+            Simulate(world, body, 2f);
+
+            world.Area = new Rect(0f, 0f, 640f, 360f);
+            world.Fit(body);
+
+            Assert.That(body.OnFloor, Is.True);
+            Assert.That(body.Bottom, Is.EqualTo(360f).Within(0.001f));
+            Assert.That(body.Right, Is.LessThanOrEqualTo(640f));
+        }
+
+        [Test]
         public void Leap_PicksReachableSurfaceUnderTheGoal()
         {
             Surface[] surfaces =

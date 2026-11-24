@@ -16,6 +16,9 @@ namespace SSW.Tutorial
         private const int StartLeft = 14;
         private const int StartBottomGap = 12;
         private const int PlayerStartX = 64;
+        private const int PictureRightGap = 182;
+        private const int PictureTop = 150;
+        private static readonly Vector2Int MusicPosition = new Vector2Int(250, 92);
 
         private readonly PixelUi ui;
         private readonly RectTransform desktop;
@@ -23,6 +26,9 @@ namespace SSW.Tutorial
         private readonly PlayerInput input;
         private readonly Sprite photo;
         private readonly FloorHint floorHint;
+        private readonly OsWindow pictureWindow;
+        private readonly OsWindow musicWindow;
+        private bool layoutLocked;
 
         public TutorialStage(PixelUi ui, PlaySprites sprites)
         {
@@ -39,8 +45,8 @@ namespace SSW.Tutorial
 
             Field = new Playfield(ui, sprites);
             StartWindow = OpenWindow(TutorialTexts.StartWindowTitle, PixelIcons.Notepad, StartClient, StartPosition(), BuildNotes);
-            OpenWindow(TutorialTexts.PictureWindowTitle, PixelIcons.Display, PictureClient, new Vector2Int(ui.Screen.VirtualSize.x - 182, 150), BuildPicture);
-            OpenWindow(TutorialTexts.MusicWindowTitle, PixelIcons.Sound, MusicClient, new Vector2Int(250, 92), BuildMusic);
+            pictureWindow = OpenWindow(TutorialTexts.PictureWindowTitle, PixelIcons.Display, PictureClient, PicturePosition(), BuildPicture);
+            musicWindow = OpenWindow(TutorialTexts.MusicWindowTitle, PixelIcons.Sound, MusicClient, MusicPosition, BuildMusic);
             Field.World.RefreshSurfaces();
 
             input = new PlayerInput();
@@ -49,6 +55,7 @@ namespace SSW.Tutorial
             Programs = new AugmentDesktop(ui, Icons, Augments);
             Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart);
             floorHint = new FloorHint(ui, Field.Player.Body, TutorialTexts.FloorHint);
+            ui.Screen.MetricsChanged += OnMetricsChanged;
         }
 
         public Playfield Field { get; }
@@ -85,6 +92,11 @@ namespace SSW.Tutorial
             floorHint.Tick(deltaTime);
         }
 
+        public void LockLayout()
+        {
+            layoutLocked = true;
+        }
+
         public void SetControls(bool enabled)
         {
             input.SetEnabled(enabled);
@@ -93,6 +105,7 @@ namespace SSW.Tutorial
 
         public void Dispose()
         {
+            ui.Screen.MetricsChanged -= OnMetricsChanged;
             floorHint.Destroy();
             Hud.Dispose();
             Programs.Dispose();
@@ -108,6 +121,27 @@ namespace SSW.Tutorial
             }
 
             Object.Destroy(desktop.gameObject);
+        }
+
+        private void OnMetricsChanged(PixelScreenMetrics metrics)
+        {
+            if (layoutLocked)
+            {
+                return;
+            }
+
+            StartWindow.MoveTo(StartPosition());
+            pictureWindow.MoveTo(PicturePosition());
+            musicWindow.MoveTo(MusicPosition);
+            PlatformBody body = Field.Player.Body;
+            body.Detach();
+            body.PlaceFeet(SpawnPoint);
+            body.Velocity = Vector2.zero;
+        }
+
+        private Vector2Int PicturePosition()
+        {
+            return new Vector2Int(ui.Screen.VirtualSize.x - PictureRightGap, PictureTop);
         }
 
         private Vector2Int StartPosition()

@@ -68,6 +68,15 @@ namespace SSW.Play
             }
         }
 
+        public void Fit(PlatformBody body)
+        {
+            body.Position = new Vector2(Mathf.Clamp(body.Position.x, Area.xMin, Area.xMax - body.Size.x), body.Position.y);
+            if (body.OnFloor || body.Bottom > FloorY)
+            {
+                body.Land(FloorY, null, true);
+            }
+        }
+
         public bool TryFindSupport(float left, float right, float bottom, out Surface support)
         {
             support = default;
