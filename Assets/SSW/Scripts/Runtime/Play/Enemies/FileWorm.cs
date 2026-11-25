@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    public sealed class FileWorm : IEnemy
+    public sealed class FileWorm : IEnemy, IHoldable
     {
         private const int MaxHealth = 2;
         private const float SpawnSeconds = 0.45f;
@@ -66,6 +66,8 @@ namespace SSW.Play
         public bool IsDefeated { get; private set; }
         public Rect Hurtbox => body.Bounds;
         public bool CanBeHit => !IsDefeated && state != WormState.Spawning;
+        public object Carrier => body.Carrier;
+        public Color Tint { get; set; } = Color.white;
 
         public void Tick(float deltaTime)
         {
@@ -80,6 +82,11 @@ namespace SSW.Play
                 HurtPlayerOnContact();
             }
 
+            Refresh();
+        }
+
+        public void Hold()
+        {
             Refresh();
         }
 
@@ -288,6 +295,7 @@ namespace SSW.Play
             view.Show(frame);
             view.Face(facing);
             view.Place(body.Feet);
+            view.SetColor(Tint);
         }
     }
 }

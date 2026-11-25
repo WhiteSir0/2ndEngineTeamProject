@@ -12,6 +12,7 @@ namespace SSW.Play
         private const float SlashOffsetX = 14f;
         private const float AttackTop = 4f;
         private const float HardLandingSpeed = 220f;
+        private static readonly Color SlowColor = new Color(0.6f, 0.75f, 1f, 1f);
 
         private readonly Playfield field;
         private readonly PlayerInput input;
@@ -28,6 +29,10 @@ namespace SSW.Play
         private float floorTimer;
         private float lastFallSpeed;
         private bool jumpCut;
+        private float hasteScale = 1f;
+        private float hasteTime;
+        private float slowScale = 1f;
+        private float slowTime;
 
         public VirusPlayer(Playfield field, PlayerInput input, Vector2 feet)
         {
@@ -44,6 +49,7 @@ namespace SSW.Play
         public event Action Jumped;
         public event Action Dashed;
         public event Action Attacked;
+        public event Action<Vector2, int> Struck;
 
         public PlatformBody Body { get; }
         public Health Health { get; }
@@ -55,6 +61,9 @@ namespace SSW.Play
         public bool IsAttacking => attackTime > 0f;
         public float DashCooldownRemaining => Mathf.Max(0f, dashCooldown);
         public Rect Hurtbox => Body.Bounds;
+        public bool IsHasted => hasteTime > 0f;
+        public bool IsSlowed => slowTime > 0f;
+        private float SpeedScale => (hasteTime > 0f ? hasteScale : 1f) * (slowTime > 0f ? slowScale : 1f);
 
         public void Tick(float deltaTime)
         {
@@ -96,6 +105,11 @@ namespace SSW.Play
             UpdateView(deltaTime);
         }
 
+        public void Hold()
+        {
+            UpdateView(0f);
+        }
+
         public void TakeDamage(int amount, Vector2 from)
         {
             if (IsInvulnerable || Health.IsDead)
@@ -115,8 +129,22 @@ namespace SSW.Play
             field.HitStop(HitStopSeconds);
         }
 
+        public void Haste(float scale, float seconds)
+        {
+            hasteScale = scale;
+            hasteTime = seconds;
+        }
+
+        public void Slow(float scale, float seconds)
+        {
+            slowScale = scale;
+            slowTime = seconds;
+        }
+
         public void Respawn(Vector2 feet)
         {
+            hasteTime = 0f;
+            slowTime = 0f;
             Body.Detach();
             Body.PlaceFeet(feet);
             Body.Velocity = Vector2.zero;
@@ -165,6 +193,8 @@ namespace SSW.Play
             dashCooldown -= deltaTime;
             invulnerable -= deltaTime;
             hurtStun -= deltaTime;
+            hasteTime -= deltaTime;
+            slowTime -= deltaTime;
             if (attackTime > 0f)
             {
                 attackTime -= deltaTime;
@@ -180,7 +210,7 @@ namespace SSW.Play
             float move = ControlsEnabled && hurtStun <= 0f ? input.MoveX : 0f;
             float acceleration = Body.Grounded ? PlayerTuning.GroundAcceleration : PlayerTuning.AirAcceleration;
             Vector2 velocity = Body.Velocity;
-            velocity.x = Mathf.MoveTowards(velocity.x, move * PlayerTuning.MoveSpeed, acceleration * deltaTime);
+            velocity.x = Mathf.MoveTowards(velocity.x, move * PlayerTuning.MoveSpeed * SpeedScale, acceleration * deltaTime);
             if (!jumpCut && velocity.y < 0f && !input.JumpHeld)
             {
                 velocity.y *= PlayerTuning.JumpCutFactor;
@@ -281,6 +311,7 @@ namespace SSW.Play
                 field.Effects.Play(field.Sprites.FxHit, contact, 20f);
                 field.Play(UiSound.Hit);
                 field.HitStop(HitStopSeconds);
+                Struck?.Invoke(contact, Facing);
             }
         }
 
@@ -316,7 +347,8 @@ namespace SSW.Play
             view.Face(Facing);
             view.Place(Body.Feet);
             bool blinkOff = invulnerable > 0f && dashTime <= 0f && Mathf.FloorToInt(invulnerable / BlinkInterval) % 2 == 1;
-            view.SetColor(blinkOff ? new Color(1f, 1f, 1f, 0.5f) : Color.white);
+            Color tone = slowTime > 0f ? SlowColor : Color.white;
+            view.SetColor(blinkOff ? new Color(tone.r, tone.g, tone.b, 0.5f) : tone);
         }
 
         private Sprite CurrentFrame()

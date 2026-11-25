@@ -13,6 +13,7 @@ namespace SSW.PixelUI
         private const float ShakeCycles = 4f;
         private const int FlashCount = 4;
         private const float FlashInterval = 0.07f;
+        private const int DragOutlineThickness = 1;
 
         private WindowManager manager;
         private PixelKit kit;
@@ -27,6 +28,7 @@ namespace SSW.PixelUI
         private PixelButton cancelButton;
         private PixelTweenHandle shake;
         private PixelTweenHandle flash;
+        private RectTransform dragOutline;
         private RectInt bounds;
         private RectInt restoreBounds;
         private Vector2Int dragGrab;
@@ -54,6 +56,8 @@ namespace SSW.PixelUI
         public bool IsMaximized { get; private set; }
         public bool IsClosing { get; private set; }
         public bool IsShown { get; private set; }
+        public bool IsDragging => dragging;
+        public bool IsMovable => spec.Movable;
 
         public PixelButton DefaultButton
         {
@@ -217,7 +221,7 @@ namespace SSW.PixelUI
         internal void MarkClosing()
         {
             IsClosing = true;
-            dragging = false;
+            SetDragging(false);
             shake.Cancel();
             flash.Cancel();
         }
@@ -267,6 +271,13 @@ namespace SSW.PixelUI
             }
 
             int buttonsWidth = BuildTitleButtons(bar);
+            if (!spec.Movable && kit.Theme.TryGetIcon(PixelIcons.Lock, PixelIconSize.Small, out Sprite lockSprite))
+            {
+                Image lockImage = PixelNode.CreateImage("Lock", bar, new RectInt(0, 0, OsWindowMetrics.TitleIconSize, OsWindowMetrics.TitleIconSize), lockSprite, Color.white);
+                PixelNode.PlaceTopRight(lockImage.rectTransform, buttonsWidth, (OsWindowMetrics.TitleHeight - OsWindowMetrics.TitleIconSize) / 2, OsWindowMetrics.TitleIconSize, OsWindowMetrics.TitleIconSize);
+                buttonsWidth += OsWindowMetrics.TitleIconSize + OsWindowMetrics.TitleButtonGap;
+            }
+
             int barWidth = frameWidth - OsWindowMetrics.TitleInset * 2;
             PixelLabelStyle style = kit.Text(kit.Palette.Highlight, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
             titleLabel = PixelLabel.Create(bar, new RectInt(textX, 0, Mathf.Max(0, barWidth - textX - buttonsWidth), OsWindowMetrics.TitleHeight), style, spec.Title, false);
@@ -351,7 +362,14 @@ namespace SSW.PixelUI
                 return;
             }
 
-            dragging = true;
+            if (!spec.Movable)
+            {
+                kit.Sound.Play(UiSound.Deny);
+                Shake();
+                return;
+            }
+
+            SetDragging(true);
             dragGrab = PointerInLayer(eventData) - bounds.position;
         }
 
@@ -365,7 +383,54 @@ namespace SSW.PixelUI
 
         private void EndDrag(PointerEventData eventData)
         {
-            dragging = false;
+            SetDragging(false);
+        }
+
+        private void SetDragging(bool value)
+        {
+            if (dragging == value)
+            {
+                return;
+            }
+
+            dragging = value;
+            if (value && dragOutline == null)
+            {
+                dragOutline = BuildDragOutline();
+            }
+
+            if (dragOutline != null)
+            {
+                dragOutline.gameObject.SetActive(value);
+            }
+        }
+
+        private RectTransform BuildDragOutline()
+        {
+            RectTransform outline = PixelNode.Create("DragOutline", rect);
+            PixelNode.Stretch(outline, -DragOutlineThickness, -DragOutlineThickness, -DragOutlineThickness, -DragOutlineThickness);
+            Color color = kit.Palette.Cyan;
+            RectTransform top = PixelNode.Create("Top", outline);
+            PixelNode.StretchTop(top, 0, 0, 0, DragOutlineThickness);
+            PixelNode.AddImage(top, null, color);
+            RectTransform bottom = PixelNode.Create("Bottom", outline);
+            PixelNode.StretchBottom(bottom, 0, 0, 0, DragOutlineThickness);
+            PixelNode.AddImage(bottom, null, color);
+            RectTransform left = PixelNode.Create("Left", outline);
+            left.anchorMin = new Vector2(0f, 0f);
+            left.anchorMax = new Vector2(0f, 1f);
+            left.pivot = new Vector2(0f, 0.5f);
+            left.sizeDelta = new Vector2(DragOutlineThickness, 0f);
+            left.anchoredPosition = Vector2.zero;
+            PixelNode.AddImage(left, null, color);
+            RectTransform right = PixelNode.Create("Right", outline);
+            right.anchorMin = new Vector2(1f, 0f);
+            right.anchorMax = new Vector2(1f, 1f);
+            right.pivot = new Vector2(1f, 0.5f);
+            right.sizeDelta = new Vector2(DragOutlineThickness, 0f);
+            right.anchoredPosition = Vector2.zero;
+            PixelNode.AddImage(right, null, color);
+            return outline;
         }
 
         private Vector2Int PointerInLayer(PointerEventData eventData)
@@ -375,7 +440,7 @@ namespace SSW.PixelUI
 
         private void OnDisable()
         {
-            dragging = false;
+            SetDragging(false);
         }
     }
 }

@@ -5,7 +5,15 @@ namespace SSW.Play
     public enum WaveSpawnKind
     {
         FileWorm,
-        ErrorPopup
+        ErrorPopup,
+        SecurityGuard,
+        UnityCube,
+        Rider,
+        MorphSlime,
+        Studio,
+        Singer,
+        Bear,
+        ClubSite
     }
 
     public readonly struct WaveGroup

@@ -6,58 +6,171 @@ namespace SSW.Stage
 {
     internal static class StageCatalog
     {
-        private const float WormInterval = 1.4f;
-        private const float PopupInterval = 1.1f;
+        public const int CaptureReward = 3;
+        public const int BossReward = 5;
+        private const float CaptureSeconds = 14f;
+
+        private static readonly WaveSpawnKind[][] CaptureGuards =
+        {
+            new[] { WaveSpawnKind.FileWorm, WaveSpawnKind.ErrorPopup, WaveSpawnKind.UnityCube },
+            new[] { WaveSpawnKind.FileWorm, WaveSpawnKind.Studio, WaveSpawnKind.ErrorPopup },
+            new[] { WaveSpawnKind.FileWorm, WaveSpawnKind.Bear, WaveSpawnKind.UnityCube },
+            new[] { WaveSpawnKind.Studio, WaveSpawnKind.Rider, WaveSpawnKind.ErrorPopup, WaveSpawnKind.Bear }
+        };
+
+        private static readonly WaveSpawnKind[][] BossAdds =
+        {
+            new[] { WaveSpawnKind.UnityCube, WaveSpawnKind.MorphSlime },
+            new[] { WaveSpawnKind.Studio, WaveSpawnKind.Singer },
+            new[] { WaveSpawnKind.Bear, WaveSpawnKind.Rider },
+            new[] { WaveSpawnKind.Studio, WaveSpawnKind.UnityCube, WaveSpawnKind.Bear, WaveSpawnKind.Rider }
+        };
+
+        private static readonly int[] BossHealth = { 24, 28, 32, 40 };
 
         public static StageInfo Resolve(string stageId)
         {
-            foreach (TeacherComputer computer in TeacherComputers.All)
+            for (int c = 0; c < TeacherComputers.Count; c++)
             {
+                TeacherComputer computer = TeacherComputers.All[c];
                 for (int i = 0; i < computer.StageIds.Count; i++)
                 {
                     if (computer.StageIds[i] == stageId)
                     {
-                        return new StageInfo(computer, i, WavesFor(i));
+                        return new StageInfo(computer, i, WavesFor(c, i));
                     }
                 }
             }
 
-            return new StageInfo(TeacherComputers.All[0], 0, WavesFor(0));
+            return new StageInfo(TeacherComputers.All[0], 0, WavesFor(0, 0));
         }
 
-        public static IReadOnlyList<StageWave> WavesFor(int index)
+        public static IReadOnlyList<StageWave> WavesFor(int computer, int index)
         {
             switch (index)
             {
                 case 0:
-                    return new[] { Worms(4, 1), Popups(3, 2), Mixed(3, 2, 3) };
+                    return FirstNode(computer);
                 case 1:
-                    return new[] { Worms(5, 1), Popups(3, 2), Mixed(4, 2, 3), Mixed(5, 3, 3) };
+                    return SecondNode(computer);
                 case 2:
-                    return new[] { Worms(5, 1), Popups(4, 2), Mixed(4, 2, 3), Worms(7, 2), Mixed(5, 4, 3) };
+                    return new[] { StageWave.Capture(StageTexts.CaptureWave, CaptureSeconds, CaptureGuards[computer], 3, CaptureReward) };
                 default:
-                    return new[] { Worms(6, 1), Popups(4, 2), Mixed(5, 3, 3), Mixed(6, 3, 3), Mixed(8, 4, 3) };
+                    return BossNode(computer);
             }
         }
 
-        private static StageWave Worms(int count, int windows)
+        private static IReadOnlyList<StageWave> FirstNode(int computer)
         {
-            return new StageWave(StageTexts.WormWave, new[] { Lane(WaveSpawnKind.FileWorm, count, WormInterval) }, windows);
+            switch (computer)
+            {
+                case 0:
+                    return new[]
+                    {
+                        Wave(StageTexts.WormWave, 1, Lane(WaveSpawnKind.FileWorm, 4)),
+                        Wave(StageTexts.PopupWave, 2, Lane(WaveSpawnKind.ErrorPopup, 3)),
+                        Wave(StageTexts.MixedWave, 3, Lane(WaveSpawnKind.FileWorm, 3), Lane(WaveSpawnKind.ErrorPopup, 2))
+                    };
+                case 1:
+                    return new[]
+                    {
+                        Wave(StageTexts.WormWave, 1, Lane(WaveSpawnKind.FileWorm, 5)),
+                        Wave(StageTexts.StudioWave, 2, Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.FileWorm, 2)),
+                        Wave(StageTexts.SingerWave, 3, Lane(WaveSpawnKind.Singer, 1), Lane(WaveSpawnKind.FileWorm, 4), Lane(WaveSpawnKind.ErrorPopup, 2))
+                    };
+                case 2:
+                    return new[]
+                    {
+                        Wave(StageTexts.BearWave, 1, Lane(WaveSpawnKind.Bear, 1), Lane(WaveSpawnKind.FileWorm, 4)),
+                        Wave(StageTexts.SiteWave, 2, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.RiderWave, 3, Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.UnityCube, 1), Lane(WaveSpawnKind.ErrorPopup, 2))
+                    };
+                default:
+                    return new[]
+                    {
+                        Wave(StageTexts.GuardWave, 2, Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 5)),
+                        Wave(StageTexts.StudioWave, 2, Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.Rider, 2)),
+                        Wave(StageTexts.CubeWave, 3, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.Singer, 1), Lane(WaveSpawnKind.ErrorPopup, 2))
+                    };
+            }
         }
 
-        private static StageWave Popups(int count, int windows)
+        private static IReadOnlyList<StageWave> SecondNode(int computer)
         {
-            return new StageWave(StageTexts.PopupWave, new[] { Lane(WaveSpawnKind.ErrorPopup, count, PopupInterval) }, windows);
+            switch (computer)
+            {
+                case 0:
+                    return new[]
+                    {
+                        Wave(StageTexts.RiderWave, 1, Lane(WaveSpawnKind.FileWorm, 4), Lane(WaveSpawnKind.Rider, 1)),
+                        Wave(StageTexts.GuardWave, 2, Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.CubeWave, 3, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.SlimeWave, 3, Lane(WaveSpawnKind.MorphSlime, 3), Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.ErrorPopup, 1))
+                    };
+                case 1:
+                    return new[]
+                    {
+                        Wave(StageTexts.StudioWave, 1, Lane(WaveSpawnKind.Studio, 3)),
+                        Wave(StageTexts.GuardWave, 2, Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.Singer, 1), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.PopupWave, 3, Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.ErrorPopup, 3)),
+                        Wave(StageTexts.SingerWave, 3, Lane(WaveSpawnKind.Singer, 2), Lane(WaveSpawnKind.Studio, 3), Lane(WaveSpawnKind.FileWorm, 3))
+                    };
+                case 2:
+                    return new[]
+                    {
+                        Wave(StageTexts.BearWave, 1, Lane(WaveSpawnKind.Bear, 2), Lane(WaveSpawnKind.Rider, 1)),
+                        Wave(StageTexts.SiteWave, 2, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.SecurityGuard, 2)),
+                        Wave(StageTexts.CubeWave, 3, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.Bear, 1), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.SiteWave, 3, Lane(WaveSpawnKind.ClubSite, 2), Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.FileWorm, 3))
+                    };
+                default:
+                    return new[]
+                    {
+                        Wave(StageTexts.BearWave, 1, Lane(WaveSpawnKind.Bear, 2), Lane(WaveSpawnKind.MorphSlime, 3)),
+                        Wave(StageTexts.SiteWave, 2, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.SecurityGuard, 2)),
+                        Wave(StageTexts.SingerWave, 3, Lane(WaveSpawnKind.Singer, 2), Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.FileWorm, 4)),
+                        Wave(StageTexts.CubeWave, 3, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.Bear, 1), Lane(WaveSpawnKind.ErrorPopup, 3)),
+                        Wave(StageTexts.MixedWave, 3, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.MorphSlime, 3), Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.SecurityGuard, 2))
+                    };
+            }
         }
 
-        private static StageWave Mixed(int worms, int popups, int windows)
+        private static IReadOnlyList<StageWave> BossNode(int computer)
         {
-            return new StageWave(StageTexts.MixedWave, new[] { Lane(WaveSpawnKind.FileWorm, worms, WormInterval), Lane(WaveSpawnKind.ErrorPopup, popups, PopupInterval * 2f) }, windows);
+            TeacherComputer owner = TeacherComputers.All[computer];
+            WaveSpawnKind[] adds = BossAdds[computer];
+            return new[]
+            {
+                Wave(StageTexts.BossGateWave, 2, Lane(adds[0], 2), Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 3)),
+                StageWave.Boss(StageTexts.BossWave, string.Format(StageTexts.BossTitleFormat, owner.Name), BossHealth[computer], adds, 3, BossReward)
+            };
         }
 
-        private static WavePlan Lane(WaveSpawnKind kind, int count, float interval)
+        private static StageWave Wave(string description, int windows, params WavePlan[] lanes)
         {
-            return new WavePlan(string.Empty, new[] { new WaveGroup(kind, count, interval, string.Empty) });
+            return StageWave.Battle(description, lanes, windows);
+        }
+
+        private static WavePlan Lane(WaveSpawnKind kind, int count)
+        {
+            return new WavePlan(string.Empty, new[] { new WaveGroup(kind, count, Interval(kind), string.Empty) });
+        }
+
+        private static float Interval(WaveSpawnKind kind)
+        {
+            switch (kind)
+            {
+                case WaveSpawnKind.FileWorm:
+                    return 1.4f;
+                case WaveSpawnKind.ErrorPopup:
+                    return 2.2f;
+                case WaveSpawnKind.SecurityGuard:
+                    return 0.8f;
+                case WaveSpawnKind.ClubSite:
+                    return 6f;
+                default:
+                    return 2.6f;
+            }
         }
     }
 }

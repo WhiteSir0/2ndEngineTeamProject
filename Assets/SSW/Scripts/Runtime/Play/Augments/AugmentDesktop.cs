@@ -15,6 +15,8 @@ namespace SSW.Play
         private const int Left = 2;
         private const int Top = 6;
         private const int Row = 56;
+        private const int RowsPerColumn = 4;
+        private const int ColumnGap = 2;
         private const float ProgramWindowSeconds = 0.55f;
         private static readonly Color CooldownShade = new Color(0f, 0f, 0f, 0.7f);
 
@@ -38,7 +40,7 @@ namespace SSW.Play
         {
             int index = slots.Count;
             ShellIconView view = new ShellIconView(ui, sprites, root, ui.Theme.Icon(info.IconName, PixelIconSize.Large), info.ExeName, Color.white);
-            Vector2Int home = new Vector2Int(Left, Top + index * Row);
+            Vector2Int home = new Vector2Int(Left + index / RowsPerColumn * (ShellIconView.Width + ColumnGap), Top + index % RowsPerColumn * Row);
             view.MoveTo(home);
             RectInt picture = ShellIconView.PictureRect;
             RectTransform shadeRect = PixelNode.Create("Cooldown", view.Root);

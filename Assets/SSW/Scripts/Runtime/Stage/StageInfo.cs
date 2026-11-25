@@ -19,5 +19,32 @@ namespace SSW.Stage
         public bool IsBoss => Index == Computer.StageIds.Count - 1;
         public string ComputerName => string.Format(StageTexts.ComputerFormat, Computer.Name);
         public string Title => IsBoss ? string.Format(StageTexts.BossNodeFormat, Computer.Name) : string.Format(StageTexts.NodeFormat, Computer.Name, Index + 1);
+
+        public int TotalReward
+        {
+            get
+            {
+                int total = 0;
+                foreach (StageWave wave in Waves)
+                {
+                    total += wave.Reward;
+                }
+
+                return total;
+            }
+        }
+
+        public int RetryWaveIndex(int reachedWave)
+        {
+            for (int i = reachedWave; i >= 0; i--)
+            {
+                if (Waves[i].Kind == StageWaveKind.Boss)
+                {
+                    return i;
+                }
+            }
+
+            return 0;
+        }
     }
 }

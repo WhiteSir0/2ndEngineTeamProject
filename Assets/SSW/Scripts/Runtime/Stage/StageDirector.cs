@@ -20,7 +20,6 @@ namespace SSW.Stage
         private const float WaveSettleSeconds = 0.8f;
         private const float ToastSeconds = 0.6f;
         private const float FloorDamagePerSecond = 4f;
-        private const int LevelsPerWave = 1;
 
         private readonly UiosContext context;
         private readonly MonoBehaviour host;
@@ -28,13 +27,17 @@ namespace SSW.Stage
         private readonly StageInfo stage;
         private readonly StageArena arena;
         private readonly StageKeys keys;
-        private readonly List<WaveRunner> runners = new List<WaveRunner>(2);
+        private readonly List<WaveRunner> runners = new List<WaveRunner>(4);
         private Coroutine flow;
         private GuideWindow guide;
+        private CaptureObjective capture;
+        private AdminBoss boss;
         private int waveIndex = -1;
+        private int reachedWave;
         private int wavesCleared;
+        private int levelsEarned;
         private int shownWave = -1;
-        private int shownRemaining = -1;
+        private int shownValue = -1;
         private bool finished;
         private bool leaving;
 
@@ -64,7 +67,7 @@ namespace SSW.Stage
         {
             Ui.Transition.Cover(Color.black);
             arena.SetControls(false);
-            flow = host.StartCoroutine(Run(true));
+            flow = host.StartCoroutine(Run(true, 0));
         }
 
         public void Tick(float deltaTime)
@@ -79,6 +82,12 @@ namespace SSW.Stage
             foreach (WaveRunner runner in runners)
             {
                 runner.Tick(deltaTime);
+            }
+
+            if (capture != null)
+            {
+                capture.Tick(deltaTime);
+                arena.ShowCapture(capture.Ratio);
             }
 
             ShowStatus();
@@ -96,7 +105,7 @@ namespace SSW.Stage
             arena.Dispose();
         }
 
-        private IEnumerator Run(bool intro)
+        private IEnumerator Run(bool intro, int firstWave)
         {
             arena.Hud.SetStatus(stage.Title);
             if (intro)
@@ -111,16 +120,18 @@ namespace SSW.Stage
                 arena.SetControls(true);
             }
 
-            for (int i = 0; i < stage.Waves.Count; i++)
+            for (int i = firstWave; i < stage.Waves.Count; i++)
             {
+                reachedWave = i;
                 yield return RunWave(i);
                 wavesCleared = i + 1;
+                levelsEarned += stage.Waves[i].Reward;
                 Ui.Sound.Play(UiSound.PowerUp);
                 yield return Wait(WaveSettleSeconds);
                 EndWave();
                 if (i + 1 < stage.Waves.Count)
                 {
-                    yield return Announce(string.Format(StageTexts.WaveClearFormat, i + 1, LevelsPerWave));
+                    yield return Announce(string.Format(StageTexts.WaveClearFormat, i + 1, stage.Waves[i].Reward));
                 }
             }
 
@@ -130,24 +141,67 @@ namespace SSW.Stage
         private IEnumerator RunWave(int index)
         {
             StageWave wave = stage.Waves[index];
-            arena.OpenWaveWindows(wave.Windows, index);
             arena.Field.FloorDamagePerSecond = FloorDamagePerSecond;
-            yield return Announce(string.Format(StageTexts.WaveFormat, index + 1, stage.Waves.Count, wave.Description));
-            waveIndex = index;
-            foreach (WavePlan lane in wave.Lanes)
+            switch (wave.Kind)
             {
-                runners.Add(new WaveRunner(arena.Field, lane));
+                case StageWaveKind.Capture:
+                    arena.OpenHelperWindows(wave.Windows);
+                    arena.OpenTarget();
+                    break;
+                case StageWaveKind.Boss:
+                    arena.OpenHelperWindows(wave.Windows);
+                    break;
+                default:
+                    arena.OpenWaveWindows(wave.Windows, index);
+                    break;
             }
 
-            while (!WaveComplete())
+            yield return Announce(string.Format(StageTexts.WaveFormat, index + 1, stage.Waves.Count, wave.Description));
+            waveIndex = index;
+            switch (wave.Kind)
             {
-                yield return null;
+                case StageWaveKind.Capture:
+                    capture = new CaptureObjective(arena.Field, arena.Spawner, arena.Target, wave.Reinforcements, wave.CaptureSeconds);
+                    while (!capture.IsComplete)
+                    {
+                        yield return null;
+                    }
+
+                    break;
+                case StageWaveKind.Boss:
+                    boss = new AdminBoss(arena.Field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
+                    arena.Field.Spawn(boss);
+                    while (!boss.IsFinished)
+                    {
+                        yield return null;
+                    }
+
+                    break;
+                default:
+                    if (wave.TryFindMorphTarget(out WaveSpawnKind morphInto))
+                    {
+                        arena.Spawner.MorphInto = morphInto;
+                    }
+
+                    foreach (WavePlan lane in wave.Lanes)
+                    {
+                        runners.Add(new WaveRunner(arena.Field, lane, arena.Spawner));
+                    }
+
+                    while (!WaveComplete())
+                    {
+                        yield return null;
+                    }
+
+                    break;
             }
         }
 
         private void EndWave()
         {
             runners.Clear();
+            capture = null;
+            boss = null;
             waveIndex = -1;
             arena.Field.ClearActors();
             arena.CloseWaveWindows();
@@ -175,11 +229,10 @@ namespace SSW.Stage
             arena.Hud.SetStatus(string.Empty);
             ClearSequence clear = new ClearSequence(Ui);
             yield return clear.PlayGlitch();
-            int earned = wavesCleared * LevelsPerWave;
-            SaveClear(earned);
+            SaveClear(levelsEarned);
             clear.ShowToast(StageTexts.ToastTitle, string.Format(StageTexts.ToastBodyFormat, stage.ComputerName));
             yield return Wait(ToastSeconds);
-            StageResult result = new StageResult(true, stage.Title, wavesCleared, stage.Waves.Count, earned, save.levels);
+            StageResult result = new StageResult(true, stage.Title, wavesCleared, stage.Waves.Count, levelsEarned, save.levels);
             OsWindow window = StageResultWindow.Open(Ui, result, () => Leave(SceneNames.UserSelect), () => Leave(SceneNames.Title));
             clear.HighlightCloseButton(window);
         }
@@ -189,6 +242,8 @@ namespace SSW.Stage
             finished = true;
             StopFlow();
             runners.Clear();
+            capture = null;
+            boss = null;
             waveIndex = -1;
             guide?.Destroy();
             guide = null;
@@ -200,12 +255,19 @@ namespace SSW.Stage
 
         private void Retry()
         {
+            int firstWave = stage.RetryWaveIndex(reachedWave);
             arena.ResetForRetry();
             arena.Field.FloorDamagePerSecond = 0f;
-            wavesCleared = 0;
+            wavesCleared = firstWave;
+            levelsEarned = 0;
+            for (int i = 0; i < firstWave; i++)
+            {
+                levelsEarned += stage.Waves[i].Reward;
+            }
+
             shownWave = -1;
             finished = false;
-            flow = host.StartCoroutine(Run(false));
+            flow = host.StartCoroutine(Run(false, firstWave));
         }
 
         private void SaveClear(int earned)
@@ -229,20 +291,51 @@ namespace SSW.Stage
                 return;
             }
 
+            int value = StatusValue();
+            if (value == shownValue && waveIndex == shownWave)
+            {
+                return;
+            }
+
+            shownValue = value;
+            shownWave = waveIndex;
+            arena.Hud.SetStatus(StatusText(value));
+        }
+
+        private int StatusValue()
+        {
+            if (capture != null)
+            {
+                return Mathf.FloorToInt(capture.Ratio * 100f);
+            }
+
+            if (boss != null)
+            {
+                return Mathf.CeilToInt(boss.HealthRatio * 100f);
+            }
+
             int remaining = arena.Field.CountEnemiesAlive();
             foreach (WaveRunner runner in runners)
             {
                 remaining += runner.PendingSpawns;
             }
 
-            if (remaining == shownRemaining && waveIndex == shownWave)
+            return remaining;
+        }
+
+        private string StatusText(int value)
+        {
+            if (capture != null)
             {
-                return;
+                return string.Format(StageTexts.CaptureStatusFormat, value);
             }
 
-            shownRemaining = remaining;
-            shownWave = waveIndex;
-            arena.Hud.SetStatus(string.Format(StageTexts.StatusFormat, waveIndex + 1, stage.Waves.Count, remaining));
+            if (boss != null)
+            {
+                return string.Format(StageTexts.BossStatusFormat, value);
+            }
+
+            return string.Format(StageTexts.StatusFormat, waveIndex + 1, stage.Waves.Count, value);
         }
 
         private IEnumerator Announce(string message)

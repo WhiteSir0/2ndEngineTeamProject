@@ -14,9 +14,15 @@ namespace SSW.Play
         private readonly List<IPlayActor> actors = new List<IPlayActor>(16);
         private readonly List<IPlayActor> pending = new List<IPlayActor>(8);
         private readonly List<IHittable> targets = new List<IHittable>(16);
+        private readonly Dictionary<IPlayActor, float> stuns = new Dictionary<IPlayActor, float>(8);
+        private readonly List<IPlayActor> stunBuffer = new List<IPlayActor>(8);
         private readonly RectTransform root;
         private float hitStop;
         private float attackLock;
+        private float enemyHaste = 1f;
+        private float enemyHasteTime;
+        private IPlayActor dismissKeeper;
+        private bool dismissRequested;
 
         public Playfield(PixelUi ui, PlaySprites sprites)
         {
@@ -44,6 +50,7 @@ namespace SSW.Play
         public IReadOnlyList<WindowPlatform> Platforms => platforms;
         public bool Paused { get; set; }
         public float FloorDamagePerSecond { get; set; }
+        public IReadOnlyList<IPlayActor> Actors => actors;
 
         public void Resize(Vector2Int virtualSize)
         {
@@ -179,13 +186,27 @@ namespace SSW.Play
             World.RefreshSurfaces();
             actors.AddRange(pending);
             pending.Clear();
-            Player?.Tick(deltaTime);
+            TickPlayer(deltaTime);
+            TickStuns(deltaTime);
+            float enemyDelta = deltaTime * EnemyTimeScale(deltaTime);
             for (int i = 0; i < actors.Count; i++)
             {
-                actors[i].Tick(deltaTime);
+                IPlayActor actor = actors[i];
+                if (actor is IHoldable holdable && (stuns.ContainsKey(actor) || IsDragged(holdable.Carrier)))
+                {
+                    holdable.Hold();
+                    continue;
+                }
+
+                actor.Tick(actor is IEnemy ? enemyDelta : deltaTime);
             }
 
             RemoveFinished();
+            if (dismissRequested)
+            {
+                DismissEnemies();
+            }
+
             Effects.Tick(deltaTime);
         }
 
@@ -200,8 +221,13 @@ namespace SSW.Play
 
             actors.Clear();
             targets.Clear();
+            stuns.Clear();
             Effects.Clear();
             attackLock = 0f;
+            enemyHaste = 1f;
+            enemyHasteTime = 0f;
+            dismissRequested = false;
+            dismissKeeper = null;
         }
 
         public void Dispose()
@@ -210,6 +236,124 @@ namespace SSW.Play
             ClearActors();
             Player?.Dispose();
             Object.Destroy(root.gameObject);
+        }
+
+        public void HasteEnemies(float scale, float seconds)
+        {
+            enemyHaste = Mathf.Max(enemyHaste, scale);
+            enemyHasteTime = Mathf.Max(enemyHasteTime, seconds);
+        }
+
+        public int StunEnemies(Vector2 center, float radius, float seconds)
+        {
+            int count = 0;
+            foreach (IPlayActor actor in actors)
+            {
+                if (!(actor is IEnemy enemy) || enemy.IsDefeated || !(actor is IHoldable) || actor is IStunImmune)
+                {
+                    continue;
+                }
+
+                if ((enemy.Hurtbox.center - center).magnitude > radius)
+                {
+                    continue;
+                }
+
+                stuns[actor] = Mathf.Max(seconds, stuns.TryGetValue(actor, out float left) ? left : 0f);
+                count++;
+            }
+
+            return count;
+        }
+
+        public void RequestDismissEnemies(IPlayActor keeper)
+        {
+            dismissKeeper = keeper;
+            dismissRequested = true;
+        }
+
+        public static bool IsDragged(object carrier)
+        {
+            return carrier is WindowPlatform platform && platform.Window != null && platform.Window.IsDragging;
+        }
+
+        private void TickPlayer(float deltaTime)
+        {
+            if (Player == null)
+            {
+                return;
+            }
+
+            if (IsDragged(Player.Body.Carrier))
+            {
+                Player.Hold();
+                return;
+            }
+
+            Player.Tick(deltaTime);
+        }
+
+        private void DismissEnemies()
+        {
+            dismissRequested = false;
+            actors.AddRange(pending);
+            pending.Clear();
+            for (int i = actors.Count - 1; i >= 0; i--)
+            {
+                IPlayActor actor = actors[i];
+                if (actor == dismissKeeper || !(actor is IEnemy enemy))
+                {
+                    continue;
+                }
+
+                Effects.Play(Sprites.FxPoof, enemy.Hurtbox.center, 16f);
+                actor.Dispose();
+                actors.RemoveAt(i);
+                stuns.Remove(actor);
+                targets.Remove(enemy);
+            }
+
+            dismissKeeper = null;
+        }
+
+        private void TickStuns(float deltaTime)
+        {
+            if (stuns.Count == 0)
+            {
+                return;
+            }
+
+            stunBuffer.Clear();
+            stunBuffer.AddRange(stuns.Keys);
+            foreach (IPlayActor actor in stunBuffer)
+            {
+                float left = stuns[actor] - deltaTime;
+                if (left <= 0f || actor.IsFinished)
+                {
+                    stuns.Remove(actor);
+                }
+                else
+                {
+                    stuns[actor] = left;
+                }
+            }
+        }
+
+        private float EnemyTimeScale(float deltaTime)
+        {
+            if (enemyHasteTime <= 0f)
+            {
+                return 1f;
+            }
+
+            enemyHasteTime -= deltaTime;
+            float scale = enemyHaste;
+            if (enemyHasteTime <= 0f)
+            {
+                enemyHaste = 1f;
+            }
+
+            return scale;
         }
 
         private void OnMetricsChanged(PixelScreenMetrics metrics)
@@ -254,6 +398,7 @@ namespace SSW.Play
 
                 actor.Dispose();
                 actors.RemoveAt(i);
+                stuns.Remove(actor);
                 if (actor is IHittable target)
                 {
                     targets.Remove(target);

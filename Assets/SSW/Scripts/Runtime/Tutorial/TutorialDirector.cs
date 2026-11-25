@@ -201,7 +201,7 @@ namespace SSW.Tutorial
 
         private void StartWave()
         {
-            wave = new WaveRunner(stage.Field, Wave);
+            wave = new WaveRunner(stage.Field, Wave, new EnemySpawner(stage.Field));
             wave.GroupStarted += group => host.StartCoroutine(Announce(group.Announcement));
         }
 

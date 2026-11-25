@@ -6,22 +6,21 @@ namespace SSW.Play
 {
     public sealed class WaveRunner
     {
-        private const float EdgeMargin = 10f;
         private const float GroupDelay = 1.2f;
-        private const float PopupLift = 14f;
-        private const float PopupSpread = 150f;
 
         private readonly Playfield field;
         private readonly WavePlan plan;
+        private readonly EnemySpawner spawner;
         private int groupIndex = -1;
         private int spawned;
         private float timer;
         private bool waitingForClear;
 
-        public WaveRunner(Playfield field, WavePlan plan)
+        public WaveRunner(Playfield field, WavePlan plan, EnemySpawner spawner)
         {
             this.field = field;
             this.plan = plan;
+            this.spawner = spawner;
         }
 
         public event Action<WaveGroup> GroupStarted;
@@ -101,23 +100,7 @@ namespace SSW.Play
         {
             int order = spawned;
             spawned++;
-            Rect area = field.World.Area;
-            switch (group.Kind)
-            {
-                case WaveSpawnKind.FileWorm:
-                    bool fromLeft = order % 2 == 0;
-                    float x = fromLeft ? area.xMin + EdgeMargin : area.xMax - EdgeMargin;
-                    field.Spawn(new FileWorm(field, new Vector2(x, field.World.FloorY), fromLeft ? 1 : -1));
-                    break;
-                case WaveSpawnKind.ErrorPopup:
-                    float slot = (order + 1f) / (group.Count + 1f);
-                    float left = Mathf.Lerp(area.xMin, area.xMax, slot) - 50f;
-                    float spread = (order - (group.Count - 1) * 0.5f) * PopupSpread;
-                    float lift = order * PopupLift;
-                    float top = ErrorPopup.HoverTop(field.Player.Body.Feet.y) - lift;
-                    field.Spawn(new ErrorPopup(field, new Vector2(left, top), order * 1.3f, spread, lift));
-                    break;
-            }
+            spawner.Spawn(group.Kind, order, group.Count);
         }
     }
 }

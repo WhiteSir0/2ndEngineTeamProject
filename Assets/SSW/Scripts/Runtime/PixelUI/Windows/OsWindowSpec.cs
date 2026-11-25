@@ -33,6 +33,7 @@ namespace SSW.PixelUI
         public TitleBarButtons Buttons { get; set; } = TitleBarButtons.Close;
         public bool Modal { get; set; }
         public bool CloseOnRequest { get; set; } = true;
+        public bool Movable { get; set; } = true;
         public DenyFeedback DenyFeedback { get; set; } = DenyFeedback.Flash | DenyFeedback.Shake;
         public UiSound? OpenSound { get; set; } = UiSound.WindowOpen;
     }

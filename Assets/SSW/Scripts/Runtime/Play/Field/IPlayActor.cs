@@ -11,4 +11,14 @@ namespace SSW.Play
     {
         bool IsDefeated { get; }
     }
+
+    public interface IHoldable
+    {
+        object Carrier { get; }
+        void Hold();
+    }
+
+    public interface IStunImmune
+    {
+    }
 }
