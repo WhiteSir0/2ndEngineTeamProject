@@ -33,6 +33,7 @@ namespace SSW.Play
         private const float SwayWidth = 120f;
         private const float RageRatio = 0.4f;
         private const float RageScale = 0.75f;
+        private const float FinalPhaseRatio = 0.5f;
         private const float DyingSeconds = 1.1f;
         private static readonly Color WarnColor = new Color(1f, 0.3f, 0.3f, 0.7f);
         private static readonly Color StrikeColor = new Color(0.45f, 0.75f, 1f, 1f);
@@ -49,6 +50,11 @@ namespace SSW.Play
         private readonly PixelProgressBar bar;
         private readonly BeamView[] beams = new BeamView[StrikeColumns];
         private readonly float[] columns = new float[StrikeColumns];
+        private readonly List<IBossAttack> attacks = new List<IBossAttack>(3);
+        private readonly IBossAttack blueScreen;
+        private IBossAttack current;
+        private int attackIndex;
+        private bool signaturePending;
         private Vector2 topLeft;
         private float playerGround;
         private float age;
@@ -61,8 +67,14 @@ namespace SSW.Play
         private bool struck;
         private BossState state = BossState.Appearing;
 
-        public AdminBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth, IReadOnlyList<WaveSpawnKind> adds)
+        public AdminBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth, IReadOnlyList<WaveSpawnKind> adds, IReadOnlyList<BossSignature> signatures, bool finalPhase)
         {
+            foreach (BossSignature signature in signatures)
+            {
+                attacks.Add(BossAttacks.Create(signature, field));
+            }
+
+            blueScreen = finalPhase ? new BlueScreenAttack(field) : null;
             this.field = field;
             this.spawner = spawner;
             this.adds = adds;
@@ -99,6 +111,7 @@ namespace SSW.Play
             Idle,
             Barrage,
             Summon,
+            Special,
             StrikeWarn,
             Strike,
             Overheat,
@@ -158,7 +171,23 @@ namespace SSW.Play
                     Hover(deltaTime, HoverTop);
                     if (stateTime >= SummonSeconds * Pace)
                     {
-                        BeginStrike();
+                        BeginSpecial();
+                    }
+
+                    break;
+                case BossState.Special:
+                    Hover(deltaTime, HoverTop);
+                    if (current.Tick(deltaTime, Hurtbox))
+                    {
+                        current = null;
+                        if (signaturePending)
+                        {
+                            BeginSignature();
+                        }
+                        else
+                        {
+                            BeginStrike();
+                        }
                     }
 
                     break;
@@ -230,6 +259,8 @@ namespace SSW.Play
             }
 
             IsDefeated = true;
+            current?.Cancel();
+            current = null;
             HideColumns();
             field.RequestDismissEnemies(this);
             field.HitStop(0.2f);
@@ -245,6 +276,12 @@ namespace SSW.Play
                 beam.Destroy();
             }
 
+            foreach (IBossAttack attack in attacks)
+            {
+                attack.Dispose();
+            }
+
+            blueScreen?.Dispose();
             Object.Destroy(root.gameObject);
         }
 
@@ -294,6 +331,35 @@ namespace SSW.Play
             }
 
             field.Play(UiSound.Alarm);
+        }
+
+        private void BeginSpecial()
+        {
+            if (blueScreen != null && HealthRatio <= FinalPhaseRatio)
+            {
+                signaturePending = true;
+                current = blueScreen;
+                current.Begin(Hurtbox);
+                Enter(BossState.Special, current.Message);
+                return;
+            }
+
+            BeginSignature();
+        }
+
+        private void BeginSignature()
+        {
+            signaturePending = false;
+            if (attacks.Count == 0)
+            {
+                BeginStrike();
+                return;
+            }
+
+            current = attacks[attackIndex % attacks.Count];
+            attackIndex++;
+            current.Begin(Hurtbox);
+            Enter(BossState.Special, current.Message);
         }
 
         private void BeginStrike()
@@ -359,7 +425,7 @@ namespace SSW.Play
         {
             PixelNode.Move(root, new Vector2Int(Mathf.RoundToInt(topLeft.x), Mathf.RoundToInt(topLeft.y)));
             IReadOnlyList<Sprite> frames = field.Sprites.BossEye;
-            int index = state == BossState.Overheat || state == BossState.Dying ? 2 : (state == BossState.Barrage || state == BossState.StrikeWarn || state == BossState.Strike ? 1 : 0);
+            int index = state == BossState.Overheat || state == BossState.Dying ? 2 : (state == BossState.Barrage || state == BossState.Special || state == BossState.StrikeWarn || state == BossState.Strike ? 1 : 0);
             eye.sprite = frames[Mathf.Min(index, frames.Count - 1)];
             frame.color = hitFlash > 0f ? HitColor : Color.white;
         }

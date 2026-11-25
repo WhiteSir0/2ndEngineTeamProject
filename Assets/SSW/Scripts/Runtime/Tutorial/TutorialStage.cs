@@ -18,6 +18,7 @@ namespace SSW.Tutorial
         private const int PlayerStartX = 64;
         private const int PictureRightGap = 182;
         private const int PictureTop = 150;
+        private const int LedgeTop = 30;
         private static readonly Vector2Int MusicPosition = new Vector2Int(250, 92);
 
         private readonly PixelUi ui;
@@ -29,6 +30,7 @@ namespace SSW.Tutorial
         private readonly OsWindow pictureWindow;
         private readonly OsWindow musicWindow;
         private bool layoutLocked;
+        private WindowPlatform startPlatform;
 
         public TutorialStage(PixelUi ui, PlaySprites sprites)
         {
@@ -65,7 +67,7 @@ namespace SSW.Tutorial
         public AugmentDesktop Programs { get; }
         public StatusHud Hud { get; }
         public VirusPlayer Player => Field.Player;
-        public Vector2 SpawnPoint => new Vector2(StartWindow.Bounds.x + PlayerStartX, StartWindow.Bounds.y);
+        public Vector2 SpawnPoint => startPlatform.LedgePoint(0, 0f) + new Vector2(PlayerStartX, 0f);
 
         public float TotalDragged()
         {
@@ -163,7 +165,9 @@ namespace SSW.Tutorial
             };
             OsWindow window = ui.Windows.Open(spec, build);
             windows.Add(window);
-            Field.AddPlatform(new WindowPlatform(window));
+            WindowPlatform platform = new WindowPlatform(window, WindowPlatform.Shelf(client, LedgeTop));
+            startPlatform ??= platform;
+            Field.AddPlatform(platform);
             return window;
         }
 
@@ -171,7 +175,7 @@ namespace SSW.Tutorial
         {
             PixelBuilder builder = ui.Build(window);
             builder.Panel(new RectInt(0, 0, StartClient.x, StartClient.y), PixelPanel.Sunken);
-            builder.Label(new RectInt(6, 4, StartClient.x - 12, StartClient.y - 8), TutorialTexts.StartWindowBody, PixelFontStyle.Regular);
+            builder.Label(new RectInt(6, LedgeTop + 6, StartClient.x - 12, StartClient.y - LedgeTop - 8), TutorialTexts.StartWindowBody, PixelFontStyle.Regular);
         }
 
         private void BuildPicture(OsWindow window)
@@ -184,8 +188,8 @@ namespace SSW.Tutorial
         private void BuildMusic(OsWindow window)
         {
             PixelBuilder builder = ui.Build(window);
-            builder.Label(new RectInt(4, 0, MusicClient.x - 8, 16), TutorialTexts.MusicTrack, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
-            PixelProgressBar bar = builder.ProgressBar(new RectInt(4, 17, MusicClient.x - 8, 14));
+            builder.Label(new RectInt(4, 0, MusicClient.x - 8, 14), TutorialTexts.MusicTrack, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            PixelProgressBar bar = builder.ProgressBar(new RectInt(4, 14, MusicClient.x - 8, 12));
             ui.Tweens.Value(0f, 1f, new PixelTweenSettings(18f).WithLoop(PixelTweenLoop.Restart), bar.SetValue, null, window);
         }
     }

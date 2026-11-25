@@ -167,18 +167,10 @@ namespace SSW.Stage
         {
             StageWave wave = stage.Waves[index];
             arena.Field.FloorDamagePerSecond = FloorDamagePerSecond;
-            switch (wave.Kind)
+            arena.OpenWindows(wave.Layout);
+            if (wave.Kind == StageWaveKind.Capture)
             {
-                case StageWaveKind.Capture:
-                    arena.OpenHelperWindows(wave.Windows);
-                    arena.OpenTarget();
-                    break;
-                case StageWaveKind.Boss:
-                    arena.OpenHelperWindows(wave.Windows);
-                    break;
-                default:
-                    arena.OpenWaveWindows(wave.Windows, index);
-                    break;
+                arena.OpenTarget();
             }
 
             yield return Announce(string.Format(StageTexts.WaveFormat, index + 1, stage.Waves.Count, wave.Description));
@@ -197,7 +189,7 @@ namespace SSW.Stage
                     checkpointCards = loadout.PermanentIds();
                     checkpointExp = experience.Current;
                     checkpointExpLevels = experience.LevelsGained;
-                    boss = new AdminBoss(arena.Field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
+                    boss = new AdminBoss(arena.Field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements, wave.Signatures, wave.HasFinalPhase);
                     arena.Field.Spawn(boss);
                     while (!boss.IsFinished)
                     {

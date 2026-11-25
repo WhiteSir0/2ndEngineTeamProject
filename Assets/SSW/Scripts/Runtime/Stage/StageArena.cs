@@ -11,22 +11,20 @@ namespace SSW.Stage
 {
     internal sealed class StageArena : IDisposable
     {
-        private static readonly Vector2Int BaseClient = new Vector2Int(340, 92);
-        private static readonly Vector2Int WaveClient = new Vector2Int(130, 34);
-        private static readonly Vector2[] WaveSlots = { new Vector2(0.53f, 0.47f), new Vector2(0.71f, 0.34f), new Vector2(0.34f, 0.23f) };
-        private static readonly (string Title, string Icon, string Body)[] WavePrograms =
-        {
-            (StageTexts.ScanWindowTitle, PixelIcons.Settings, StageTexts.ScanWindowBody),
-            (StageTexts.MonitorWindowTitle, PixelIcons.Network, StageTexts.MonitorWindowBody),
-            (StageTexts.TaskWindowTitle, PixelIcons.Computer, StageTexts.TaskWindowBody)
-        };
+        private static readonly Vector2Int BaseClient = new Vector2Int(300, 64);
+        private static readonly Vector2Int TargetClient = new Vector2Int(118, 40);
         private const int BaseLeft = 12;
-        private const int BaseBottomGap = 10;
+        private const int BaseBottomGap = 8;
         private const int PlayerStartX = 40;
-        private const float ProgressSeconds = 6f;
-        private static readonly Vector2Int TargetClient = new Vector2Int(118, 34);
-        private const int TargetRightGap = 26;
-        private const int TargetTop = 34;
+        private const int TargetRightGap = 20;
+        private const int TargetTop = 40;
+        private const int TierLedgeTop = 40;
+        private const int TierLedgeLeft = 78;
+        private const int LiftInset = 22;
+        private const int LiftTop = 18;
+        private const float LiftSpeed = 34f;
+        private const int SpringLeft = 54;
+        private const int RecycleCapacity = 3;
         private static readonly Color[] WallpaperTints =
         {
             Color.white,
@@ -39,14 +37,19 @@ namespace SSW.Stage
         private readonly RectTransform desktop;
         private readonly PlayerInput input;
         private readonly FloorHint floorHint;
-        private readonly List<WindowPlatform> waveWindows = new List<WindowPlatform>(3);
+        private readonly List<WindowPlatform> wavePlatforms = new List<WindowPlatform>(4);
+        private readonly List<OsWindow> waveWindows = new List<OsWindow>(4);
+        private readonly StageInfo stage;
+        private readonly WindowPlatform basePlatform;
         private bool layoutLocked;
         private PixelProgressBar targetBar;
         private PixelLabel targetLabel;
+        private PixelLabel recycleLabel;
 
         public StageArena(PixelUi ui, PlaySprites sprites, StageInfo stage, PlayerStats stats, int health)
         {
             this.ui = ui;
+            this.stage = stage;
             desktop = PixelNode.Create("StageDesktop", ui.Layer(PixelLayer.Desktop));
             PixelNode.Stretch(desktop, 0, 0, 0, 0);
             RectTransform wallpaper = PixelNode.Create("Wallpaper", desktop);
@@ -58,7 +61,8 @@ namespace SSW.Stage
 
             Field = new Playfield(ui, sprites);
             BaseWindow = OpenWindow(string.Format(StageTexts.BaseWindowFormat, stage.Computer.Name), PixelIcons.FolderOpen, BaseClient, BasePosition(), BuildBase, false);
-            Field.AddPlatform(new WindowPlatform(BaseWindow));
+            basePlatform = new WindowPlatform(BaseWindow, WindowPlatform.Floor(BaseClient));
+            Field.AddPlatform(basePlatform);
             Field.World.RefreshSurfaces();
 
             input = new PlayerInput();
@@ -80,7 +84,7 @@ namespace SSW.Stage
         public WindowPlatform Target { get; private set; }
         public StatusHud Hud { get; }
         public VirusPlayer Player => Field.Player;
-        public Vector2 SpawnPoint => new Vector2(BaseWindow.Bounds.x + PlayerStartX, BaseWindow.Bounds.y);
+        public Vector2 SpawnPoint => basePlatform.LedgePoint(0, 0f) + new Vector2(PlayerStartX, 0f);
 
         public void Install(AugmentInfo info)
         {
@@ -113,30 +117,14 @@ namespace SSW.Stage
             Player.ControlsEnabled = enabled;
         }
 
-        public void OpenWaveWindows(int count, int waveIndex)
+        public void OpenWindows(IReadOnlyList<StageWindowSpec> layout)
         {
             Vector2Int size = ui.Screen.VirtualSize;
-            for (int i = 0; i < count && i < WaveSlots.Length; i++)
+            for (int i = 0; i < layout.Count; i++)
             {
-                (string title, string icon, string body) = WavePrograms[(waveIndex + i) % WavePrograms.Length];
-                Vector2Int position = new Vector2Int(Mathf.RoundToInt(WaveSlots[i].x * size.x), Mathf.RoundToInt(WaveSlots[i].y * size.y));
-                OsWindow window = OpenWindow(title, icon, WaveClient, position, opened => BuildProgram(opened, body), true);
-                WindowPlatform platform = new WindowPlatform(window);
-                waveWindows.Add(platform);
-                Field.AddPlatform(platform);
-            }
-        }
-
-        public void OpenHelperWindows(int count)
-        {
-            Vector2Int size = ui.Screen.VirtualSize;
-            for (int i = 0; i < count && i < WaveSlots.Length; i++)
-            {
-                Vector2Int position = new Vector2Int(Mathf.RoundToInt(WaveSlots[i].x * size.x), Mathf.RoundToInt(WaveSlots[i].y * size.y));
-                OsWindow window = OpenWindow(StageTexts.HelperWindowTitle, PixelIcons.Folder, WaveClient, position, BuildHelper, true);
-                WindowPlatform platform = new WindowPlatform(window);
-                waveWindows.Add(platform);
-                Field.AddPlatform(platform);
+                StageWindowSpec spec = layout[i];
+                Vector2Int position = new Vector2Int(spec.Position.x * size.x / StageLayouts.ReferenceWidth, spec.Position.y * size.y / StageLayouts.ReferenceHeight);
+                OpenPart(spec, position, StageLayouts.Title(spec, stage.ComputerIndex, i));
             }
         }
 
@@ -145,9 +133,7 @@ namespace SSW.Stage
             Vector2Int frame = OsWindowMetrics.FrameSize(TargetClient);
             Vector2Int position = new Vector2Int(ui.Screen.VirtualSize.x - frame.x - TargetRightGap, TargetTop);
             OsWindow window = OpenWindow(StageTexts.CaptureWindowTitle, PixelIcons.Encrypt, TargetClient, position, BuildTarget, false);
-            Target = new WindowPlatform(window);
-            waveWindows.Add(Target);
-            Field.AddPlatform(Target);
+            Target = AddPlatform(window, WindowPlatform.Floor(TargetClient));
         }
 
         public void ShowCapture(float ratio)
@@ -159,15 +145,20 @@ namespace SSW.Stage
         public void CloseWaveWindows()
         {
             Target = null;
-            foreach (WindowPlatform platform in waveWindows)
+            foreach (WindowPlatform platform in wavePlatforms)
             {
                 Field.RemovePlatform(platform);
-                if (platform.Window != null && !platform.Window.IsClosing)
+            }
+
+            foreach (OsWindow window in waveWindows)
+            {
+                if (window != null && !window.IsClosing)
                 {
-                    platform.Window.Close();
+                    window.Close();
                 }
             }
 
+            wavePlatforms.Clear();
             waveWindows.Clear();
             Field.World.RefreshSurfaces();
         }
@@ -234,33 +225,86 @@ namespace SSW.Stage
             return ui.Windows.Open(spec, build);
         }
 
+        private void OpenPart(StageWindowSpec spec, Vector2Int position, string title)
+        {
+            Vector2Int client = spec.ClientSize;
+            OsWindow window = OpenWindow(title, StageLayouts.Icon(spec.Kind), client, position, opened => BuildPart(opened, spec), true);
+            switch (spec.Kind)
+            {
+                case StageWindowKind.Tiers:
+                    AddPlatform(window, new[]
+                    {
+                        new RectInt(0, client.y - WindowPlatform.LedgeThickness, client.x, WindowPlatform.LedgeThickness),
+                        new RectInt(TierLedgeLeft, TierLedgeTop, client.x - TierLedgeLeft, WindowPlatform.LedgeThickness)
+                    });
+                    break;
+                case StageWindowKind.Lift:
+                    WindowPlatform shaft = new WindowPlatform(window, Array.Empty<RectInt>());
+                    waveWindows.Add(window);
+                    Field.Spawn(new WindowLift(Field, shaft, LiftInset, client.x - LiftInset * 2, LiftTop, client.y - WindowPlatform.LedgeThickness - 4, LiftSpeed));
+                    break;
+                case StageWindowKind.Spring:
+                    Field.Spawn(new WindowSpring(Field, AddPlatform(window, WindowPlatform.Floor(client)), 0, SpringLeft));
+                    break;
+                case StageWindowKind.Scanner:
+                    Field.Spawn(new WindowScanner(Field, AddPlatform(window, WindowPlatform.Floor(client))));
+                    break;
+                case StageWindowKind.Recycle:
+                    waveWindows.Add(window);
+                    Field.Spawn(new WindowRecycler(Field, new WindowPlatform(window, Array.Empty<RectInt>()), recycleLabel, RecycleCapacity));
+                    break;
+                default:
+                    AddPlatform(window, WindowPlatform.Floor(client));
+                    break;
+            }
+        }
+
+        private WindowPlatform AddPlatform(OsWindow window, IReadOnlyList<RectInt> ledges)
+        {
+            WindowPlatform platform = new WindowPlatform(window, ledges);
+            waveWindows.Add(window);
+            wavePlatforms.Add(platform);
+            Field.AddPlatform(platform);
+            return platform;
+        }
+
         private void BuildBase(OsWindow window)
         {
             PixelBuilder builder = ui.Build(window);
             builder.Panel(new RectInt(0, 0, BaseClient.x, BaseClient.y), PixelPanel.Sunken);
-            builder.Label(new RectInt(6, 4, BaseClient.x - 12, BaseClient.y - 8), StageTexts.BaseWindowBody, PixelFontStyle.Regular);
+            builder.Label(new RectInt(6, 3, BaseClient.x - 12, 28), StageTexts.BaseWindowBody, PixelFontStyle.Small);
         }
 
-        private void BuildHelper(OsWindow window)
+        private void BuildPart(OsWindow window, StageWindowSpec spec)
         {
             PixelBuilder builder = ui.Build(window);
-            builder.Panel(new RectInt(0, 0, WaveClient.x, WaveClient.y), PixelPanel.Sunken);
-            builder.Label(new RectInt(4, 2, WaveClient.x - 8, 16), StageTexts.HelperWindowBody, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            Vector2Int client = spec.ClientSize;
+            switch (spec.Kind)
+            {
+                case StageWindowKind.Recycle:
+                    builder.Icon(4, 4, PixelIcons.RecycleFull);
+                    recycleLabel = builder.Label(new RectInt(40, 4, client.x - 44, 32), string.Empty, PixelFontStyle.Small);
+                    break;
+                case StageWindowKind.Scanner:
+                    builder.Fill(new RectInt(0, 0, client.x, client.y), ui.Theme.Palette.NightNavy);
+                    builder.Label(new RectInt(4, 2, client.x - 8, 12), StageTexts.ScannerBody, PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Small, ui.Theme.Palette.TerminalGreen, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+                    break;
+                case StageWindowKind.Lift:
+                    builder.Panel(new RectInt(0, 0, client.x, client.y), PixelPanel.Sunken);
+                    builder.Fill(new RectInt(LiftInset - 3, 4, 1, client.y - 8), ui.Theme.Palette.Shadow);
+                    builder.Fill(new RectInt(client.x - LiftInset + 2, 4, 1, client.y - 8), ui.Theme.Palette.Shadow);
+                    break;
+                default:
+                    builder.Panel(new RectInt(0, 0, client.x, client.y), PixelPanel.Sunken);
+                    break;
+            }
         }
 
         private void BuildTarget(OsWindow window)
         {
             PixelBuilder builder = ui.Build(window);
-            targetLabel = builder.Label(new RectInt(4, 0, TargetClient.x - 8, 16), StageTexts.CaptureWindowBody, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
-            targetBar = builder.ProgressBar(new RectInt(4, 17, TargetClient.x - 8, 14));
-        }
-
-        private void BuildProgram(OsWindow window, string body)
-        {
-            PixelBuilder builder = ui.Build(window);
-            builder.Label(new RectInt(4, 0, WaveClient.x - 8, 16), body, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
-            PixelProgressBar bar = builder.ProgressBar(new RectInt(4, 17, WaveClient.x - 8, 14));
-            ui.Tweens.Value(0f, 1f, new PixelTweenSettings(ProgressSeconds).WithLoop(PixelTweenLoop.Restart), bar.SetValue, null, window);
+            targetLabel = builder.Label(new RectInt(4, 0, TargetClient.x - 8, 14), StageTexts.CaptureWindowBody, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            targetBar = builder.ProgressBar(new RectInt(4, 14, TargetClient.x - 8, 12));
         }
     }
 }

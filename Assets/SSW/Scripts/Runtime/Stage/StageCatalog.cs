@@ -26,6 +26,14 @@ namespace SSW.Stage
             new[] { WaveSpawnKind.Studio, WaveSpawnKind.UnityCube, WaveSpawnKind.Bear, WaveSpawnKind.Rider }
         };
 
+        private static readonly BossSignature[][] BossSignatures =
+        {
+            new[] { BossSignature.CubeRain },
+            new[] { BossSignature.ErrorSweep },
+            new[] { BossSignature.TwinLaser },
+            new[] { BossSignature.CubeRain, BossSignature.ErrorSweep, BossSignature.TwinLaser }
+        };
+
         private static readonly int[] BossHealth = { 220, 250, 280, 340 };
 
         public static StageInfo Resolve(string stageId)
@@ -54,7 +62,7 @@ namespace SSW.Stage
                 case 1:
                     return SecondNode(computer);
                 case 2:
-                    return new[] { StageWave.Capture(StageTexts.CaptureWave, CaptureSeconds, CaptureGuards[computer], 3, CaptureReward) };
+                    return new[] { StageWave.Capture(StageTexts.CaptureWave, CaptureSeconds, CaptureGuards[computer], computer < 2 ? StageLayouts.Climb : StageLayouts.ClimbHard, CaptureReward) };
                 default:
                     return BossNode(computer);
             }
@@ -67,30 +75,30 @@ namespace SSW.Stage
                 case 0:
                     return new[]
                     {
-                        Wave(StageTexts.WormWave, 1, Lane(WaveSpawnKind.FileWorm, 4)),
-                        Wave(StageTexts.PopupWave, 2, Lane(WaveSpawnKind.ErrorPopup, 3)),
-                        Wave(StageTexts.MixedWave, 3, Lane(WaveSpawnKind.FileWorm, 3), Lane(WaveSpawnKind.ErrorPopup, 2))
+                        Wave(StageTexts.WormWave, StageLayouts.Low, Lane(WaveSpawnKind.FileWorm, 4)),
+                        Wave(StageTexts.PopupWave, StageLayouts.Steps, Lane(WaveSpawnKind.ErrorPopup, 3)),
+                        Wave(StageTexts.MixedWave, StageLayouts.Tower, Lane(WaveSpawnKind.FileWorm, 3), Lane(WaveSpawnKind.ErrorPopup, 2))
                     };
                 case 1:
                     return new[]
                     {
-                        Wave(StageTexts.WormWave, 1, Lane(WaveSpawnKind.FileWorm, 5)),
-                        Wave(StageTexts.StudioWave, 2, Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.FileWorm, 2)),
-                        Wave(StageTexts.SingerWave, 3, Lane(WaveSpawnKind.Singer, 1), Lane(WaveSpawnKind.FileWorm, 4), Lane(WaveSpawnKind.ErrorPopup, 2))
+                        Wave(StageTexts.WormWave, StageLayouts.Low, Lane(WaveSpawnKind.FileWorm, 5)),
+                        Wave(StageTexts.StudioWave, StageLayouts.ScanRoom, Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.FileWorm, 2)),
+                        Wave(StageTexts.SingerWave, StageLayouts.TrashSteps, Lane(WaveSpawnKind.Singer, 1), Lane(WaveSpawnKind.FileWorm, 4), Lane(WaveSpawnKind.ErrorPopup, 2))
                     };
                 case 2:
                     return new[]
                     {
-                        Wave(StageTexts.BearWave, 1, Lane(WaveSpawnKind.Bear, 1), Lane(WaveSpawnKind.FileWorm, 4)),
-                        Wave(StageTexts.SiteWave, 2, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.FileWorm, 3)),
-                        Wave(StageTexts.RiderWave, 3, Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.UnityCube, 1), Lane(WaveSpawnKind.ErrorPopup, 2))
+                        Wave(StageTexts.BearWave, StageLayouts.LiftShaft, Lane(WaveSpawnKind.Bear, 1), Lane(WaveSpawnKind.FileWorm, 4)),
+                        Wave(StageTexts.SiteWave, StageLayouts.Steps, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.RiderWave, StageLayouts.LiftTower, Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.UnityCube, 1), Lane(WaveSpawnKind.ErrorPopup, 2))
                     };
                 default:
                     return new[]
                     {
-                        Wave(StageTexts.GuardWave, 2, Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 5)),
-                        Wave(StageTexts.StudioWave, 2, Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.Rider, 2)),
-                        Wave(StageTexts.CubeWave, 3, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.Singer, 1), Lane(WaveSpawnKind.ErrorPopup, 2))
+                        Wave(StageTexts.GuardWave, StageLayouts.ScanRoom, Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 5)),
+                        Wave(StageTexts.StudioWave, StageLayouts.SpringTower, Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.Rider, 2)),
+                        Wave(StageTexts.CubeWave, StageLayouts.Tower, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.Singer, 1), Lane(WaveSpawnKind.ErrorPopup, 2))
                     };
             }
         }
@@ -102,35 +110,35 @@ namespace SSW.Stage
                 case 0:
                     return new[]
                     {
-                        Wave(StageTexts.RiderWave, 1, Lane(WaveSpawnKind.FileWorm, 4), Lane(WaveSpawnKind.Rider, 1)),
-                        Wave(StageTexts.GuardWave, 2, Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 3)),
-                        Wave(StageTexts.CubeWave, 3, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.FileWorm, 3)),
-                        Wave(StageTexts.SlimeWave, 3, Lane(WaveSpawnKind.MorphSlime, 3), Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.ErrorPopup, 1))
+                        Wave(StageTexts.RiderWave, StageLayouts.Springs, Lane(WaveSpawnKind.FileWorm, 4), Lane(WaveSpawnKind.Rider, 1)),
+                        Wave(StageTexts.GuardWave, StageLayouts.Steps, Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.CubeWave, StageLayouts.SpringTower, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.SlimeWave, StageLayouts.LiftTower, Lane(WaveSpawnKind.MorphSlime, 3), Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.ErrorPopup, 1))
                     };
                 case 1:
                     return new[]
                     {
-                        Wave(StageTexts.StudioWave, 1, Lane(WaveSpawnKind.Studio, 3)),
-                        Wave(StageTexts.GuardWave, 2, Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.Singer, 1), Lane(WaveSpawnKind.FileWorm, 3)),
-                        Wave(StageTexts.PopupWave, 3, Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.ErrorPopup, 3)),
-                        Wave(StageTexts.SingerWave, 3, Lane(WaveSpawnKind.Singer, 2), Lane(WaveSpawnKind.Studio, 3), Lane(WaveSpawnKind.FileWorm, 3))
+                        Wave(StageTexts.StudioWave, StageLayouts.Trash, Lane(WaveSpawnKind.Studio, 3)),
+                        Wave(StageTexts.GuardWave, StageLayouts.ScanRoom, Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.Singer, 1), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.PopupWave, StageLayouts.TrashSteps, Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.ErrorPopup, 3)),
+                        Wave(StageTexts.SingerWave, StageLayouts.ScanTower, Lane(WaveSpawnKind.Singer, 2), Lane(WaveSpawnKind.Studio, 3), Lane(WaveSpawnKind.FileWorm, 3))
                     };
                 case 2:
                     return new[]
                     {
-                        Wave(StageTexts.BearWave, 1, Lane(WaveSpawnKind.Bear, 2), Lane(WaveSpawnKind.Rider, 1)),
-                        Wave(StageTexts.SiteWave, 2, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.SecurityGuard, 2)),
-                        Wave(StageTexts.CubeWave, 3, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.Bear, 1), Lane(WaveSpawnKind.FileWorm, 3)),
-                        Wave(StageTexts.SiteWave, 3, Lane(WaveSpawnKind.ClubSite, 2), Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.FileWorm, 3))
+                        Wave(StageTexts.BearWave, StageLayouts.LiftShaft, Lane(WaveSpawnKind.Bear, 2), Lane(WaveSpawnKind.Rider, 1)),
+                        Wave(StageTexts.SiteWave, StageLayouts.ScanRoom, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.SecurityGuard, 2)),
+                        Wave(StageTexts.CubeWave, StageLayouts.LiftTower, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.Bear, 1), Lane(WaveSpawnKind.FileWorm, 3)),
+                        Wave(StageTexts.SiteWave, StageLayouts.ScanTower, Lane(WaveSpawnKind.ClubSite, 2), Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.FileWorm, 3))
                     };
                 default:
                     return new[]
                     {
-                        Wave(StageTexts.BearWave, 1, Lane(WaveSpawnKind.Bear, 2), Lane(WaveSpawnKind.MorphSlime, 3)),
-                        Wave(StageTexts.SiteWave, 2, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.SecurityGuard, 2)),
-                        Wave(StageTexts.SingerWave, 3, Lane(WaveSpawnKind.Singer, 2), Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.FileWorm, 4)),
-                        Wave(StageTexts.CubeWave, 3, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.Bear, 1), Lane(WaveSpawnKind.ErrorPopup, 3)),
-                        Wave(StageTexts.MixedWave, 3, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.MorphSlime, 3), Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.SecurityGuard, 2))
+                        Wave(StageTexts.BearWave, StageLayouts.Trash, Lane(WaveSpawnKind.Bear, 2), Lane(WaveSpawnKind.MorphSlime, 3)),
+                        Wave(StageTexts.SiteWave, StageLayouts.ScanTower, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.SecurityGuard, 2)),
+                        Wave(StageTexts.SingerWave, StageLayouts.SpringTower, Lane(WaveSpawnKind.Singer, 2), Lane(WaveSpawnKind.Rider, 2), Lane(WaveSpawnKind.FileWorm, 4)),
+                        Wave(StageTexts.CubeWave, StageLayouts.LiftTower, Lane(WaveSpawnKind.UnityCube, 2), Lane(WaveSpawnKind.Bear, 1), Lane(WaveSpawnKind.ErrorPopup, 3)),
+                        Wave(StageTexts.MixedWave, StageLayouts.ScanTower, Lane(WaveSpawnKind.ClubSite, 1), Lane(WaveSpawnKind.MorphSlime, 3), Lane(WaveSpawnKind.Studio, 2), Lane(WaveSpawnKind.SecurityGuard, 2))
                     };
             }
         }
@@ -141,14 +149,14 @@ namespace SSW.Stage
             WaveSpawnKind[] adds = BossAdds[computer];
             return new[]
             {
-                Wave(StageTexts.BossGateWave, 2, Lane(adds[0], 2), Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 3)),
-                StageWave.Boss(StageTexts.BossWave, string.Format(StageTexts.BossTitleFormat, owner.Name), BossHealth[computer], adds, 3, BossReward)
+                Wave(StageTexts.BossGateWave, StageLayouts.Steps, Lane(adds[0], 2), Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 3)),
+                StageWave.Boss(StageTexts.BossWave, string.Format(StageTexts.BossTitleFormat, owner.Name), BossHealth[computer], adds, BossSignatures[computer], computer == TeacherComputers.Count - 1, computer == TeacherComputers.Count - 1 ? StageLayouts.FinalArena : StageLayouts.Arena, BossReward)
             };
         }
 
-        private static StageWave Wave(string description, int windows, params WavePlan[] lanes)
+        private static StageWave Wave(string description, IReadOnlyList<StageWindowSpec> layout, params WavePlan[] lanes)
         {
-            return StageWave.Battle(description, lanes, windows);
+            return StageWave.Battle(description, lanes, layout);
         }
 
         private static WavePlan Lane(WaveSpawnKind kind, int count)

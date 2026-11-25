@@ -10,7 +10,7 @@ namespace SSW.Stage
         public const string WormWave = "파일 벌레가 바닥을 따라 몰려옵니다.";
         public const string PopupWave = "오류 팝업! 점프해서 아래 [실행] 버튼을 누르십시오.";
         public const string MixedWave = "여러 종류의 적이 함께 나타납니다.";
-        public const string GuardWave = "보안 프로그램이 창 위를 지킵니다. 창을 끌어와 올라가십시오.";
+        public const string GuardWave = "보안 프로그램이 창 안을 지킵니다. 창을 끌어와 들어가십시오.";
         public const string CubeWave = "유니티가 나타났다 사라지며 투사체를 쏩니다.";
         public const string RiderWave = "라이더가 코드 덩어리를 던집니다. 맞으면 느려집니다.";
         public const string SlimeWave = "변신 젤리가 다른 적으로 변합니다. 변신 전에 처치하십시오.";
@@ -18,7 +18,7 @@ namespace SSW.Stage
         public const string SingerWave = "노래 풍선이 적들을 빠르게 만듭니다. 먼저 처치하십시오.";
         public const string BearWave = "곰돌이의 눈이 빛나면 레이저를 피하십시오.";
         public const string SiteWave = "동아리 관리 사이트가 숫자를 던집니다. 정답이면 무방비!";
-        public const string CaptureWave = "암호화된 창 위에 올라서서 복호화를 끝내십시오.";
+        public const string CaptureWave = "암호화된 창 안에 올라서서 복호화를 끝내십시오.";
         public const string BossGateWave = "관리자를 지키는 보안 프로세스를 정리하십시오.";
         public const string BossWave = "관리자 권한이 깨어났습니다. 과열될 때 공격하십시오.";
         public const string BossTitleFormat = "관리자 - {0}";
@@ -28,19 +28,13 @@ namespace SSW.Stage
         public const string CaptureWindowBody = "암호화됨";
         public const string CaptureDoneBody = "복호화 완료";
         public const string WaveClearFormat = "웨이브 {0} 정리 완료 · 레벨 +{1}";
-        public const string HelperWindowTitle = "임시 폴더";
-        public const string HelperWindowBody = "빈 폴더";
+        public const string RecycleWindowTitle = "휴지통";
+        public const string ScannerBody = "> 검사 광선 가동 중";
         public const string StatusFormat = "웨이브 {0}/{1} · 남은 적 {2}";
-        public const string FloorHint = "바닥은 백신 감시 구역입니다. 창 위로 올라가십시오.";
+        public const string FloorHint = "바닥은 백신 감시 구역입니다. 창 안의 발판으로 올라가십시오.";
 
         public const string BaseWindowFormat = "{0} - 내 문서";
-        public const string BaseWindowBody = "수업 자료\n출석부.xls\n과제 채점.hwp\n시험 문제 (최종).hwp";
-        public const string ScanWindowTitle = "백신 검사.exe";
-        public const string ScanWindowBody = "실시간 감시 중...";
-        public const string MonitorWindowTitle = "네트워크 감시";
-        public const string MonitorWindowBody = "패킷 분석 중...";
-        public const string TaskWindowTitle = "작업 관리자";
-        public const string TaskWindowBody = "프로세스 확인 중...";
+        public const string BaseWindowBody = "수업 자료   출석부.xls\n과제 채점.hwp   시험 문제 (최종).hwp";
 
         public const string ToastTitle = "해킹 성공!";
         public const string ToastBodyFormat = "{0}를 점령했습니다.";

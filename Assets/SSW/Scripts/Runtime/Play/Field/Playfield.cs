@@ -298,7 +298,13 @@ namespace SSW.Play
 
         public static bool IsDragged(object carrier)
         {
-            return carrier is WindowPlatform platform && platform.Window != null && platform.Window.IsDragging;
+            WindowPlatform platform = carrier is IWindowPart part ? part.Platform : carrier as WindowPlatform;
+            return platform != null && platform.Window != null && platform.Window.IsDragging;
+        }
+
+        public static bool IsOnWindow(PlatformBody body)
+        {
+            return body.Grounded && (body.Carrier is WindowPlatform || body.Carrier is IWindowPart);
         }
 
         private void TickPlayer(float deltaTime)

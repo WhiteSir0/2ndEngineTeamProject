@@ -71,7 +71,7 @@ namespace SSW.Tests.Stage
                 {
                     foreach (StageWave wave in StageCatalog.WavesFor(computer, index))
                     {
-                        Assert.That(wave.Windows, Is.InRange(1, 3));
+                        Assert.That(wave.Layout.Count, Is.InRange(1, 4));
                         Assert.That(wave.Reward, Is.GreaterThan(0));
                         if (wave.Kind == StageWaveKind.Battle)
                         {
@@ -93,7 +93,7 @@ namespace SSW.Tests.Stage
                     {
                         if (System.Array.IndexOf(Kinds(wave), WaveSpawnKind.SecurityGuard) >= 0)
                         {
-                            Assert.That(wave.Windows, Is.GreaterThanOrEqualTo(2));
+                            Assert.That(wave.PlatformWindows, Is.GreaterThanOrEqualTo(1));
                         }
                     }
                 }
@@ -161,6 +161,65 @@ namespace SSW.Tests.Stage
             Assert.That(kind, Is.EqualTo(WaveSpawnKind.Rider));
             Assert.That(EnemySpawner.CanMorphInto(WaveSpawnKind.MorphSlime), Is.False);
             Assert.That(EnemySpawner.CanMorphInto(WaveSpawnKind.ErrorPopup), Is.False);
+        }
+
+        [Test]
+        public void EveryComputer_UsesItsOwnMixOfWindowKinds()
+        {
+            HashSet<string> mixes = new HashSet<string>();
+            for (int computer = 0; computer < TeacherComputers.Count; computer++)
+            {
+                SortedSet<StageWindowKind> kinds = new SortedSet<StageWindowKind>();
+                for (int index = 0; index < 2; index++)
+                {
+                    foreach (StageWave wave in StageCatalog.WavesFor(computer, index))
+                    {
+                        foreach (StageWindowSpec spec in wave.Layout)
+                        {
+                            kinds.Add(spec.Kind);
+                        }
+                    }
+                }
+
+                Assert.That(mixes.Add(string.Join(",", kinds)), Is.True, TeacherComputers.All[computer].Name);
+            }
+        }
+
+        [Test]
+        public void Bosses_HaveTheirOwnSignatureAndOnlyTheLastHasAFinalPhase()
+        {
+            HashSet<string> signatures = new HashSet<string>();
+            for (int computer = 0; computer < TeacherComputers.Count; computer++)
+            {
+                IReadOnlyList<StageWave> waves = StageCatalog.WavesFor(computer, 3);
+                StageWave boss = waves[waves.Count - 1];
+
+                Assert.That(boss.Signatures.Count, Is.GreaterThan(0));
+                Assert.That(signatures.Add(string.Join(",", boss.Signatures)), Is.True);
+                Assert.That(boss.HasFinalPhase, Is.EqualTo(computer == TeacherComputers.Count - 1));
+            }
+        }
+
+        [Test]
+        public void Layouts_KeepEveryWindowInsideTheReferenceScreen()
+        {
+            for (int computer = 0; computer < TeacherComputers.Count; computer++)
+            {
+                for (int index = 0; index < TeacherComputers.StagesPerComputer; index++)
+                {
+                    foreach (StageWave wave in StageCatalog.WavesFor(computer, index))
+                    {
+                        foreach (StageWindowSpec spec in wave.Layout)
+                        {
+                            UnityEngine.Vector2Int frame = SSW.PixelUI.OsWindowMetrics.FrameSize(spec.ClientSize);
+                            Assert.That(spec.Position.x, Is.GreaterThanOrEqualTo(0));
+                            Assert.That(spec.Position.y, Is.GreaterThanOrEqualTo(0));
+                            Assert.That(spec.Position.x + frame.x, Is.LessThanOrEqualTo(StageLayouts.ReferenceWidth), spec.Kind + " " + spec.Position);
+                            Assert.That(spec.Position.y + frame.y, Is.LessThanOrEqualTo(StageLayouts.ReferenceHeight), spec.Kind + " " + spec.Position);
+                        }
+                    }
+                }
+            }
         }
 
         private static WaveSpawnKind[] Kinds(StageWave wave)

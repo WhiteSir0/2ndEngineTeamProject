@@ -100,10 +100,10 @@ namespace SSW.Play
             }
 
             WindowPlatform platform = count > 1 ? field.Platforms[1 + order % (count - 1)] : field.Platforms[0];
-            RectInt bounds = platform.Window.Bounds;
             int lap = count > 1 ? order / (count - 1) : order;
-            float x = lap % 2 == 0 ? bounds.xMax - GuardInset : bounds.x + GuardInset;
-            return new Vector2(x, bounds.y);
+            RectInt ledge = platform.Ledges[0];
+            float inset = Mathf.Min(GuardInset, ledge.width * 0.5f) / Mathf.Max(1f, ledge.width);
+            return platform.LedgePoint(0, lap % 2 == 0 ? 1f - inset : inset);
         }
     }
 }

@@ -36,7 +36,7 @@ namespace SSW.Tutorial
         public const string NextMissing = "사용자 선택 화면이 아직 설치되지 않았습니다.\n바탕 화면으로 돌아갑니다.";
 
         public const string StartWindowTitle = "연습장.txt - 메모장";
-        public const string StartWindowBody = "해킹 연습 1일차\n\n오늘의 목표: 바이러스답게 움직이기\n1. 창 위를 뛰어다니기\n2. 창을 끌어 길 만들기\n3. 파일 벌레 삭제하기";
+        public const string StartWindowBody = "해킹 연습 1일차 · 바이러스답게 움직이기\n1. 창 안의 발판을 뛰어다니기\n2. 창을 끌어 길 만들기\n3. 파일 벌레 삭제하기";
         public const string PictureWindowTitle = "복도.jpg";
         public const string MusicWindowTitle = "음악 - 재생 중";
         public const string MusicTrack = "♪ 바이러스의 노래.mid";
