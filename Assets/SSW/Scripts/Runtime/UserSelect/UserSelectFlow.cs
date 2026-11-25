@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using SSW.App;
 using SSW.Core.Audio;
@@ -24,6 +25,10 @@ namespace SSW.UserSelect
         private readonly MonoBehaviour host;
         private readonly Action shutdownRequested;
         private OsWindow messageBox;
+        private NetworkMapWindow mapWindow;
+        private ShopWindow shopWindow;
+        private int mapIndex = -1;
+        private bool reopeningMap;
         private Coroutine loading;
         private PixelCursorRequest busyCursor;
 
@@ -57,6 +62,10 @@ namespace SSW.UserSelect
                     {
                         ReturnForTutorial();
                     }
+                    else
+                    {
+                        ReopenLastMap();
+                    }
 
                     break;
             }
@@ -75,6 +84,9 @@ namespace SSW.UserSelect
             loading = null;
             busyCursor.Release();
             CloseMessageBox();
+            reopeningMap = true;
+            shopWindow = null;
+            mapWindow = null;
         }
 
         private void ReturnForTutorial()
@@ -96,15 +108,115 @@ namespace SSW.UserSelect
                 return;
             }
 
-            if (!TrySaveCurrentStage(progress.NextStageId(index)))
+            OpenMap(index, screen.TileRect(index));
+        }
+
+        private void ReopenLastMap()
+        {
+            for (int i = 0; i < progress.Count; i++)
+            {
+                if (progress.Computer(i).Id == entry.Data.mapComputerId && progress.IsUnlocked(i))
+                {
+                    OpenMap(i, screen.TileRect(i));
+                    return;
+                }
+            }
+        }
+
+        private void OpenMap(int index, RectInt? zoomFrom)
+        {
+            mapIndex = index;
+            NodeMap map = new NodeMap(progress.Computer(index), entry.Data);
+            mapWindow = new NetworkMapWindow(ui, map, entry.Data, OnNodeChosen);
+            mapWindow.Open(zoomFrom);
+            mapWindow.Window.Closed += OnMapClosed;
+        }
+
+        private void OnMapClosed(OsWindow closed)
+        {
+            closed.Closed -= OnMapClosed;
+            mapWindow = null;
+            if (reopeningMap || loading != null)
+            {
+                return;
+            }
+
+            if (entry.Data.mapComputerId.Length > 0)
+            {
+                entry.Data.mapComputerId = string.Empty;
+                TrySave();
+            }
+        }
+
+        private void CloseMapWindow()
+        {
+            if (mapWindow != null && !mapWindow.Window.IsClosing)
+            {
+                mapWindow.Window.Close();
+            }
+        }
+
+        private void OnNodeChosen(MapNode node)
+        {
+            if (loading != null)
+            {
+                return;
+            }
+
+            if (node.Kind == MapNodeKind.Shop)
+            {
+                OpenShop(node);
+                return;
+            }
+
+            EnterStage(node.Id);
+        }
+
+        private void OpenShop(MapNode node)
+        {
+            TeacherComputer computer = progress.Computer(mapIndex);
+            List<string> captured = new List<string>(progress.Count);
+            for (int i = 0; i < progress.Count; i++)
+            {
+                if (progress.IsCaptured(i))
+                {
+                    captured.Add(progress.Computer(i).Id);
+                }
+            }
+
+            ShopLedger ledger = new ShopLedger(entry.Data, captured);
+            shopWindow = new ShopWindow(ui, string.Format(NetworkTexts.ShopWindowTitleFormat, computer.Name), ledger, () => TrySave(), () => OnShopLeft(ledger, node.Id));
+            shopWindow.Open();
+        }
+
+        private void OnShopLeft(ShopLedger ledger, string shopId)
+        {
+            shopWindow = null;
+            if (reopeningMap)
+            {
+                return;
+            }
+
+            ledger.MarkVisited(shopId);
+            TrySave();
+            reopeningMap = true;
+            CloseMapWindow();
+            reopeningMap = false;
+            OpenMap(mapIndex, null);
+        }
+
+        private void EnterStage(string stageId)
+        {
+            entry.Data.mapComputerId = progress.Computer(mapIndex).Id;
+            if (!TrySaveCurrentStage(stageId))
             {
                 return;
             }
 
             if (!scenes.IsAvailable(SceneNames.Stage))
             {
-                string name = progress.Computer(index).Name;
-                ShowBox(string.Format(UserSelectTexts.ComputerTitleFormat, name), string.Format(UserSelectTexts.NotInstalledFormat, name), MessageBoxIcon.Info, MessageBoxButtons.Ok, null, 0, screen.TileRect(index));
+                string name = progress.Computer(mapIndex).Name;
+                ShowBox(string.Format(UserSelectTexts.ComputerTitleFormat, name), string.Format(UserSelectTexts.NotInstalledFormat, name), MessageBoxIcon.Info, MessageBoxButtons.Ok);
                 return;
             }
 
@@ -115,6 +227,11 @@ namespace SSW.UserSelect
         private bool TrySaveCurrentStage(string stageId)
         {
             entry.Data.currentStageId = stageId;
+            return TrySave();
+        }
+
+        private bool TrySave()
+        {
             try
             {
                 saves.Save(entry.Data);
