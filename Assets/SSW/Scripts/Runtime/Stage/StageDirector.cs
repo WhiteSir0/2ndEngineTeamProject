@@ -7,6 +7,7 @@ using SSW.Core.Save;
 using SSW.Core.Scenes;
 using SSW.Play;
 using SSW.PixelUI;
+using SSW.Title.Settings;
 using SSW.Tutorial;
 using UnityEngine;
 
@@ -20,6 +21,8 @@ namespace SSW.Stage
         private const float WaveSettleSeconds = 0.8f;
         private const float ToastSeconds = 0.6f;
         private const float FloorDamagePerSecond = 4f;
+        private const int UpgradeChoices = 3;
+        private static readonly Color LevelUpColor = new Color32(0x4F, 0xD8, 0xFF, 0xFF);
 
         private readonly UiosContext context;
         private readonly MonoBehaviour host;
@@ -28,6 +31,14 @@ namespace SSW.Stage
         private readonly StageArena arena;
         private readonly StageKeys keys;
         private readonly List<WaveRunner> runners = new List<WaveRunner>(4);
+        private readonly PlayerStats stats = new PlayerStats();
+        private readonly UpgradeLoadout loadout;
+        private readonly UpgradeDeck deck = new UpgradeDeck(new System.Random());
+        private readonly SettingsDialog settingsDialog;
+        private Experience experience;
+        private List<string> checkpointCards;
+        private int checkpointExp;
+        private int checkpointExpLevels;
         private Coroutine flow;
         private GuideWindow guide;
         private CaptureObjective capture;
@@ -47,7 +58,13 @@ namespace SSW.Stage
             this.host = host;
             save = LoadSave(context.Saves);
             stage = StageCatalog.Resolve(save.currentStageId);
-            arena = new StageArena(context.Ui, sprites, stage, StageProgress.StartingHealth(save), save.maxHealth);
+            loadout = new UpgradeLoadout(save.cardIds);
+            loadout.Apply(stats);
+            experience = new Experience(save.exp, save.expLevels);
+            arena = new StageArena(context.Ui, sprites, stage, stats, Mathf.Min(StageProgress.StartingHealth(save), stats.MaxHealth));
+            arena.Field.Threat = StageProgress.ThreatFor(stage.ComputerIndex);
+            arena.Field.EnemyDefeated += OnEnemyDefeated;
+            settingsDialog = new SettingsDialog(context.Ui, context.Settings);
             foreach (AugmentRecord record in save.augments)
             {
                 AugmentInfo info = AugmentCatalog.FindById(record.id);
@@ -57,7 +74,10 @@ namespace SSW.Stage
                 }
             }
 
-            keys = new StageKeys(context.Ui, AskQuit);
+            keys = new StageKeys(context.Ui, AskQuit, ShowStats);
+            checkpointCards = new List<string>(save.cardIds);
+            checkpointExp = save.exp;
+            checkpointExpLevels = save.expLevels;
             context.Ui.Keys.Push(keys);
         }
 
@@ -102,12 +122,15 @@ namespace SSW.Stage
             StopFlow();
             Ui.Keys.Remove(keys);
             guide?.Destroy();
+            settingsDialog.Dispose();
+            arena.Field.EnemyDefeated -= OnEnemyDefeated;
             arena.Dispose();
         }
 
         private IEnumerator Run(bool intro, int firstWave)
         {
             arena.Hud.SetStatus(stage.Title);
+            ShowLevel();
             if (intro)
             {
                 yield return Ui.Transition.FadeInRoutine(FadeInSeconds);
@@ -126,12 +149,14 @@ namespace SSW.Stage
                 yield return RunWave(i);
                 wavesCleared = i + 1;
                 levelsEarned += stage.Waves[i].Reward;
+                ShowLevel();
                 Ui.Sound.Play(UiSound.PowerUp);
                 yield return Wait(WaveSettleSeconds);
                 EndWave();
                 if (i + 1 < stage.Waves.Count)
                 {
                     yield return Announce(string.Format(StageTexts.WaveClearFormat, i + 1, stage.Waves[i].Reward));
+                    yield return OfferUpgrade();
                 }
             }
 
@@ -169,6 +194,9 @@ namespace SSW.Stage
 
                     break;
                 case StageWaveKind.Boss:
+                    checkpointCards = loadout.PermanentIds();
+                    checkpointExp = experience.Current;
+                    checkpointExpLevels = experience.LevelsGained;
                     boss = new AdminBoss(arena.Field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
                     arena.Field.Spawn(boss);
                     while (!boss.IsFinished)
@@ -195,6 +223,59 @@ namespace SSW.Stage
 
                     break;
             }
+        }
+
+        private IEnumerator OfferUpgrade()
+        {
+            bool decided = false;
+            new UpgradeCardWindow(Ui, deck.Draw(UpgradeChoices), loadout, stats, offer =>
+            {
+                ApplyUpgrade(offer);
+                decided = true;
+            }).Open();
+            while (!decided)
+            {
+                yield return null;
+            }
+        }
+
+        private void ApplyUpgrade(UpgradeOffer offer)
+        {
+            Health health = arena.Player.Health;
+            int previousMax = stats.MaxHealth;
+            loadout.Add(offer);
+            loadout.Apply(stats);
+            health.Set(health.Current + Mathf.Max(0, stats.MaxHealth - previousMax), stats.MaxHealth);
+            switch (offer.Card.Stat)
+            {
+                case UpgradeStat.Heal:
+                    health.Heal(Mathf.RoundToInt(offer.Amount));
+                    break;
+                case UpgradeStat.Levels:
+                    levelsEarned += Mathf.RoundToInt(offer.Amount);
+                    break;
+            }
+
+            arena.Hud.Refresh();
+            ShowLevel();
+        }
+
+        private void OnEnemyDefeated(IEnemy enemy)
+        {
+            int gained = experience.Add(enemy.Bounty);
+            if (gained > 0)
+            {
+                levelsEarned += gained;
+                Ui.Sound.Play(UiSound.PowerUp);
+                arena.Field.Numbers.Show(new Vector2(arena.Player.Body.Center.x, arena.Player.Body.Top - 8f), UpgradeTexts.LevelUp, LevelUpColor);
+            }
+
+            ShowLevel();
+        }
+
+        private void ShowLevel()
+        {
+            arena.Hud.SetLevel(save.levels + levelsEarned, experience.Ratio);
         }
 
         private void EndWave()
@@ -229,11 +310,12 @@ namespace SSW.Stage
             arena.Hud.SetStatus(string.Empty);
             ClearSequence clear = new ClearSequence(Ui);
             yield return clear.PlayGlitch();
+            KeepPermanentGrowth();
             SaveClear(levelsEarned);
             clear.ShowToast(StageTexts.ToastTitle, string.Format(StageTexts.ToastBodyFormat, stage.ComputerName));
             yield return Wait(ToastSeconds);
             StageResult result = new StageResult(true, stage.Title, wavesCleared, stage.Waves.Count, levelsEarned, save.levels);
-            OsWindow window = StageResultWindow.Open(Ui, result, () => Leave(SceneNames.UserSelect), () => Leave(SceneNames.Title));
+            OsWindow window = StageResultWindow.Open(Ui, result, () => Leave(SceneNames.UserSelect), () => Leave(SceneNames.Title), () => settingsDialog.Open());
             clear.HighlightCloseButton(window);
         }
 
@@ -250,12 +332,15 @@ namespace SSW.Stage
             arena.SetControls(false);
             arena.Hud.SetStatus(string.Empty);
             StageResult result = new StageResult(false, stage.Title, wavesCleared, stage.Waves.Count, 0, save.levels);
-            StageResultWindow.Open(Ui, result, Retry, () => Leave(SceneNames.Title));
+            StageResultWindow.Open(Ui, result, Retry, () => Leave(SceneNames.Title), () => settingsDialog.Open());
         }
 
         private void Retry()
         {
             int firstWave = stage.RetryWaveIndex(reachedWave);
+            loadout.Restore(checkpointCards);
+            loadout.Apply(stats);
+            experience = new Experience(checkpointExp, checkpointExpLevels);
             arena.ResetForRetry();
             arena.Field.FloorDamagePerSecond = 0f;
             wavesCleared = firstWave;
@@ -268,6 +353,15 @@ namespace SSW.Stage
             shownWave = -1;
             finished = false;
             flow = host.StartCoroutine(Run(false, firstWave));
+        }
+
+        private void KeepPermanentGrowth()
+        {
+            Health health = arena.Player.Health;
+            loadout.Restore(loadout.PermanentIds());
+            loadout.Apply(stats);
+            health.Set(Mathf.Min(health.Current, stats.MaxHealth), stats.MaxHealth);
+            StageProgress.KeepGrowth(save, loadout.PermanentIds(), experience.Current, experience.LevelsGained);
         }
 
         private void SaveClear(int earned)
@@ -352,6 +446,16 @@ namespace SSW.Stage
             }
 
             guide = null;
+        }
+
+        private void ShowStats()
+        {
+            if (Ui.Windows.HasModal || leaving || finished)
+            {
+                return;
+            }
+
+            StageStatsWindow.Open(Ui, stats, loadout, save.levels + levelsEarned);
         }
 
         private void AskQuit()

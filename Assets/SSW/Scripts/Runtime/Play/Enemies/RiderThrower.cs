@@ -5,7 +5,7 @@ namespace SSW.Play
 {
     public sealed class RiderThrower : BodyEnemy
     {
-        private const int MaxHealth = 4;
+        private const int MaxHealth = 30;
         private const float WalkSpeed = 30f;
         private const float SightRange = 190f;
         private const float KeepDistance = 70f;

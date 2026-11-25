@@ -26,7 +26,7 @@ namespace SSW.Stage
             new[] { WaveSpawnKind.Studio, WaveSpawnKind.UnityCube, WaveSpawnKind.Bear, WaveSpawnKind.Rider }
         };
 
-        private static readonly int[] BossHealth = { 24, 28, 32, 40 };
+        private static readonly int[] BossHealth = { 220, 250, 280, 340 };
 
         public static StageInfo Resolve(string stageId)
         {

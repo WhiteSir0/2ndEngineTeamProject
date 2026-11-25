@@ -5,7 +5,7 @@ namespace SSW.Play
 {
     public sealed class UnityCube : BodyEnemy
     {
-        private const int MaxHealth = 4;
+        private const int MaxHealth = 30;
         private const float CastSeconds = 0.6f;
         private const float LingerSeconds = 2f;
         private const float HiddenSeconds = 3f;

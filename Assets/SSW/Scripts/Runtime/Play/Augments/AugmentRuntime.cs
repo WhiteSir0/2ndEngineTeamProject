@@ -13,14 +13,17 @@ namespace SSW.Play
         private const int DoomShots = 3;
         private const float DoomInterval = 0.2f;
         private const float DoomSpeed = 260f;
-        private const int DoomDamage = 1;
+        private const float DoomPower = 0.6f;
+        private const float ShockwavePower = 0.5f;
+        private const float EchoPower = 0.5f;
+        private const float LaserPower = 1.5f;
+        private const float OverclockBonus = 0.3f;
         private const float CheerScale = 1.2f;
         private const float EchoDelay = 0.3f;
         private const float EchoWidth = 30f;
         private const float EchoHeight = 24f;
         private const float LaserSeconds = 0.22f;
         private const float LaserHalfHeight = 5f;
-        private const int LaserDamage = 2;
         private static readonly Color LaserColor = new Color(0.3f, 0.85f, 1f, 1f);
         private static readonly Color LaserCore = new Color(1f, 1f, 1f, 1f);
 
@@ -127,7 +130,7 @@ namespace SSW.Play
             aura.Place(field.Player.Body.Center + new Vector2(0f, -4f));
             if (overclockTime <= 0f)
             {
-                field.Player.AttackDuration = PlayerTuning.AttackDuration;
+                field.Player.Stats.AttackSpeedBonus = 0f;
                 aura.SetVisible(false);
             }
         }
@@ -144,7 +147,7 @@ namespace SSW.Play
             if (overclockTime > 0f)
             {
                 overclockTime = 0f;
-                field.Player.AttackDuration = PlayerTuning.AttackDuration;
+                field.Player.Stats.AttackSpeedBonus = 0f;
                 aura.SetVisible(false);
             }
         }
@@ -163,6 +166,7 @@ namespace SSW.Play
             field.Effects.Play(field.Sprites.FxShockwave, center, 16f);
             field.Play(UiSound.Shockwave);
             field.HitStop(0.08f);
+            field.Shake(3f, 0.25f);
             IReadOnlyList<IHittable> targets = field.Targets;
             for (int i = 0; i < targets.Count; i++)
             {
@@ -174,14 +178,14 @@ namespace SSW.Play
                 }
 
                 Vector2 push = new Vector2(Mathf.Sign(offset.x == 0f ? 1f : offset.x) * ShockwavePush, -140f);
-                target.TakeHit(new Hit(1, center, push));
+                target.TakeHit(new Hit(field.Player.Stats.Scaled(ShockwavePower), center, push));
             }
         }
 
         private void Overclock(float duration)
         {
             overclockTime = duration;
-            field.Player.AttackDuration = PlayerTuning.OverclockedAttackDuration;
+            field.Player.Stats.AttackSpeedBonus = OverclockBonus;
             auraClock.Reset();
             aura.SetVisible(true);
             field.Play(UiSound.PowerUp);
@@ -217,7 +221,7 @@ namespace SSW.Play
                 direction = (target - from).normalized;
             }
 
-            field.Spawn(new PlayerShot(field, from, direction * DoomSpeed, DoomDamage));
+            field.Spawn(new PlayerShot(field, from, direction * DoomSpeed, field.Player.Stats.Scaled(DoomPower)));
             field.Play(UiSound.Shoot);
         }
 
@@ -269,7 +273,7 @@ namespace SSW.Play
             field.Effects.Play(field.Sprites.FxSlash, echoPoint, 22f, echoFacing);
             field.Play(UiSound.Slash);
             Rect box = new Rect(echoPoint.x - EchoWidth * 0.5f, echoPoint.y - EchoHeight * 0.5f, EchoWidth, EchoHeight);
-            int damage = Mathf.Max(1, PlayerTuning.AttackDamage / 2);
+            int damage = field.Player.Stats.Scaled(EchoPower);
             Vector2 origin = echoPoint - new Vector2(echoFacing * 8f, 0f);
             IReadOnlyList<IHittable> targets = field.Targets;
             for (int i = 0; i < targets.Count; i++)
@@ -300,7 +304,7 @@ namespace SSW.Play
                 IHittable target = targets[i];
                 if (target.CanBeHit && BeamMath.SegmentHitsRect(from, to, target.Hurtbox, LaserHalfHeight))
                 {
-                    target.TakeHit(new Hit(LaserDamage, from, new Vector2(player.Facing * 140f, -60f)));
+                    target.TakeHit(new Hit(player.Stats.Scaled(LaserPower), from, new Vector2(player.Facing * 140f, -60f)));
                     field.Effects.Play(field.Sprites.FxHit, target.Hurtbox.center, 20f);
                 }
             }

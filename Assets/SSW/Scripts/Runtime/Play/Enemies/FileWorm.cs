@@ -5,7 +5,7 @@ namespace SSW.Play
 {
     public sealed class FileWorm : IEnemy, IHoldable
     {
-        private const int MaxHealth = 2;
+        private const int MaxHealth = 20;
         private const float SpawnSeconds = 0.45f;
         private const float WalkSpeed = 46f;
         private const float TriggerRange = 62f;
@@ -34,7 +34,7 @@ namespace SSW.Play
         private float cooldown;
         private float leapCooldown;
         private Vector2 leapTarget;
-        private int health = MaxHealth;
+        private int health;
         private int facing;
         private bool lungeLanded;
 
@@ -42,6 +42,7 @@ namespace SSW.Play
         {
             this.field = field;
             this.facing = facing;
+            health = field.Threat.Health(MaxHealth);
             body.PlaceFeet(feet);
             view = ActorView.Feet(field.ActorRoot, "FileWorm");
             field.Track(body);
@@ -67,6 +68,7 @@ namespace SSW.Play
         public Rect Hurtbox => body.Bounds;
         public bool CanBeHit => !IsDefeated && state != WormState.Spawning;
         public object Carrier => body.Carrier;
+        public int Bounty => 1;
         public Color Tint { get; set; } = Color.white;
 
         public void Tick(float deltaTime)
@@ -98,6 +100,7 @@ namespace SSW.Play
             }
 
             health -= hit.Damage;
+            field.Numbers.Show(new Vector2(body.Center.x, body.Top), hit.Damage, BodyEnemy.DamageNumberColor);
             if (health <= 0)
             {
                 IsDefeated = true;

@@ -22,6 +22,9 @@ namespace SSW.Play
         private float enemyHaste = 1f;
         private float enemyHasteTime;
         private IPlayActor dismissKeeper;
+        private float shakeTime;
+        private float shakeSeconds;
+        private float shakeAmplitude;
         private bool dismissRequested;
 
         public Playfield(PixelUi ui, PlaySprites sprites)
@@ -35,10 +38,13 @@ namespace SSW.Play
             RectTransform effectRoot = PixelNode.Create("Effects", root);
             PixelNode.Stretch(effectRoot, 0, 0, 0, 0);
             Effects = new EffectPlayer(effectRoot);
+            Numbers = new FloatingNumbers(ui, effectRoot);
             Vector2Int size = ui.Screen.VirtualSize;
             World = new PlatformWorld(new Rect(0f, 0f, size.x, size.y));
             ui.Screen.MetricsChanged += OnMetricsChanged;
         }
+
+        public event Action<IEnemy> EnemyDefeated;
 
         public PixelUi Ui { get; }
         public PlaySprites Sprites { get; }
@@ -48,6 +54,8 @@ namespace SSW.Play
         public VirusPlayer Player { get; set; }
         public IReadOnlyList<IHittable> Targets => targets;
         public IReadOnlyList<WindowPlatform> Platforms => platforms;
+        public FloatingNumbers Numbers { get; }
+        public EnemyThreat Threat { get; set; } = EnemyThreat.Normal;
         public bool Paused { get; set; }
         public float FloorDamagePerSecond { get; set; }
         public IReadOnlyList<IPlayActor> Actors => actors;
@@ -174,10 +182,12 @@ namespace SSW.Play
                 return;
             }
 
+            TickShake(deltaTime);
             if (hitStop > 0f)
             {
                 hitStop -= deltaTime;
                 Effects.Tick(deltaTime);
+                Numbers.Tick(deltaTime);
                 return;
             }
 
@@ -208,6 +218,19 @@ namespace SSW.Play
             }
 
             Effects.Tick(deltaTime);
+            Numbers.Tick(deltaTime);
+        }
+
+        public void Shake(float amplitude, float seconds)
+        {
+            if (amplitude * seconds < shakeAmplitude * shakeTime)
+            {
+                return;
+            }
+
+            shakeAmplitude = amplitude;
+            shakeSeconds = seconds;
+            shakeTime = seconds;
         }
 
         public void ClearActors()
@@ -223,6 +246,7 @@ namespace SSW.Play
             targets.Clear();
             stuns.Clear();
             Effects.Clear();
+            Numbers.Clear();
             attackLock = 0f;
             enemyHaste = 1f;
             enemyHasteTime = 0f;
@@ -316,6 +340,24 @@ namespace SSW.Play
             dismissKeeper = null;
         }
 
+        private void TickShake(float deltaTime)
+        {
+            if (shakeTime <= 0f)
+            {
+                return;
+            }
+
+            shakeTime -= deltaTime;
+            if (shakeTime <= 0f)
+            {
+                root.anchoredPosition = Vector2.zero;
+                return;
+            }
+
+            float strength = shakeAmplitude * shakeTime / shakeSeconds;
+            root.anchoredPosition = new Vector2(Mathf.Round(UnityEngine.Random.Range(-strength, strength)), Mathf.Round(UnityEngine.Random.Range(-strength, strength)));
+        }
+
         private void TickStuns(float deltaTime)
         {
             if (stuns.Count == 0)
@@ -402,6 +444,11 @@ namespace SSW.Play
                 if (actor is IHittable target)
                 {
                     targets.Remove(target);
+                }
+
+                if (actor is IEnemy enemy && enemy.IsDefeated)
+                {
+                    EnemyDefeated?.Invoke(enemy);
                 }
             }
         }

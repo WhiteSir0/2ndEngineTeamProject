@@ -52,6 +52,11 @@ namespace SSW.Stage
         public const string MapButton = "지도 복귀(&M)";
         public const string RetryButton = "재도전(&R)";
         public const string TitleButton = "타이틀(&T)";
+        public const string SettingsButton = "설정(&S)";
+        public const string StatsTitle = "시스템 등록 정보";
+        public const string StatsHeader = "바이러스 스탯";
+        public const string StatsNoCards = "아직 고른 증강이 없습니다.\n\n웨이브를 넘길 때마다\n증강을 하나 고를 수 있습니다.";
+        public const string StatsCategoryFormat = "{0} {1}장 · 시너지 {2}단계";
 
         public const string QuitTitle = "침입 중단";
         public const string QuitBody = "침입을 중단하고 학교 네트워크로 돌아가시겠습니까?\n\n이번 전투 진행은 저장되지 않습니다.";

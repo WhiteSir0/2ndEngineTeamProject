@@ -27,6 +27,13 @@ namespace SSW.Stage
         private static readonly Vector2Int TargetClient = new Vector2Int(118, 34);
         private const int TargetRightGap = 26;
         private const int TargetTop = 34;
+        private static readonly Color[] WallpaperTints =
+        {
+            Color.white,
+            new Color(0.86f, 0.8f, 1f, 1f),
+            new Color(0.8f, 1f, 0.82f, 1f),
+            new Color(1f, 0.74f, 0.74f, 1f)
+        };
 
         private readonly PixelUi ui;
         private readonly RectTransform desktop;
@@ -37,14 +44,14 @@ namespace SSW.Stage
         private PixelProgressBar targetBar;
         private PixelLabel targetLabel;
 
-        public StageArena(PixelUi ui, PlaySprites sprites, StageInfo stage, int health, int maxHealth)
+        public StageArena(PixelUi ui, PlaySprites sprites, StageInfo stage, PlayerStats stats, int health)
         {
             this.ui = ui;
             desktop = PixelNode.Create("StageDesktop", ui.Layer(PixelLayer.Desktop));
             PixelNode.Stretch(desktop, 0, 0, 0, 0);
             RectTransform wallpaper = PixelNode.Create("Wallpaper", desktop);
             PixelNode.Stretch(wallpaper, 0, 0, 0, 0);
-            Image wallpaperImage = PixelNode.AddTiledImage(wallpaper, ui.Theme.Brand.WallpaperTile, Color.white);
+            Image wallpaperImage = PixelNode.AddTiledImage(wallpaper, ui.Theme.Brand.WallpaperTile, WallpaperTints[stage.ComputerIndex % WallpaperTints.Length]);
             wallpaperImage.raycastTarget = true;
             RectTransform icons = PixelNode.Create("Programs", desktop);
             PixelNode.Stretch(icons, 0, 0, 0, 0);
@@ -55,8 +62,8 @@ namespace SSW.Stage
             Field.World.RefreshSurfaces();
 
             input = new PlayerInput();
-            Field.Player = new VirusPlayer(Field, input, SpawnPoint);
-            Field.Player.Health.Set(health, maxHealth);
+            Field.Player = new VirusPlayer(Field, input, SpawnPoint, stats);
+            Field.Player.Health.Set(health, stats.MaxHealth);
             Augments = new AugmentRuntime(Field);
             Spawner = new EnemySpawner(Field);
             Programs = new AugmentDesktop(ui, icons, Augments);
@@ -169,6 +176,7 @@ namespace SSW.Stage
         {
             Field.ClearActors();
             CloseWaveWindows();
+            Player.Health.Set(Player.Stats.MaxHealth, Player.Stats.MaxHealth);
             Player.Respawn(SpawnPoint);
             Augments.Reset();
         }

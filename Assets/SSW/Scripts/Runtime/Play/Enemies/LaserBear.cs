@@ -5,7 +5,7 @@ namespace SSW.Play
 {
     public sealed class LaserBear : BodyEnemy
     {
-        private const int MaxHealth = 5;
+        private const int MaxHealth = 40;
         private const float WalkSpeed = 22f;
         private const float StopRange = 150f;
         private const float ChargeSeconds = 1f;

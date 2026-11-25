@@ -17,6 +17,7 @@ namespace SSW.Stage
         public IReadOnlyList<StageWave> Waves { get; }
         public string Id => Computer.StageIds[Index];
         public bool IsBoss => Index == Computer.StageIds.Count - 1;
+        public int ComputerIndex => IndexOf(Computer);
         public string ComputerName => string.Format(StageTexts.ComputerFormat, Computer.Name);
         public string Title => IsBoss ? string.Format(StageTexts.BossNodeFormat, Computer.Name) : string.Format(StageTexts.NodeFormat, Computer.Name, Index + 1);
 
@@ -32,6 +33,19 @@ namespace SSW.Stage
 
                 return total;
             }
+        }
+
+        private static int IndexOf(TeacherComputer computer)
+        {
+            for (int i = 0; i < TeacherComputers.Count; i++)
+            {
+                if (TeacherComputers.All[i] == computer)
+                {
+                    return i;
+                }
+            }
+
+            return 0;
         }
 
         public int RetryWaveIndex(int reachedWave)

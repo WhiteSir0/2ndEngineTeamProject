@@ -9,7 +9,7 @@ namespace SSW.Play
     {
         private const int Width = 124;
         private const int Height = 62;
-        private const int MaxHealth = 6;
+        private const int MaxHealth = 50;
         private const float AppearSeconds = 0.4f;
         private const float IdleSeconds = 4f;
         private const float QuizSeconds = 1.6f;
@@ -39,7 +39,7 @@ namespace SSW.Play
         private float stateTime;
         private float throwTimer;
         private float shake;
-        private int health = MaxHealth;
+        private int health;
         private int secret;
         private int guess;
         private int thrown;
@@ -49,6 +49,7 @@ namespace SSW.Play
         {
             this.field = field;
             this.phase = phase;
+            health = field.Threat.Health(MaxHealth);
             anchor = anchorTopLeft;
             topLeft = anchorTopLeft;
             playerGround = field.Player.Body.Feet.y;
@@ -83,6 +84,7 @@ namespace SSW.Play
         public bool IsDefeated { get; private set; }
         public Rect Hurtbox => new Rect(topLeft.x, topLeft.y, Width, Height);
         public bool CanBeHit => !IsDefeated && state != SiteState.Appearing;
+        public int Bounty => 4;
 
         public void Tick(float deltaTime)
         {
@@ -155,7 +157,9 @@ namespace SSW.Play
                 return;
             }
 
-            health -= state == SiteState.Open ? hit.Damage * 2 : hit.Damage;
+            int damage = state == SiteState.Open ? hit.Damage * 2 : hit.Damage;
+            health -= damage;
+            field.Numbers.Show(new Vector2(Hurtbox.center.x, topLeft.y + Height), damage, BodyEnemy.DamageNumberColor);
             shake = 0.2f;
             if (health > 0)
             {

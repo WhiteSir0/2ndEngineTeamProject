@@ -5,7 +5,7 @@ namespace SSW.Play
 {
     public sealed class SecurityGuard : BodyEnemy
     {
-        private const int MaxHealth = 3;
+        private const int MaxHealth = 20;
         private const float FireCooldown = 2f;
         private const float TelegraphSeconds = 0.45f;
         private const float RecoverSeconds = 1f;

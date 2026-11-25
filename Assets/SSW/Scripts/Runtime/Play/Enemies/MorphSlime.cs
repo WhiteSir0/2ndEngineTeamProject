@@ -7,7 +7,7 @@ namespace SSW.Play
     {
         public static readonly Color MorphTint = new Color(0.86f, 0.62f, 0.95f, 1f);
 
-        private const int MaxHealth = 3;
+        private const int MaxHealth = 20;
         private const float WalkSpeed = 22f;
         private const float MorphAfter = 3f;
         private const float MorphSeconds = 1f;

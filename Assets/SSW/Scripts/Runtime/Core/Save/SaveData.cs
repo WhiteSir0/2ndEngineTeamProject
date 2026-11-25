@@ -19,6 +19,9 @@ namespace SSW.Core.Save
         public int currentHealth = DefaultMaxHealth;
         public List<string> visitedShopIds = new List<string>();
         public string mapComputerId = string.Empty;
+        public List<string> cardIds = new List<string>();
+        public int exp;
+        public int expLevels;
 
         internal void Normalize()
         {
@@ -28,6 +31,7 @@ namespace SSW.Core.Save
             augments.RemoveAll(augment => augment == null);
             visitedShopIds ??= new List<string>();
             mapComputerId ??= string.Empty;
+            cardIds ??= new List<string>();
         }
     }
 }

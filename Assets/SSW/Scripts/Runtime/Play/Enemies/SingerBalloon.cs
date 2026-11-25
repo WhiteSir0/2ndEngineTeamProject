@@ -5,7 +5,7 @@ namespace SSW.Play
 {
     public sealed class SingerBalloon : BodyEnemy
     {
-        private const int MaxHealth = 3;
+        private const int MaxHealth = 20;
         private const float DriftSpeed = 20f;
         private const float SafeDistance = 70f;
         private const float RestSeconds = 3f;

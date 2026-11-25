@@ -8,6 +8,7 @@ namespace SSW.Play
         private const float SpawnSeconds = 0.45f;
         private const float HurtFlashSeconds = 0.12f;
         private static readonly Color HurtColor = new Color(1f, 0.55f, 0.55f, 1f);
+        public static readonly Color DamageNumberColor = new Color(1f, 0.95f, 0.45f, 1f);
 
         private readonly bool usesPhysics;
         private int health;
@@ -18,7 +19,7 @@ namespace SSW.Play
         {
             Field = field;
             Facing = facing;
-            this.health = health;
+            this.health = field.Threat.Health(health);
             this.usesPhysics = usesPhysics;
             Body = new PlatformBody(size);
             Body.PlaceFeet(feet);
@@ -40,6 +41,7 @@ namespace SSW.Play
         public virtual bool CanBeHit => !IsDefeated && !IsSpawning;
         public object Carrier => Body.Carrier;
         public Color Tint { get; set; } = Color.white;
+        public virtual int Bounty => 2;
 
         protected Playfield Field { get; }
         protected PlatformBody Body { get; }
@@ -91,6 +93,7 @@ namespace SSW.Play
             }
 
             health -= hit.Damage;
+            Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), hit.Damage, DamageNumberColor);
             if (health <= 0)
             {
                 Defeat();

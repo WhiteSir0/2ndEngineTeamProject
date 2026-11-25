@@ -20,6 +20,10 @@ namespace SSW.Play
         private static readonly Color HealthColor = new Color32(0xE0, 0x30, 0x48, 0xFF);
         private static readonly Color LagColor = new Color32(0xFF, 0xFF, 0xFF, 0xFF);
         private static readonly Color HealColor = new Color32(0x7C, 0xFF, 0x6B, 0xFF);
+        private static readonly Color ExpColor = new Color32(0x4F, 0xD8, 0xFF, 0xFF);
+        private const int ExpTop = 26;
+        private const int ExpHeight = 2;
+        private const string LevelFormat = "레벨 {0}";
 
         private readonly PixelUi ui;
         private readonly Health health;
@@ -29,6 +33,8 @@ namespace SSW.Play
         private readonly Image fillImage;
         private readonly PixelLabel value;
         private readonly PixelLabel status;
+        private readonly PixelLabel level;
+        private readonly RectTransform exp;
         private float shownLag;
         private float lagWait;
         private float healFlash;
@@ -48,7 +54,12 @@ namespace SSW.Play
             fill = PixelNode.Create("Fill", root);
             fillImage = PixelNode.AddImage(fill, null, HealthColor);
             value = builder.Label(new RectInt(BarLeft + BarWidth + 4, 2, Width - BarLeft - BarWidth - 8, 16), string.Empty, PixelFontStyle.Bold, PixelTextAlign.Right, PixelTextVertical.Middle);
-            builder.Label(new RectInt(6, 17, Width - 12, 11), "바이러스 무결성", PixelFontStyle.Tiny, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(6, 16, 90, 10), "바이러스 무결성", PixelFontStyle.Tiny, PixelTextAlign.Left, PixelTextVertical.Middle);
+            level = builder.Label(new RectInt(Width - 70, 16, 64, 10), string.Empty, PixelFontStyle.Tiny, PixelTextAlign.Right, PixelTextVertical.Middle);
+            builder.Fill(new RectInt(6, ExpTop, Width - 12, ExpHeight), ui.Theme.Palette.Shadow);
+            exp = PixelNode.Create("Exp", root);
+            PixelNode.AddImage(exp, null, ExpColor);
+            PixelNode.Place(exp, 6, ExpTop, 0, ExpHeight);
             status = builder.Label(new RectInt(0, Height + 2, Width, 13), string.Empty, PixelFontStyle.Small, PixelTextAlign.Right, PixelTextVertical.Middle);
             status.SetColor(Color.white);
             shownLag = health.Current;
@@ -60,6 +71,12 @@ namespace SSW.Play
         public void SetStatus(string text)
         {
             status.SetText(text);
+        }
+
+        public void SetLevel(int levels, float expRatio)
+        {
+            level.SetText(string.Format(LevelFormat, levels));
+            PixelNode.Place(exp, 6, ExpTop, Mathf.RoundToInt((Width - 12) * Mathf.Clamp01(expRatio)), ExpHeight);
         }
 
         public void Tick(float deltaTime)
@@ -104,8 +121,9 @@ namespace SSW.Play
             Refresh();
         }
 
-        private void Refresh()
+        public void Refresh()
         {
+            shownLag = Mathf.Min(shownLag, health.Max);
             value.SetText(health.Current.ToString());
             PlaceBars();
         }

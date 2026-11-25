@@ -27,6 +27,7 @@ namespace SSW.Play
         public bool IsDefeated { get; private set; }
         public Rect Hurtbox => body.Bounds;
         public bool CanBeHit => !IsDefeated;
+        public int Bounty => 0;
 
         public void Tick(float deltaTime)
         {

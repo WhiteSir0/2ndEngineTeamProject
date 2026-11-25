@@ -110,6 +110,7 @@ namespace SSW.Play
         public Rect Hurtbox => new Rect(topLeft.x, topLeft.y, Width, Height);
         public bool CanBeHit => !IsDefeated && state != BossState.Appearing;
         public float HealthRatio => health / (float)maxHealth;
+        public int Bounty => 12;
         private float Pace => HealthRatio <= RageRatio ? RageScale : 1f;
 
         public void Tick(float deltaTime)
@@ -169,6 +170,7 @@ namespace SSW.Play
                         struck = false;
                         Enter(BossState.Strike, "정밀 검사 실행!");
                         field.Play(UiSound.Shockwave);
+                        field.Shake(4f, 0.35f);
                     }
 
                     break;
@@ -219,6 +221,7 @@ namespace SSW.Play
             }
 
             health = Mathf.Max(0, health - hit.Damage);
+            field.Numbers.Show(new Vector2(Hurtbox.center.x, topLeft.y + Height), hit.Damage, BodyEnemy.DamageNumberColor);
             hitFlash = 0.12f;
             bar.SetValue(HealthRatio);
             if (health > 0)
@@ -230,6 +233,7 @@ namespace SSW.Play
             HideColumns();
             field.RequestDismissEnemies(this);
             field.HitStop(0.2f);
+            field.Shake(5f, 0.8f);
             timer = 0f;
             Enter(BossState.Dying, "치명적인 오류.\n시스템을 종료합니다...");
         }

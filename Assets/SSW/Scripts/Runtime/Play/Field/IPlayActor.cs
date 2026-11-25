@@ -10,6 +10,7 @@ namespace SSW.Play
     public interface IEnemy : IPlayActor, IHittable
     {
         bool IsDefeated { get; }
+        int Bounty { get; }
     }
 
     public interface IHoldable

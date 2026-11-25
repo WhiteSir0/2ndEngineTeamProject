@@ -5,7 +5,7 @@ namespace SSW.Play
 {
     public sealed class StudioCharger : BodyEnemy
     {
-        private const int MaxHealth = 4;
+        private const int MaxHealth = 30;
         private const float WalkSpeed = 40f;
         private const float TriggerRange = 90f;
         private const float SameLevel = 22f;

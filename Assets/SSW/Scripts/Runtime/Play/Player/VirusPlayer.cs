@@ -12,7 +12,9 @@ namespace SSW.Play
         private const float SlashOffsetX = 14f;
         private const float AttackTop = 4f;
         private const float HardLandingSpeed = 220f;
+        private const float AttackBufferTime = 0.25f;
         private static readonly Color SlowColor = new Color(0.6f, 0.75f, 1f, 1f);
+        private static readonly Color HurtNumberColor = new Color(1f, 0.35f, 0.35f, 1f);
 
         private readonly Playfield field;
         private readonly PlayerInput input;
@@ -24,6 +26,9 @@ namespace SSW.Play
         private float dashTime;
         private float dashCooldown;
         private float attackTime;
+        private float swingSeconds;
+        private float attackCooldown;
+        private float attackBuffer;
         private float invulnerable;
         private float hurtStun;
         private float floorTimer;
@@ -34,13 +39,15 @@ namespace SSW.Play
         private float slowScale = 1f;
         private float slowTime;
 
-        public VirusPlayer(Playfield field, PlayerInput input, Vector2 feet)
+        public VirusPlayer(Playfield field, PlayerInput input, Vector2 feet, PlayerStats stats = null)
         {
             this.field = field;
             this.input = input;
+            Stats = stats ?? new PlayerStats();
+            swingSeconds = Stats.SwingSeconds;
             Body = new PlatformBody(new Vector2(PlayerTuning.BodyWidth, PlayerTuning.BodyHeight));
             Body.PlaceFeet(feet);
-            Health = new Health(PlayerTuning.MaxHealth);
+            Health = new Health(Stats.MaxHealth);
             view = ActorView.Feet(field.ActorRoot, "Player");
             field.Track(Body);
             UpdateView(0f);
@@ -55,7 +62,7 @@ namespace SSW.Play
         public Health Health { get; }
         public int Facing { get; private set; } = 1;
         public bool ControlsEnabled { get; set; } = true;
-        public float AttackDuration { get; set; } = PlayerTuning.AttackDuration;
+        public PlayerStats Stats { get; }
         public float DistanceWalked { get; private set; }
         public bool IsInvulnerable => invulnerable > 0f || dashTime > 0f;
         public bool IsAttacking => attackTime > 0f;
@@ -117,7 +124,9 @@ namespace SSW.Play
                 return;
             }
 
-            Health.Damage(amount);
+            int dealt = Health.Damage(Stats.Reduce(field.Threat.Damage(amount)));
+            field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), dealt, HurtNumberColor);
+            field.Shake(2f, 0.2f);
             invulnerable = PlayerTuning.InvulnerableTime;
             hurtStun = PlayerTuning.HurtStunTime;
             attackTime = 0f;
@@ -152,6 +161,8 @@ namespace SSW.Play
             Health.Restore();
             dashTime = 0f;
             attackTime = 0f;
+            attackCooldown = 0f;
+            attackBuffer = 0f;
             hurtStun = 0f;
             invulnerable = PlayerTuning.InvulnerableTime;
             UpdateView(0f);
@@ -180,8 +191,14 @@ namespace SSW.Play
                 BeginDash();
             }
 
-            if (input.AttackPressed && attackTime <= 0f)
+            if (input.AttackPressed)
             {
+                attackBuffer = AttackBufferTime;
+            }
+
+            if (attackBuffer > 0f && attackCooldown <= 0f)
+            {
+                attackBuffer = 0f;
                 BeginAttack();
             }
         }
@@ -191,6 +208,8 @@ namespace SSW.Play
             coyote = Body.Grounded ? PlayerTuning.CoyoteTime : coyote - deltaTime;
             jumpBuffer -= deltaTime;
             dashCooldown -= deltaTime;
+            attackCooldown -= deltaTime;
+            attackBuffer -= deltaTime;
             invulnerable -= deltaTime;
             hurtStun -= deltaTime;
             hasteTime -= deltaTime;
@@ -235,7 +254,7 @@ namespace SSW.Play
             coyote = 0f;
             jumpCut = false;
             Body.Detach();
-            Body.Velocity = new Vector2(Body.Velocity.x, -PlayerTuning.JumpSpeed);
+            Body.Velocity = new Vector2(Body.Velocity.x, -Stats.JumpSpeed);
             field.Play(UiSound.Jump);
             field.Effects.Play(field.Sprites.FxDust, Body.Feet + new Vector2(0f, -4f), 16f);
             Jumped?.Invoke();
@@ -272,10 +291,12 @@ namespace SSW.Play
 
         private void BeginAttack()
         {
-            attackTime = AttackDuration;
+            swingSeconds = Stats.SwingSeconds;
+            attackTime = swingSeconds;
+            attackCooldown = Stats.AttackInterval;
             struck.Clear();
             field.Play(UiSound.Slash);
-            float framesPerSecond = field.Sprites.FxSlash.Count / (AttackDuration * PlayerTuning.AttackActiveFraction * 1.6f);
+            float framesPerSecond = field.Sprites.FxSlash.Count / (swingSeconds * PlayerTuning.AttackActiveFraction * 1.6f);
             int facing = Facing;
             field.Effects.Follow(field.Sprites.FxSlash, () => Body.Center + new Vector2(facing * SlashOffsetX, -2f), framesPerSecond, facing);
             Attacked?.Invoke();
@@ -288,7 +309,7 @@ namespace SSW.Play
                 return;
             }
 
-            float progress = 1f - attackTime / AttackDuration;
+            float progress = 1f - attackTime / swingSeconds;
             if (progress > PlayerTuning.AttackActiveFraction)
             {
                 return;
@@ -307,7 +328,7 @@ namespace SSW.Play
                 struck.Add(target);
                 Rect hurt = target.Hurtbox;
                 Vector2 contact = new Vector2(Mathf.Clamp(Body.Center.x + Facing * SlashOffsetX, hurt.xMin, hurt.xMax), Mathf.Clamp(Body.Center.y, hurt.yMin, hurt.yMax));
-                target.TakeHit(new Hit(PlayerTuning.AttackDamage, Body.Center, new Vector2(Facing * 150f, -90f)));
+                target.TakeHit(new Hit(Stats.Attack, Body.Center, new Vector2(Facing * 150f, -90f)));
                 field.Effects.Play(field.Sprites.FxHit, contact, 20f);
                 field.Play(UiSound.Hit);
                 field.HitStop(HitStopSeconds);
@@ -366,7 +387,7 @@ namespace SSW.Play
 
             if (attackTime > 0f)
             {
-                return FrameClock.AtProgress(sprites.PlayerAttack, 1f - attackTime / AttackDuration);
+                return FrameClock.AtProgress(sprites.PlayerAttack, 1f - attackTime / swingSeconds);
             }
 
             if (!Body.Grounded)

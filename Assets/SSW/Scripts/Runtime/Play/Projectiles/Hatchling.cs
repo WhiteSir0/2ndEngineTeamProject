@@ -13,7 +13,7 @@ namespace SSW.Play
         private const float PeckInterval = 0.5f;
         private const float SameLevel = 6f;
         private const int MaxPecks = 3;
-        private const int PeckDamage = 1;
+        private const float PeckPower = 0.5f;
 
         private readonly Playfield field;
         private readonly PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
@@ -108,7 +108,7 @@ namespace SSW.Play
             peckTimer = PeckInterval;
             peckFlash = 0.2f;
             pecks++;
-            target.TakeHit(new Hit(PeckDamage, body.Center, new Vector2(facing * 60f, -60f)));
+            target.TakeHit(new Hit(field.Player.Stats.Scaled(PeckPower), body.Center, new Vector2(facing * 60f, -60f)));
             field.Effects.Play(field.Sprites.FxHit, target.Hurtbox.center, 22f);
             field.Play(UiSound.Hit);
         }

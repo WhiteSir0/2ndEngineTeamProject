@@ -8,10 +8,10 @@ namespace SSW.Stage
     internal static class StageResultWindow
     {
         private static readonly Vector2Int Client = new Vector2Int(250, 96);
-        private const int ButtonWidth = 86;
+        private const int ButtonWidth = 78;
         private const int ButtonHeight = 22;
 
-        public static OsWindow Open(PixelUi ui, StageResult result, Action primary, Action secondary)
+        public static OsWindow Open(PixelUi ui, StageResult result, Action primary, Action secondary, Action settings)
         {
             bool choseSecondary = false;
             OsWindowSpec spec = new OsWindowSpec
@@ -31,12 +31,13 @@ namespace SSW.Stage
                 string levels = result.Cleared ? string.Format(StageTexts.EarnedFormat, result.LevelsEarned, result.LevelsHeld) : string.Format(StageTexts.HeldFormat, result.LevelsHeld);
                 builder.Label(new RectInt(48, 40, Client.x - 52, 14), levels, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
                 int top = Client.y - ButtonHeight - 6;
-                PixelButton main = builder.Button(new RectInt(Client.x - ButtonWidth * 2 - 10, top, ButtonWidth, ButtonHeight), result.Cleared ? StageTexts.MapButton : StageTexts.RetryButton, opened.Close);
-                builder.Button(new RectInt(Client.x - ButtonWidth - 4, top, ButtonWidth, ButtonHeight), StageTexts.TitleButton, () =>
+                PixelButton main = builder.Button(new RectInt(Client.x - ButtonWidth * 3 - 12, top, ButtonWidth, ButtonHeight), result.Cleared ? StageTexts.MapButton : StageTexts.RetryButton, opened.Close);
+                builder.Button(new RectInt(Client.x - ButtonWidth * 2 - 8, top, ButtonWidth, ButtonHeight), StageTexts.TitleButton, () =>
                 {
                     choseSecondary = true;
                     opened.Close();
                 });
+                builder.Button(new RectInt(Client.x - ButtonWidth - 4, top, ButtonWidth, ButtonHeight), StageTexts.SettingsButton, settings);
                 opened.DefaultButton = main;
                 builder.Focus(main);
             });

@@ -86,6 +86,7 @@ namespace SSW.Play
         public bool IsDefeated { get; private set; }
         public Rect Hurtbox => new Rect(topLeft.x, topLeft.y, Width, Height);
         public bool CanBeHit => !IsDefeated && state != PopupState.Appearing;
+        public int Bounty => 2;
         private Rect ButtonRect => new Rect(topLeft.x + (Width - ButtonWidth) / 2f, topLeft.y + Height - ButtonHeight + ButtonOverhang, ButtonWidth, ButtonHeight);
 
         public static float HoverTop(float playerFeetY)

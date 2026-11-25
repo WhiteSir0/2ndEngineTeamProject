@@ -8,11 +8,13 @@ namespace SSW.Stage
     {
         private readonly PixelUi ui;
         private readonly Action quitRequested;
+        private readonly Action statsRequested;
 
-        public StageKeys(PixelUi ui, Action quitRequested)
+        public StageKeys(PixelUi ui, Action quitRequested, Action statsRequested)
         {
             this.ui = ui;
             this.quitRequested = quitRequested;
+            this.statsRequested = statsRequested;
         }
 
         public void HandleKeys(Keyboard keyboard)
@@ -26,6 +28,10 @@ namespace SSW.Stage
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 quitRequested();
+            }
+            else if (keyboard.tabKey.wasPressedThisFrame)
+            {
+                statsRequested();
             }
         }
     }
