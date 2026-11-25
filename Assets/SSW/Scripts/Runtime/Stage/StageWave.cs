@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using SSW.Play;
+
+namespace SSW.Stage
+{
+    internal enum StageWaveKind
+    {
+        Battle,
+        Capture,
+        Boss
+    }
+
+    internal sealed class StageWave
+    {
+        private StageWave(StageWaveKind kind, string description, IReadOnlyList<WavePlan> lanes, IReadOnlyList<StageWindowSpec> layout, int reward)
+        {
+            Kind = kind;
+            Description = description;
+            Lanes = lanes;
+            Layout = layout;
+            Reward = reward;
+        }
+
+        public StageWaveKind Kind { get; }
+        public string Description { get; }
+        public IReadOnlyList<WavePlan> Lanes { get; }
+        public IReadOnlyList<StageWindowSpec> Layout { get; }
+        public int Reward { get; }
+        public int BossHealth { get; private set; }
+        public string BossTitle { get; private set; } = string.Empty;
+        public IReadOnlyList<WaveSpawnKind> Reinforcements { get; private set; } = Array.Empty<WaveSpawnKind>();
+        public IReadOnlyList<BossSignature> Signatures { get; private set; } = Array.Empty<BossSignature>();
+        public bool HasFinalPhase { get; private set; }
+        public float CaptureSeconds { get; private set; }
+
+        public int PlatformWindows
+        {
+            get
+            {
+                int count = 0;
+                foreach (StageWindowSpec spec in Layout)
+                {
+                    if (spec.IsPlatform && spec.Kind != StageWindowKind.Lift)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        public static StageWave Battle(string description, IReadOnlyList<WavePlan> lanes, IReadOnlyList<StageWindowSpec> layout)
+        {
+            return new StageWave(StageWaveKind.Battle, description, lanes, layout, 1);
+        }
+
+        public static StageWave Capture(string description, float seconds, IReadOnlyList<WaveSpawnKind> reinforcements, IReadOnlyList<StageWindowSpec> layout, int reward)
+        {
+            return new StageWave(StageWaveKind.Capture, description, Array.Empty<WavePlan>(), layout, reward)
+            {
+                CaptureSeconds = seconds,
+                Reinforcements = reinforcements
+            };
+        }
+
+        public static StageWave Boss(string description, string title, int health, IReadOnlyList<WaveSpawnKind> reinforcements, IReadOnlyList<BossSignature> signatures, bool finalPhase, IReadOnlyList<StageWindowSpec> layout, int reward)
+        {
+            return new StageWave(StageWaveKind.Boss, description, Array.Empty<WavePlan>(), layout, reward)
+            {
+                BossTitle = title,
+                BossHealth = health,
+                Reinforcements = reinforcements,
+                Signatures = signatures,
+                HasFinalPhase = finalPhase
+            };
+        }
+
+        public int EnemyCount
+        {
+            get
+            {
+                int total = 0;
+                foreach (WavePlan lane in Lanes)
+                {
+                    foreach (WaveGroup group in lane.Groups)
+                    {
+                        total += group.Count;
+                    }
+                }
+
+                return total;
+            }
+        }
+
+        public bool TryFindMorphTarget(out WaveSpawnKind kind)
+        {
+            foreach (WavePlan lane in Lanes)
+            {
+                foreach (WaveGroup group in lane.Groups)
+                {
+                    if (EnemySpawner.CanMorphInto(group.Kind))
+                    {
+                        kind = group.Kind;
+                        return true;
+                    }
+                }
+            }
+
+            kind = WaveSpawnKind.FileWorm;
+            return false;
+        }
+    }
+}

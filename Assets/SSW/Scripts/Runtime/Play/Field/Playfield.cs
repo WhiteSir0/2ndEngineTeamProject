@@ -1,0 +1,440 @@
+using System;
+using System.Collections.Generic;
+using SSW.Core.Audio;
+using SSW.PixelUI;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace SSW.Play
+{
+    public sealed class Playfield : IDisposable
+    {
+        private readonly List<WindowPlatform> platforms = new List<WindowPlatform>(8);
+        private readonly List<PlatformBody> bodies = new List<PlatformBody>(16);
+        private readonly List<IPlayActor> actors = new List<IPlayActor>(16);
+        private readonly List<IPlayActor> pending = new List<IPlayActor>(8);
+        private readonly List<IHittable> targets = new List<IHittable>(16);
+        private readonly Dictionary<IPlayActor, float> stuns = new Dictionary<IPlayActor, float>(8);
+        private readonly List<IPlayActor> stunBuffer = new List<IPlayActor>(8);
+        private readonly RectTransform root;
+        private float hitStop;
+        private float attackLock;
+        private float enemyHaste = 1f;
+        private float enemyHasteTime;
+        private IPlayActor dismissKeeper;
+        private float shakeTime;
+        private float shakeSeconds;
+        private float shakeAmplitude;
+        private bool dismissRequested;
+
+        public Playfield(PixelUi ui, PlaySprites sprites)
+        {
+            Ui = ui;
+            Sprites = sprites;
+            root = PixelNode.Create("Playfield", ui.Layer(PixelLayer.Actors));
+            PixelNode.Stretch(root, 0, 0, 0, 0);
+            ActorRoot = PixelNode.Create("Actors", root);
+            PixelNode.Stretch(ActorRoot, 0, 0, 0, 0);
+            RectTransform effectRoot = PixelNode.Create("Effects", root);
+            PixelNode.Stretch(effectRoot, 0, 0, 0, 0);
+            Effects = new EffectPlayer(effectRoot);
+            Numbers = new FloatingNumbers(ui, effectRoot);
+            Vector2Int size = ui.Screen.VirtualSize;
+            World = new PlatformWorld(new Rect(0f, 0f, size.x, size.y));
+            ui.Screen.MetricsChanged += OnMetricsChanged;
+        }
+
+        public event Action<IEnemy> EnemyDefeated;
+
+        public PixelUi Ui { get; }
+        public PlaySprites Sprites { get; }
+        public PlatformWorld World { get; }
+        public RectTransform ActorRoot { get; }
+        public EffectPlayer Effects { get; }
+        public VirusPlayer Player { get; set; }
+        public IReadOnlyList<IHittable> Targets => targets;
+        public IReadOnlyList<WindowPlatform> Platforms => platforms;
+        public FloatingNumbers Numbers { get; }
+        public EnemyThreat Threat { get; set; } = EnemyThreat.Normal;
+        public bool Paused { get; set; }
+        public float FloorDamagePerSecond { get; set; }
+        public IReadOnlyList<IPlayActor> Actors => actors;
+
+        public void Resize(Vector2Int virtualSize)
+        {
+            World.Area = new Rect(0f, 0f, virtualSize.x, virtualSize.y);
+            foreach (PlatformBody body in bodies)
+            {
+                World.Fit(body);
+            }
+        }
+
+        public void AddPlatform(WindowPlatform platform)
+        {
+            platforms.Add(platform);
+            World.AddSource(platform);
+        }
+
+        public void RemovePlatform(WindowPlatform platform)
+        {
+            platforms.Remove(platform);
+            World.RemoveSource(platform);
+        }
+
+        public void AddSurfaceSource(ISurfaceSource source)
+        {
+            World.AddSource(source);
+        }
+
+        public void RemoveSurfaceSource(ISurfaceSource source)
+        {
+            World.RemoveSource(source);
+        }
+
+        public void Track(PlatformBody body)
+        {
+            bodies.Add(body);
+        }
+
+        public void Untrack(PlatformBody body)
+        {
+            bodies.Remove(body);
+        }
+
+        public void Spawn(IPlayActor actor)
+        {
+            pending.Add(actor);
+            if (actor is IHittable target)
+            {
+                targets.Add(target);
+            }
+        }
+
+        public void Play(UiSound sound)
+        {
+            Ui.Sound.Play(sound);
+        }
+
+        public void HitStop(float seconds)
+        {
+            hitStop = Mathf.Max(hitStop, seconds);
+        }
+
+        public bool TryReserveAttack(float seconds)
+        {
+            if (attackLock > 0f)
+            {
+                return false;
+            }
+
+            attackLock = seconds;
+            return true;
+        }
+
+        public int CountActive<T>() where T : class
+        {
+            int count = 0;
+            foreach (IPlayActor actor in actors)
+            {
+                if (actor is T && !actor.IsFinished)
+                {
+                    count++;
+                }
+            }
+
+            foreach (IPlayActor actor in pending)
+            {
+                if (actor is T)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        public int CountEnemiesAlive()
+        {
+            int count = 0;
+            foreach (IPlayActor actor in actors)
+            {
+                if (actor is IEnemy enemy && !enemy.IsDefeated)
+                {
+                    count++;
+                }
+            }
+
+            foreach (IPlayActor actor in pending)
+            {
+                if (actor is IEnemy enemy && !enemy.IsDefeated)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (Paused)
+            {
+                return;
+            }
+
+            TickShake(deltaTime);
+            if (hitStop > 0f)
+            {
+                hitStop -= deltaTime;
+                Effects.Tick(deltaTime);
+                Numbers.Tick(deltaTime);
+                return;
+            }
+
+            attackLock -= deltaTime;
+            CarryBodies();
+            World.RefreshSurfaces();
+            actors.AddRange(pending);
+            pending.Clear();
+            Player?.Tick(deltaTime);
+            TickStuns(deltaTime);
+            float enemyDelta = deltaTime * EnemyTimeScale(deltaTime);
+            for (int i = 0; i < actors.Count; i++)
+            {
+                IPlayActor actor = actors[i];
+                if (actor is IHoldable holdable && stuns.ContainsKey(actor))
+                {
+                    holdable.Hold();
+                    continue;
+                }
+
+                actor.Tick(actor is IEnemy ? enemyDelta : deltaTime);
+            }
+
+            RemoveFinished();
+            if (dismissRequested)
+            {
+                DismissEnemies();
+            }
+
+            Effects.Tick(deltaTime);
+            Numbers.Tick(deltaTime);
+        }
+
+        public void Shake(float amplitude, float seconds)
+        {
+            if (amplitude * seconds < shakeAmplitude * shakeTime)
+            {
+                return;
+            }
+
+            shakeAmplitude = amplitude;
+            shakeSeconds = seconds;
+            shakeTime = seconds;
+        }
+
+        public void ClearActors()
+        {
+            actors.AddRange(pending);
+            pending.Clear();
+            foreach (IPlayActor actor in actors)
+            {
+                actor.Dispose();
+            }
+
+            actors.Clear();
+            targets.Clear();
+            stuns.Clear();
+            Effects.Clear();
+            Numbers.Clear();
+            attackLock = 0f;
+            enemyHaste = 1f;
+            enemyHasteTime = 0f;
+            dismissRequested = false;
+            dismissKeeper = null;
+        }
+
+        public void Dispose()
+        {
+            Ui.Screen.MetricsChanged -= OnMetricsChanged;
+            ClearActors();
+            Player?.Dispose();
+            Object.Destroy(root.gameObject);
+        }
+
+        public void HasteEnemies(float scale, float seconds)
+        {
+            enemyHaste = Mathf.Max(enemyHaste, scale);
+            enemyHasteTime = Mathf.Max(enemyHasteTime, seconds);
+        }
+
+        public int StunEnemies(Vector2 center, float radius, float seconds)
+        {
+            int count = 0;
+            foreach (IPlayActor actor in actors)
+            {
+                if (!(actor is IEnemy enemy) || enemy.IsDefeated || !(actor is IHoldable) || actor is IStunImmune)
+                {
+                    continue;
+                }
+
+                if ((enemy.Hurtbox.center - center).magnitude > radius)
+                {
+                    continue;
+                }
+
+                stuns[actor] = Mathf.Max(seconds, stuns.TryGetValue(actor, out float left) ? left : 0f);
+                count++;
+            }
+
+            return count;
+        }
+
+        public void RequestDismissEnemies(IPlayActor keeper)
+        {
+            dismissKeeper = keeper;
+            dismissRequested = true;
+        }
+
+        public static bool IsOnWindow(PlatformBody body)
+        {
+            return body.Grounded && (body.Carrier is WindowPlatform || body.Carrier is IWindowPart);
+        }
+
+        private void DismissEnemies()
+        {
+            dismissRequested = false;
+            actors.AddRange(pending);
+            pending.Clear();
+            for (int i = actors.Count - 1; i >= 0; i--)
+            {
+                IPlayActor actor = actors[i];
+                if (actor == dismissKeeper || !(actor is IEnemy enemy))
+                {
+                    continue;
+                }
+
+                Effects.Play(Sprites.FxPoof, enemy.Hurtbox.center, 16f);
+                actor.Dispose();
+                actors.RemoveAt(i);
+                stuns.Remove(actor);
+                targets.Remove(enemy);
+            }
+
+            dismissKeeper = null;
+        }
+
+        private void TickShake(float deltaTime)
+        {
+            if (shakeTime <= 0f)
+            {
+                return;
+            }
+
+            shakeTime -= deltaTime;
+            if (shakeTime <= 0f)
+            {
+                root.anchoredPosition = Vector2.zero;
+                return;
+            }
+
+            float strength = shakeAmplitude * shakeTime / shakeSeconds;
+            root.anchoredPosition = new Vector2(Mathf.Round(UnityEngine.Random.Range(-strength, strength)), Mathf.Round(UnityEngine.Random.Range(-strength, strength)));
+        }
+
+        private void TickStuns(float deltaTime)
+        {
+            if (stuns.Count == 0)
+            {
+                return;
+            }
+
+            stunBuffer.Clear();
+            stunBuffer.AddRange(stuns.Keys);
+            foreach (IPlayActor actor in stunBuffer)
+            {
+                float left = stuns[actor] - deltaTime;
+                if (left <= 0f || actor.IsFinished)
+                {
+                    stuns.Remove(actor);
+                }
+                else
+                {
+                    stuns[actor] = left;
+                }
+            }
+        }
+
+        private float EnemyTimeScale(float deltaTime)
+        {
+            if (enemyHasteTime <= 0f)
+            {
+                return 1f;
+            }
+
+            enemyHasteTime -= deltaTime;
+            float scale = enemyHaste;
+            if (enemyHasteTime <= 0f)
+            {
+                enemyHaste = 1f;
+            }
+
+            return scale;
+        }
+
+        private void OnMetricsChanged(PixelScreenMetrics metrics)
+        {
+            Resize(metrics.VirtualSize);
+        }
+
+        private void CarryBodies()
+        {
+            foreach (WindowPlatform platform in platforms)
+            {
+                platform.Sync();
+                if (platform.Delta == Vector2Int.zero)
+                {
+                    continue;
+                }
+
+                Carry(platform, platform.Delta);
+            }
+        }
+
+        public void Carry(object carrier, Vector2 delta)
+        {
+            foreach (PlatformBody body in bodies)
+            {
+                if (body.Grounded && body.Carrier == carrier)
+                {
+                    body.Position += delta;
+                }
+            }
+        }
+
+        private void RemoveFinished()
+        {
+            for (int i = actors.Count - 1; i >= 0; i--)
+            {
+                IPlayActor actor = actors[i];
+                if (!actor.IsFinished)
+                {
+                    continue;
+                }
+
+                actor.Dispose();
+                actors.RemoveAt(i);
+                stuns.Remove(actor);
+                if (actor is IHittable target)
+                {
+                    targets.Remove(target);
+                }
+
+                if (actor is IEnemy enemy && enemy.IsDefeated)
+                {
+                    EnemyDefeated?.Invoke(enemy);
+                }
+            }
+        }
+    }
+}
