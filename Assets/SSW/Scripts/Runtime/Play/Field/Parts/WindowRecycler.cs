@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    public sealed class WindowRecycler : IPlayActor, IHoldable, IWindowPart
+    public sealed class WindowRecycler : IPlayActor, IWindowPart
     {
         private const float CooldownSeconds = 1.2f;
         private const int DeleteDamage = 9999;
@@ -28,7 +28,6 @@ namespace SSW.Play
 
         public WindowPlatform Platform { get; }
         public bool IsFinished => false;
-        public object Carrier => Platform;
 
         public void Tick(float deltaTime)
         {
@@ -56,10 +55,6 @@ namespace SSW.Play
                 ShowCapacity();
                 return;
             }
-        }
-
-        public void Hold()
-        {
         }
 
         public void Dispose()

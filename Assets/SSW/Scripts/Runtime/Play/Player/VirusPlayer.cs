@@ -112,11 +112,6 @@ namespace SSW.Play
             UpdateView(deltaTime);
         }
 
-        public void Hold()
-        {
-            UpdateView(0f);
-        }
-
         public void TakeDamage(int amount, Vector2 from)
         {
             if (IsInvulnerable || Health.IsDead)

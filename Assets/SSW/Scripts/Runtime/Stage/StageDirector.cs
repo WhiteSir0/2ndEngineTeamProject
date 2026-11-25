@@ -324,7 +324,7 @@ namespace SSW.Stage
             arena.SetControls(false);
             arena.Hud.SetStatus(string.Empty);
             StageResult result = new StageResult(false, stage.Title, wavesCleared, stage.Waves.Count, 0, save.levels);
-            StageResultWindow.Open(Ui, result, Retry, () => Leave(SceneNames.Title), () => settingsDialog.Open());
+            StageResultWindow.Open(Ui, result, Retry, () => Leave(SceneNames.UserSelect), () => settingsDialog.Open());
         }
 
         private void Retry()

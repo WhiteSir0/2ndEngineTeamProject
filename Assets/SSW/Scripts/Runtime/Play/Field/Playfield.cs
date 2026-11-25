@@ -196,13 +196,13 @@ namespace SSW.Play
             World.RefreshSurfaces();
             actors.AddRange(pending);
             pending.Clear();
-            TickPlayer(deltaTime);
+            Player?.Tick(deltaTime);
             TickStuns(deltaTime);
             float enemyDelta = deltaTime * EnemyTimeScale(deltaTime);
             for (int i = 0; i < actors.Count; i++)
             {
                 IPlayActor actor = actors[i];
-                if (actor is IHoldable holdable && (stuns.ContainsKey(actor) || IsDragged(holdable.Carrier)))
+                if (actor is IHoldable holdable && stuns.ContainsKey(actor))
                 {
                     holdable.Hold();
                     continue;
@@ -296,31 +296,9 @@ namespace SSW.Play
             dismissRequested = true;
         }
 
-        public static bool IsDragged(object carrier)
-        {
-            WindowPlatform platform = carrier is IWindowPart part ? part.Platform : carrier as WindowPlatform;
-            return platform != null && platform.Window != null && platform.Window.IsDragging;
-        }
-
         public static bool IsOnWindow(PlatformBody body)
         {
             return body.Grounded && (body.Carrier is WindowPlatform || body.Carrier is IWindowPart);
-        }
-
-        private void TickPlayer(float deltaTime)
-        {
-            if (Player == null)
-            {
-                return;
-            }
-
-            if (IsDragged(Player.Body.Carrier))
-            {
-                Player.Hold();
-                return;
-            }
-
-            Player.Tick(deltaTime);
         }
 
         private void DismissEnemies()

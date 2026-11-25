@@ -57,7 +57,8 @@ namespace SSW.Title
                 UserName = userName,
                 Settings = context.Settings,
                 StartMenuItems = titleMenu.BuildStartMenuItems,
-                VirusLaunched = titleMenu.StartNewGame,
+                VirusLaunched = titleMenu.LaunchVirus,
+                TryOpenSchoolNetwork = titleMenu.TryOpenSchoolNetwork,
                 SettingsRequested = titleMenu.OpenSettings,
                 ShutdownRequested = titleMenu.AskShutdown
             }, this);

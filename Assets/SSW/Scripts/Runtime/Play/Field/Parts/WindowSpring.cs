@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SSW.Play
 {
-    public sealed class WindowSpring : IPlayActor, IHoldable, IWindowPart
+    public sealed class WindowSpring : IPlayActor, IWindowPart
     {
         public const int Width = 22;
         private const int RestHeight = 6;
@@ -40,7 +40,6 @@ namespace SSW.Play
 
         public WindowPlatform Platform { get; }
         public bool IsFinished => false;
-        public object Carrier => Platform;
 
         public void Tick(float deltaTime)
         {
@@ -62,10 +61,6 @@ namespace SSW.Play
             }
 
             Refresh();
-        }
-
-        public void Hold()
-        {
         }
 
         public void Dispose()

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    public sealed class CodeSpill : IPlayActor, IHoldable
+    public sealed class CodeSpill : IPlayActor
     {
         private const float LifeSeconds = 10f;
         private const float BlinkSeconds = 2f;
@@ -23,7 +23,6 @@ namespace SSW.Play
         }
 
         public bool IsFinished { get; private set; }
-        public object Carrier => body.Carrier;
 
         public void Tick(float deltaTime)
         {
@@ -41,11 +40,6 @@ namespace SSW.Play
                 return;
             }
 
-            Refresh();
-        }
-
-        public void Hold()
-        {
             Refresh();
         }
 

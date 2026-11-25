@@ -39,7 +39,6 @@ namespace SSW.Play
         public bool IsDefeated { get; private set; }
         public Rect Hurtbox => Body.Bounds;
         public virtual bool CanBeHit => !IsDefeated && !IsSpawning;
-        public object Carrier => Body.Carrier;
         public Color Tint { get; set; } = Color.white;
         public virtual int Bounty => 2;
 

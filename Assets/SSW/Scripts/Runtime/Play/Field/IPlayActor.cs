@@ -15,7 +15,6 @@ namespace SSW.Play
 
     public interface IHoldable
     {
-        object Carrier { get; }
         void Hold();
     }
 

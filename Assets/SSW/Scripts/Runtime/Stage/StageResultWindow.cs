@@ -32,7 +32,7 @@ namespace SSW.Stage
                 builder.Label(new RectInt(48, 40, Client.x - 52, 14), levels, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
                 int top = Client.y - ButtonHeight - 6;
                 PixelButton main = builder.Button(new RectInt(Client.x - ButtonWidth * 3 - 12, top, ButtonWidth, ButtonHeight), result.Cleared ? StageTexts.MapButton : StageTexts.RetryButton, opened.Close);
-                builder.Button(new RectInt(Client.x - ButtonWidth * 2 - 8, top, ButtonWidth, ButtonHeight), StageTexts.TitleButton, () =>
+                builder.Button(new RectInt(Client.x - ButtonWidth * 2 - 8, top, ButtonWidth, ButtonHeight), result.Cleared ? StageTexts.TitleButton : StageTexts.MapButton, () =>
                 {
                     choseSecondary = true;
                     opened.Close();

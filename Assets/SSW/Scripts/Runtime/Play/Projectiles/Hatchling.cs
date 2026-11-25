@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    public sealed class Hatchling : IPlayActor, IHoldable
+    public sealed class Hatchling : IPlayActor
     {
         private const float HatchSeconds = 1f;
         private const float IdleLifeSeconds = 4f;
@@ -36,7 +36,6 @@ namespace SSW.Play
         }
 
         public bool IsFinished { get; private set; }
-        public object Carrier => body.Carrier;
 
         public void Tick(float deltaTime)
         {
@@ -67,11 +66,6 @@ namespace SSW.Play
                 return;
             }
 
-            Refresh();
-        }
-
-        public void Hold()
-        {
             Refresh();
         }
 

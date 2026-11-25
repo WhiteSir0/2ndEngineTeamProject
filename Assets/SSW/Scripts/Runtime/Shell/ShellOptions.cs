@@ -12,6 +12,7 @@ namespace SSW.Shell
         public SettingsService Settings;
         public Func<IReadOnlyList<PopupMenuItem>> StartMenuItems;
         public Action VirusLaunched;
+        public Func<bool> TryOpenSchoolNetwork;
         public Action<RectInt> SettingsRequested;
         public Action ShutdownRequested;
     }

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    public sealed class WindowLift : IPlayActor, IHoldable, ISurfaceSource, IWindowPart
+    public sealed class WindowLift : IPlayActor, ISurfaceSource, IWindowPart
     {
         private const float PauseSeconds = 0.7f;
 
@@ -37,7 +37,6 @@ namespace SSW.Play
 
         public WindowPlatform Platform { get; }
         public bool IsFinished => false;
-        public object Carrier => Platform;
 
         public void Tick(float deltaTime)
         {
@@ -56,11 +55,6 @@ namespace SSW.Play
                 }
             }
 
-            Follow();
-        }
-
-        public void Hold()
-        {
             Follow();
         }
 

@@ -59,7 +59,10 @@ namespace SSW.Shell
 
         public void OpenNetwork(RectInt from)
         {
-            OpenOnce(ShellTexts.Network, () => NetworkConnectWindow.Open(ui, cascade, from));
+            if (options.TryOpenSchoolNetwork?.Invoke() != true)
+            {
+                OpenOnce(ShellTexts.Network, () => NetworkConnectWindow.Open(ui, cascade, from));
+            }
         }
 
         public void Dispose()

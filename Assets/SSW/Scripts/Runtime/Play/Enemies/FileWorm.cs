@@ -9,7 +9,7 @@ namespace SSW.Play
         private const float SpawnSeconds = 0.45f;
         private const float WalkSpeed = 46f;
         private const float TriggerRange = 62f;
-        private const float SameLevel = 22f;
+        private const float DropDepth = 22f;
         private const float WindupSeconds = 0.35f;
         private const float LungeSpeed = 240f;
         private const float LungeSeconds = 0.26f;
@@ -67,7 +67,6 @@ namespace SSW.Play
         public bool IsDefeated { get; private set; }
         public Rect Hurtbox => body.Bounds;
         public bool CanBeHit => !IsDefeated && state != WormState.Spawning;
-        public object Carrier => body.Carrier;
         public int Bounty => 1;
         public Color Tint { get; set; } = Color.white;
 
@@ -195,7 +194,7 @@ namespace SSW.Play
         private void Walk(VirusPlayer player, Vector2 toPlayer)
         {
             float targetX = player.Body.Feet.x;
-            if (toPlayer.y > SameLevel && body.Grounded && !body.OnFloor)
+            if (toPlayer.y > DropDepth && body.Grounded && !body.OnFloor)
             {
                 targetX = DropEdgeToward(targetX);
             }
@@ -212,13 +211,15 @@ namespace SSW.Play
                 return;
             }
 
-            if (cooldown <= 0f && Mathf.Abs(toPlayer.x) <= TriggerRange && Mathf.Abs(toPlayer.y) <= SameLevel && field.TryReserveAttack(AttackSpacing))
+            Rect reach = body.Bounds;
+            Rect target = player.Hurtbox;
+            if (cooldown <= 0f && Mathf.Abs(toPlayer.x) <= TriggerRange && MeleeReach.SharesLevel(reach, target) && field.TryReserveAttack(AttackSpacing))
             {
                 Enter(WormState.Windup);
                 return;
             }
 
-            if (leapCooldown <= 0f && player.Body.Grounded && toPlayer.y < -SameLevel && LeapPlanner.TryPickLanding(field.World.Surfaces, body.Feet, player.Body.Feet, MaxLeapRise, MaxLeapRun, out leapTarget))
+            if (leapCooldown <= 0f && player.Body.Grounded && MeleeReach.IsAbove(reach, target) && LeapPlanner.TryPickLanding(field.World.Surfaces, body.Feet, player.Body.Feet, MaxLeapRise, MaxLeapRun, out leapTarget))
             {
                 Enter(WormState.Crouch);
             }

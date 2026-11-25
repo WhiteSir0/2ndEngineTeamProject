@@ -217,9 +217,25 @@ namespace SSW.Tutorial
         {
             stage.SetControls(false);
             stage.Hud.SetStatus(string.Empty);
+            leaving = true;
+            while (!SaveProgress(out string saveError))
+            {
+                MessageBoxResult? decision = null;
+                Ui.MessageBoxes.Show(TutorialTexts.ClearWindowTitle, string.Format(TutorialTexts.SaveFailedFormat, saveError), MessageBoxIcon.Error, MessageBoxButtons.YesNo, result => decision = result);
+                while (!decision.HasValue)
+                {
+                    yield return null;
+                }
+
+                if (decision != MessageBoxResult.Yes)
+                {
+                    yield return SceneTransitions.FadeAndLoad(Ui, context.Scenes, SceneNames.Title, ExitFadeSeconds);
+                    yield break;
+                }
+            }
+
             ClearSequence clear = new ClearSequence(Ui);
             yield return clear.PlayGlitch();
-            leaving = true;
             clear.ShowToast();
             yield return Wait(0.6f);
             bool proceed = false;
@@ -227,11 +243,6 @@ namespace SSW.Tutorial
             while (!proceed)
             {
                 yield return null;
-            }
-
-            if (!SaveProgress())
-            {
-                yield break;
             }
 
             string next = context.Scenes.IsAvailable(SceneNames.UserSelect) ? SceneNames.UserSelect : SceneNames.Title;
@@ -249,7 +260,7 @@ namespace SSW.Tutorial
             yield return SceneTransitions.FadeAndLoad(Ui, context.Scenes, next, ExitFadeSeconds);
         }
 
-        private bool SaveProgress()
+        private bool SaveProgress(out string error)
         {
             try
             {
@@ -262,12 +273,13 @@ namespace SSW.Tutorial
                 }
 
                 context.Saves.Save(TutorialProgress.Complete(data, stage.Player.Health.Current, stage.Player.Health.Max, installed));
+                error = null;
                 return true;
             }
             catch (SaveStoreException exception)
             {
                 Debug.LogException(exception);
-                Ui.MessageBoxes.Show(TutorialTexts.ClearWindowTitle, string.Format(TutorialTexts.SaveFailedFormat, exception.Message), MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                error = exception.Message;
                 return false;
             }
         }

@@ -32,7 +32,7 @@ namespace SSW.Tutorial
         public const string ClearWindowTitle = "연습 완료";
         public const string ClearWindowBody = "모든 연습을 마쳤습니다.\n창을 닫으면 학교 네트워크로\n이동합니다.";
         public const string ClearWindowButton = "이동(&N)";
-        public const string SaveFailedFormat = "진행 상황을 저장하지 못했습니다.\n\n{0}";
+        public const string SaveFailedFormat = "진행 상황을 저장하지 못했습니다.\n다시 저장하시겠습니까?\n아니요를 누르면 타이틀로 돌아갑니다.\n\n{0}";
         public const string NextMissing = "사용자 선택 화면이 아직 설치되지 않았습니다.\n바탕 화면으로 돌아갑니다.";
 
         public const string StartWindowTitle = "연습장.txt - 메모장";

@@ -76,6 +76,23 @@ namespace SSW.Title.Menu
             }
         }
 
+        public void LaunchVirus()
+        {
+            if (saves.Exists())
+            {
+                ContinueGame();
+            }
+            else
+            {
+                StartNewGame();
+            }
+        }
+
+        public bool TryOpenSchoolNetwork()
+        {
+            return LaunchSavedGame(schoolNetworkOnly: true);
+        }
+
         public void Dispose()
         {
             if (launch != null && host != null)
@@ -124,9 +141,14 @@ namespace SSW.Title.Menu
 
         private void ContinueGame()
         {
+            LaunchSavedGame();
+        }
+
+        private bool LaunchSavedGame(bool schoolNetworkOnly = false)
+        {
             if (RefuseWhileBusy())
             {
-                return;
+                return true;
             }
 
             SaveLoadResult result;
@@ -137,10 +159,15 @@ namespace SSW.Title.Menu
             catch (SaveStoreException exception)
             {
                 ShowFileError(TitleMenuTexts.ContinueTitle, TitleMenuTexts.ReadFailedFormat, exception);
-                return;
+                return true;
             }
 
             ContinuePlan plan = TitleRoutes.ForContinue(result);
+            if (schoolNetworkOnly && (plan.Outcome == ContinueOutcome.Missing || plan.SceneName == SceneNames.Tutorial))
+            {
+                return false;
+            }
+
             switch (plan.Outcome)
             {
                 case ContinueOutcome.Corrupted:
@@ -153,6 +180,8 @@ namespace SSW.Title.Menu
                     LaunchIfInstalled(plan.SceneName);
                     break;
             }
+
+            return true;
         }
 
         public void OpenSettings(RectInt zoomFrom)

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SSW.Play
 {
-    public sealed class WindowScanner : IPlayActor, IHoldable, IWindowPart
+    public sealed class WindowScanner : IPlayActor, IWindowPart
     {
         private const int BeamWidth = 4;
         private const float SweepSpeed = 46f;
@@ -39,7 +39,6 @@ namespace SSW.Play
 
         public WindowPlatform Platform { get; }
         public bool IsFinished => false;
-        public object Carrier => Platform;
         private bool IsSweeping => rest <= 0f;
 
         public void Tick(float deltaTime)
@@ -66,10 +65,6 @@ namespace SSW.Play
             }
 
             Refresh();
-        }
-
-        public void Hold()
-        {
         }
 
         public void Dispose()
