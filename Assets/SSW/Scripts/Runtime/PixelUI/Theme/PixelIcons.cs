@@ -68,6 +68,14 @@ namespace SSW.PixelUI
         public const string Boss = "boss";
         public const string Encrypt = "encrypt";
         public const string Unity = "unity";
+        public const string Chat = "chat";
+        public const string Talk = "talk";
+        public const string Paint = "paint";
+        public const string Cube = "cube";
+        public const string Page = "page";
+        public const string Globe = "globe";
+        public const string Swirl = "swirl";
+        public const string Weather = "weather";
 
         public const string IconsFolder = "Icons";
         public const string BrandFolder = "Brand";
@@ -76,7 +84,8 @@ namespace SSW.PixelUI
         {
             Computer, RecycleEmpty, RecycleFull, Notepad, Folder, FolderOpen, Network, Settings, Display, Sound,
             Joystick, NewGame, Continue, Erase, Shutdown, DriveHdd, DriveFloppy, DriveCd, Keys, Help, User,
-            Shockwave, Overclock, Freeze, Doom, Incubator, Clone, Cheer, Laser, Shop, Heal, Boss, Encrypt, Unity
+            Shockwave, Overclock, Freeze, Doom, Incubator, Clone, Cheer, Laser, Shop, Heal, Boss, Encrypt, Unity,
+            Chat, Talk, Paint, Cube, Page, Globe, Swirl, Weather
         };
 
         public static readonly IReadOnlyList<string> BrandIcons = new[] { Virus };

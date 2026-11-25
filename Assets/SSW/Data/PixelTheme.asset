@@ -326,6 +326,30 @@ MonoBehaviour:
   - name: unity
     small: {fileID: -8080685861079965468, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}
     large: {fileID: 7379302285788024593, guid: 4bd8e392212b532e1393fc6e6f4ac495, type: 3}
+  - name: chat
+    small: {fileID: 3498444903409091640, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}
+    large: {fileID: 9113552249868655096, guid: 4bd8e392212b532e1393fc6e6f4ac495, type: 3}
+  - name: talk
+    small: {fileID: -1061912354890328389, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}
+    large: {fileID: -8765213552433179566, guid: 4bd8e392212b532e1393fc6e6f4ac495, type: 3}
+  - name: paint
+    small: {fileID: 2084019250537314650, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}
+    large: {fileID: 7582557945776181072, guid: 4bd8e392212b532e1393fc6e6f4ac495, type: 3}
+  - name: cube
+    small: {fileID: -18624647217865119, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}
+    large: {fileID: -8749820219817488721, guid: 4bd8e392212b532e1393fc6e6f4ac495, type: 3}
+  - name: page
+    small: {fileID: -3994271492937848528, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}
+    large: {fileID: -4028260673350734757, guid: 4bd8e392212b532e1393fc6e6f4ac495, type: 3}
+  - name: globe
+    small: {fileID: -8957299723584629077, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}
+    large: {fileID: -3495040962581036035, guid: 4bd8e392212b532e1393fc6e6f4ac495, type: 3}
+  - name: swirl
+    small: {fileID: 791522942755092837, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}
+    large: {fileID: 5754774600892164887, guid: 4bd8e392212b532e1393fc6e6f4ac495, type: 3}
+  - name: weather
+    small: {fileID: 3126726206848483170, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}
+    large: {fileID: -1414800833246326084, guid: 4bd8e392212b532e1393fc6e6f4ac495, type: 3}
   - name: virus
     small: {fileID: 7566420315678429037, guid: b5da7d651b7ef6d08174c9178b086f0c, type: 3}
     large: {fileID: 1014766191387870640, guid: b5da7d651b7ef6d08174c9178b086f0c, type: 3}
