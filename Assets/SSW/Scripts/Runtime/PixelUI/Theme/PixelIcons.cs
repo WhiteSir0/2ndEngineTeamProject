@@ -56,6 +56,18 @@ namespace SSW.PixelUI
         public const string TrayNetwork = "tray_network";
         public const string Shockwave = "shockwave";
         public const string Overclock = "overclock";
+        public const string Lock = "lock";
+        public const string Freeze = "freeze";
+        public const string Doom = "doom";
+        public const string Incubator = "incubator";
+        public const string Clone = "clone";
+        public const string Cheer = "cheer";
+        public const string Laser = "laser";
+        public const string Shop = "shop";
+        public const string Heal = "heal";
+        public const string Boss = "boss";
+        public const string Encrypt = "encrypt";
+        public const string Unity = "unity";
 
         public const string IconsFolder = "Icons";
         public const string BrandFolder = "Brand";
@@ -64,12 +76,12 @@ namespace SSW.PixelUI
         {
             Computer, RecycleEmpty, RecycleFull, Notepad, Folder, FolderOpen, Network, Settings, Display, Sound,
             Joystick, NewGame, Continue, Erase, Shutdown, DriveHdd, DriveFloppy, DriveCd, Keys, Help, User,
-            Shockwave, Overclock
+            Shockwave, Overclock, Freeze, Doom, Incubator, Clone, Cheer, Laser, Shop, Heal, Boss, Encrypt, Unity
         };
 
         public static readonly IReadOnlyList<string> BrandIcons = new[] { Virus };
 
-        public static readonly IReadOnlyList<string> SmallOnly = new[] { TraySpeaker, TraySpeakerMuted, TrayNetwork };
+        public static readonly IReadOnlyList<string> SmallOnly = new[] { TraySpeaker, TraySpeakerMuted, TrayNetwork, Lock };
 
         public static string SmallFileName(string name)
         {

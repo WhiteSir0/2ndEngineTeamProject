@@ -36,7 +36,32 @@ namespace SSW.EditorTools.Play
             ("wormHurt", "worm_hurt"),
             ("dummyIdle", "dummy_idle"),
             ("dummyHit", "dummy_hit"),
-            ("popupEye", "popup_eye")
+            ("popupEye", "popup_eye"),
+            ("guardIdle", "guard_idle"),
+            ("guardAlert", "guard_alert"),
+            ("cubeIdle", "cube_idle"),
+            ("cubeCast", "cube_cast"),
+            ("riderWalk", "rider_walk"),
+            ("riderThrow", "rider_throw"),
+            ("slimeWalk", "slime_walk"),
+            ("slimeMorph", "slime_morph"),
+            ("studioWalk", "studio_walk"),
+            ("studioDash", "studio_dash"),
+            ("singerIdle", "singer_idle"),
+            ("singerSing", "singer_sing"),
+            ("bearIdle", "bear_idle"),
+            ("bearCharge", "bear_charge"),
+            ("bearSmoke", "bear_smoke"),
+            ("bossEye", "boss_eye"),
+            ("chickWalk", "chick_walk"),
+            ("chickPeck", "chick_peck"),
+            ("fxEgg", "fx_egg"),
+            ("fxOrb", "fx_orb"),
+            ("fxCode", "fx_code"),
+            ("fxSpill", "fx_spill"),
+            ("fxNote", "fx_note"),
+            ("fxFreeze", "fx_freeze"),
+            ("fxShot", "fx_shot")
         };
 
         private static readonly (string Field, string File)[] Singles =

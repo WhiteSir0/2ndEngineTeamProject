@@ -44,6 +44,87 @@
       ]
     },
     {
+      "output": "Assets/SSW/Art/Play/security_guard.png",
+      "sources": [
+        {
+          "file": "Play/security_guard.aseprite",
+          "name": "guard"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/unity_cube.png",
+      "sources": [
+        {
+          "file": "Play/unity_cube.aseprite",
+          "name": "cube"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/rider.png",
+      "sources": [
+        {
+          "file": "Play/rider.aseprite",
+          "name": "rider"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/morph_slime.png",
+      "sources": [
+        {
+          "file": "Play/morph_slime.aseprite",
+          "name": "slime"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/studio.png",
+      "sources": [
+        {
+          "file": "Play/studio.aseprite",
+          "name": "studio"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/singer.png",
+      "sources": [
+        {
+          "file": "Play/singer.aseprite",
+          "name": "singer"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/laser_bear.png",
+      "sources": [
+        {
+          "file": "Play/laser_bear.aseprite",
+          "name": "bear"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/admin_boss.png",
+      "sources": [
+        {
+          "file": "Play/admin_boss.aseprite",
+          "name": "boss"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/chick.png",
+      "sources": [
+        {
+          "file": "Play/chick.aseprite",
+          "name": "chick"
+        }
+      ]
+    },
+    {
       "output": "Assets/SSW/Art/Play/effects.png",
       "sources": [
         {
@@ -76,6 +157,34 @@
         },
         {
           "file": "Play/Effects/bullet.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/egg.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/orb.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/shot.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/code.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/spill.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/note.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/freeze.aseprite",
           "name": "fx"
         }
       ]
