@@ -7,6 +7,15 @@ namespace SSW.DevTools
         public const string TutorialScene = "튜토리얼";
         public const string NetworkScene = "학교 네트워크";
 
+        public const string BarButton = "디버그 모드";
+        public const string BarTip = "시스템 디버거 (" + Hotkey + ")";
+        public const string BarLocked = "잠겨 있습니다. [디버그 모드]를 눌러 관리자 암호를 입력하십시오.";
+        public const string BarInvincible = "무적";
+        public const string BarOneHit = "한 방";
+        public const string BarNoCooldowns = "쿨타임 없음";
+        public const string BarFreeze = "적 멈춤";
+        public const string BarFast = "2배 속도";
+
         public const string LoginTitle = "디버그 모드";
         public const string LoginPrompt = "시스템 디버거를 쓰려면\n관리자 암호를 입력하십시오.";
         public const string LoginWrong = "암호가 올바르지 않습니다.\n다시 입력하십시오.";

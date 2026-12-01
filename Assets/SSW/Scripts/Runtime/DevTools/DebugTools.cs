@@ -22,6 +22,7 @@ namespace SSW.DevTools
         private DebugScene scene;
         private DebugBadge badge;
         private HitboxOverlay hitboxes;
+        private DebugTaskbar taskbar;
         private DebugLoginDialog login;
         private DebugConsole console;
         private Coroutine travel;
@@ -31,6 +32,7 @@ namespace SSW.DevTools
 
         public PixelUi Ui => context.Ui;
         public DebugScene Scene => scene;
+        public bool IsConsoleOpen => console != null;
 
         public bool Suspended
         {
@@ -46,12 +48,17 @@ namespace SSW.DevTools
             }
         }
 
-        public static DebugTools Attach(MonoBehaviour host, UiosContext context, DebugScene scene)
+        public static DebugTools Attach(MonoBehaviour host, UiosContext context, DebugScene scene, bool withTaskbar = true)
         {
             DebugTools tools = host.gameObject.AddComponent<DebugTools>();
             tools.context = context;
             tools.scene = scene;
             tools.badge = new DebugBadge(context.Ui);
+            if (withTaskbar)
+            {
+                tools.taskbar = new DebugTaskbar(context.Ui, tools);
+            }
+
             if (scene.HasField)
             {
                 scene.Field.Cheats = DebugSession.Cheats;
@@ -177,12 +184,12 @@ namespace SSW.DevTools
         {
             DebugSession.GameSpeed = speed;
             Time.timeScale = speed;
-            badge.Refresh();
+            StateChanged();
         }
 
         public void CheatsChanged()
         {
-            badge.Refresh();
+            StateChanged();
         }
 
         public void Travel(string sceneName)
@@ -203,7 +210,7 @@ namespace SSW.DevTools
             DebugSession.Lock();
             Time.timeScale = DebugSession.NormalSpeed;
             console?.Close();
-            badge.Refresh();
+            StateChanged();
             Ui.Sound.Play(UiSound.CrtOff);
         }
 
@@ -222,6 +229,7 @@ namespace SSW.DevTools
             }
 
             badge.Tick(Time.unscaledDeltaTime);
+            taskbar?.Tick(Time.unscaledDeltaTime);
             if (hitboxes != null)
             {
                 hitboxes.Tick(DebugSession.Unlocked && DebugSession.ShowHitboxes);
@@ -245,6 +253,7 @@ namespace SSW.DevTools
             login?.Close();
             console?.Close();
             hitboxes?.Destroy();
+            taskbar?.Destroy();
             badge?.Destroy();
         }
 
@@ -263,9 +272,22 @@ namespace SSW.DevTools
 
         private void OpenConsole()
         {
-            console = new DebugConsole(this, () => console = null);
+            console = new DebugConsole(this, OnConsoleClosed);
             refreshTimer = RefreshSeconds;
+            StateChanged();
+        }
+
+        private void OnConsoleClosed()
+        {
+            console = null;
+            StateChanged();
+        }
+
+        private void StateChanged()
+        {
             badge.Refresh();
+            taskbar?.Refresh();
+            console?.Refresh();
         }
 
         private void ShowSaveError(SaveStoreException exception)

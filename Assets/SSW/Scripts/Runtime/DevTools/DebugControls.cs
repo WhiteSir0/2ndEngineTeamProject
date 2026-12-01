@@ -22,18 +22,27 @@ namespace SSW.DevTools
             return pageWidth - PixelGroupBox.ContentInset * 2;
         }
 
-        public static PixelSlider SliderRow(PixelBuilder rows, int top, int width, string label, int min, int max, int value, Func<int, string> describe, Action<int> changed)
+        public static DebugSliderRow SliderRow(PixelBuilder rows, int top, int width, string label, int min, int max, int value, Func<int, string> describe, Action<int> changed)
         {
             rows.Label(new RectInt(0, top, SliderLabelWidth, SliderBodyHeight), label, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
             int space = width - SliderLabelWidth - Gap * 2 - ValueWidth;
             int sliderWidth = SliderThumbWidth + Math.Max(0, space - SliderThumbWidth) / (max - min) * (max - min);
             int valueX = width - ValueWidth;
             PixelLabel valueLabel = rows.Label(new RectInt(valueX, top, ValueWidth, SliderBodyHeight), describe(value), PixelFontStyle.Regular, PixelTextAlign.Right, PixelTextVertical.Middle);
-            return rows.Slider(new RectInt(SliderLabelWidth + Gap, top, sliderWidth, PixelSlider.PreferredHeight), min, max, value, step =>
+            PixelSlider slider = rows.Slider(new RectInt(SliderLabelWidth + Gap, top, sliderWidth, PixelSlider.PreferredHeight), min, max, value, step =>
             {
                 valueLabel.SetText(describe(step));
                 changed(step);
             });
+            return new DebugSliderRow(slider, valueLabel, describe);
+        }
+
+        public static void Sync(PixelCheckbox checkbox, bool value)
+        {
+            if (checkbox.IsOn != value)
+            {
+                checkbox.SetIsOn(value, false);
+            }
         }
 
         public static int GridHeight(int count)

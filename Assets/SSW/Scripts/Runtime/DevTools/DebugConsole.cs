@@ -20,6 +20,7 @@ namespace SSW.DevTools
         private readonly DebugPlayerPage player;
         private readonly DebugEnemyPage enemies;
         private readonly DebugProgressPage progress;
+        private readonly DebugSystemPage system;
 
         public DebugConsole(DebugTools tools, Action closed)
         {
@@ -41,7 +42,7 @@ namespace SSW.DevTools
             enemies = new DebugEnemyPage(tools, builder.In(tabs.GetPage(EnemyTab)), pageSize);
             progress = new DebugProgressPage(tools, builder.In(tabs.GetPage(ProgressTab)), pageSize);
             DebugTravelPage.Build(tools, builder.In(tabs.GetPage(TravelTab)), pageSize);
-            DebugSystemPage.Build(tools, builder.In(tabs.GetPage(SystemTab)), pageSize);
+            system = new DebugSystemPage(tools, builder.In(tabs.GetPage(SystemTab)), pageSize);
 
             int buttonTop = Client.y - Margin - DebugControls.ButtonHeight;
             builder.Label(new RectInt(Margin, buttonTop, Client.x - Margin * 3 - ButtonWidth, DebugControls.ButtonHeight), string.Format(DebugTexts.FooterFormat, tools.Scene.Name), PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Small, ui.Theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle), false);
@@ -58,6 +59,7 @@ namespace SSW.DevTools
         {
             player.Refresh();
             enemies.Refresh();
+            system.Refresh();
         }
 
         public void RefreshSaved()

@@ -21,6 +21,9 @@ namespace SSW.DevTools
 
         private readonly DebugScene scene;
         private readonly PixelLabel status;
+        private readonly PixelCheckbox invincible;
+        private readonly PixelCheckbox oneHitKill;
+        private readonly PixelCheckbox noCooldowns;
         private int shownCurrent = -1;
         private int shownMax = -1;
 
@@ -31,17 +34,17 @@ namespace SSW.DevTools
             int contentWidth = DebugControls.ContentWidth(size.x);
             PixelGroupBox group = page.GroupBox(new RectInt(0, 0, size.x, DebugControls.GroupChrome + DebugControls.RowPitch + DebugControls.CheckboxHeight), DebugTexts.CheatGroup);
             PixelBuilder rows = page.In(group.Content);
-            rows.Checkbox(new RectInt(0, 0, SecondColumn - DebugControls.Gap, DebugControls.CheckboxHeight), DebugTexts.Invincible, cheats.Invincible, value =>
+            invincible = rows.Checkbox(new RectInt(0, 0, SecondColumn - DebugControls.Gap, DebugControls.CheckboxHeight), DebugTexts.Invincible, cheats.Invincible, value =>
             {
                 cheats.Invincible = value;
                 tools.CheatsChanged();
             });
-            rows.Checkbox(new RectInt(SecondColumn, 0, contentWidth - SecondColumn, DebugControls.CheckboxHeight), DebugTexts.OneHitKill, cheats.OneHitKill, value =>
+            oneHitKill = rows.Checkbox(new RectInt(SecondColumn, 0, contentWidth - SecondColumn, DebugControls.CheckboxHeight), DebugTexts.OneHitKill, cheats.OneHitKill, value =>
             {
                 cheats.OneHitKill = value;
                 tools.CheatsChanged();
             });
-            rows.Checkbox(new RectInt(0, DebugControls.RowPitch, SecondColumn - DebugControls.Gap, DebugControls.CheckboxHeight), DebugTexts.NoCooldowns, cheats.NoCooldowns, value =>
+            noCooldowns = rows.Checkbox(new RectInt(0, DebugControls.RowPitch, SecondColumn - DebugControls.Gap, DebugControls.CheckboxHeight), DebugTexts.NoCooldowns, cheats.NoCooldowns, value =>
             {
                 cheats.NoCooldowns = value;
                 tools.CheatsChanged();
@@ -73,6 +76,10 @@ namespace SSW.DevTools
 
         public void Refresh()
         {
+            PlayCheats cheats = DebugSession.Cheats;
+            DebugControls.Sync(invincible, cheats.Invincible);
+            DebugControls.Sync(oneHitKill, cheats.OneHitKill);
+            DebugControls.Sync(noCooldowns, cheats.NoCooldowns);
             if (!scene.HasField)
             {
                 return;

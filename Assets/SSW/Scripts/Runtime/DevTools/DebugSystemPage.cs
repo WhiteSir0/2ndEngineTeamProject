@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SSW.DevTools
 {
-    internal static class DebugSystemPage
+    internal sealed class DebugSystemPage
     {
         private const int SpeedMax = 16;
         private const float StepScale = 0.25f;
@@ -16,10 +16,12 @@ namespace SSW.DevTools
         private const int NoteHeight = 26;
         private const int LockWidth = 130;
 
-        public static void Build(DebugTools tools, PixelBuilder page, Vector2Int size)
+        private readonly DebugSliderRow speed;
+
+        public DebugSystemPage(DebugTools tools, PixelBuilder page, Vector2Int size)
         {
-            PixelSlider speed = DebugControls.SliderRow(page, 0, size.x, DebugTexts.GameSpeed, 0, SpeedMax, Mathf.RoundToInt(DebugSession.GameSpeed / StepScale), Describe, step => tools.SetGameSpeed(step * StepScale));
-            page.Button(new RectInt(0, NormalTop, NormalWidth, DebugControls.ButtonHeight), DebugTexts.NormalSpeed, () => speed.SetValue(NormalStep));
+            speed = DebugControls.SliderRow(page, 0, size.x, DebugTexts.GameSpeed, 0, SpeedMax, Mathf.RoundToInt(DebugSession.GameSpeed / StepScale), Describe, step => tools.SetGameSpeed(step * StepScale));
+            page.Button(new RectInt(0, NormalTop, NormalWidth, DebugControls.ButtonHeight), DebugTexts.NormalSpeed, () => speed.Select(NormalStep));
 
             int contentWidth = DebugControls.ContentWidth(size.x);
             PixelGroupBox view = page.GroupBox(new RectInt(0, ViewTop, size.x, DebugControls.GroupChrome + DebugControls.CheckboxHeight), DebugTexts.ViewGroup);
@@ -33,6 +35,11 @@ namespace SSW.DevTools
 
             page.Label(new RectInt(0, NoteTop, size.x, NoteHeight), DebugTexts.SessionNote, PixelFontStyle.Small);
             page.Button(new RectInt(0, size.y - DebugControls.ButtonHeight, LockWidth, DebugControls.ButtonHeight), DebugTexts.LockDebug, tools.Lock);
+        }
+
+        public void Refresh()
+        {
+            speed.Sync(Mathf.RoundToInt(DebugSession.GameSpeed / StepScale));
         }
 
         private static string Describe(int step)

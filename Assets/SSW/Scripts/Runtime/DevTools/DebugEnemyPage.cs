@@ -35,6 +35,7 @@ namespace SSW.DevTools
         private readonly DebugTools tools;
         private readonly DebugScene scene;
         private readonly PixelLabel count;
+        private readonly PixelCheckbox freeze;
         private int selected;
         private int shownCount = -1;
 
@@ -43,7 +44,7 @@ namespace SSW.DevTools
             this.tools = tools;
             scene = tools.Scene;
             PixelButton kill = page.Button(new RectInt(0, 0, KillWidth, DebugControls.ButtonHeight), DebugTexts.KillAll, KillAll);
-            page.Checkbox(new RectInt(FreezeX, 3, FreezeWidth, DebugControls.CheckboxHeight), DebugTexts.FreezeEnemies, DebugSession.Cheats.FreezeEnemies, value =>
+            freeze = page.Checkbox(new RectInt(FreezeX, 3, FreezeWidth, DebugControls.CheckboxHeight), DebugTexts.FreezeEnemies, DebugSession.Cheats.FreezeEnemies, value =>
             {
                 DebugSession.Cheats.FreezeEnemies = value;
                 tools.CheatsChanged();
@@ -76,6 +77,7 @@ namespace SSW.DevTools
 
         public void Refresh()
         {
+            DebugControls.Sync(freeze, DebugSession.Cheats.FreezeEnemies);
             if (!scene.HasField)
             {
                 return;

@@ -18,7 +18,9 @@ namespace SSW.Shell
         private const int ButtonHeight = 22;
         private const int StartLeft = 2;
         private const int StartWidth = 54;
-        private const int TasksLeft = 64;
+        private const int FirstTaskLeft = 64;
+        private const int ShortcutWidth = 96;
+        private const int SeparatorGap = 4;
         private const int TrayWidth = 112;
         private const int TrayRight = 2;
         private const int TrayGap = 4;
@@ -36,9 +38,10 @@ namespace SSW.Shell
         private readonly List<OsWindow> windows = new List<OsWindow>(8);
         private readonly List<PixelButton> buttons = new List<PixelButton>(8);
         private Coroutine clockRoutine;
+        private readonly int tasksLeft;
         private int bottom = -Height;
 
-        public Taskbar(PixelUi ui, SettingsService settings, Action startRequested, MonoBehaviour host)
+        public Taskbar(PixelUi ui, SettingsService settings, Action startRequested, TaskbarShortcut shortcut, MonoBehaviour host)
         {
             this.ui = ui;
             this.settings = settings;
@@ -49,10 +52,18 @@ namespace SSW.Shell
 
             PixelBuilder bar = ui.Build(root);
             StartButton = bar.Button(new RectInt(StartLeft, ButtonTop, StartWidth, ButtonHeight), ShellTexts.Start, startRequested, PixelButtonOptions.Push(ui.Theme, ui.Theme.Brand.StartLogo, PixelFontStyle.Bold));
-            bar.Separator(TasksLeft - 4, ButtonTop, ButtonHeight, true);
+            bar.Separator(FirstTaskLeft - SeparatorGap, ButtonTop, ButtonHeight, true);
+            tasksLeft = FirstTaskLeft;
+            if (shortcut != null)
+            {
+                PixelButton shortcutButton = bar.Button(new RectInt(FirstTaskLeft, ButtonTop, ShortcutWidth, ButtonHeight), shortcut.Text, shortcut.Run, PixelButtonOptions.Push(ui.Theme, ui.Theme.Icon(shortcut.Icon, PixelIconSize.Small)));
+                ui.Tooltips.Attach(shortcutButton.gameObject, shortcut.Tooltip);
+                tasksLeft = FirstTaskLeft + ShortcutWidth + SeparatorGap * 2;
+                bar.Separator(tasksLeft - SeparatorGap, ButtonTop, ButtonHeight, true);
+            }
 
             tasks = PixelNode.Create("Tasks", root);
-            PixelNode.Stretch(tasks, TasksLeft, ButtonTop, TrayWidth + TrayRight + TrayGap, Height - ButtonTop - ButtonHeight);
+            PixelNode.Stretch(tasks, tasksLeft, ButtonTop, TrayWidth + TrayRight + TrayGap, Height - ButtonTop - ButtonHeight);
 
             RectTransform tray = PixelNode.Create("Tray", root);
             PixelNode.PlaceTopRight(tray, TrayRight, ButtonTop, TrayWidth, ButtonHeight);
@@ -180,7 +191,7 @@ namespace SSW.Shell
             }
 
             buttons.Clear();
-            int available = ui.Screen.VirtualSize.x - TasksLeft - TrayWidth - TrayRight - TrayGap;
+            int available = ui.Screen.VirtualSize.x - tasksLeft - TrayWidth - TrayRight - TrayGap;
             int width = TaskButtonLayout.ButtonWidth(available, windows.Count);
             PixelBuilder builder = ui.Build(tasks);
             for (int i = 0; i < windows.Count; i++)
@@ -202,10 +213,10 @@ namespace SSW.Shell
         private RectInt MinimizeTarget(OsWindow window)
         {
             int index = windows.IndexOf(window);
-            int available = ui.Screen.VirtualSize.x - TasksLeft - TrayWidth - TrayRight - TrayGap;
+            int available = ui.Screen.VirtualSize.x - tasksLeft - TrayWidth - TrayRight - TrayGap;
             int width = TaskButtonLayout.ButtonWidth(available, Math.Max(1, windows.Count));
             int top = ui.Screen.VirtualSize.y - Height + ButtonTop;
-            return new RectInt(TasksLeft + Math.Max(0, index) * (width + TaskButtonLayout.Gap), top, width, ButtonHeight);
+            return new RectInt(tasksLeft + Math.Max(0, index) * (width + TaskButtonLayout.Gap), top, width, ButtonHeight);
         }
 
         private IEnumerator RunClock()

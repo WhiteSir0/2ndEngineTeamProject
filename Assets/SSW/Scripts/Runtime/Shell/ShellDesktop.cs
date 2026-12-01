@@ -47,7 +47,7 @@ namespace SSW.Shell
 
             RectTransform iconLayer = PixelNode.Create("Icons", desktopRoot);
             PixelNode.Stretch(iconLayer, 0, 0, 0, 0);
-            taskbar = new Taskbar(ui, options.Settings, OpenStartMenu, host);
+            taskbar = new Taskbar(ui, options.Settings, OpenStartMenu, options.Shortcut, host);
             icons = new DesktopIcons(ui, sprites, iconLayer, ui.Windows.WorkArea);
             icons.Add(new DesktopItem(PixelIcons.Computer, ShellTexts.MyComputer, apps.OpenMyComputer, ShellTexts.DeleteSystem));
             icons.Add(new DesktopItem(PixelIcons.Folder, ShellTexts.MyDocuments, apps.OpenDocuments, ShellTexts.DeleteSystem));

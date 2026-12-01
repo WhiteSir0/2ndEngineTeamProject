@@ -16,5 +16,6 @@ namespace SSW.Shell
         public Action<RectInt> SettingsRequested;
         public Action ShutdownRequested;
         public Func<string, bool> RunCommand;
+        public TaskbarShortcut Shortcut;
     }
 }

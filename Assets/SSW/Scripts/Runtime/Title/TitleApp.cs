@@ -2,6 +2,7 @@ using System.Collections;
 using SSW.App;
 using SSW.Core.Audio;
 using SSW.DevTools;
+using SSW.PixelUI;
 using SSW.Shell;
 using SSW.Title.Boot;
 using SSW.Title.Menu;
@@ -31,7 +32,7 @@ namespace SSW.Title
         private void Start()
         {
             context.LoadSettings();
-            debugTools = DebugTools.Attach(this, context, DebugScene.ForSaveFile(DebugTexts.TitleScene, context.Saves));
+            debugTools = DebugTools.Attach(this, context, DebugScene.ForSaveFile(DebugTexts.TitleScene, context.Saves), false);
             debugTools.Suspended = true;
             StartCoroutine(RunTitle());
         }
@@ -65,7 +66,8 @@ namespace SSW.Title
                 TryOpenSchoolNetwork = titleMenu.TryOpenSchoolNetwork,
                 SettingsRequested = titleMenu.OpenSettings,
                 ShutdownRequested = titleMenu.AskShutdown,
-                RunCommand = debugTools.RunCommand
+                RunCommand = debugTools.RunCommand,
+                Shortcut = new TaskbarShortcut(DebugTexts.BarButton, PixelIcons.Keys, debugTools.Toggle, DebugTexts.BarTip)
             }, this);
             debugTools.Suspended = false;
             yield return shell.PlayIntro();
