@@ -5,6 +5,7 @@ using SSW.App;
 using SSW.Core.Audio;
 using SSW.Core.Save;
 using SSW.Core.Scenes;
+using SSW.DevTools;
 using SSW.Play;
 using SSW.PixelUI;
 using SSW.Title.Settings;
@@ -51,6 +52,7 @@ namespace SSW.Stage
         private int shownValue = -1;
         private bool finished;
         private bool leaving;
+        private bool skipWave;
 
         public StageDirector(UiosContext context, PlaySprites sprites, MonoBehaviour host)
         {
@@ -82,6 +84,18 @@ namespace SSW.Stage
         }
 
         private PixelUi Ui => context.Ui;
+
+        public DebugScene CreateDebugScene()
+        {
+            return new DebugScene(stage.Title, () => save, _ => SaveDebugEdit(), arena.Field, new[]
+            {
+                new DebugCommand(DebugTexts.SkipWave, DebugSkipWave),
+                new DebugCommand(DebugTexts.ClearNode, DebugClearNode),
+                new DebugCommand(DebugTexts.OfferCard, DebugOfferCard),
+                new DebugCommand(DebugTexts.LevelUp, DebugLevelUp),
+                new DebugCommand(DebugTexts.InstallAll, DebugInstallAll)
+            });
+        }
 
         public void Begin()
         {
@@ -166,6 +180,7 @@ namespace SSW.Stage
         private IEnumerator RunWave(int index)
         {
             StageWave wave = stage.Waves[index];
+            skipWave = false;
             arena.Field.FloorDamagePerSecond = FloorDamagePerSecond;
             arena.OpenWindows(wave.Layout);
             if (wave.Kind == StageWaveKind.Capture)
@@ -179,7 +194,7 @@ namespace SSW.Stage
             {
                 case StageWaveKind.Capture:
                     capture = new CaptureObjective(arena.Field, arena.Spawner, arena.Target, wave.Reinforcements, wave.CaptureSeconds);
-                    while (!capture.IsComplete)
+                    while (!skipWave && !capture.IsComplete)
                     {
                         yield return null;
                     }
@@ -191,7 +206,7 @@ namespace SSW.Stage
                     checkpointExpLevels = experience.LevelsGained;
                     boss = new AdminBoss(arena.Field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements, wave.Signatures, wave.HasFinalPhase);
                     arena.Field.Spawn(boss);
-                    while (!boss.IsFinished)
+                    while (!skipWave && !boss.IsFinished)
                     {
                         yield return null;
                     }
@@ -208,7 +223,7 @@ namespace SSW.Stage
                         runners.Add(new WaveRunner(arena.Field, lane, arena.Spawner));
                     }
 
-                    while (!WaveComplete())
+                    while (!skipWave && !WaveComplete())
                     {
                         yield return null;
                     }
@@ -254,7 +269,12 @@ namespace SSW.Stage
 
         private void OnEnemyDefeated(IEnemy enemy)
         {
-            int gained = experience.Add(enemy.Bounty);
+            GainExperience(enemy.Bounty);
+        }
+
+        private void GainExperience(int amount)
+        {
+            int gained = experience.Add(amount);
             if (gained > 0)
             {
                 levelsEarned += gained;
@@ -486,6 +506,86 @@ namespace SSW.Stage
                 host.StopCoroutine(flow);
                 flow = null;
             }
+        }
+
+        private void SaveDebugEdit()
+        {
+            context.Saves.Save(save);
+            ShowLevel();
+        }
+
+        private bool RefuseDebug(bool refused)
+        {
+            if (refused)
+            {
+                Ui.Sound.Play(UiSound.Deny);
+            }
+
+            return refused;
+        }
+
+        private void DebugSkipWave()
+        {
+            if (RefuseDebug(waveIndex < 0 || finished || leaving))
+            {
+                return;
+            }
+
+            skipWave = true;
+            runners.Clear();
+            capture = null;
+            arena.Field.RequestDismissEnemies(null);
+        }
+
+        private void DebugClearNode()
+        {
+            if (RefuseDebug(finished || leaving))
+            {
+                return;
+            }
+
+            StopFlow();
+            guide?.Destroy();
+            guide = null;
+            EndWave();
+            wavesCleared = stage.Waves.Count;
+            flow = host.StartCoroutine(Finish());
+        }
+
+        private void DebugOfferCard()
+        {
+            if (RefuseDebug(finished || leaving || Ui.Windows.HasModal))
+            {
+                return;
+            }
+
+            host.StartCoroutine(OfferUpgrade());
+        }
+
+        private void DebugLevelUp()
+        {
+            if (RefuseDebug(finished || leaving))
+            {
+                return;
+            }
+
+            GainExperience(experience.Needed - experience.Current);
+        }
+
+        private void DebugInstallAll()
+        {
+            foreach (AugmentInfo info in AugmentCatalog.All)
+            {
+                if (arena.Augments.IsInstalled(info))
+                {
+                    continue;
+                }
+
+                arena.Install(info);
+                save.augments.Add(new AugmentRecord(info.Id, false));
+            }
+
+            context.Saves.Save(save);
         }
 
         private static SaveData LoadSave(SaveStore saves)

@@ -1,6 +1,7 @@
 using System.Collections;
 using SSW.App;
 using SSW.Core.Audio;
+using SSW.DevTools;
 using SSW.Title.Boot;
 using UnityEngine;
 
@@ -31,6 +32,7 @@ namespace SSW.UserSelect
             ComputerProgress progress = new ComputerProgress(entry.Data);
             screen = new UserSelectScreen(context.Ui, context.Settings, progress, avatars, lockedAvatar);
             flow = new UserSelectFlow(context.Ui, context.Saves, context.Scenes, screen, entry, progress, this, RequestShutdown);
+            DebugTools.Attach(this, context, new DebugScene(DebugTexts.NetworkScene, () => entry.Data, _ => context.Saves.Save(entry.Data), reloadOnProgress: true));
             StartCoroutine(RunScreen());
         }
 

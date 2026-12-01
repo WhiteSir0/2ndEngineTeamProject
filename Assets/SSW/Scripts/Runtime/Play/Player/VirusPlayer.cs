@@ -70,7 +70,7 @@ namespace SSW.Play
         public Rect Hurtbox => Body.Bounds;
         public bool IsHasted => hasteTime > 0f;
         public bool IsSlowed => slowTime > 0f;
-        private float SpeedScale => (hasteTime > 0f ? hasteScale : 1f) * (slowTime > 0f ? slowScale : 1f);
+        private float SpeedScale => (hasteTime > 0f ? hasteScale : 1f) * (slowTime > 0f ? slowScale : 1f) * field.Cheats.MoveScale;
 
         public void Tick(float deltaTime)
         {
@@ -114,7 +114,7 @@ namespace SSW.Play
 
         public void TakeDamage(int amount, Vector2 from)
         {
-            if (IsInvulnerable || Health.IsDead)
+            if (IsInvulnerable || Health.IsDead || field.Cheats.Invincible)
             {
                 return;
             }
@@ -249,7 +249,7 @@ namespace SSW.Play
             coyote = 0f;
             jumpCut = false;
             Body.Detach();
-            Body.Velocity = new Vector2(Body.Velocity.x, -Stats.JumpSpeed);
+            Body.Velocity = new Vector2(Body.Velocity.x, -Stats.JumpSpeed * field.Cheats.JumpScale);
             field.Play(UiSound.Jump);
             field.Effects.Play(field.Sprites.FxDust, Body.Feet + new Vector2(0f, -4f), 16f);
             Jumped?.Invoke();
@@ -323,7 +323,8 @@ namespace SSW.Play
                 struck.Add(target);
                 Rect hurt = target.Hurtbox;
                 Vector2 contact = new Vector2(Mathf.Clamp(Body.Center.x + Facing * SlashOffsetX, hurt.xMin, hurt.xMax), Mathf.Clamp(Body.Center.y, hurt.yMin, hurt.yMax));
-                target.TakeHit(new Hit(Stats.Attack, Body.Center, new Vector2(Facing * 150f, -90f)));
+                int damage = field.Cheats.OneHitKill ? PlayCheats.OneHitDamage : Stats.Attack;
+                target.TakeHit(new Hit(damage, Body.Center, new Vector2(Facing * 150f, -90f)));
                 field.Effects.Play(field.Sprites.FxHit, contact, 20f);
                 field.Play(UiSound.Hit);
                 field.HitStop(HitStopSeconds);
@@ -339,7 +340,7 @@ namespace SSW.Play
 
         private void TakeFloorDamage(float deltaTime)
         {
-            if (field.FloorDamagePerSecond <= 0f || !Body.OnFloor)
+            if (field.FloorDamagePerSecond <= 0f || !Body.OnFloor || field.Cheats.Invincible)
             {
                 floorTimer = 0f;
                 return;

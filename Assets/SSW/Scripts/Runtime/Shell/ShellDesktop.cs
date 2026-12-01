@@ -26,6 +26,7 @@ namespace SSW.Shell
         private readonly Taskbar taskbar;
         private readonly ShellKeys keys;
         private PixelBalloon balloon;
+        private RunDialog runDialog;
 
         public ShellDesktop(PixelUi ui, ShellOptions options, MonoBehaviour host)
         {
@@ -46,7 +47,7 @@ namespace SSW.Shell
 
             RectTransform iconLayer = PixelNode.Create("Icons", desktopRoot);
             PixelNode.Stretch(iconLayer, 0, 0, 0, 0);
-            taskbar = new Taskbar(ui, options.Settings, OpenStartMenu, host);
+            taskbar = new Taskbar(ui, options.Settings, OpenStartMenu, options.Shortcut, host);
             icons = new DesktopIcons(ui, sprites, iconLayer, ui.Windows.WorkArea);
             icons.Add(new DesktopItem(PixelIcons.Computer, ShellTexts.MyComputer, apps.OpenMyComputer, ShellTexts.DeleteSystem));
             icons.Add(new DesktopItem(PixelIcons.Folder, ShellTexts.MyDocuments, apps.OpenDocuments, ShellTexts.DeleteSystem));
@@ -107,8 +108,26 @@ namespace SSW.Shell
             PixelNode.AddImage(bannerText, ui.Theme.Brand.StartMenuBannerText, Color.white);
         }
 
+        public void OpenRunDialog()
+        {
+            if (ui.Windows.HasModal)
+            {
+                ui.Sound.Play(UiSound.Deny);
+                return;
+            }
+
+            if (runDialog != null)
+            {
+                runDialog.Attract();
+                return;
+            }
+
+            runDialog = new RunDialog(ui, options.RunCommand, StartButtonRect, () => runDialog = null);
+        }
+
         public void Dispose()
         {
+            runDialog?.Close();
             ui.Keys.Remove(keys);
             ui.Windows.ActiveWindowChanged -= OnActiveWindowChanged;
             ui.Screen.MetricsChanged -= OnMetricsChanged;

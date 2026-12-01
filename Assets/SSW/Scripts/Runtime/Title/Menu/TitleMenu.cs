@@ -41,7 +41,7 @@ namespace SSW.Title.Menu
             this.shutdownRequested = shutdownRequested;
         }
 
-        public IReadOnlyList<PopupMenuItem> BuildStartMenuItems()
+        public IReadOnlyList<PopupMenuItem> BuildStartMenuItems(Action openRun)
         {
             bool hasSave = saves.Exists();
             return new[]
@@ -50,6 +50,7 @@ namespace SSW.Title.Menu
                 PopupMenuItem.Command(TitleMenuTexts.ContinueItem, ContinueGame, LargeIcon(PixelIcons.Continue), hasSave),
                 PopupMenuItem.Command(TitleMenuTexts.SettingsItem, OpenSettingsFromStart, LargeIcon(PixelIcons.Settings)),
                 PopupMenuItem.Command(TitleMenuTexts.EraseItem, AskEraseSave, LargeIcon(PixelIcons.Erase), hasSave),
+                PopupMenuItem.Command(TitleMenuTexts.RunItem, openRun, LargeIcon(PixelIcons.Computer)),
                 PopupMenuItem.Separator(),
                 PopupMenuItem.Command(TitleMenuTexts.ShutdownItem, AskShutdown, LargeIcon(PixelIcons.Shutdown))
             };
