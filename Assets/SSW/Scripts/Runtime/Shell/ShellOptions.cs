@@ -15,5 +15,6 @@ namespace SSW.Shell
         public Func<bool> TryOpenSchoolNetwork;
         public Action<RectInt> SettingsRequested;
         public Action ShutdownRequested;
+        public Func<string, bool> RunCommand;
     }
 }

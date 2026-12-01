@@ -8,6 +8,7 @@ namespace SSW.Title.Menu
         public const string ContinueItem = "이어하기(&C)";
         public const string SettingsItem = "설정(&S)";
         public const string EraseItem = "기록 지우기(&D)";
+        public const string RunItem = "실행(&R)...";
         public const string ShutdownItem = "종료(&U)...";
 
         public const string NewGameTitle = "새로 시작";

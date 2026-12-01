@@ -1,5 +1,6 @@
 using SSW.App;
 using SSW.Core.Audio;
+using SSW.DevTools;
 using SSW.Play;
 using UnityEngine;
 
@@ -24,6 +25,7 @@ namespace SSW.Tutorial
             context.LoadSettings();
             director = new TutorialDirector(context, playSprites, this);
             director.Begin();
+            DebugTools.Attach(this, context, director.CreateDebugScene());
         }
 
         private void Update()

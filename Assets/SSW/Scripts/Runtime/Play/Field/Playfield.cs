@@ -58,6 +58,7 @@ namespace SSW.Play
         public EnemyThreat Threat { get; set; } = EnemyThreat.Normal;
         public bool Paused { get; set; }
         public float FloorDamagePerSecond { get; set; }
+        public PlayCheats Cheats { get; set; } = new PlayCheats();
         public IReadOnlyList<IPlayActor> Actors => actors;
 
         public void Resize(Vector2Int virtualSize)
@@ -202,9 +203,15 @@ namespace SSW.Play
             for (int i = 0; i < actors.Count; i++)
             {
                 IPlayActor actor = actors[i];
-                if (actor is IHoldable holdable && stuns.ContainsKey(actor))
+                bool frozen = Cheats.FreezeEnemies && actor is IEnemy;
+                if (actor is IHoldable holdable && (frozen || stuns.ContainsKey(actor)))
                 {
                     holdable.Hold();
+                    continue;
+                }
+
+                if (frozen)
+                {
                     continue;
                 }
 
@@ -288,6 +295,22 @@ namespace SSW.Play
             }
 
             return count;
+        }
+
+        public int DefeatAllEnemies()
+        {
+            int defeated = 0;
+            for (int i = targets.Count - 1; i >= 0; i--)
+            {
+                IHittable target = targets[i];
+                if (target is IEnemy enemy && !enemy.IsDefeated && target.CanBeHit)
+                {
+                    target.TakeHit(new Hit(PlayCheats.OneHitDamage, target.Hurtbox.center, Vector2.zero));
+                    defeated++;
+                }
+            }
+
+            return defeated;
         }
 
         public void RequestDismissEnemies(IPlayActor keeper)

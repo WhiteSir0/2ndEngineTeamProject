@@ -67,6 +67,11 @@ namespace SSW.Play
             }
         }
 
+        public bool IsInstalled(AugmentInfo info)
+        {
+            return installed.Contains(info);
+        }
+
         public bool TryActivate(AugmentInfo info)
         {
             if (!Cooldowns.IsReady(info.Kind) || field.Player.Health.IsDead)
@@ -74,7 +79,11 @@ namespace SSW.Play
                 return false;
             }
 
-            Cooldowns.Start(info);
+            if (!field.Cheats.NoCooldowns)
+            {
+                Cooldowns.Start(info);
+            }
+
             switch (info.Kind)
             {
                 case AugmentKind.Shockwave:
@@ -114,7 +123,15 @@ namespace SSW.Play
 
         public void Tick(float deltaTime)
         {
-            Cooldowns.Tick(deltaTime);
+            if (field.Cheats.NoCooldowns)
+            {
+                Cooldowns.Reset();
+            }
+            else
+            {
+                Cooldowns.Tick(deltaTime);
+            }
+
             cloneTime -= deltaTime;
             TickDoom(deltaTime);
             TickEcho(deltaTime);

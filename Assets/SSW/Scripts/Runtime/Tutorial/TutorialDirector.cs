@@ -5,6 +5,7 @@ using SSW.App;
 using SSW.Core.Audio;
 using SSW.Core.Save;
 using SSW.Core.Scenes;
+using SSW.DevTools;
 using SSW.Play;
 using SSW.PixelUI;
 using UnityEngine;
@@ -40,6 +41,7 @@ namespace SSW.Tutorial
         private bool installing;
         private bool recovering;
         private bool leaving;
+        private bool finishing;
         private int shownEnemies = -1;
 
         public TutorialDirector(UiosContext context, PlaySprites sprites, MonoBehaviour host)
@@ -55,6 +57,15 @@ namespace SSW.Tutorial
         }
 
         private PixelUi Ui => context.Ui;
+
+        internal DebugScene CreateDebugScene()
+        {
+            return DebugScene.ForSaveFile(DebugTexts.TutorialScene, context.Saves, stage.Field, new[]
+            {
+                new DebugCommand(DebugTexts.SkipTutorial, DebugSkipTutorial),
+                new DebugCommand(DebugTexts.InstallAll, DebugInstallAll)
+            });
+        }
 
         public void Begin()
         {
@@ -215,6 +226,7 @@ namespace SSW.Tutorial
 
         private IEnumerator Finish()
         {
+            finishing = true;
             stage.SetControls(false);
             stage.Hud.SetStatus(string.Empty);
             leaving = true;
@@ -302,6 +314,40 @@ namespace SSW.Tutorial
                 Ui.Cursor.Push(PixelCursorShape.Busy);
                 host.StartCoroutine(SceneTransitions.FadeAndLoad(Ui, context.Scenes, SceneNames.Title, ExitFadeSeconds));
             }, 1);
+        }
+
+        private void DebugSkipTutorial()
+        {
+            if (finishing || leaving)
+            {
+                Ui.Sound.Play(UiSound.Deny);
+                return;
+            }
+
+            if (flow != null)
+            {
+                host.StopCoroutine(flow);
+            }
+
+            guide?.Destroy();
+            guide = null;
+            wave = null;
+            installing = false;
+            recovering = false;
+            stage.Field.ClearActors();
+            flow = host.StartCoroutine(Finish());
+        }
+
+        private void DebugInstallAll()
+        {
+            foreach (AugmentInfo info in AugmentCatalog.All)
+            {
+                if (!stage.Augments.IsInstalled(info))
+                {
+                    stage.Augments.Install(info);
+                    stage.Programs.Add(info);
+                }
+            }
         }
 
         private static IEnumerator Wait(float seconds)

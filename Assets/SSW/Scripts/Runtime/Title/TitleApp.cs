@@ -1,6 +1,7 @@
 using System.Collections;
 using SSW.App;
 using SSW.Core.Audio;
+using SSW.DevTools;
 using SSW.Shell;
 using SSW.Title.Boot;
 using SSW.Title.Menu;
@@ -20,6 +21,7 @@ namespace SSW.Title
         private ShellDesktop shell;
         private SettingsDialog settingsDialog;
         private TitleMenu titleMenu;
+        private DebugTools debugTools;
 
         private void Awake()
         {
@@ -29,6 +31,8 @@ namespace SSW.Title
         private void Start()
         {
             context.LoadSettings();
+            debugTools = DebugTools.Attach(this, context, DebugScene.ForSaveFile(DebugTexts.TitleScene, context.Saves));
+            debugTools.Suspended = true;
             StartCoroutine(RunTitle());
         }
 
@@ -56,12 +60,14 @@ namespace SSW.Title
             {
                 UserName = userName,
                 Settings = context.Settings,
-                StartMenuItems = titleMenu.BuildStartMenuItems,
+                StartMenuItems = () => titleMenu.BuildStartMenuItems(shell.OpenRunDialog),
                 VirusLaunched = titleMenu.LaunchVirus,
                 TryOpenSchoolNetwork = titleMenu.TryOpenSchoolNetwork,
                 SettingsRequested = titleMenu.OpenSettings,
-                ShutdownRequested = titleMenu.AskShutdown
+                ShutdownRequested = titleMenu.AskShutdown,
+                RunCommand = debugTools.RunCommand
             }, this);
+            debugTools.Suspended = false;
             yield return shell.PlayIntro();
         }
 
