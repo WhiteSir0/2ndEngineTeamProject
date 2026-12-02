@@ -1,0 +1,123 @@
+{
+  "sprites": [
+    {
+      "file": "admin_boss.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "chick.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "effects.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "error_popup.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "file_worm.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "hud_heart.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "laser_bear.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "morph_slime.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "practice_dummy.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "rider.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "security_guard.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "singer.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "studio.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "unity_cube.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "virus.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    }
+  ]
+}
