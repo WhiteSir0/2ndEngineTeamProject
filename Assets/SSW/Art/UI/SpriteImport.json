@@ -1,0 +1,177 @@
+{
+  "sprites": [
+    {
+      "file": "controls.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "dialog_icons.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "dither_50.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_00.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_01.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_02.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_03.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_04.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_05.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_06.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_07.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_08.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_09.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_10.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_11.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_12.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_13.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_14.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_15.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "dither_fade_16.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "menus.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "panels.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "scroll_track.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "window.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    }
+  ]
+}
