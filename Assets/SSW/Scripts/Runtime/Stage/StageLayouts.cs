@@ -22,7 +22,7 @@ namespace SSW.Stage
         public static readonly IReadOnlyList<StageWindowSpec> Climb = new[] { Spring(320, 262), Lift(410, 100) };
         public static readonly IReadOnlyList<StageWindowSpec> ClimbHard = new[] { Spring(320, 262), Lift(410, 100), Scanner(186, 150) };
         public static readonly IReadOnlyList<StageWindowSpec> Arena = new[] { Shelf(330, 248), Tiers(462, 170), Spring(190, 200) };
-        public static readonly IReadOnlyList<StageWindowSpec> FinalArena = new[] { Shelf(330, 248), Tiers(462, 170), Lift(206, 150), Recycle(530, 60) };
+        public static readonly IReadOnlyList<StageWindowSpec> PrincipalHall = new[] { Shelf(90, 96), Tiers(462, 130), Spring(180, 186), Shelf(330, 248) };
 
         private static readonly string[][] ShelfTitles =
         {

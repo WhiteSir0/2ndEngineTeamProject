@@ -187,7 +187,7 @@ namespace SSW.Tests.Stage
         }
 
         [Test]
-        public void OnlyTheFinalAdminBossUsesSignaturesAndAFinalPhase()
+        public void OnlyThePrincipalComputerEndsWithThePrincipal()
         {
             for (int computer = 0; computer < TeacherComputers.Count; computer++)
             {
@@ -195,9 +195,33 @@ namespace SSW.Tests.Stage
                 StageWave boss = waves[waves.Count - 1];
                 bool final = computer == TeacherComputers.Count - 1;
 
-                Assert.That(boss.BossKind == BossKind.Admin, Is.EqualTo(final));
-                Assert.That(boss.Signatures.Count > 0, Is.EqualTo(final));
-                Assert.That(boss.HasFinalPhase, Is.EqualTo(final));
+                Assert.That(boss.BossKind == BossKind.Principal, Is.EqualTo(final));
+                Assert.That(boss.SweepInterval, Is.EqualTo(0f));
+            }
+        }
+
+        [Test]
+        public void VaccineSweepsStartLaterAndGrowMoreFrequent()
+        {
+            float previous = float.MaxValue;
+            for (int computer = 0; computer < TeacherComputers.Count; computer++)
+            {
+                IReadOnlyList<StageWave> second = StageCatalog.WavesFor(computer, 1);
+                float interval = second[second.Count - 1].SweepInterval;
+
+                Assert.That(interval, Is.GreaterThan(0f), TeacherComputers.All[computer].Name);
+                Assert.That(interval, Is.LessThanOrEqualTo(previous), TeacherComputers.All[computer].Name);
+                previous = interval;
+            }
+
+            foreach (StageWave wave in StageCatalog.WavesFor(0, 0))
+            {
+                Assert.That(wave.SweepInterval, Is.EqualTo(0f));
+            }
+
+            foreach (StageWave wave in StageCatalog.WavesFor(0, 2))
+            {
+                Assert.That(wave.SweepInterval, Is.EqualTo(0f));
             }
         }
 

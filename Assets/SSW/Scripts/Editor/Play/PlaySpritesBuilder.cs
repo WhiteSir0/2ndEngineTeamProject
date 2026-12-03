@@ -68,14 +68,20 @@ namespace SSW.EditorTools.Play
             ("fxSpill", "fx_spill"),
             ("fxNote", "fx_note"),
             ("fxFreeze", "fx_freeze"),
-            ("fxShot", "fx_shot")
+            ("fxShot", "fx_shot"),
+            ("principalFace", "principal_face"),
+            ("principalShield", "principal_shield")
         };
 
         private static readonly (string Field, string File)[] Singles =
         {
             ("titlebarError", "titlebar_error.png"),
             ("hudHeart", "hud_heart.png"),
-            ("photoHallway", "photo_hallway.png")
+            ("photoHallway", "photo_hallway.png"),
+            ("principalStamp", "principal_stamp.png"),
+            ("principalStampTarget", "principal_stamp_target.png"),
+            ("principalWarn", "principal_warn.png"),
+            ("principalWordTail", "principal_word_tail.png")
         };
 
         [MenuItem("SSW/Build/Play Sprites")]

@@ -131,11 +131,13 @@ namespace SSW.Tests.Play
         [Test]
         public void Threat_ScalesEnemyHealthAndDamage()
         {
-            EnemyThreat threat = new EnemyThreat(1.5f, 1.3f);
+            EnemyThreat threat = new EnemyThreat(1.5f, 1.3f, 1.2f);
 
             Assert.That(threat.Health(20), Is.EqualTo(30));
             Assert.That(threat.Damage(10), Is.EqualTo(13));
+            Assert.That(threat.Tempo, Is.EqualTo(1.2f));
             Assert.That(EnemyThreat.Normal.Health(20), Is.EqualTo(20));
+            Assert.That(EnemyThreat.Normal.Tempo, Is.EqualTo(1f));
         }
 
         [Test]

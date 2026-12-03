@@ -7,8 +7,9 @@ namespace SSW.Stage
 {
     internal static class StageProgress
     {
-        private static readonly float[] HealthScales = { 1f, 1.2f, 1.4f, 1.7f };
-        private static readonly float[] DamageScales = { 1f, 1.15f, 1.3f, 1.5f };
+        private static readonly float[] HealthScales = { 1.1f, 1.35f, 1.6f, 1.9f };
+        private static readonly float[] DamageScales = { 1.15f, 1.35f, 1.55f, 1.8f };
+        private static readonly float[] Tempos = { 1.05f, 1.1f, 1.15f, 1.2f };
 
         public static SaveData Clear(SaveData data, string stageId, int levelsEarned, int currentHealth, int maxHealth)
         {
@@ -39,7 +40,7 @@ namespace SSW.Stage
         public static EnemyThreat ThreatFor(int computerIndex)
         {
             int index = Math.Clamp(computerIndex, 0, HealthScales.Length - 1);
-            return new EnemyThreat(HealthScales[index], DamageScales[index]);
+            return new EnemyThreat(HealthScales[index], DamageScales[index], Tempos[index]);
         }
     }
 }

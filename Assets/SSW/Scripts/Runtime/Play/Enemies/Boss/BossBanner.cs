@@ -13,32 +13,56 @@ namespace SSW.Play
 
     internal sealed class BossBanner
     {
-        private const int Width = 220;
-        private const int Height = 50;
+        private const int Width = 236;
+        private const int Height = 54;
         private const int Top = 4;
-        private static readonly Color DangerText = new Color32(0xC0, 0x10, 0x10, 0xFF);
-        private static readonly Color ExposedText = new Color32(0x00, 0x78, 0x00, 0xFF);
+        private static readonly Color DangerText = new Color32(0x80, 0x00, 0x00, 0xFF);
+        private static readonly Color ExposedText = new Color32(0x00, 0x60, 0x00, 0xFF);
 
         private readonly RectTransform root;
         private readonly PixelProgressBar bar;
+        private readonly Image statusFrame;
+        private readonly Sprite sunkenSprite;
+        private readonly Sprite tooltipSprite;
         private readonly PixelLabel message;
         private readonly Color calmText;
         private Vector2Int placed = new Vector2Int(int.MinValue, int.MinValue);
+        private string shownText;
+        private BossMood shownMood = (BossMood)(-1);
 
         public BossBanner(Playfield field, string title)
         {
             PixelTheme theme = field.Ui.Theme;
+            sunkenSprite = theme.Ui.PanelThinSunken;
+            tooltipSprite = theme.Ui.TooltipFrame;
             root = PixelNode.Create("BossBanner", field.ActorRoot);
             PixelNode.Place(root, 0, 0, Width, Height);
             Image frame = PixelNode.CreateImage("Frame", root, new RectInt(0, 0, Width, Height), theme.Ui.WindowFrame, Color.white);
             frame.type = Image.Type.Sliced;
-            PixelNode.CreateImage("Title", root, new RectInt(3, 3, Width - 6, 14), field.Sprites.TitlebarError, Color.white);
-            PixelNode.CreateImage("Icon", root, new RectInt(4, 2, 16, 16), theme.Icon(PixelIcons.Boss, PixelIconSize.Small), Color.white);
-            PixelLabel.Create(root, new RectInt(22, 3, Width - 26, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), title, false);
-            bar = field.Ui.Build(root).ProgressBar(new RectInt(5, 19, Width - 10, 14));
+
+            int titleInset = OsWindowMetrics.TitleInset;
+            int titleHeight = OsWindowMetrics.TitleHeight;
+            Image titleBar = PixelNode.CreateImage("Title", root, new RectInt(titleInset, titleInset, Width - titleInset * 2, titleHeight), field.Sprites.TitlebarError, Color.white);
+            titleBar.type = Image.Type.Simple;
+
+            int iconX = titleInset + 2;
+            int iconY = titleInset + (titleHeight - OsWindowMetrics.TitleIconSize) / 2;
+            PixelNode.CreateImage("Icon", root, new RectInt(iconX, iconY, OsWindowMetrics.TitleIconSize, OsWindowMetrics.TitleIconSize), theme.Icon(PixelIcons.Boss, PixelIconSize.Small), Color.white);
+
+            int closeX = Width - titleInset - OsWindowMetrics.TitleButtonRight - OsWindowMetrics.TitleButtonWidth;
+            int closeY = titleInset + OsWindowMetrics.TitleButtonTop;
+            PixelNode.CreateImage("Close", root, new RectInt(closeX, closeY, OsWindowMetrics.TitleButtonWidth, OsWindowMetrics.TitleButtonHeight), theme.Ui.TitleClose, Color.white);
+
+            int textX = iconX + OsWindowMetrics.TitleIconSize + OsWindowMetrics.TitleTextGap;
+            PixelLabel.Create(root, new RectInt(textX, titleInset, closeX - textX - 2, titleHeight), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Highlight, PixelTextAlign.Left, PixelTextVertical.Middle), title, false);
+
+            bar = field.Ui.Build(root).ProgressBar(new RectInt(5, 22, Width - 10, 13));
             bar.SetValue(1f);
+
+            statusFrame = PixelNode.CreateImage("StatusPane", root, new RectInt(5, 36, Width - 10, 14), sunkenSprite, Color.white);
+            statusFrame.type = Image.Type.Sliced;
             calmText = theme.Palette.Text;
-            message = PixelLabel.Create(root, new RectInt(5, 34, Width - 10, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Small, calmText, PixelTextAlign.Center, PixelTextVertical.Middle), string.Empty, false);
+            message = PixelLabel.Create(root, new RectInt(8, 36, Width - 16, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Small, calmText, PixelTextAlign.Center, PixelTextVertical.Middle), string.Empty, false);
             Follow(field.World.Area);
         }
 
@@ -61,8 +85,18 @@ namespace SSW.Play
 
         public void Say(string text, BossMood mood)
         {
-            message.SetText(text);
-            message.SetColor(mood == BossMood.Danger ? DangerText : mood == BossMood.Exposed ? ExposedText : calmText);
+            if (text != shownText)
+            {
+                shownText = text;
+                message.SetText(text);
+            }
+
+            if (mood != shownMood)
+            {
+                shownMood = mood;
+                statusFrame.sprite = mood == BossMood.Exposed ? tooltipSprite : sunkenSprite;
+                message.SetColor(mood == BossMood.Danger ? DangerText : mood == BossMood.Exposed ? ExposedText : calmText);
+            }
         }
 
         public void Destroy()

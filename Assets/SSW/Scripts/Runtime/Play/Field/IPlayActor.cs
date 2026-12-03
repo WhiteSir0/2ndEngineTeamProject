@@ -13,6 +13,10 @@ namespace SSW.Play
         int Bounty { get; }
     }
 
+    public interface IWaveHazard : IPlayActor
+    {
+    }
+
     public interface IHoldable
     {
         void Hold();

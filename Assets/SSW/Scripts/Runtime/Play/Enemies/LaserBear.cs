@@ -131,7 +131,7 @@ namespace SSW.Play
         {
             aim = BeamMath.Rotate(aim, Player.Body.Center - Eyes, TrackDegreesPerSecond * deltaTime);
             Vector2 from = Eyes;
-            Vector2 to = from + aim * BeamLength;
+            Vector2 to = from + aim * Field.Infection.ClipBeam(from, aim, BeamLength, deltaTime);
             beam.Show(from, to, BeamThickness, BeamColor);
             core.Show(from, to, 2f, BeamCore);
             if (!Player.IsInvulnerable && BeamMath.SegmentHitsRect(from, to, Player.Hurtbox, BeamThickness * 0.5f))

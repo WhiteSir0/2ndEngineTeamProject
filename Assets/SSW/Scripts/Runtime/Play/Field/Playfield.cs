@@ -41,6 +41,7 @@ namespace SSW.Play
             Numbers = new FloatingNumbers(ui, effectRoot);
             Vector2Int size = ui.Screen.VirtualSize;
             World = new PlatformWorld(new Rect(0f, 0f, size.x, size.y));
+            Infection = new WindowInfection(this);
             ui.Screen.MetricsChanged += OnMetricsChanged;
         }
 
@@ -55,6 +56,7 @@ namespace SSW.Play
         public IReadOnlyList<IHittable> Targets => targets;
         public IReadOnlyList<WindowPlatform> Platforms => platforms;
         public FloatingNumbers Numbers { get; }
+        public WindowInfection Infection { get; }
         public EnemyThreat Threat { get; set; } = EnemyThreat.Normal;
         public bool Paused { get; set; }
         public float FloorDamagePerSecond { get; set; }
@@ -198,8 +200,9 @@ namespace SSW.Play
             actors.AddRange(pending);
             pending.Clear();
             Player?.Tick(deltaTime);
+            Infection.Tick(deltaTime);
             TickStuns(deltaTime);
-            float enemyDelta = deltaTime * EnemyTimeScale(deltaTime);
+            float enemyDelta = deltaTime * EnemyTimeScale(deltaTime) * Threat.Tempo;
             for (int i = 0; i < actors.Count; i++)
             {
                 IPlayActor actor = actors[i];
@@ -252,6 +255,7 @@ namespace SSW.Play
             actors.Clear();
             targets.Clear();
             stuns.Clear();
+            Infection.Clear();
             Effects.Clear();
             Numbers.Clear();
             attackLock = 0f;
@@ -332,16 +336,20 @@ namespace SSW.Play
             for (int i = actors.Count - 1; i >= 0; i--)
             {
                 IPlayActor actor = actors[i];
-                if (actor == dismissKeeper || !(actor is IEnemy enemy))
+                if (actor == dismissKeeper || !(actor is IEnemy || actor is IWaveHazard))
                 {
                     continue;
                 }
 
-                Effects.Play(Sprites.FxPoof, enemy.Hurtbox.center, 16f);
+                if (actor is IEnemy enemy)
+                {
+                    Effects.Play(Sprites.FxPoof, enemy.Hurtbox.center, 16f);
+                    targets.Remove(enemy);
+                }
+
                 actor.Dispose();
                 actors.RemoveAt(i);
                 stuns.Remove(actor);
-                targets.Remove(enemy);
             }
 
             dismissKeeper = null;

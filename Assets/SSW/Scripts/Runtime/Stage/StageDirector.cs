@@ -43,6 +43,7 @@ namespace SSW.Stage
         private Coroutine flow;
         private GuideWindow guide;
         private CaptureObjective capture;
+        private SweepSchedule sweeps;
         private IBoss boss;
         private int waveIndex = -1;
         private int reachedWave;
@@ -124,6 +125,8 @@ namespace SSW.Stage
                 capture.Tick(deltaTime);
                 arena.ShowCapture(capture.Ratio);
             }
+
+            sweeps?.Tick(deltaTime);
 
             ShowStatus();
             if (arena.Player.Health.IsDead)
@@ -217,6 +220,7 @@ namespace SSW.Stage
 
                     break;
                 default:
+                    sweeps = wave.SweepInterval > 0f ? new SweepSchedule(arena.Field, wave.SweepInterval) : null;
                     if (wave.TryFindMorphTarget(out WaveSpawnKind morphInto))
                     {
                         arena.Spawner.MorphInto = morphInto;
@@ -232,6 +236,8 @@ namespace SSW.Stage
                         yield return null;
                     }
 
+                    sweeps = null;
+                    arena.Field.RequestDismissEnemies(null);
                     break;
             }
         }
@@ -297,6 +303,7 @@ namespace SSW.Stage
         {
             runners.Clear();
             capture = null;
+            sweeps = null;
             boss = null;
             waveIndex = -1;
             arena.Field.ClearActors();
@@ -317,7 +324,7 @@ namespace SSW.Stage
                 case BossKind.Bear:
                     return new BearBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth);
                 default:
-                    return new AdminBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements, wave.Signatures, wave.HasFinalPhase);
+                    return new PrincipalBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
             }
         }
 
@@ -356,6 +363,7 @@ namespace SSW.Stage
             StopFlow();
             runners.Clear();
             capture = null;
+            sweeps = null;
             boss = null;
             waveIndex = -1;
             guide?.Destroy();
@@ -553,6 +561,7 @@ namespace SSW.Stage
             skipWave = true;
             runners.Clear();
             capture = null;
+            sweeps = null;
             arena.Field.RequestDismissEnemies(null);
         }
 

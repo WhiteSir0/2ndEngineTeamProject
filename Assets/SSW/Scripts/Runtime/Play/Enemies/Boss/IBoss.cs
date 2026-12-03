@@ -2,7 +2,7 @@ namespace SSW.Play
 {
     public enum BossKind
     {
-        Admin,
+        Principal,
         Morph,
         Singer,
         Bear
@@ -11,5 +11,6 @@ namespace SSW.Play
     public interface IBoss : IEnemy
     {
         float HealthRatio { get; }
+        bool IsGuarded { get; }
     }
 }
