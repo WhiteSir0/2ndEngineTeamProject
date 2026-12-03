@@ -163,6 +163,21 @@ namespace SSW.Tests.Play
         }
 
         [Test]
+        public void Health_SetAnnouncesRevivalForDisplays()
+        {
+            Health health = new Health(100);
+            health.Damage(500);
+            int changed = 0;
+            health.Changed += () => changed++;
+
+            health.Set(120, 120);
+
+            Assert.That(changed, Is.EqualTo(1));
+            Assert.That(health.Current, Is.EqualTo(120));
+            Assert.That(health.IsDead, Is.False);
+        }
+
+        [Test]
         public void Cooldowns_CountDownToReady()
         {
             AugmentCooldowns cooldowns = new AugmentCooldowns();

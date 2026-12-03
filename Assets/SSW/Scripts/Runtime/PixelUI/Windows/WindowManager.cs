@@ -44,6 +44,7 @@ namespace SSW.PixelUI
         public IReadOnlyList<OsWindow> Windows => windows;
         public OsWindow ActiveWindow => active;
         public bool HasModal => modals.Count > 0;
+        public bool SpacePressesControls { get; set; } = true;
 
         public RectInt WorkArea
         {
@@ -210,7 +211,7 @@ namespace SSW.PixelUI
         {
             if (active != null && !active.IsMinimized && !active.IsClosing)
             {
-                active.Focus.HandleKeys(keyboard);
+                active.Focus.HandleKeys(keyboard, SpacePressesControls);
             }
         }
 

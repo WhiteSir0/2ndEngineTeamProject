@@ -65,6 +65,7 @@ namespace SSW.Play
             shownLag = health.Current;
             health.Damaged += OnDamaged;
             health.Healed += OnHealed;
+            health.Changed += OnChanged;
             Refresh();
         }
 
@@ -104,6 +105,7 @@ namespace SSW.Play
         {
             health.Damaged -= OnDamaged;
             health.Healed -= OnHealed;
+            health.Changed -= OnChanged;
             Object.Destroy(root.gameObject);
         }
 
@@ -121,7 +123,14 @@ namespace SSW.Play
             Refresh();
         }
 
-        public void Refresh()
+        private void OnChanged()
+        {
+            lagWait = 0f;
+            shownLag = health.Current;
+            Refresh();
+        }
+
+        private void Refresh()
         {
             shownLag = Mathf.Min(shownLag, health.Max);
             value.SetText(health.Current.ToString());

@@ -27,6 +27,7 @@ namespace SSW.Tutorial
         private readonly PlayerInput input;
         private readonly Sprite photo;
         private readonly FloorHint floorHint;
+        private readonly HealDrops healDrops;
         private readonly OsWindow pictureWindow;
         private readonly OsWindow musicWindow;
         private bool layoutLocked;
@@ -55,6 +56,7 @@ namespace SSW.Tutorial
             Field.Player = new VirusPlayer(Field, input, SpawnPoint);
             Augments = new AugmentRuntime(Field);
             Programs = new AugmentDesktop(ui, Icons, Augments);
+            healDrops = new HealDrops(Field);
             Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart);
             floorHint = new FloorHint(ui, Field.Player.Body, TutorialTexts.FloorHint);
             ui.Screen.MetricsChanged += OnMetricsChanged;
@@ -109,6 +111,7 @@ namespace SSW.Tutorial
         {
             ui.Screen.MetricsChanged -= OnMetricsChanged;
             floorHint.Destroy();
+            healDrops.Dispose();
             Hud.Dispose();
             Programs.Dispose();
             Augments.Dispose();

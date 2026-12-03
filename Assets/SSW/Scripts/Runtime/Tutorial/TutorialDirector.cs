@@ -54,6 +54,7 @@ namespace SSW.Tutorial
             stage.Programs.Launched += _ => launches++;
             keys = new TutorialKeys(context.Ui, AskQuit);
             context.Ui.Keys.Push(keys);
+            context.Ui.Windows.SpacePressesControls = false;
         }
 
         private PixelUi Ui => context.Ui;

@@ -37,6 +37,7 @@ namespace SSW.Stage
         private readonly RectTransform desktop;
         private readonly PlayerInput input;
         private readonly FloorHint floorHint;
+        private readonly HealDrops healDrops;
         private readonly List<WindowPlatform> wavePlatforms = new List<WindowPlatform>(4);
         private readonly List<OsWindow> waveWindows = new List<OsWindow>(4);
         private readonly StageInfo stage;
@@ -70,6 +71,7 @@ namespace SSW.Stage
             Field.Player.Health.Set(health, stats.MaxHealth);
             Augments = new AugmentRuntime(Field);
             Spawner = new EnemySpawner(Field);
+            healDrops = new HealDrops(Field);
             Programs = new AugmentDesktop(ui, icons, Augments);
             Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart);
             floorHint = new FloorHint(ui, Field.Player.Body, StageTexts.FloorHint);
@@ -177,6 +179,7 @@ namespace SSW.Stage
             ui.Screen.MetricsChanged -= OnMetricsChanged;
             CloseWaveWindows();
             floorHint.Destroy();
+            healDrops.Dispose();
             Hud.Dispose();
             Programs.Dispose();
             Augments.Dispose();

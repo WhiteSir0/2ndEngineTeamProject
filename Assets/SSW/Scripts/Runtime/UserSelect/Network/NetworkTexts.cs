@@ -39,6 +39,8 @@ namespace SSW.UserSelect
         public const string HealSummaryFormat = "체력을 {0} 회복합니다. 방문당 한 번.";
         public const string HealButton = "회복";
         public const string HealDoneLabel = "회복함";
+        public const string BuyTitle = "구매 확인";
+        public const string BuyBodyFormat = "{0} - 레벨 {1}\n\n정말 구매하시겠습니까?\n구매 후 잔액 : {2} 레벨";
         public const string LeaveShopButton = "나가기(&X)";
         public const string LeaveShopTitle = "상점 나가기";
         public const string LeaveShopBody = "상점을 나가면 이 컴퓨터의 상점은 다시 열 수 없습니다.\n\n나가시겠습니까?";

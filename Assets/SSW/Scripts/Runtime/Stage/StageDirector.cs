@@ -81,6 +81,7 @@ namespace SSW.Stage
             checkpointExp = save.exp;
             checkpointExpLevels = save.expLevels;
             context.Ui.Keys.Push(keys);
+            context.Ui.Windows.SpacePressesControls = false;
         }
 
         private PixelUi Ui => context.Ui;
@@ -263,7 +264,6 @@ namespace SSW.Stage
                     break;
             }
 
-            arena.Hud.Refresh();
             ShowLevel();
         }
 
