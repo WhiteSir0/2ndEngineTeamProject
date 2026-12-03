@@ -12,6 +12,7 @@ namespace SSW.Play
         private Sprite shown;
         private int facing = 1;
         private int scale = 1;
+        private Vector2 stretch = Vector2.one;
 
         public ActorView(Transform parent, string name, Vector2 pivot)
         {
@@ -25,6 +26,7 @@ namespace SSW.Play
         }
 
         public RectTransform Rect => rect;
+        public Sprite Current => shown;
 
         public static ActorView Feet(Transform parent, string name)
         {
@@ -79,7 +81,23 @@ namespace SSW.Play
             }
 
             facing = direction;
-            rect.localScale = new Vector3(direction, 1f, 1f);
+            ApplyScale();
+        }
+
+        public void SetStretch(float x, float y)
+        {
+            if (Mathf.Approximately(stretch.x, x) && Mathf.Approximately(stretch.y, y))
+            {
+                return;
+            }
+
+            stretch = new Vector2(x, y);
+            ApplyScale();
+        }
+
+        public void SetRotation(float degrees)
+        {
+            rect.localRotation = Quaternion.Euler(0f, 0f, -degrees);
         }
 
         public void SetColor(Color color)
@@ -95,6 +113,11 @@ namespace SSW.Play
         public void Destroy()
         {
             Object.Destroy(rect.gameObject);
+        }
+
+        private void ApplyScale()
+        {
+            rect.localScale = new Vector3(facing * stretch.x, stretch.y, 1f);
         }
     }
 }

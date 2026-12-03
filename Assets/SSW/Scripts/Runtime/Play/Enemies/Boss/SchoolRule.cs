@@ -14,8 +14,8 @@ namespace SSW.Play
 
     internal sealed class RuleWatch : IDisposable
     {
-        private const float StillLimit = 0.8f;
-        private const float StillSpeed = 20f;
+        private const float StillLimit = 0.75f;
+        private const float StillSpeed = 28f;
 
         private readonly Playfield field;
         private readonly VirusPlayer player;
@@ -23,13 +23,13 @@ namespace SSW.Play
         private bool active;
         private bool broken;
         private float still;
-        private float lastX;
+        private Vector2 lastPos;
 
         public RuleWatch(Playfield field)
         {
             this.field = field;
             player = field.Player;
-            player.Jumped += OnJumped;
+            player.Jumped += OnDashed;
             player.Attacked += OnAttacked;
         }
 
@@ -38,13 +38,13 @@ namespace SSW.Play
             switch (rule)
             {
                 case SchoolRule.NoJumping:
-                    return "점프 금지";
+                    return "대시 금지";
                 case SchoolRule.NoAttacking:
                     return "공격 금지";
                 case SchoolRule.KeepMoving:
-                    return "멈추지 말 것";
+                    return "멈추지 마";
                 default:
-                    return "창 이동 금지";
+                    return "창 건드리지 마";
             }
         }
 
@@ -54,7 +54,7 @@ namespace SSW.Play
             active = true;
             broken = false;
             still = 0f;
-            lastX = player.Body.Feet.x;
+            lastPos = player.Body.Center;
         }
 
         public void End()
@@ -87,16 +87,15 @@ namespace SSW.Play
 
         public void Dispose()
         {
-            player.Jumped -= OnJumped;
+            player.Jumped -= OnDashed;
             player.Attacked -= OnAttacked;
         }
 
         private void TrackStillness(float deltaTime)
         {
-            PlatformBody body = player.Body;
-            float x = body.Feet.x;
-            bool moving = !body.Grounded || Mathf.Abs(x - lastX) > StillSpeed * deltaTime;
-            lastX = x;
+            Vector2 pos = player.Body.Center;
+            bool moving = Vector2.Distance(pos, lastPos) > StillSpeed * deltaTime;
+            lastPos = pos;
             still = moving ? 0f : still + deltaTime;
             if (still < StillLimit)
             {
@@ -121,7 +120,7 @@ namespace SSW.Play
             return false;
         }
 
-        private void OnJumped()
+        private void OnDashed()
         {
             broken |= active && rule == SchoolRule.NoJumping;
         }

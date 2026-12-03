@@ -5,11 +5,12 @@ namespace SSW.Play
 {
     public sealed class SecurityGuard : BodyEnemy
     {
-        private const int MaxHealth = 20;
-        private const float FireCooldown = 2f;
-        private const float TelegraphSeconds = 0.45f;
-        private const float RecoverSeconds = 1f;
-        private const float BulletSpeed = 135f;
+        private const int MaxHealth = 24;
+        private const float OrbitSpeed = 42f;
+        private const float FireCooldown = 1.6f;
+        private const float TelegraphSeconds = 0.35f;
+        private const float RecoverSeconds = 0.7f;
+        private const float BulletSpeed = 148f;
         private const float HoverHeight = 3f;
 
         private GuardState state = GuardState.Watch;
@@ -18,7 +19,7 @@ namespace SSW.Play
         public SecurityGuard(Playfield field, Vector2 feet, float phase)
             : base(field, "SecurityGuard", new Vector2(16f, 16f), feet, MaxHealth, -1)
         {
-            fireTimer = FireCooldown * 0.5f + phase;
+            fireTimer = FireCooldown * 0.4f + phase * 0.4f;
         }
 
         private enum GuardState
@@ -32,11 +33,10 @@ namespace SSW.Play
 
         protected override void Think(float deltaTime)
         {
-            Stop();
-            FacePlayer();
             switch (state)
             {
                 case GuardState.Watch:
+                    KeepRangeFromPlayer(95f, 165f, OrbitSpeed);
                     fireTimer -= deltaTime;
                     if (fireTimer <= 0f)
                     {
@@ -46,6 +46,8 @@ namespace SSW.Play
 
                     break;
                 case GuardState.Telegraph:
+                    Stop();
+                    FacePlayer();
                     if (StateTime >= TelegraphSeconds)
                     {
                         Fire();
@@ -53,6 +55,7 @@ namespace SSW.Play
 
                     break;
                 case GuardState.Recover:
+                    KeepRangeFromPlayer(95f, 165f, OrbitSpeed * 0.6f);
                     if (StateTime >= RecoverSeconds)
                     {
                         state = GuardState.Watch;
@@ -74,7 +77,8 @@ namespace SSW.Play
         {
             Vector2 muzzle = Body.Center + new Vector2(Facing * 6f, -HoverHeight);
             Vector2 aim = (Player.Body.Center - muzzle).normalized;
-            Field.Spawn(new Bullet(Field, muzzle, aim * BulletSpeed, Body.Carrier));
+            Field.Spawn(new Bullet(Field, muzzle, Quaternion.Euler(0f, 0f, -7f) * aim * BulletSpeed));
+            Field.Spawn(new Bullet(Field, muzzle, Quaternion.Euler(0f, 0f, 7f) * aim * BulletSpeed));
             Field.Play(UiSound.Shoot);
             state = GuardState.Recover;
             Enter();

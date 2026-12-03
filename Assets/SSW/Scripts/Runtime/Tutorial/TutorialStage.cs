@@ -57,7 +57,7 @@ namespace SSW.Tutorial
             Augments = new AugmentRuntime(Field);
             Programs = new AugmentDesktop(ui, Icons, Augments);
             healDrops = new HealDrops(Field);
-            Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart);
+            Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart, Field);
             floorHint = new FloorHint(ui, Field.Player.Body, TutorialTexts.FloorHint);
             ui.Screen.MetricsChanged += OnMetricsChanged;
         }
@@ -93,7 +93,6 @@ namespace SSW.Tutorial
             Augments.Tick(deltaTime);
             Programs.Tick();
             Hud.Tick(deltaTime);
-            floorHint.Tick(deltaTime);
         }
 
         public void LockLayout()

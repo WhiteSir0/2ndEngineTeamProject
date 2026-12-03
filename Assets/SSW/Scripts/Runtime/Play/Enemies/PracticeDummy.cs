@@ -5,12 +5,19 @@ namespace SSW.Play
 {
     public sealed class PracticeDummy : IEnemy
     {
-        private const float HitFlashSeconds = 0.14f;
+        private const float HitFlashSeconds = 0.12f;
+        private const int MaxHealth = 24;
         private readonly Playfield field;
-        private readonly PlatformBody body = new PlatformBody(new Vector2(14f, 20f));
+        private readonly PlatformBody body = new PlatformBody(new Vector2(16f, 20f))
+        {
+            FreeFlight = true,
+            GravityScale = 0f
+        };
         private readonly ActorView view;
         private FrameClock clock;
-        private float hitTimer = -1f;
+        private int health = MaxHealth;
+        private float hitFlash;
+        private float dieTimer = -1f;
 
         public PracticeDummy(Playfield field, Vector2 feet)
         {
@@ -32,11 +39,12 @@ namespace SSW.Play
         public void Tick(float deltaTime)
         {
             clock.Advance(deltaTime);
+            hitFlash = Mathf.Max(0f, hitFlash - deltaTime);
             field.World.Step(body, deltaTime);
-            if (hitTimer >= 0f)
+            if (dieTimer >= 0f)
             {
-                hitTimer -= deltaTime;
-                if (hitTimer < 0f)
+                dieTimer -= deltaTime;
+                if (dieTimer < 0f)
                 {
                     Shatter();
                 }
@@ -52,9 +60,17 @@ namespace SSW.Play
                 return;
             }
 
-            IsDefeated = true;
-            hitTimer = HitFlashSeconds;
+            health -= hit.Damage;
+            hitFlash = HitFlashSeconds;
+            field.Numbers.Show(new Vector2(body.Center.x, body.Top), hit.Damage, BodyEnemy.DamageNumberColor);
             view.Face(hit.Origin.x <= body.Center.x ? 1 : -1);
+            if (health > 0)
+            {
+                return;
+            }
+
+            IsDefeated = true;
+            dieTimer = HitFlashSeconds;
         }
 
         public void Dispose()
@@ -72,7 +88,7 @@ namespace SSW.Play
 
         private void Refresh()
         {
-            view.Show(IsDefeated ? field.Sprites.DummyHit[0] : clock.Loop(field.Sprites.DummyIdle, 3f));
+            view.Show(IsDefeated || hitFlash > 0f ? field.Sprites.DummyHit[0] : clock.Loop(field.Sprites.DummyIdle, 3f));
             view.Place(body.Feet);
         }
     }

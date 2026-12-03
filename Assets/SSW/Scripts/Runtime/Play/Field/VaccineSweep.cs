@@ -24,10 +24,10 @@ namespace SSW.Play
         private const int PopupHeight = 64;
         private const int PopupTop = 62;
         private const float WarnFlashHz = 4f;
-        private const string TitleText = "UIOS 백신 - 실시간 검사";
-        private const string WarnText = "감염된 창 위에 숨으세요.";
+        private const string TitleText = "백신 실시간 검사";
+        private const string WarnText = "감염 창에 숨거나 대시로 통과!";
         private const string HiddenText = "숨음!";
-        private const string CaughtText = "검출!";
+        private const string CaughtText = "걸림!";
         private static readonly Color ScanCore = new Color32(0x00, 0x88, 0x44, 0xFF);
         private static readonly Color ScanShadow = new Color32(0x00, 0x48, 0x24, 0xFF);
         private static readonly Color ScanTrailColor = new Color32(0x00, 0x68, 0x34, 0xFF);
@@ -145,6 +145,13 @@ namespace SSW.Play
 
             VirusPlayer player = field.Player;
             Rect box = player.Hurtbox;
+            Rect beamRect = new Rect(x - BeamWidth * 0.5f, area.yMin, BeamWidth, area.height);
+            if (player.TryGraze(beamRect))
+            {
+                resolved = true;
+                return;
+            }
+
             if (resolved || box.xMax < x - BeamWidth * 0.5f || box.xMin > x + BeamWidth * 0.5f)
             {
                 return;

@@ -114,8 +114,8 @@ namespace SSW.Tests.UserSelect
         public void Status_DescribesLockedProgressAndCapture()
         {
             Assert.That(UserSelectTexts.Status(false, false, 0), Is.EqualTo("잠김"));
-            Assert.That(UserSelectTexts.Status(true, false, 2), Is.EqualTo("스테이지 2/4"));
-            Assert.That(UserSelectTexts.Status(true, true, 4), Is.EqualTo("점령 완료"));
+            Assert.That(UserSelectTexts.Status(true, false, 2), Is.EqualTo("노드 2/4"));
+            Assert.That(UserSelectTexts.Status(true, true, 4), Is.EqualTo("점령 끝"));
         }
 
         [Test]
@@ -123,8 +123,8 @@ namespace SSW.Tests.UserSelect
         {
             ComputerProgress progress = new ComputerProgress(new SaveData());
 
-            Assert.That(UserSelectTexts.LockedHint(progress, 2), Is.EqualTo("먼저 다율쌤 컴퓨터를 점령하십시오."));
-            Assert.That(UserSelectTexts.LockedHint(progress, 0), Is.EqualTo("먼저 튜토리얼을 완료하십시오."));
+            Assert.That(UserSelectTexts.LockedHint(progress, 2), Is.EqualTo("다율쌤 PC부터 먼저 점령해야 열려요."));
+            Assert.That(UserSelectTexts.LockedHint(progress, 0), Is.EqualTo("튜토리얼부터 끝내고 오세요."));
         }
 
         [Test]

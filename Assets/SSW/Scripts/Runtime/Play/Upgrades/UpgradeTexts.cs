@@ -5,16 +5,16 @@ namespace SSW.Play
 {
     public static class UpgradeTexts
     {
-        public const string WindowTitle = "증강 선택";
-        public const string Header = "설치할 증강을 하나 고르십시오.  (전투 중 Tab 키: 내 스탯)";
+        public const string WindowTitle = "앱 설치";
+        public const string Header = "하나 골라 설치하세요 (전투 중 Tab: 내 스탯)";
         public const string Permanent = "영구";
-        public const string Temporary = "이번 노드만";
-        public const string PickFormat = "선택(&{0})";
+        public const string Temporary = "이번만 x2";
+        public const string PickFormat = "설치(&{0})";
         public const string CountFormat = "x{0}";
-        public const string SynergyFormat = "{0} 시너지 {1}/{2}";
-        public const string SynergyReady = "{0} 시너지 발동!";
-        public const string NoSynergy = "시너지 없음";
-        public const string LevelUp = "LEVEL UP";
+        public const string SynergyFormat = "{0} {1}/{2}";
+        public const string SynergyReady = "{0} 시너지 ON!";
+        public const string NoSynergy = "단발 효과";
+        public const string LevelUp = "LEVEL UP!";
 
         private static readonly Color HealthColor = new Color32(0x00, 0x60, 0x00, 0xFF);
         private static readonly Color AttackColor = new Color32(0x80, 0x00, 0x00, 0xFF);
@@ -31,17 +31,17 @@ namespace SSW.Play
                 case UpgradeStat.Attack:
                     return "공격력";
                 case UpgradeStat.AttackSpeed:
-                    return "공격 속도";
+                    return "연사 속도";
                 case UpgradeStat.JumpHeight:
-                    return "점프 높이";
+                    return "기동력";
                 case UpgradeStat.DamageReduction:
-                    return "피해 감소율";
+                    return "피해 감소";
                 case UpgradeStat.Defense:
                     return "방어력";
                 case UpgradeStat.Heal:
                     return "체력 회복";
                 default:
-                    return "레벨 획득";
+                    return "레벨";
             }
         }
 
@@ -88,7 +88,7 @@ namespace SSW.Play
                 case UpgradeStat.Levels:
                     return "+" + Number(stat, amount);
                 default:
-                    return Number(stat, current) + " → " + Number(stat, current + amount);
+                    return Number(stat, current) + " -> " + Number(stat, current + amount);
             }
         }
 

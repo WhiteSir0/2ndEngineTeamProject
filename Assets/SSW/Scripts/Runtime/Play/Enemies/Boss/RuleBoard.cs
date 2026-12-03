@@ -24,7 +24,7 @@ namespace SSW.Play
         private const int ShadowSize = 2;
         private const int ShadowCorner = 5;
         private const float UrgentRatio = 0.35f;
-        private const string Format = "교칙 제{0}조 · {1}!";
+        private const string Format = "교칙 {0}호: {1}!";
         private static readonly Color NoticeText = new Color32(0x88, 0x0C, 0x0C, 0xFF);
         private static readonly Color UrgentColor = new Color32(0xC0, 0x10, 0x10, 0xFF);
 

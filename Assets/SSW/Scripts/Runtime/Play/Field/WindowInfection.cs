@@ -6,17 +6,16 @@ namespace SSW.Play
 {
     public sealed class WindowInfection
     {
-        public const int FullCharges = 6;
-        private const float InfectSeconds = 0.8f;
-        private const int MaxInfected = 2;
-        private const float ShotSpeed = 250f;
-        private const float ShotDamageRatio = 0.6f;
-        private const int MinShotDamage = 4;
+        public const int FullCharges = 8;
+        private const float InfectSeconds = 0.55f;
+        private const int BaseMaxInfected = 2;
         private const float BeamDrainSeconds = 0.3f;
         private const string InfectedText = "감염!";
-        private const string CuredText = "치료됨";
+        private const string CuredText = "해제됨";
+        private const string ShieldText = "방화벽!";
         private static readonly Color InfectedNumber = new Color32(0xE0, 0x24, 0x6C, 0xFF);
         private static readonly Color CuredNumber = new Color32(0xFF, 0xFF, 0xE1, 0xFF);
+        private static readonly Color ShieldColor = new Color32(0x50, 0xF0, 0xFF, 0xFF);
 
         private readonly Playfield field;
         private readonly List<InfectionMark> marks = new List<InfectionMark>(4);
@@ -47,6 +46,8 @@ namespace SSW.Play
             }
         }
 
+        private int MaxInfected => BaseMaxInfected + (field.Player != null ? field.Player.Stats.SystemOverloadTier : 0);
+
         public void Tick(float deltaTime)
         {
             if (!Enabled)
@@ -55,7 +56,7 @@ namespace SSW.Play
             }
 
             clock += deltaTime;
-            WindowPlatform under = StandingWindow(field.Player.Body);
+            WindowPlatform under = OverlappingWindow(field.Player.Body);
             for (int i = marks.Count - 1; i >= 0; i--)
             {
                 InfectionMark mark = marks[i];
@@ -98,14 +99,34 @@ namespace SSW.Play
 
         public bool TryAbsorb(Vector2 point, Vector2 velocity)
         {
-            foreach (InfectionMark mark in marks)
+            IReadOnlyList<WindowPlatform> platforms = field.Platforms;
+            Vector2Int pixel = Vector2Int.FloorToInt(point);
+            for (int i = 0; i < platforms.Count; i++)
             {
-                if (!mark.IsInfected || !mark.Platform.IsSolid || !mark.Platform.Window.Bounds.Contains(Vector2Int.FloorToInt(point)))
+                WindowPlatform platform = platforms[i];
+                if (!platform.IsActiveShield || !platform.Window.Bounds.Contains(pixel))
                 {
                     continue;
                 }
 
-                Reflect(point, velocity);
+                bool split = field.Player != null && field.Player.Stats.SystemOverloadTier > 0;
+                field.ReflectShot(point, velocity, 2.2f, 18f, ShieldColor, split);
+                field.Combo.Add(2);
+                field.Play(UiSound.Install);
+                field.Numbers.Show(new Vector2(platform.Window.Bounds.center.x, platform.Window.Bounds.yMin), ShieldText, ShieldColor);
+                return true;
+            }
+
+            foreach (InfectionMark mark in marks)
+            {
+                if (!mark.IsInfected || !mark.Platform.IsSolid || !mark.Platform.Window.Bounds.Contains(pixel))
+                {
+                    continue;
+                }
+
+                bool split = field.Player != null && field.Player.Stats.SystemOverloadTier > 0;
+                field.ReflectShot(point, velocity, 1.15f, 10f, InfectedNumber, split);
+                field.Combo.Add(1);
                 Spend(mark, 1);
                 return true;
             }
@@ -115,7 +136,7 @@ namespace SSW.Play
 
         public bool TryShelter(PlatformBody body, int cost)
         {
-            InfectionMark mark = Find(StandingWindow(body));
+            InfectionMark mark = Find(OverlappingWindow(body));
             if (mark == null || !mark.IsInfected)
             {
                 return false;
@@ -159,8 +180,38 @@ namespace SSW.Play
 
         public float ClipBeam(Vector2 from, Vector2 direction, float length, float deltaTime)
         {
-            InfectionMark blocker = null;
-            float nearest = length;
+            return TryBlockBeam(from, direction, length, deltaTime, out float clipped, out _, out _) ? clipped : length;
+        }
+
+        public bool TryBlockBeam(Vector2 from, Vector2 direction, float length, float deltaTime, out float clipped, out Vector2 hitPoint, out bool mirrored)
+        {
+            clipped = length;
+            hitPoint = from + direction * length;
+            mirrored = false;
+            InfectionMark blockerMark = null;
+            WindowPlatform shieldBlocker = null;
+
+            IReadOnlyList<WindowPlatform> platforms = field.Platforms;
+            for (int i = 0; i < platforms.Count; i++)
+            {
+                WindowPlatform platform = platforms[i];
+                if (!platform.IsActiveShield)
+                {
+                    continue;
+                }
+
+                Rect rect = platform.WorldRect;
+                if (rect.Contains(from) || !TryEnter(from, direction, rect, out float distance) || distance >= clipped)
+                {
+                    continue;
+                }
+
+                clipped = distance;
+                shieldBlocker = platform;
+                blockerMark = null;
+                mirrored = true;
+            }
+
             foreach (InfectionMark mark in marks)
             {
                 if (!mark.IsInfected || !mark.Platform.IsSolid)
@@ -168,30 +219,35 @@ namespace SSW.Play
                     continue;
                 }
 
-                RectInt bounds = mark.Platform.Window.Bounds;
-                Rect rect = new Rect(bounds.x, bounds.y, bounds.width, bounds.height);
-                if (rect.Contains(from) || !TryEnter(from, direction, rect, out float distance) || distance >= nearest)
+                Rect rect = mark.Platform.WorldRect;
+                if (rect.Contains(from) || !TryEnter(from, direction, rect, out float distance) || distance >= clipped)
                 {
                     continue;
                 }
 
-                nearest = distance;
-                blocker = mark;
+                clipped = distance;
+                blockerMark = mark;
+                shieldBlocker = null;
+                mirrored = true;
             }
 
-            if (blocker == null)
+            if (shieldBlocker == null && blockerMark == null)
             {
-                return length;
+                return false;
             }
 
-            blocker.BeamTime += deltaTime;
-            if (blocker.BeamTime >= BeamDrainSeconds)
+            hitPoint = from + direction * clipped;
+            if (blockerMark != null)
             {
-                blocker.BeamTime -= BeamDrainSeconds;
-                Spend(blocker, 1);
+                blockerMark.BeamTime += deltaTime;
+                if (blockerMark.BeamTime >= BeamDrainSeconds)
+                {
+                    blockerMark.BeamTime -= BeamDrainSeconds;
+                    Spend(blockerMark, 1);
+                }
             }
 
-            return nearest;
+            return true;
         }
 
         public void Clear()
@@ -204,15 +260,29 @@ namespace SSW.Play
             marks.Clear();
         }
 
-        private static WindowPlatform StandingWindow(PlatformBody body)
+        private WindowPlatform OverlappingWindow(PlatformBody body)
         {
-            if (!body.Grounded)
+            if (body.Grounded)
             {
-                return null;
+                WindowPlatform carried = body.Carrier as WindowPlatform ?? (body.Carrier as IWindowPart)?.Platform;
+                if (carried != null && carried.Window != null && carried.Window.IsMovable && !carried.Window.IsClosing)
+                {
+                    return carried;
+                }
             }
 
-            WindowPlatform platform = body.Carrier as WindowPlatform ?? (body.Carrier as IWindowPart)?.Platform;
-            return platform != null && platform.Window != null && platform.Window.IsMovable && !platform.Window.IsClosing ? platform : null;
+            Vector2 center = body.Center;
+            IReadOnlyList<WindowPlatform> platforms = field.Platforms;
+            for (int i = platforms.Count - 1; i >= 0; i--)
+            {
+                WindowPlatform platform = platforms[i];
+                if (platform.IsSolid && platform.Window.IsMovable && platform.WorldRect.Contains(center))
+                {
+                    return platform;
+                }
+            }
+
+            return null;
         }
 
         private static bool TryEnter(Vector2 from, Vector2 direction, Rect rect, out float distance)
@@ -287,7 +357,8 @@ namespace SSW.Play
                 return;
             }
 
-            mark.Progress += deltaTime / InfectSeconds;
+            float speedScale = field.Player != null ? field.Player.Stats.InfectionSpeedScale : 1f;
+            mark.Progress += deltaTime * speedScale / InfectSeconds;
             if (mark.Progress >= 1f)
             {
                 Infect(mark);
@@ -301,9 +372,15 @@ namespace SSW.Play
             mark.Order = ++order;
             field.Play(UiSound.Install);
             field.Numbers.Show(Badge(mark), InfectedText, InfectedNumber);
-            if (InfectedCount > MaxInfected)
+            while (InfectedCount > MaxInfected)
             {
-                Cure(Oldest(mark));
+                InfectionMark oldest = Oldest(mark);
+                if (oldest == null)
+                {
+                    break;
+                }
+
+                Cure(oldest);
             }
         }
 
@@ -343,39 +420,6 @@ namespace SSW.Play
         {
             RectInt bounds = mark.Platform.Window.Bounds;
             return new Vector2(bounds.center.x, bounds.yMin);
-        }
-
-        private void Reflect(Vector2 point, Vector2 velocity)
-        {
-            IHittable target = NearestTarget(point);
-            Vector2 direction = target != null ? (target.Hurtbox.center - point).normalized : -velocity.normalized;
-            int damage = Mathf.Max(MinShotDamage, field.Player.Stats.Scaled(ShotDamageRatio));
-            field.Spawn(new PlayerShot(field, point, direction * ShotSpeed, damage));
-            field.Effects.Play(field.Sprites.FxHit, point, 24f);
-        }
-
-        private IHittable NearestTarget(Vector2 point)
-        {
-            IHittable nearest = null;
-            float best = float.MaxValue;
-            IReadOnlyList<IHittable> targets = field.Targets;
-            for (int i = 0; i < targets.Count; i++)
-            {
-                IHittable target = targets[i];
-                if (!(target is IEnemy) || !target.CanBeHit || target is IBoss boss && boss.IsGuarded)
-                {
-                    continue;
-                }
-
-                float distance = (target.Hurtbox.center - point).sqrMagnitude;
-                if (distance < best)
-                {
-                    best = distance;
-                    nearest = target;
-                }
-            }
-
-            return nearest;
         }
     }
 }

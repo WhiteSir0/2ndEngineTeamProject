@@ -3,39 +3,63 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    public sealed class Bullet : IPlayActor
+    public sealed class Bullet : IPlayActor, IParryable
     {
-        private const float LifeSeconds = 4f;
+        private const float LifeSeconds = 4.5f;
         private const int DefaultDamage = 8;
-        private static readonly Vector2 Size = new Vector2(4f, 4f);
+        private static readonly Vector2 NormalSize = new Vector2(5f, 5f);
+        private static readonly Vector2 EncoreSize = new Vector2(10f, 10f);
+        private static readonly Color EncoreColor = new Color32(0xFF, 0xEA, 0x50, 0xFF);
 
         private readonly Playfield field;
         private readonly ActorView view;
         private readonly Vector2 velocity;
-        private readonly object ignoredOwner;
         private readonly int damage;
         private readonly IReadOnlyList<Sprite> frames;
+        private readonly bool encore;
         private Vector2 center;
         private FrameClock clock;
 
-        public Bullet(Playfield field, Vector2 center, Vector2 velocity, object ignoredOwner = null, int damage = DefaultDamage, IReadOnlyList<Sprite> frames = null)
+        public Bullet(Playfield field, Vector2 center, Vector2 velocity, object ignoredOwner = null, int damage = DefaultDamage, IReadOnlyList<Sprite> frames = null, bool encore = false)
         {
             this.frames = frames ?? field.Sprites.FxBullet;
             this.field = field;
             this.center = center;
             this.velocity = velocity;
-            this.ignoredOwner = ignoredOwner;
             this.damage = damage;
-            view = ActorView.Centered(field.ActorRoot, "Bullet");
+            this.encore = encore;
+            view = ActorView.Centered(field.ActorRoot, encore ? "EncoreBullet" : "Bullet");
+            if (encore)
+            {
+                view.SetScale(2);
+                view.SetColor(EncoreColor);
+            }
+
             Refresh();
         }
 
         public bool IsFinished { get; private set; }
+        public Vector2 Center => center;
+        public Vector2 Velocity => velocity;
+        public bool CanParry => !IsFinished;
+        public bool IsEncore => encore;
+        public Rect Bounds
+        {
+            get
+            {
+                Vector2 size = encore ? EncoreSize : NormalSize;
+                return new Rect(center - size * 0.5f, size);
+            }
+        }
+
+        public void Consume()
+        {
+            IsFinished = true;
+        }
 
         public void Tick(float deltaTime)
         {
             clock.Advance(deltaTime);
-            Vector2 previous = center;
             center += velocity * deltaTime;
             if (field.Infection.TryAbsorb(center, velocity))
             {
@@ -43,8 +67,18 @@ namespace SSW.Play
                 return;
             }
 
-            Rect box = new Rect(center - Size * 0.5f, Size);
+            Rect box = Bounds;
             VirusPlayer player = field.Player;
+            if (player.TryGraze(box))
+            {
+                if (encore)
+                {
+                    field.ReflectShot(center, velocity, 3f, 45f, EncoreColor, false);
+                    IsFinished = true;
+                    return;
+                }
+            }
+
             if (box.Overlaps(player.Hurtbox) && !player.IsInvulnerable)
             {
                 player.TakeDamage(damage, center);
@@ -52,7 +86,7 @@ namespace SSW.Play
                 return;
             }
 
-            if (CrossedSurface(previous.y, center.y) || center.y >= field.World.FloorY || clock.Time >= LifeSeconds)
+            if (!field.World.Area.Contains(center) || clock.Time >= LifeSeconds)
             {
                 Burst();
                 return;
@@ -66,24 +100,6 @@ namespace SSW.Play
             view.Destroy();
         }
 
-        private bool CrossedSurface(float fromY, float toY)
-        {
-            foreach (Surface surface in field.World.Surfaces)
-            {
-                if (surface.Owner is ErrorPopup || surface.Owner == ignoredOwner)
-                {
-                    continue;
-                }
-
-                if (fromY <= surface.Top && toY >= surface.Top && center.x >= surface.Left && center.x <= surface.Right)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         private void Burst()
         {
             field.Effects.Play(field.Sprites.FxHit, center, 24f);
@@ -94,6 +110,10 @@ namespace SSW.Play
         {
             view.Show(clock.Loop(frames, 10f));
             view.Place(center);
+            if (encore)
+            {
+                view.SetColor(Mathf.FloorToInt(clock.Time * 12f) % 2 == 0 ? EncoreColor : Color.white);
+            }
         }
     }
 }

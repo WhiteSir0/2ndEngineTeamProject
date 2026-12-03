@@ -5,8 +5,8 @@ namespace SSW.Play
 {
     public sealed class ErrorSweepAttack : IBossAttack
     {
-        private const float WarnSeconds = 1f;
-        private const float SweepSpeed = 105f;
+        private const float WarnSeconds = 0.75f;
+        private const float SweepSpeed = 130f;
         private const float GapWidth = 92f;
         private const float Thickness = 5f;
         private const int Damage = 12;
@@ -31,7 +31,7 @@ namespace SSW.Play
             right = new BeamView(field.ActorRoot, "SweepRight");
         }
 
-        public string Message => "빌드 오류 줄이 내려옵니다.\n초록 틈으로 피하십시오!";
+        public string Message => "컴파일 에러! 초록 틈으로!";
 
         public void Begin(Rect boss)
         {
@@ -65,6 +65,11 @@ namespace SSW.Play
             VirusPlayer player = field.Player;
             Rect box = player.Hurtbox;
             bool inGap = box.xMin >= gapLeft && box.xMax <= gapLeft + GapWidth;
+            if (!inGap)
+            {
+                player.TryGraze(new Rect(area.xMin, y - Thickness * 0.5f, area.width, Thickness));
+            }
+
             if (!struck && !inGap && !player.IsInvulnerable && box.yMin <= y + Thickness * 0.5f && box.yMax >= y - Thickness * 0.5f)
             {
                 struck = true;

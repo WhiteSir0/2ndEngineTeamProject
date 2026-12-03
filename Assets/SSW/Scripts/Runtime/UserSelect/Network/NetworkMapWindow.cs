@@ -99,9 +99,9 @@ namespace SSW.UserSelect
         private void ShowSelected()
         {
             MapNode node = Selected;
-            title.SetText(KindTitle(node.Kind) + "  ·  " + StateText(node.State));
+            title.SetText(KindTitle(node.Kind) + "  |  " + StateText(node.State));
             body.SetText(KindBody(node.Kind));
-            meta.SetText(node.Kind == MapNodeKind.Shop ? NetworkTexts.ShopReward : NetworkTexts.Danger(node.Danger) + "  ·  " + Reward(node.Kind));
+            meta.SetText(node.Kind == MapNodeKind.Shop ? NetworkTexts.ShopReward : NetworkTexts.Danger(node.Danger) + "  |  " + Reward(node.Kind));
             enter.SetText(node.Kind == MapNodeKind.Shop ? NetworkTexts.OpenShopButton : NetworkTexts.EnterButton);
         }
 

@@ -138,6 +138,7 @@ namespace SSW.Play
 
             IsDefeated = true;
             StopLaser();
+            field.SpawnExpBits(Center, Bounty);
             field.Play(UiSound.EnemyDie);
             field.Shake(4f, 0.4f);
             field.HitStop(0.12f);
@@ -236,7 +237,17 @@ namespace SSW.Play
                 return;
             }
 
-            laser.Fire(Center, LaserTurn, LaserThickness, LaserDamage, deltaTime);
+            if (laser.Fire(Center, LaserTurn, LaserThickness, LaserDamage, deltaTime))
+            {
+                if (Mathf.FloorToInt((laserTime - deltaTime) / 0.18f) != Mathf.FloorToInt(laserTime / 0.18f))
+                {
+                    TakeHit(new Hit(field.Player.Stats.Scaled(1.1f), Center, Vector2.zero, 0f, true));
+                    if (IsDefeated)
+                    {
+                        return;
+                    }
+                }
+            }
             if (laserTime >= LaserCharge + LaserFire)
             {
                 StopLaser();

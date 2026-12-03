@@ -18,6 +18,7 @@ namespace SSW.Play
         public Vector2 Velocity { get; set; }
         public Vector2 Size { get; }
         public float GravityScale { get; set; } = 1f;
+        public bool FreeFlight { get; set; }
         public bool Grounded { get; private set; }
         public bool OnFloor { get; private set; }
         public object Carrier { get; private set; }
@@ -35,6 +36,11 @@ namespace SSW.Play
         public void PlaceFeet(Vector2 feet)
         {
             Position = new Vector2(feet.x - Size.x * 0.5f, feet.y - Size.y);
+        }
+
+        public void PlaceCenter(Vector2 center)
+        {
+            Position = center - Size * 0.5f;
         }
 
         public bool DropThrough()

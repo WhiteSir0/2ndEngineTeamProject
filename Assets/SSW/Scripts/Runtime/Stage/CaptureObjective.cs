@@ -6,9 +6,9 @@ namespace SSW.Stage
 {
     internal sealed class CaptureObjective
     {
-        private const float SpawnInterval = 3.2f;
-        private const float FirstSpawnDelay = 1.5f;
-        private const int MaxAlive = 4;
+        private const float SpawnInterval = 2f;
+        private const float FirstSpawnDelay = 0.7f;
+        private const int MaxAlive = 6;
 
         private readonly Playfield field;
         private readonly EnemySpawner spawner;
@@ -40,7 +40,7 @@ namespace SSW.Stage
             }
 
             PlatformBody player = field.Player.Body;
-            IsDecrypting = player.Grounded && player.Carrier == target;
+            IsDecrypting = target.IsSolid && target.WorldRect.Overlaps(player.Bounds);
             if (IsDecrypting)
             {
                 progress += deltaTime;
@@ -53,7 +53,7 @@ namespace SSW.Stage
             }
 
             spawnTimer = SpawnInterval;
-            spawner.Spawn(guards[spawned % guards.Count], spawned, 2);
+            spawner.Spawn(guards[spawned % guards.Count], spawned, 3);
             spawned++;
         }
     }

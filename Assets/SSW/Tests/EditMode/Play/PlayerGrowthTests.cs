@@ -79,8 +79,10 @@ namespace SSW.Tests.Play
             loadout.Apply(stats);
 
             Assert.That(loadout.SynergyTier(UpgradeCategory.Social), Is.EqualTo(1));
-            Assert.That(stats.AttackSpeed, Is.EqualTo(1.2f + 0.12f + 0.15f).Within(0.001f));
+            Assert.That(stats.AttackSpeed, Is.EqualTo(1.2f + 0.12f + 0.04f + 0.15f).Within(0.001f));
             Assert.That(stats.MaxHealth, Is.EqualTo(112));
+            Assert.That(stats.ChainCount, Is.EqualTo(1));
+            Assert.That(stats.PingShotTier, Is.EqualTo(1));
         }
 
         [Test]
@@ -152,6 +154,22 @@ namespace SSW.Tests.Play
             }
 
             Assert.That(categories.Count, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void Loadout_AppliesWeaponEvolutionsAndSynergyBehaviors()
+        {
+            UpgradeLoadout loadout = new UpgradeLoadout(new[] { "paint", "spotify", "chrome", "edge" });
+            PlayerStats stats = new PlayerStats();
+
+            loadout.Apply(stats);
+
+            Assert.That(stats.BonusShots, Is.EqualTo(1));
+            Assert.That(stats.PierceCount, Is.EqualTo(1));
+            Assert.That(stats.HomingStrength, Is.GreaterThan(0f));
+            Assert.That(stats.DashCooldownScale, Is.LessThan(1f));
+            Assert.That(stats.SplashRadius, Is.GreaterThan(0f));
+            Assert.That(stats.DashBombTier, Is.EqualTo(1));
         }
     }
 }

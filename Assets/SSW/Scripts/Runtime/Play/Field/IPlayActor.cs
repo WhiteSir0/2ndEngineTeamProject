@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace SSW.Play
 {
     public interface IPlayActor
@@ -24,5 +26,15 @@ namespace SSW.Play
 
     public interface IStunImmune
     {
+    }
+
+    public interface IParryable
+    {
+        Rect Bounds { get; }
+        Vector2 Center { get; }
+        Vector2 Velocity { get; }
+        bool CanParry { get; }
+        bool IsEncore { get; }
+        void Consume();
     }
 }

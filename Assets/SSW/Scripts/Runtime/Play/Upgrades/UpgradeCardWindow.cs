@@ -9,8 +9,8 @@ namespace SSW.Play
 {
     public sealed class UpgradeCardWindow
     {
-        private const int CardWidth = 132;
-        private const int CardHeight = 118;
+        private const int CardWidth = 138;
+        private const int CardHeight = 132;
         private const int CardGap = 6;
         private const int Margin = 8;
         private const int HeaderHeight = 26;
@@ -97,17 +97,19 @@ namespace SSW.Play
             }
 
             builder.Icon(left + (CardWidth - 32) / 2, top + 20, card.IconName);
-            builder.Label(new RectInt(left + 4, top + 54, CardWidth - 8, 14), card.AppName, PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), false);
-            builder.Label(new RectInt(left + 4, top + 68, CardWidth - 8, 13), UpgradeTexts.StatName(card.Stat), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.DisabledText, PixelTextAlign.Center, PixelTextVertical.Middle), false);
+            builder.Label(new RectInt(left + 4, top + 53, CardWidth - 8, 14), card.AppName, PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), false);
+            builder.Label(new RectInt(left + 4, top + 67, CardWidth - 8, 13), card.Perk.Length > 0 ? card.Perk : UpgradeTexts.StatName(card.Stat), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Navy, PixelTextAlign.Center, PixelTextVertical.Middle), false);
 
-            builder.Panel(new RectInt(left + 6, top + 83, CardWidth - 12, 16), PixelPanel.Tooltip);
-            string change = UpgradeTexts.Change(card.Stat, UpgradeLoadout.Read(stats, card.Stat), offer.Amount);
-            builder.Label(new RectInt(left + 6, top + 83, CardWidth - 12, 16), change, PixelLabelStyle.Of(theme, PixelFontStyle.Bold, UpgradeTexts.StatColor(card.Stat), PixelTextAlign.Center, PixelTextVertical.Middle), false);
+            builder.Panel(new RectInt(left + 6, top + 82, CardWidth - 12, 16), PixelPanel.Tooltip);
+            string change = UpgradeTexts.StatName(card.Stat) + " " + UpgradeTexts.Change(card.Stat, UpgradeLoadout.Read(stats, card.Stat), offer.Amount);
+            builder.Label(new RectInt(left + 6, top + 82, CardWidth - 12, 16), change, PixelLabelStyle.Of(theme, PixelFontStyle.Small, UpgradeTexts.StatColor(card.Stat), PixelTextAlign.Center, PixelTextVertical.Middle), false);
 
-            builder.Panel(new RectInt(left + 2, top + 102, CardWidth - 4, 14), PixelPanel.ThinSunken);
+            builder.Panel(new RectInt(left + 2, top + 101, CardWidth - 4, 28), PixelPanel.ThinSunken);
             string synergy = SynergyLine(offer, out bool ready);
             Color synergyColor = offer.IsTemporary ? (Color)theme.Palette.DisabledText : ready ? (Color)theme.Palette.Navy : theme.Palette.Text;
-            builder.Label(new RectInt(left + 4, top + 102, CardWidth - 8, 14), synergy, PixelLabelStyle.Of(theme, PixelFontStyle.Small, synergyColor, PixelTextAlign.Center, PixelTextVertical.Middle), false);
+            builder.Label(new RectInt(left + 4, top + 102, CardWidth - 8, 13), synergy, PixelLabelStyle.Of(theme, PixelFontStyle.Small, synergyColor, PixelTextAlign.Center, PixelTextVertical.Middle), false);
+            string synergyHint = offer.IsTemporary ? string.Empty : UpgradeCatalog.SynergyEffect(card.Category);
+            builder.Label(new RectInt(left + 4, top + 115, CardWidth - 8, 13), synergyHint, PixelLabelStyle.Of(theme, PixelFontStyle.Tiny, theme.Palette.DisabledText, PixelTextAlign.Center, PixelTextVertical.Middle), false);
         }
 
         private string SynergyLine(UpgradeOffer offer, out bool ready)

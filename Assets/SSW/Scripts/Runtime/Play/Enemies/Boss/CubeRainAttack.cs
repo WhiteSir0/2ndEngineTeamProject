@@ -19,7 +19,7 @@ namespace SSW.Play
             this.field = field;
         }
 
-        public string Message => "Play 모드 진입.\n물리 큐브가 쏟아집니다!";
+        public string Message => "Play 모드 진입! 큐브 비!";
 
         public void Begin(Rect boss)
         {

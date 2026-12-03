@@ -6,69 +6,70 @@ namespace SSW.Play
 {
     public sealed class PrincipalBoss : IBoss, IStunImmune
     {
-        private const float AppearSeconds = 0.8f;
-        private const float HoverTop = 44f;
-        private const float MoveSpeed = 120f;
-        private const float SwayWidth = 120f;
-        private const float LowGap = 26f;
-        private const float HurtFlashSeconds = 0.12f;
+        private const float AppearSeconds = 0.65f;
+        private const float HoverTop = 28f;
+        private const float MoveSpeed = 140f;
+        private const float SwayWidth = 130f;
+        private const float HurtFlashSeconds = 0.1f;
         private const float ExposedScale = 2f;
         private const float ShieldNoticeSeconds = 0.3f;
-        private const float PaperSpeed = 115f;
+        private const float PaperSpeed = 128f;
         private const int PaperDamage = 9;
-        private const float ShieldVolleyInterval = 3.2f;
-        private const float ShieldLineInterval = 4f;
-        private const float StaggerSeconds = 2.5f;
-        private const float GlideSeconds = 0.9f;
-        private const float AnnounceSeconds = 1.3f;
-        private const float RuleSeconds = 6f;
-        private const float ViolationCooldown = 1f;
+        private const float ShieldVolleyInterval = 2.4f;
+        private const float ShieldLineInterval = 3.8f;
+        private const float StaggerSeconds = 2.6f;
+        private const float GlideSeconds = 0.6f;
+        private const float AnnounceSeconds = 1f;
+        private const float RuleSeconds = 5.2f;
+        private const float ViolationCooldown = 0.9f;
         private const int ViolationDamage = 8;
         private const int DemeritLimit = 3;
         private const int MinStandingWindows = 2;
         private const int ParentCount = 2;
         private const int MaxAdds = 4;
         private const int StampCount = 3;
-        private const float InklessSeconds = 3f;
-        private const float SpeechSeconds = 9f;
-        private const float WordInterval = 0.55f;
-        private const float WordSpeed = 34f;
-        private const float WordCeiling = 70f;
-        private const float NagInterval = 1.6f;
-        private const float NagSpeed = 95f;
-        private const float RainInterval = 0.45f;
-        private const float RainSpeed = 90f;
-        private const int CoreHeal = 15;
+        private const float InklessSeconds = 2.6f;
+        private const float SpeechSeconds = 6.5f;
+        private const float WordInterval = 0.6f;
+        private const float WordSpeed = 42f;
+        private const float WordCeiling = 55f;
+        private const float NagInterval = 1.25f;
+        private const float NagSpeed = 108f;
+        private const float RainInterval = 0.38f;
+        private const float RainSpeed = 105f;
+        private const int CoreHeal = 18;
         private const float CoreHaste = 1.25f;
         private const float CoreHasteSeconds = 4f;
         private const float FinalRatio = 0.4f;
-        private const float FinalPace = 0.85f;
-        private const float FinalRantSeconds = 1.6f;
-        private const float BlackoutInterval = 6f;
-        private const float BlackoutWarn = 1.2f;
-        private const float BlackoutSeconds = 3.5f;
-        private const float SweepInterval = 12f;
+        private const float FinalPace = 0.82f;
+        private const float FinalRantSeconds = 1.3f;
+        private const float BlackoutInterval = 5.5f;
+        private const float BlackoutWarn = 1.1f;
+        private const float BlackoutSeconds = 3.2f;
+        private const float SweepInterval = 11f;
         private const float DyingSeconds = 1.8f;
         private const float CollapseDelay = 1f;
         private const float PoofInterval = 0.15f;
+        private const float OverloadLimit = 100f;
         private const string EntryText = "에~ 교장입니다.\n바이러스는 교칙 위반!";
-        private const string CoreBrokenFormat = "아니, {0}가!";
-        private const string AbsorbText = "코어 파괴! 회복·가속";
-        private const string ShieldDownText = "보호막 해제!\n...잠깐 당황했습니다.";
-        private const string AnnounceFormat = "교칙을 발표합니다.\n{0}!";
+        private const string CoreBrokenFormat = "아니, {0}가?!";
+        private const string AbsorbText = "코어 폭파! 회복+가속";
+        private const string ShieldDownText = "보호막 깨졌다!\n...잠깐만, 당황했네";
+        private const string AnnounceFormat = "교칙 발표!\n{0}!";
+        private const string GoodStudentText = "어? 모범생?!\n...할 말이 없네";
+        private const string BouncedText = "억! 내 도장이!!";
         private const string ViolationFormat = "벌점 {0}/{1}!";
-        private const string ParentsText = "학부모 소환!";
-        private const string StampText = "결재 들어갑니다.\n도장 조심!";
-        private const string InklessText = "인주가 말랐네...\n지금이 기회!";
-        private const string SpeechText = "에~ 훈화 말씀이\n있겠습니다.";
-        private const string SpeechHint = "말풍선을 밟고 올라가세요!";
-        private const string FinalText = "전교생 하교!\n컴퓨터를 끕니다!";
+        private const string ParentsText = "학부모 호출!";
+        private const string StampText = "결재 들어갑니다!\n창으로 튕겨 봐!";
+        private const string InklessText = "인주 다 말랐네...\n잠깐만!";
+        private const string SpeechText = "에~ 훈화 말씀\n시작합니다~";
+        private const string FinalText = "전교생 하교!\n컴퓨터 다 꺼!";
         private const string NotRespondingText = "응답 없음";
-        private const string ShieldHitText = "보호막";
-        private const string DefeatText = "에... 오늘 훈화는\n여기까지 하겠습니다...";
-        private static readonly string[] ShieldLines = { "선생님들의 코어가\n나를 지킵니다.", "코어가 있는 한\n공격은 안 통해요.", "창을 끌어 내려\n코어를 깨 보시든가." };
-        private static readonly string[] SpeechLines = { "마지막으로~", "진짜 마지막으로~", "...진짜 끝." };
-        private static readonly string[] Words = { "에~", "또~", "학생 여러분", "마지막으로", "요즘 학생들은", "라떼는", "그러니까", "결론적으로", "에헴", "집중!" };
+        private const string ShieldHitText = "코어 먼저!";
+        private const string DefeatText = "에... 오늘 훈화는\n여기까지...";
+        private static readonly string[] ShieldLines = { "코어 3개가 날 지키지.", "코어 깨기 전엔 무적!", "코어부터 부숴 보시든가." };
+        private static readonly string[] SpeechLines = { "마지막으로~", "진짜 마지막~", "...한 마디만 더." };
+        private static readonly string[] Words = { "에~", "또~", "학생 여러분", "마지막으로", "요즘 애들은", "라떼는", "결론적으로", "에헴", "집중!" };
         private static readonly SchoolRule[] RuleOrder = { SchoolRule.NoJumping, SchoolRule.NoDragging, SchoolRule.KeepMoving, SchoolRule.NoAttacking };
         private static readonly BossKind[] CoreKinds = { BossKind.Morph, BossKind.Singer, BossKind.Bear };
         private static readonly Color HealColor = new Color32(0x60, 0xF0, 0x80, 0xFF);
@@ -93,7 +94,6 @@ namespace SSW.Play
         private SchoolRule currentRule;
         private Vector2 topLeft;
         private Vector2 goal;
-        private float playerGround;
         private float age;
         private float stateTime;
         private float timer;
@@ -103,12 +103,14 @@ namespace SSW.Play
         private float blackoutTimer = BlackoutInterval;
         private float sweepTimer = SweepInterval;
         private float warnTime = -1f;
+        private float overload;
         private WindowPlatform warnTarget;
         private int health;
         private int pattern;
         private int ruleIndex;
         private int ruleNumber;
         private int demerits;
+        private bool violatedThisRule;
         private int stamps;
         private int spoken;
         private int shieldLine;
@@ -127,11 +129,10 @@ namespace SSW.Play
             guardTag = new GuardTag(field);
             board = new RuleBoard(field);
             rules = new RuleWatch(field);
-            stamp = new ApprovalStamp(field, blackout);
+            stamp = new ApprovalStamp(field, blackout, OnStampBounced);
             Rect area = field.World.Area;
             topLeft = new Vector2(area.center.x - PrincipalView.Width * 0.5f, area.yMin + HoverTop);
             goal = topLeft;
-            playerGround = field.Player.Body.Feet.y;
             view.Place(topLeft);
             view.SetCollapse(1f);
             view.Say(EntryText, BossMood.Danger);
@@ -159,8 +160,9 @@ namespace SSW.Play
         public Rect Hurtbox => new Rect(topLeft.x, topLeft.y, PrincipalView.Width, PrincipalView.Height);
         public bool CanBeHit => !IsDefeated && state != PrincipalState.Appearing;
         public float HealthRatio => health / (float)maxHealth;
-        public int Bounty => 15;
+        public int Bounty => 18;
         public bool IsGuarded => ShieldUp;
+        public int Phase => phase;
         private bool ShieldUp => CoresAlive > 0;
         private float Pace => phase == 3 ? FinalPace : 1f;
         private Vector2 Mouth => new Vector2(topLeft.x + 31f, topLeft.y + PrincipalView.Height);
@@ -182,6 +184,31 @@ namespace SSW.Play
             }
         }
 
+        public void AddOverload(float amount)
+        {
+            if (IsDefeated || ShieldUp || state == PrincipalState.Stagger || state == PrincipalState.Inkless || amount <= 0f)
+            {
+                return;
+            }
+
+            overload += amount;
+            if (overload < OverloadLimit)
+            {
+                return;
+            }
+
+            overload = 0f;
+            rules.End();
+            board.Hide();
+            stamp.Cancel();
+            field.HitStop(0.1f);
+            field.SlowMo(0.35f, 0.2f);
+            field.Shake(4.5f, 0.35f);
+            field.Play(UiSound.Error);
+            Enter(PrincipalState.Stagger, BossGuard.Exposed);
+            view.Say(ShieldDownText, BossMood.Exposed);
+        }
+
         public void Tick(float deltaTime)
         {
             age += deltaTime;
@@ -189,11 +216,6 @@ namespace SSW.Play
             hurtFlash -= deltaTime;
             shieldNotice -= deltaTime;
             violationCooldown -= deltaTime;
-            PlatformBody player = field.Player.Body;
-            if (player.Grounded)
-            {
-                playerGround = player.Feet.y;
-            }
 
             board.Follow(field.World.Area);
             blackout.Tick(deltaTime);
@@ -235,6 +257,25 @@ namespace SSW.Play
 
             bool exposed = guard == BossGuard.Exposed;
             int damage = Mathf.Max(1, Mathf.RoundToInt(hit.Damage * (exposed ? ExposedScale : 1f)));
+            ApplyDirectDamage(damage, exposed);
+            if (!IsDefeated && hit.Overload > 0f)
+            {
+                AddOverload(hit.Overload);
+            }
+        }
+
+        public void Dispose()
+        {
+            rules.Dispose();
+            blackout.RestoreAll();
+            stamp.Destroy();
+            board.Destroy();
+            guardTag.Destroy();
+            view.Destroy();
+        }
+
+        private void ApplyDirectDamage(int damage, bool exposed)
+        {
             health = Mathf.Max(0, health - damage);
             field.Numbers.Show(new Vector2(Hurtbox.center.x, Hurtbox.yMax), damage, exposed ? ExposedNumber : BodyEnemy.DamageNumberColor);
             hurtFlash = HurtFlashSeconds;
@@ -248,14 +289,21 @@ namespace SSW.Play
             finalPending |= phase < 3 && HealthRatio <= FinalRatio;
         }
 
-        public void Dispose()
+        private void OnStampBounced()
         {
-            rules.Dispose();
-            blackout.RestoreAll();
-            stamp.Destroy();
-            board.Destroy();
-            guardTag.Destroy();
-            view.Destroy();
+            if (IsDefeated)
+            {
+                return;
+            }
+
+            stamp.Cancel();
+            int chunk = Mathf.Max(25, Mathf.RoundToInt(maxHealth * 0.11f));
+            ApplyDirectDamage(chunk, true);
+            if (!IsDefeated)
+            {
+                Enter(PrincipalState.Stagger, BossGuard.Exposed);
+                view.Say(BouncedText, BossMood.Exposed);
+            }
         }
 
         private void Think(float deltaTime)
@@ -276,10 +324,14 @@ namespace SSW.Play
                     Shielded(deltaTime);
                     break;
                 case PrincipalState.Stagger:
-                    goal = LowSpot();
+                    goal = MidSpot();
                     if (stateTime >= StaggerSeconds)
                     {
-                        phase = 2;
+                        if (phase < 2)
+                        {
+                            phase = 2;
+                        }
+
                         BeginGlide();
                     }
 
@@ -310,7 +362,7 @@ namespace SSW.Play
 
                     break;
                 case PrincipalState.Inkless:
-                    goal = LowSpot();
+                    goal = MidSpot();
                     if (stateTime >= InklessSeconds * Pace)
                     {
                         BeginGlide();
@@ -333,7 +385,7 @@ namespace SSW.Play
         private void Shielded(float deltaTime)
         {
             Rect area = field.World.Area;
-            goal = new Vector2(area.center.x - PrincipalView.Width * 0.5f + Mathf.Sin(age * 0.6f) * SwayWidth, area.yMin + HoverTop);
+            goal = new Vector2(area.center.x - PrincipalView.Width * 0.5f + Mathf.Sin(age * 0.8f) * SwayWidth, area.yMin + HoverTop);
             int line = Mathf.FloorToInt(stateTime / ShieldLineInterval);
             if (line != shieldLine)
             {
@@ -366,6 +418,12 @@ namespace SSW.Play
                 field.Numbers.Show(new Vector2(player.Body.Center.x, player.Body.Top - 10f), AbsorbText, HealColor);
                 field.Play(UiSound.PowerUp);
                 view.Say(string.Format(CoreBrokenFormat, PrincipalCore.Describe(core.Kind)), BossMood.Danger);
+                int blast = Mathf.Max(20, Mathf.RoundToInt(maxHealth * 0.14f));
+                ApplyDirectDamage(blast, true);
+                if (IsDefeated)
+                {
+                    return;
+                }
             }
 
             cores.RemoveAll(core => core.IsDefeated);
@@ -375,7 +433,7 @@ namespace SSW.Play
             }
 
             field.Play(UiSound.Shockwave);
-            field.Shake(4f, 0.5f);
+            field.Shake(4.5f, 0.5f);
             Enter(PrincipalState.Stagger, BossGuard.Exposed);
             view.Say(ShieldDownText, BossMood.Exposed);
         }
@@ -412,6 +470,7 @@ namespace SSW.Play
         {
             currentRule = RuleOrder[ruleIndex++ % RuleOrder.Length];
             ruleNumber++;
+            violatedThisRule = false;
             board.Show(ruleNumber, currentRule);
             Enter(PrincipalState.Announce, BossGuard.Normal);
             view.Say(string.Format(AnnounceFormat, RuleWatch.Describe(currentRule)), BossMood.Danger);
@@ -423,7 +482,7 @@ namespace SSW.Play
         {
             rules.Begin(currentRule);
             Enter(PrincipalState.Rule, BossGuard.Normal);
-            timer = 0.5f;
+            timer = 0.45f;
             view.Say(RuleLine(currentRule), BossMood.Danger);
         }
 
@@ -432,11 +491,11 @@ namespace SSW.Play
             switch (rule)
             {
                 case SchoolRule.NoJumping:
-                    return "점프하면 벌점!\n공문 발송 중.";
+                    return "대시하면 벌점!\n걸어서 피해 봐!";
                 case SchoolRule.NoAttacking:
-                    return "때리면 벌점!\n...때려 보시든가?";
+                    return "쏘면 벌점!\n버티면 내가 당황함";
                 case SchoolRule.KeepMoving:
-                    return "멈추면 벌점!\n운동장 돌아요!";
+                    return "멈추면 벌점!\n계속 움직여!";
                 default:
                     return "창 건드리면 벌점!";
             }
@@ -448,13 +507,14 @@ namespace SSW.Play
             board.SetRemaining(1f - stateTime / length);
             if (rules.Tick(deltaTime) && violationCooldown <= 0f && !field.Player.IsInvulnerable)
             {
+                violatedThisRule = true;
                 Punish();
             }
 
             timer -= deltaTime;
             if (currentRule == SchoolRule.NoAttacking)
             {
-                goal = LowSpot();
+                goal = MidSpot();
             }
 
             if (timer <= 0f)
@@ -469,6 +529,15 @@ namespace SSW.Play
 
             rules.End();
             board.Hide();
+            if (!violatedThisRule)
+            {
+                field.Play(UiSound.PowerUp);
+                field.Combo.Add(4);
+                Enter(PrincipalState.Stagger, BossGuard.Exposed);
+                view.Say(GoodStudentText, BossMood.Exposed);
+                return;
+            }
+
             BeginGlide();
         }
 
@@ -477,8 +546,8 @@ namespace SSW.Play
             switch (rule)
             {
                 case SchoolRule.NoJumping:
-                    timer = 1.3f * Pace;
-                    FirePaperFan(3, 14f, PaperSpeed);
+                    timer = 1.15f * Pace;
+                    FirePaperFan(3, 16f, PaperSpeed);
                     break;
                 case SchoolRule.NoAttacking:
                     timer = RainInterval * Pace;
@@ -486,13 +555,13 @@ namespace SSW.Play
                     Fire(new Vector2(Random.Range(area.xMin + 8f, area.xMax - 8f), area.yMin + 2f), new Vector2(0f, RainSpeed));
                     break;
                 case SchoolRule.KeepMoving:
-                    timer = 0.8f * Pace;
+                    timer = 0.72f * Pace;
                     Fire(Mouth, Aim(Mouth) * 165f);
                     field.Play(UiSound.Shoot);
                     break;
                 default:
-                    timer = 1.5f * Pace;
-                    FirePaperFan(5, 12f, PaperSpeed);
+                    timer = 1.3f * Pace;
+                    FirePaperFan(5, 13f, PaperSpeed);
                     break;
             }
         }
@@ -554,8 +623,6 @@ namespace SSW.Play
             timer = 0f;
             Enter(PrincipalState.Speech, BossGuard.Exposed);
             view.Say(SpeechText, BossMood.Exposed);
-            PlatformBody body = field.Player.Body;
-            field.Numbers.Show(new Vector2(body.Center.x, body.Top - 12f), SpeechHint, HealColor);
             Rect area = field.World.Area;
             goal = HighSpot(area.center.x - PrincipalView.Width * 0.5f);
             field.Play(UiSound.Notify);
@@ -573,10 +640,11 @@ namespace SSW.Play
 
             if (Mathf.FloorToInt((stateTime - deltaTime) / NagInterval) != Mathf.FloorToInt(stateTime / NagInterval))
             {
+                Vector2 aim = Aim(Mouth);
                 for (int i = -1; i <= 1; i++)
                 {
-                    Vector2 direction = Quaternion.Euler(0f, 0f, i * 20f) * Vector2.up;
-                    Fire(Mouth, direction * NagSpeed);
+                    Vector2 direction = Quaternion.Euler(0f, 0f, i * 18f) * aim;
+                    Fire(Mouth, direction * NagSpeed, i == 0);
                 }
             }
 
@@ -678,12 +746,6 @@ namespace SSW.Play
                 return null;
             }
 
-            PlatformBody body = field.Player.Body;
-            if (body.Grounded && body.Carrier is WindowPlatform standing && candidates.Contains(standing) && Random.value < 0.5f)
-            {
-                return standing;
-            }
-
             return candidates[Random.Range(0, candidates.Count)];
         }
 
@@ -739,7 +801,9 @@ namespace SSW.Play
             warnTarget = null;
             warnTime = -1f;
             field.RequestDismissEnemies(this);
+            field.SpawnExpBits(Hurtbox.center, Bounty);
             field.HitStop(0.25f);
+            field.SlowMo(0.25f, 0.35f);
             field.Shake(6f, 0.9f);
             field.Play(UiSound.EnemyDie);
             Enter(PrincipalState.Dying, BossGuard.Normal);
@@ -777,12 +841,11 @@ namespace SSW.Play
             return new Vector2(Mathf.Clamp(x, area.xMin + 4f, area.xMax - PrincipalView.Width - 4f), area.yMin + HoverTop);
         }
 
-        private Vector2 LowSpot()
+        private Vector2 MidSpot()
         {
             Rect area = field.World.Area;
-            float x = Mathf.Clamp(field.Player.Body.Center.x - PrincipalView.Width * 0.5f, area.xMin + 4f, area.xMax - PrincipalView.Width - 4f);
-            float y = Mathf.Max(area.yMin + HoverTop, playerGround - LowGap - PrincipalView.Height - PlayerTuning.BodyHeight);
-            return new Vector2(x, y);
+            float x = Mathf.Clamp(area.center.x - PrincipalView.Width * 0.5f, area.xMin + 8f, area.xMax - PrincipalView.Width - 8f);
+            return new Vector2(x, area.center.y - PrincipalView.Height * 0.5f);
         }
 
         private void Glide(float deltaTime)
@@ -798,30 +861,30 @@ namespace SSW.Play
 
         private void FirePaperFan(int count, float stepDegrees, float speed)
         {
-            Vector2 aim = Aim(Mouth);
+            Vector2 from = Mouth;
+            Vector2 aim = Aim(from);
             float start = -(count - 1) * 0.5f * stepDegrees;
             for (int i = 0; i < count; i++)
             {
-                Fire(Mouth, (Vector2)(Quaternion.Euler(0f, 0f, start + i * stepDegrees) * aim) * speed);
+                Vector2 direction = Quaternion.Euler(0f, 0f, start + i * stepDegrees) * aim;
+                Fire(from, direction * speed, i == count / 2);
             }
 
             field.Play(UiSound.Shoot);
         }
 
-        private void Fire(Vector2 from, Vector2 velocity)
+        private void Fire(Vector2 from, Vector2 velocity, bool encore = false)
         {
-            field.Spawn(new Bullet(field, from, velocity, null, PaperDamage, field.Sprites.FxCode));
+            field.Spawn(new Bullet(field, from, velocity, null, PaperDamage, field.Sprites.FxCode, encore));
         }
 
         private void Refresh()
         {
             view.Place(topLeft);
             view.SetHurt(hurtFlash > 0f);
-            view.SetShield(ShieldUp && !IsDefeated, age);
-            bool talking = state == PrincipalState.Announce || state == PrincipalState.Speech || state == PrincipalState.Stagger || state == PrincipalState.FinalRant || state == PrincipalState.Dying;
-            view.Talk(talking, age);
-            BossGuard shown = IsDefeated || state == PrincipalState.Appearing ? BossGuard.Normal : guard;
-            guardTag.Show(shown, new Vector2(topLeft.x + PrincipalView.Width * 0.5f, topLeft.y), stateTime);
+            view.SetShield(ShieldUp, age);
+            view.Talk(state == PrincipalState.Speech || state == PrincipalState.Announce || state == PrincipalState.FinalRant, age);
+            guardTag.Show(IsDefeated || state == PrincipalState.Appearing ? BossGuard.Normal : guard, new Vector2(Hurtbox.center.x, topLeft.y), stateTime);
         }
     }
 }

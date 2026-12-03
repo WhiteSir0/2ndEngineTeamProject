@@ -6,32 +6,34 @@ namespace SSW.Play
 {
     public sealed class BearBoss : SpriteBoss
     {
-        private const float ReadySeconds = 0.9f;
-        private const float ChargeSeconds = 2.5f;
-        private const float FireSeconds = 5f;
-        private const float TurnStart = 18f;
-        private const float TurnEnd = 62f;
+        private const float ReadySeconds = 0.45f;
+        private const float ChargeSeconds = 1.4f;
+        private const float FireSeconds = 3.8f;
+        private const float TurnStart = 24f;
+        private const float TurnEnd = 74f;
         private const float BeamThickness = 6f;
         private const int BeamDamage = 10;
         private const float EyeHeight = 30f;
         private const float OverloadSeconds = 2.6f;
-        private const float SmokeSeconds = 2.1f;
-        private const float SmokeInterval = 0.3f;
-        private const float CallSeconds = 2f;
+        private const float SmokeSeconds = 1.9f;
+        private const float SmokeInterval = 0.25f;
+        private const float ReflectTick = 0.14f;
+        private const float CallSeconds = 1.1f;
         private const int MaxSites = 2;
-        private const float SiteInset = 8f;
+        private const float SiteInset = 10f;
         private const float SiteTop = 64f;
         private const float SitePhase = 1.7f;
-        private const float HopSeconds = 0.9f;
-        private const float HopHeight = 45f;
-        private const string EntryText = "곰돌이가 쿵 떨어졌습니다!";
-        private const string ReadyText = "곰돌이가 노려봅니다.";
-        private const string ChargeText = "눈이 빨개집니다! 레이저 충전 중!";
-        private const string FireText = "레이저 발사! 때리면 멈춥니다!";
-        private const string OverloadText = "과부하! 지금 공격하세요!";
-        private const string SmokeText = "과열로 연기가 납니다! 지금 공격!";
-        private const string CallText = "동아리 사이트를 부릅니다!";
-        private const string MoveText = "곰돌이가 자리를 옮깁니다.";
+        private const float GlideSeconds = 0.55f;
+        private const float GlideHeight = 30f;
+        private const string EntryText = "곰돌이 등장!";
+        private const string ReadyText = "노려보는 중...";
+        private const string ChargeText = "레이저 충전 99% (창으로 막아!)";
+        private const string FireText = "레이저 발사! 창으로 반사!";
+        private const string MirrorText = "내 레이저잖아!! 과부하!";
+        private const string OverloadText = "과부하!! 연기 난다!";
+        private const string SmokeText = "과열됐다... 잠깐 쉼";
+        private const string CallText = "동아리 사이트 호출!";
+        private const string MoveText = "자리 옮기는 중";
 
         private readonly TrackingLaser laser;
         private readonly IBossAttack chart;
@@ -39,6 +41,7 @@ namespace SSW.Play
         private int cycle;
         private int sitesCalled;
         private float puff;
+        private float reflectTick;
 
         public BearBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth)
             : base(field, spawner, "BearBoss", title, maxHealth, new Vector2(40f, 50f))
@@ -84,14 +87,29 @@ namespace SSW.Play
                     laser.Telegraph(Eyes, StateTime);
                     if (StateTime >= ChargeSeconds)
                     {
+                        reflectTick = 0f;
                         Begin(BearState.Fire, FireText, BossMood.Danger, BossGuard.Normal);
                         Field.Play(UiSound.Shockwave);
-                        Field.Shake(2f, 0.3f);
+                        Field.Shake(2f, 0.25f);
                     }
 
                     break;
                 case BearState.Fire:
-                    laser.Fire(Eyes, Mathf.Lerp(TurnStart, TurnEnd, StateTime / FireSeconds), BeamThickness, BeamDamage, deltaTime);
+                    bool mirrored = laser.Fire(Eyes, Mathf.Lerp(TurnStart, TurnEnd, StateTime / FireSeconds), BeamThickness, BeamDamage, deltaTime);
+                    if (mirrored)
+                    {
+                        reflectTick -= deltaTime;
+                        if (reflectTick <= 0f)
+                        {
+                            reflectTick = ReflectTick;
+                            TakeHit(new Hit(Field.Player.Stats.Scaled(1.3f), Eyes, Vector2.zero, 28f, true));
+                            if (IsDefeated || IsBroken)
+                            {
+                                return;
+                            }
+                        }
+                    }
+
                     if (StateTime >= FireSeconds)
                     {
                         laser.Hide();
@@ -154,18 +172,28 @@ namespace SSW.Play
             }
         }
 
-        protected override void OnHurt(int damage)
+        protected override void OnHurt(int damage, bool isCounter)
         {
-            if (state != BearState.Fire)
+            if (state == BearState.Fire && isCounter && StateTime >= 0.4f)
             {
-                return;
+                laser.Hide();
+                puff = 0f;
+                Field.Play(UiSound.Error);
+                Field.Shake(3f, 0.3f);
+                Begin(BearState.Overload, MirrorText, BossMood.Exposed, BossGuard.Exposed);
             }
+        }
 
+        protected override void OnBreakStart()
+        {
             laser.Hide();
-            puff = 0f;
-            Field.Play(UiSound.Error);
-            Field.Shake(3f, 0.3f);
-            Begin(BearState.Overload, OverloadText, BossMood.Exposed, BossGuard.Exposed);
+            chart.Cancel();
+            Say(OverloadText, BossMood.Exposed);
+        }
+
+        protected override void OnBreakEnd()
+        {
+            Relocate();
         }
 
         protected override void OnDefeated()
@@ -191,7 +219,7 @@ namespace SSW.Play
         private void Relocate()
         {
             Begin(BearState.Relocate, MoveText, BossMood.Calm, BossGuard.Normal);
-            HopTo(PickPerch(), HopSeconds, HopHeight);
+            GlideTo(PickArenaSpot(), GlideSeconds, GlideHeight);
         }
 
         private void NextPattern()
@@ -210,7 +238,7 @@ namespace SSW.Play
                     Field.Play(UiSound.Alarm);
                     break;
                 case 1:
-                    Begin(BearState.Chart, chart.Message, BossMood.Danger, BossGuard.Guarded);
+                    Begin(BearState.Chart, chart.Message, BossMood.Danger, BossGuard.Normal);
                     chart.Begin(Hurtbox);
                     break;
                 default:

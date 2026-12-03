@@ -12,25 +12,25 @@ namespace SSW.Title.Menu
         public const string ShutdownItem = "종료(&U)...";
 
         public const string NewGameTitle = "새로 시작";
-        public const string OverwriteQuestion = "기존 기록을 덮어쓰고 새로 시작하시겠습니까?\n지금까지 진행한 내용은 모두 사라집니다.";
+        public const string OverwriteQuestion = "기존 기록을 덮어쓰고 처음부터 할까요?\n이전 진행은 다 날아가요.";
 
         public const string ContinueTitle = "이어하기";
-        public const string CorruptedFormat = "기록 파일이 손상되어 불러올 수 없습니다.\n손상된 파일은 다음 이름으로 옮겨 두었습니다.\n\n{0}";
-        public const string SaveMissing = "저장된 기록을 찾을 수 없습니다.";
+        public const string CorruptedFormat = "세이브 파일이 깨져서 못 읽었어요.\n깨진 파일은 아래 이름으로 옮겨 뒀습니다.\n\n{0}";
+        public const string SaveMissing = "저장된 기록이 없어요.";
 
         public const string EraseTitle = "기록 지우기";
-        public const string EraseQuestion = "정말 모든 기록을 지우시겠습니까?\n지운 기록은 되돌릴 수 없습니다.";
-        public const string EraseDone = "기록을 지웠습니다.";
+        public const string EraseQuestion = "진짜 다 지울까요?\n지우면 복구 못 해요.";
+        public const string EraseDone = "기록을 깨끗이 지웠어요.";
 
         public const string ShutdownTitle = "UIOS 종료";
-        public const string ShutdownQuestion = "UIOS를 종료하시겠습니까?";
+        public const string ShutdownQuestion = "UIOS를 끌까요?";
 
-        public const string NotInstalled = "이 프로그램은 아직 설치되지 않았습니다.\n(다음 업데이트에서 만나요!)";
-        public const string LaunchFailed = "프로그램을 실행할 수 없습니다.\n잠시 후에 다시 시도하십시오.";
+        public const string NotInstalled = "아직 안 깔린 프로그램이에요.";
+        public const string LaunchFailed = "실행에 실패했어요. 다시 해 보세요.";
 
-        public const string ReadFailedFormat = "기록 파일({0})을 읽을 수 없습니다.\n파일이 다른 프로그램에서 사용 중인지 확인하십시오.";
-        public const string WriteFailedFormat = "기록 파일({0})에 쓸 수 없습니다.\n디스크 공간이 충분한지, 쓰기 금지되어 있지 않은지\n확인하십시오.";
-        public const string DeleteFailedFormat = "기록 파일({0})을 지울 수 없습니다.\n파일이 쓰기 금지되어 있지 않은지 확인하십시오.";
+        public const string ReadFailedFormat = "세이브({0})를 못 읽었어요.\n다른 프로그램이 잡고 있는지 확인해 보세요.";
+        public const string WriteFailedFormat = "세이브({0})를 못 썼어요.\n디스크 공간이나 권한을 확인해 보세요.";
+        public const string DeleteFailedFormat = "세이브({0})를 못 지웠어요.\n쓰기 금지 상태인지 확인해 보세요.";
 
         public static string ProgramName(string sceneName)
         {

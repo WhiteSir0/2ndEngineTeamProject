@@ -7,6 +7,7 @@ namespace SSW.Play
         public const int BaseMaxHealth = 100;
         public const int BaseAttack = 10;
         public const float BaseAttackSpeed = 1.2f;
+        public const float BaseFireRate = 3.6f;
         public const float BaseJumpHeight = 3f;
         public const int BaseDefense = 3;
         private const float SwingBeats = 0.6f;
@@ -26,8 +27,27 @@ namespace SSW.Play
         public int Defense { get; set; }
         public float AttackSpeedBonus { get; set; }
 
+        public int BonusShots { get; set; }
+        public int PierceCount { get; set; }
+        public float HomingStrength { get; set; }
+        public int ChainCount { get; set; }
+        public float EchoChance { get; set; }
+        public float ShotScale { get; set; } = 1f;
+        public float MoveSpeedBonus { get; set; }
+        public float DashCooldownScale { get; set; } = 1f;
+        public float SlashRadiusScale { get; set; } = 1f;
+        public float SplashRadius { get; set; }
+        public int DashBombTier { get; set; }
+        public int PingShotTier { get; set; }
+        public int AutoShieldTier { get; set; }
+        public int SystemOverloadTier { get; set; }
+        public float InfectionSpeedScale { get; set; } = 1f;
+        public float DeleteDamageScale { get; set; } = 1f;
+
         public float AttacksPerSecond => AttackSpeed + AttackSpeedBonus;
         public float AttackInterval => 1f / AttacksPerSecond;
+        public float FireRate => BaseFireRate * (AttacksPerSecond / BaseAttackSpeed);
+        public float FireInterval => 1f / Mathf.Max(0.5f, FireRate);
         public float SwingSeconds => SwingBeats / AttacksPerSecond;
         public float JumpSpeed => Mathf.Sqrt(2f * PlatformWorld.Gravity * JumpHeight * PixelsPerJumpUnit);
 
@@ -39,6 +59,22 @@ namespace SSW.Play
             JumpHeight = BaseJumpHeight;
             DamageReduction = 0f;
             Defense = BaseDefense;
+            BonusShots = 0;
+            PierceCount = 0;
+            HomingStrength = 0f;
+            ChainCount = 0;
+            EchoChance = 0f;
+            ShotScale = 1f;
+            MoveSpeedBonus = 0f;
+            DashCooldownScale = 1f;
+            SlashRadiusScale = 1f;
+            SplashRadius = 0f;
+            DashBombTier = 0;
+            PingShotTier = 0;
+            AutoShieldTier = 0;
+            SystemOverloadTier = 0;
+            InfectionSpeedScale = 1f;
+            DeleteDamageScale = 1f;
         }
 
         public int Reduce(int rawDamage)

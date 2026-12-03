@@ -20,10 +20,10 @@ namespace SSW.Play
         private const float MidMax = 100f;
         private const float TallMin = 110f;
         private const float TallRatio = 0.4f;
-        private const float WarnSeconds = 1.1f;
-        private const float RiseSeconds = 0.15f;
-        private const float HoldSeconds = 0.45f;
-        private const float CrashSeconds = 0.25f;
+        private const float WarnSeconds = 0.8f;
+        private const float RiseSeconds = 0.14f;
+        private const float HoldSeconds = 0.36f;
+        private const float CrashSeconds = 0.22f;
         private const int Damage = 12;
         private static readonly Color WarnColor = new Color(1f, 0.3f, 0.3f, 0.35f);
         private static readonly Color BarColor = new Color32(0x30, 0x68, 0xE0, 0xFF);
@@ -49,7 +49,7 @@ namespace SSW.Play
             }
         }
 
-        public string Message => "주가 폭락! 빈 칸, 창 위, 점프로!";
+        public string Message => "주가 폭락! 빈 칸으로 피해!";
 
         private static float Duration => WarnSeconds + RiseSeconds + HoldSeconds + CrashSeconds;
 
@@ -212,7 +212,13 @@ namespace SSW.Play
             {
                 float height = HeightAt(i);
                 Rect bar = new Rect(left + i * BarWidth, floor - height, BarWidth, height);
-                if (height > 0f && bar.Overlaps(box))
+                if (height <= 0f)
+                {
+                    continue;
+                }
+
+                player.TryGraze(bar);
+                if (bar.Overlaps(box))
                 {
                     struck = true;
                     player.TakeDamage(Damage, new Vector2(bar.center.x, bar.yMin));

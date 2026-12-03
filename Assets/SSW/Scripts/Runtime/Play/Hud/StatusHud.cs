@@ -21,17 +21,24 @@ namespace SSW.Play
         private const int ExpHeight = 10;
         private const int StatusGap = 2;
         private const int StatusHeight = 17;
+        private const int ActionGap = 2;
+        private const int ActionHeight = 16;
         private const float LagDelay = 0.35f;
         private const float LagSpeed = 60f;
-        private const string TitleText = "바이러스 무결성";
-        private const string LevelFormat = "레벨 {0}";
+        private const string TitleText = "바이러스.exe";
+        private const string LevelFormat = "Lv.{0}";
         private const string HealthFormat = "{0}/{1}";
+        private const string ComboFormat = "{0} 콤보";
+        private const string DeleteReadyText = "우클릭 드래그: DEL 준비";
+        private const string DeleteWaitFormat = "DEL {0:0.0}s";
         private static readonly Color HealthColor = new Color32(0xC0, 0x18, 0x20, 0xFF);
         private static readonly Color LagColor = new Color32(0xFF, 0xFF, 0xE1, 0xFF);
         private static readonly Color HealColor = new Color32(0x00, 0x80, 0x00, 0xFF);
+        private static readonly Color ComboHot = new Color32(0xB0, 0x20, 0x00, 0xFF);
 
         private readonly PixelUi ui;
         private readonly Health health;
+        private readonly Playfield field;
         private readonly RectTransform root;
         private readonly RectTransform fill;
         private readonly RectTransform lag;
@@ -41,6 +48,7 @@ namespace SSW.Play
         private readonly PixelProgressBar expBar;
         private readonly RectTransform statusRoot;
         private readonly PixelLabel status;
+        private readonly PixelLabel actionLabel;
         private float shownLag;
         private float lagWait;
         private float healFlash;
@@ -51,14 +59,16 @@ namespace SSW.Play
         private int shownLagWidth = -1;
         private int shownLevels = int.MinValue;
         private string shownStatus = string.Empty;
+        private string shownAction = string.Empty;
 
-        public StatusHud(PixelUi ui, Health health, Sprite heart)
+        public StatusHud(PixelUi ui, Health health, Sprite heart, Playfield field = null)
         {
             this.ui = ui;
             this.health = health;
+            this.field = field;
             PixelTheme theme = ui.Theme;
             root = PixelNode.Create("StatusHud", ui.Layer(PixelLayer.Taskbar));
-            PixelNode.PlaceTopRight(root, Margin, Margin, Width, Height + StatusGap + StatusHeight);
+            PixelNode.PlaceTopRight(root, Margin, Margin, Width, Height + StatusGap + StatusHeight + ActionGap + ActionHeight);
             PixelBuilder builder = ui.Build(root);
             builder.Panel(new RectInt(0, 0, Width, Height), PixelPanel.Window);
 
@@ -88,6 +98,14 @@ namespace SSW.Play
             statusBuilder.Panel(new RectInt(2, 2, Width - 4, StatusHeight - 4), PixelPanel.ThinSunken);
             status = statusBuilder.Label(new RectInt(5, 2, Width - 10, StatusHeight - 4), string.Empty, PixelFontStyle.Small, PixelTextAlign.Right, PixelTextVertical.Middle);
             statusRoot.gameObject.SetActive(false);
+
+            RectTransform actionRoot = PixelNode.Create("ActionBar", root);
+            PixelNode.Place(actionRoot, 0, Height + StatusGap + StatusHeight + ActionGap, Width, ActionHeight);
+            PixelBuilder actionBuilder = ui.Build(actionRoot);
+            actionBuilder.Panel(new RectInt(0, 0, Width, ActionHeight), PixelPanel.Raised);
+            actionBuilder.Panel(new RectInt(2, 2, Width - 4, ActionHeight - 4), PixelPanel.Tooltip);
+            actionLabel = actionBuilder.Label(new RectInt(5, 2, Width - 10, ActionHeight - 4), string.Empty, PixelFontStyle.Small, PixelTextAlign.Center, PixelTextVertical.Middle);
+            actionRoot.gameObject.SetActive(field != null);
 
             shownLag = health.Current;
             health.Damaged += OnDamaged;
@@ -130,6 +148,7 @@ namespace SSW.Play
 
         public void Tick(float deltaTime)
         {
+            RefreshActionBar();
             if (healFlash > 0f)
             {
                 healFlash -= deltaTime;
@@ -160,6 +179,28 @@ namespace SSW.Play
             health.Healed -= OnHealed;
             health.Changed -= OnChanged;
             Object.Destroy(root.gameObject);
+        }
+
+        private void RefreshActionBar()
+        {
+            if (field == null)
+            {
+                return;
+            }
+
+            int combo = field.Combo.Count;
+            string left = combo >= 2 ? string.Format(ComboFormat, combo) : string.Empty;
+            float cd = field.Selector.CooldownRemaining;
+            string right = cd <= 0f ? DeleteReadyText : string.Format(DeleteWaitFormat, cd);
+            string text = left.Length > 0 ? left + "  |  " + right : right;
+            if (text == shownAction)
+            {
+                return;
+            }
+
+            shownAction = text;
+            actionLabel.SetText(text);
+            actionLabel.SetColor(combo >= 10 ? ComboHot : ui.Theme.Palette.Text);
         }
 
         private void OnDamaged(int amount)

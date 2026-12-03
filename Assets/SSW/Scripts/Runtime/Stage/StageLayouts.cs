@@ -8,7 +8,7 @@ namespace SSW.Stage
         public const int ReferenceWidth = 640;
         public const int ReferenceHeight = 360;
 
-        public static readonly IReadOnlyList<StageWindowSpec> Low = new[] { Shelf(330, 248) };
+        public static readonly IReadOnlyList<StageWindowSpec> Low = new[] { Shelf(160, 120), Shelf(380, 220) };
         public static readonly IReadOnlyList<StageWindowSpec> Steps = new[] { Shelf(330, 248), Tiers(462, 170) };
         public static readonly IReadOnlyList<StageWindowSpec> Tower = new[] { Shelf(330, 248), Tiers(462, 170), Shelf(292, 112) };
         public static readonly IReadOnlyList<StageWindowSpec> Springs = new[] { Spring(330, 262), Shelf(440, 150) };

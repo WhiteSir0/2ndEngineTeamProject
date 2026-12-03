@@ -44,7 +44,7 @@ namespace SSW.Title.Settings
         public const string DisplayHelp = "CRT 필터와 화면 흔들림은 바로 미리 보입니다.\n전체 화면은 [적용]을 눌러야 바뀝니다.";
         public const string GameHelp = "빠른 부팅은 다음에 UIOS 98을\n시작할 때부터 적용됩니다.";
 
-        public const string SaveFailed = "설정을 저장할 수 없습니다.\n디스크 공간이 충분한지, 쓰기 금지되어 있지 않은지\n확인하십시오.";
+        public const string SaveFailed = "설정을 저장하지 못했어요.\n디스크 공간이나 읽기 전용인지 확인해 보세요.";
 
         public static readonly string[] Tabs = { SoundTab, DisplayTab, GameTab };
 

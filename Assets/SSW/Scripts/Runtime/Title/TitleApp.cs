@@ -71,6 +71,7 @@ namespace SSW.Title
             }, this);
             debugTools.Suspended = false;
             yield return shell.PlayIntro();
+            context.Sound.PlayMusic(BgmTrack.Desktop);
         }
 
         private void RequestShutdown()
@@ -85,6 +86,7 @@ namespace SSW.Title
 
         private IEnumerator RunShutdown()
         {
+            context.Sound.StopMusic();
             shutdown = new ShutdownSequence(context.Ui, soundPlayer, this);
             yield return shutdown.Run();
             SceneTransitions.QuitApplication();

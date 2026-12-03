@@ -26,7 +26,7 @@ namespace SSW.Play
 
     public sealed class UpgradeCard
     {
-        public UpgradeCard(string id, string appName, string iconName, UpgradeCategory category, UpgradeStat stat, float amount, bool rare = false)
+        public UpgradeCard(string id, string appName, string iconName, UpgradeCategory category, UpgradeStat stat, float amount, string perk = "", bool rare = false)
         {
             Id = id;
             AppName = appName;
@@ -34,6 +34,7 @@ namespace SSW.Play
             Category = category;
             Stat = stat;
             Amount = amount;
+            Perk = perk;
             IsRare = rare;
         }
 
@@ -43,6 +44,7 @@ namespace SSW.Play
         public UpgradeCategory Category { get; }
         public UpgradeStat Stat { get; }
         public float Amount { get; }
+        public string Perk { get; }
         public bool IsRare { get; }
         public bool IsInstant => Stat == UpgradeStat.Heal || Stat == UpgradeStat.Levels;
     }
@@ -69,20 +71,20 @@ namespace SSW.Play
 
         public static readonly IReadOnlyList<UpgradeCard> All = new[]
         {
-            new UpgradeCard("discord", "디스코드", PixelIcons.Chat, UpgradeCategory.Social, UpgradeStat.AttackSpeed, 0.12f),
-            new UpgradeCard("kakaotalk", "카카오톡", PixelIcons.Talk, UpgradeCategory.Social, UpgradeStat.MaxHealth, 12f),
-            new UpgradeCard("spotify", "스포티파이", PixelIcons.Sound, UpgradeCategory.Media, UpgradeStat.JumpHeight, 0.3f),
-            new UpgradeCard("paint", "그림판", PixelIcons.Paint, UpgradeCategory.Media, UpgradeStat.Attack, 2f),
-            new UpgradeCard("blender", "블렌더", PixelIcons.Cube, UpgradeCategory.Media, UpgradeStat.DamageReduction, 6f),
-            new UpgradeCard("steam", "스팀", PixelIcons.Joystick, UpgradeCategory.Media, UpgradeStat.AttackSpeed, 0.1f),
-            new UpgradeCard("notepad", "메모장", PixelIcons.Notepad, UpgradeCategory.Document, UpgradeStat.Defense, 1f),
-            new UpgradeCard("notion", "노션", PixelIcons.Page, UpgradeCategory.Document, UpgradeStat.MaxHealth, 15f),
-            new UpgradeCard("chrome", "크롬", PixelIcons.Globe, UpgradeCategory.Browser, UpgradeStat.AttackSpeed, 0.15f),
-            new UpgradeCard("edge", "엣지", PixelIcons.Swirl, UpgradeCategory.Browser, UpgradeStat.JumpHeight, 0.25f),
-            new UpgradeCard("explorer", "파일 관리자", PixelIcons.FolderOpen, UpgradeCategory.System, UpgradeStat.Attack, 5f, true),
-            new UpgradeCard("settings", "설정", PixelIcons.Settings, UpgradeCategory.System, UpgradeStat.DamageReduction, 8f),
-            new UpgradeCard("weather", "날씨", PixelIcons.Weather, UpgradeCategory.System, UpgradeStat.Heal, 30f),
-            new UpgradeCard("store", "마이크로소프트 스토어", PixelIcons.Shop, UpgradeCategory.System, UpgradeStat.Levels, 2f)
+            new UpgradeCard("discord", "디스코드", PixelIcons.Chat, UpgradeCategory.Social, UpgradeStat.AttackSpeed, 0.12f, "적중 시 연쇄 번개"),
+            new UpgradeCard("kakaotalk", "카카오톡", PixelIcons.Talk, UpgradeCategory.Social, UpgradeStat.MaxHealth, 12f, "알림 연사 살짝 업"),
+            new UpgradeCard("spotify", "스포티파이", PixelIcons.Sound, UpgradeCategory.Media, UpgradeStat.JumpHeight, 0.3f, "적 관통 음파탄"),
+            new UpgradeCard("paint", "그림판", PixelIcons.Paint, UpgradeCategory.Media, UpgradeStat.Attack, 2f, "탄환 +1발 산탄"),
+            new UpgradeCard("blender", "블렌더", PixelIcons.Cube, UpgradeCategory.Media, UpgradeStat.DamageReduction, 6f, "탄 크기 확대"),
+            new UpgradeCard("steam", "스팀", PixelIcons.Joystick, UpgradeCategory.Media, UpgradeStat.AttackSpeed, 0.14f, "연사 템포 업"),
+            new UpgradeCard("notepad", "메모장", PixelIcons.Notepad, UpgradeCategory.Document, UpgradeStat.Defense, 1f, "Ctrl+V 복제탄"),
+            new UpgradeCard("notion", "노션", PixelIcons.Page, UpgradeCategory.Document, UpgradeStat.MaxHealth, 15f, "베기 반사 범위 업"),
+            new UpgradeCard("chrome", "크롬", PixelIcons.Globe, UpgradeCategory.Browser, UpgradeStat.AttackSpeed, 0.15f, "유도 탭 탄환"),
+            new UpgradeCard("edge", "엣지", PixelIcons.Swirl, UpgradeCategory.Browser, UpgradeStat.JumpHeight, 0.25f, "대시 쿨 단축"),
+            new UpgradeCard("explorer", "파일 관리자", PixelIcons.FolderOpen, UpgradeCategory.System, UpgradeStat.Attack, 5f, "DEL 폭파 강화", true),
+            new UpgradeCard("settings", "설정", PixelIcons.Settings, UpgradeCategory.System, UpgradeStat.DamageReduction, 8f, "창 감염 속도 업"),
+            new UpgradeCard("weather", "날씨", PixelIcons.Weather, UpgradeCategory.System, UpgradeStat.Heal, 35f, "바로 체력 회복"),
+            new UpgradeCard("store", "스토어", PixelIcons.Shop, UpgradeCategory.System, UpgradeStat.Levels, 2f, "레벨 즉시 +2")
         };
 
         public static UpgradeCard Find(string id)
@@ -129,6 +131,23 @@ namespace SSW.Play
                     return 0.3f;
                 default:
                     return 20f;
+            }
+        }
+
+        public static string SynergyEffect(UpgradeCategory category)
+        {
+            switch (category)
+            {
+                case UpgradeCategory.Social:
+                    return "4발마다 @멘션 유도탄";
+                case UpgradeCategory.Media:
+                    return "적중 시 페인트 폭발";
+                case UpgradeCategory.Document:
+                    return "자동 읽기전용 보호막";
+                case UpgradeCategory.Browser:
+                    return "대시 폭탄 + 킬 쿨감";
+                default:
+                    return "감염 창+1, 반사 2분열";
             }
         }
     }

@@ -5,7 +5,7 @@ namespace SSW.Shell
         public const string Start = "시작";
         public const string WelcomeTitle = "UIOS 98에 오신 것을 환영합니다";
         public const string WelcomeTitleForUserFormat = "{0}님, 환영합니다";
-        public const string WelcomeBody = "여기를 눌러 시작하십시오.";
+        public const string WelcomeBody = "여길 눌러 시작!";
 
         public const string MyComputer = "내 컴퓨터";
         public const string MyDocuments = "내 문서";
@@ -74,7 +74,7 @@ namespace SSW.Shell
         public const string NetworkConnecting = "\\\\\\\\학교서버에 연결하는 중입니다...";
         public const string NetworkChecking = "사용자 이름과 암호를 확인하는 중...";
         public const string NetworkStalled = "보안 프로그램을 확인하는 중...";
-        public const string NetworkFailed = "\\\\\\\\학교서버에 액세스할 수 없습니다.\n\n아직 침입할 권한이 부족합니다.\n선생님 컴퓨터부터 하나씩 점령하십시오.";
+        public const string NetworkFailed = "\\\\\\\\학교서버에 접속할 수 없습니다.\n\n권한이 아직 부족해요.\n선생님 컴퓨터부터 하나씩 털어 봅시다.";
         public const string Cancel = "취소";
 
         public const string DeleteTitle = "파일 삭제 오류";
@@ -87,21 +87,20 @@ namespace SSW.Shell
         public const string NewItemFailed = "새 항목을 만들 수 없습니다.\n\n디스크 공간이 부족합니다.\n(바이러스가 이미 다 차지했습니다.)";
 
         public const string ReadmeBody =
-            "UIOS 98에 오신 것을 환영합니다.\n\n" +
-            "당신은 학교 컴퓨터에 몰래 설치된\n" +
+            "UIOS 98에 오신 걸 환영합니다.\n\n" +
+            "당신은 학교 컴퓨터에 몰래 깔린\n" +
             "작은 바이러스입니다.\n" +
-            "선생님들의 컴퓨터를 하나씩 해킹해\n" +
-            "학교 네트워크를 점령하십시오.\n\n" +
+            "선생님 PC를 하나씩 털어\n" +
+            "학교 네트워크를 먹어 봅시다.\n\n" +
             "[조작법]\n" +
-            "A / D : 좌우 이동\n" +
-            "Space : 점프\n" +
-            "F / 클릭 : 기본 공격\n" +
-            "왼쪽 Shift : 대시\n" +
-            "S / ↓ : 창 아래로 내려가기\n" +
-            "제목 표시줄 끌기 : 창 이동\n" +
-            "숫자 키 / 아이콘 더블클릭 : 프로그램 실행\n" +
-            "아이콘 끌기 : 아이콘 옮기기\n" +
-            "Win 키 또는 Ctrl+Esc : 시작 메뉴\n\n" +
+            "W A S D : 360도 자유 이동\n" +
+            "좌클릭 꾹 : 마우스 방향 사격\n" +
+            "Space / Shift : 대시 (아슬아슬 회피 시 쿨 초기화!)\n" +
+            "F / 우클릭 톡 : 베기 & 적 탄 반사\n" +
+            "우클릭 드래그 : 네모 선택 DEL 폭파\n" +
+            "창 제목줄 드래그 : 창 방패 & 던지기\n" +
+            "숫자 키(1~9) : 설치한 .exe 실행\n" +
+            "Tab : 내 스탯 / 설치된 앱 보기\n\n" +
             "[만든 사람들]\n" +
             "송시우 - 개발\n" +
             "김은영 - 개발, VFX\n" +

@@ -7,10 +7,10 @@ namespace SSW.Play
     {
         public static readonly Color MorphTint = new Color(0.86f, 0.62f, 0.95f, 1f);
 
-        private const int MaxHealth = 20;
-        private const float WalkSpeed = 22f;
-        private const float MorphAfter = 3f;
-        private const float MorphSeconds = 1f;
+        private const int MaxHealth = 22;
+        private const float ChaseSpeed = 48f;
+        private const float MorphAfter = 2.4f;
+        private const float MorphSeconds = 0.85f;
 
         private readonly EnemySpawner spawner;
         private float age;
@@ -27,8 +27,8 @@ namespace SSW.Play
             age += deltaTime;
             if (!morphing)
             {
-                WalkToward(Player.Body.Feet.x, WalkSpeed);
-                if (age >= MorphAfter && Body.Grounded)
+                MoveTowardPlayer(ChaseSpeed);
+                if (age >= MorphAfter)
                 {
                     morphing = true;
                     Enter();
@@ -57,7 +57,7 @@ namespace SSW.Play
         {
             if (!morphing)
             {
-                Knock(hit, 90f, -100f);
+                Knock2D(hit, 80f);
             }
         }
     }

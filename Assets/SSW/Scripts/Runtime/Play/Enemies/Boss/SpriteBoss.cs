@@ -13,30 +13,34 @@ namespace SSW.Play
 
     public abstract class SpriteBoss : IBoss, IStunImmune
     {
-        private const float HurtFlashSeconds = 0.1f;
-        private const float GuardedScale = 0.4f;
+        private const float HurtFlashSeconds = 0.09f;
+        private const float GuardedScale = 0.65f;
         private const float ExposedScale = 2f;
-        private const float EntrySeconds = 0.8f;
-        private const float DieFramesPerSecond = 6f;
-        private const float DieHoldSeconds = 0.8f;
-        private const float PoofInterval = 0.2f;
-        private const float PerchMinDistance = 90f;
-        private const float FloorInset = 40f;
-        private const int FloorPerches = 2;
+        private const float EntrySeconds = 0.55f;
+        private const float DieFramesPerSecond = 7f;
+        private const float DieHoldSeconds = 0.65f;
+        private const float PoofInterval = 0.16f;
+        private const float PerchMinDistance = 100f;
         private const int MaxAdds = 4;
+        private const float OverloadLimit = 100f;
+        private const float BreakDuration = 3f;
+        private const string BreakBannerText = "응답 없음! (BREAK)";
+        private const string BreakCallout = "BREAK!";
         private static readonly Color HurtColor = new Color(1f, 0.55f, 0.55f, 1f);
-        private static readonly Color GuardedNumber = new Color(0.72f, 0.74f, 0.82f, 1f);
+        private static readonly Color GuardedNumber = new Color(0.76f, 0.78f, 0.86f, 1f);
         private static readonly Color ExposedNumber = new Color(1f, 0.55f, 0.2f, 1f);
+        private static readonly Color BreakColor = new Color32(0x50, 0xF8, 0xFF, 0xFF);
 
         private readonly int maxHealth;
         private readonly BossBanner banner;
         private readonly GuardTag guardTag;
-        private readonly List<BossPerch> perches = new List<BossPerch>(12);
         private int health;
         private int summoned;
+        private float overload;
+        private float breakTimer;
         private float hurtFlash;
         private float poofTimer;
-        private BossPerch hopTarget;
+        private Vector2 glideTarget;
         private Vector2 hopFrom;
         private float hopTime;
         private float hopSeconds;
@@ -48,7 +52,11 @@ namespace SSW.Play
             Spawner = spawner;
             this.maxHealth = maxHealth;
             health = maxHealth;
-            Body = new PlatformBody(size);
+            Body = new PlatformBody(size)
+            {
+                FreeFlight = true,
+                GravityScale = 0f
+            };
             field.Track(Body);
             View = ActorView.Feet(field.ActorRoot, name);
             banner = new BossBanner(field, title);
@@ -56,8 +64,9 @@ namespace SSW.Play
             Rect area = field.World.Area;
             float side = field.Player.Body.Center.x < area.center.x ? 1f : -1f;
             float x = area.center.x + side * area.width * 0.25f;
+            float y = area.center.y + 10f;
             Body.PlaceFeet(new Vector2(x, area.yMin - 4f));
-            HopTo(BossPerch.Floor(x), EntrySeconds, 0f);
+            GlideTo(new Vector2(x, y), EntrySeconds, 0f);
             field.Play(UiSound.Alarm);
         }
 
@@ -66,8 +75,9 @@ namespace SSW.Play
         public Rect Hurtbox => Body.Bounds;
         public bool CanBeHit => !IsDefeated && HasEntered;
         public float HealthRatio => health / (float)maxHealth;
-        public int Bounty => 12;
-        public bool IsGuarded => Guard == BossGuard.Guarded;
+        public int Bounty => 14;
+        public bool IsGuarded => Guard == BossGuard.Guarded && breakTimer <= 0f;
+        protected bool IsBroken => breakTimer > 0f;
 
         protected Playfield Field { get; }
         protected EnemySpawner Spawner { get; }
@@ -81,10 +91,27 @@ namespace SSW.Play
         protected bool HasEntered { get; private set; }
         protected bool IsHopping => hopSeconds > 0f;
         protected int AddsAlive => Field.CountEnemiesAlive() - 1;
-        protected Vector2 Muzzle => Body.Center + new Vector2(0f, -Body.Size.y * 0.2f);
+        protected Vector2 Muzzle => Body.Center + new Vector2(0f, -Body.Size.y * 0.15f);
         protected FrameClock Clock;
 
         protected abstract IReadOnlyList<Sprite> DieFrames { get; }
+
+        public void AddOverload(float amount)
+        {
+            if (IsDefeated || !HasEntered || IsBroken || amount <= 0f)
+            {
+                return;
+            }
+
+            overload = Mathf.Min(OverloadLimit, overload + amount);
+            banner.SetOverload(overload / OverloadLimit, false);
+            if (overload < OverloadLimit)
+            {
+                return;
+            }
+
+            TriggerBreak();
+        }
 
         public void Tick(float deltaTime)
         {
@@ -95,6 +122,17 @@ namespace SSW.Play
             if (IsDefeated)
             {
                 Die(deltaTime);
+            }
+            else if (IsBroken)
+            {
+                breakTimer -= deltaTime;
+                banner.SetOverload(breakTimer / BreakDuration, true);
+                if (breakTimer <= 0f)
+                {
+                    Guard = BossGuard.Normal;
+                    banner.SetOverload(0f, false);
+                    OnBreakEnd();
+                }
             }
             else if (IsHopping)
             {
@@ -124,9 +162,14 @@ namespace SSW.Play
             Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), damage, NumberColor());
             hurtFlash = HurtFlashSeconds;
             banner.SetHealth(HealthRatio);
+            if (hit.Overload > 0f && !IsBroken)
+            {
+                AddOverload(hit.Overload);
+            }
+
             if (health > 0)
             {
-                OnHurt(damage);
+                OnHurt(damage, hit.IsCounter);
                 return;
             }
 
@@ -146,7 +189,15 @@ namespace SSW.Play
 
         protected abstract Sprite Frame();
 
-        protected virtual void OnHurt(int damage)
+        protected virtual void OnHurt(int damage, bool isCounter)
+        {
+        }
+
+        protected virtual void OnBreakStart()
+        {
+        }
+
+        protected virtual void OnBreakEnd()
         {
         }
 
@@ -182,76 +233,35 @@ namespace SSW.Play
             }
         }
 
-        protected void HopTo(BossPerch target, float seconds, float height)
+        protected void GlideTo(Vector2 feetTarget, float seconds, float arcHeight)
         {
-            hopTarget = target;
+            glideTarget = feetTarget;
             hopFrom = Body.Feet;
             hopTime = 0f;
             hopSeconds = seconds;
-            hopHeight = height;
-            Body.Detach();
+            hopHeight = arcHeight;
             Body.Velocity = Vector2.zero;
         }
 
-        protected BossPerch PickPerch()
+        protected Vector2 PickArenaSpot()
         {
-            perches.Clear();
             Rect area = Field.World.Area;
-            for (int i = 0; i < FloorPerches; i++)
-            {
-                float slot = Mathf.Lerp(area.xMin + FloorInset, area.xMax - FloorInset, (i + 0.5f) / FloorPerches);
-                perches.Add(BossPerch.Floor(slot + Random.Range(-20f, 20f)));
-            }
-
-            foreach (WindowPlatform platform in Field.Platforms)
-            {
-                if (!platform.IsSolid)
-                {
-                    continue;
-                }
-
-                for (int i = 0; i < platform.Ledges.Count; i++)
-                {
-                    BossPerch perch = BossPerch.On(platform, i, Random.Range(0.3f, 0.7f));
-                    if (platform.Ledges[i].width >= Body.Size.x && perch.Point(Field.World).y - Body.Size.y > area.yMin)
-                    {
-                        perches.Add(perch);
-                    }
-                }
-            }
-
             Vector2 here = Body.Feet;
-            int start = Random.Range(0, perches.Count);
-            for (int i = 0; i < perches.Count; i++)
+            Vector2 best = new Vector2(area.center.x, area.center.y);
+            for (int attempt = 0; attempt < 8; attempt++)
             {
-                BossPerch perch = perches[(start + i) % perches.Count];
-                if ((perch.Point(Field.World) - here).sqrMagnitude >= PerchMinDistance * PerchMinDistance)
+                float x = Random.Range(area.xMin + 56f, area.xMax - 56f);
+                float y = Random.Range(area.yMin + 95f, area.yMax - 24f);
+                Vector2 candidate = new Vector2(x, y);
+                if ((candidate - here).sqrMagnitude >= PerchMinDistance * PerchMinDistance)
                 {
-                    return perch;
+                    return candidate;
                 }
+
+                best = candidate;
             }
 
-            return perches[start];
-        }
-
-        protected BossPerch PerchUnderPlayer()
-        {
-            PlatformBody player = Player.Body;
-            Vector2 feet = player.Feet;
-            if (player.Grounded && player.Carrier is WindowPlatform platform && platform.IsSolid)
-            {
-                for (int i = 0; i < platform.Ledges.Count; i++)
-                {
-                    int width = platform.Ledges[i].width;
-                    Vector2 left = platform.LedgePoint(i, 0f);
-                    if (Mathf.Abs(left.y - feet.y) <= 2f && feet.x >= left.x && feet.x <= left.x + width && width >= Body.Size.x)
-                    {
-                        return BossPerch.On(platform, i, (feet.x - left.x) / width);
-                    }
-                }
-            }
-
-            return BossPerch.Floor(feet.x);
+            return best;
         }
 
         protected void SummonAdds(IReadOnlyList<WaveSpawnKind> adds, int count)
@@ -267,27 +277,27 @@ namespace SSW.Play
             Field.Play(UiSound.Alarm);
         }
 
-        protected void Fire(Vector2 from, Vector2 velocity, int damage, IReadOnlyList<Sprite> frames = null)
+        protected void Fire(Vector2 from, Vector2 velocity, int damage, IReadOnlyList<Sprite> frames = null, bool encore = false)
         {
-            Field.Spawn(new Bullet(Field, from, velocity, Body.Carrier, damage, frames));
+            Field.Spawn(new Bullet(Field, from, velocity, Body.Carrier, damage, frames, encore));
         }
 
-        protected void FireRing(Vector2 center, int count, float speed, float offsetDegrees, int damage, IReadOnlyList<Sprite> frames = null)
+        protected void FireRing(Vector2 center, int count, float speed, float offsetDegrees, int damage, IReadOnlyList<Sprite> frames = null, int encoreIndex = -1)
         {
             for (int i = 0; i < count; i++)
             {
                 float angle = (offsetDegrees + 360f * i / count) * Mathf.Deg2Rad;
-                Fire(center, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed, damage, frames);
+                Fire(center, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed, damage, frames, i == encoreIndex);
             }
         }
 
-        protected void FireFan(Vector2 from, Vector2 aim, int count, float stepDegrees, float speed, int damage, IReadOnlyList<Sprite> frames = null)
+        protected void FireFan(Vector2 from, Vector2 aim, int count, float stepDegrees, float speed, int damage, IReadOnlyList<Sprite> frames = null, int encoreIndex = -1)
         {
             float start = -(count - 1) * 0.5f * stepDegrees;
             for (int i = 0; i < count; i++)
             {
                 Vector2 direction = Quaternion.Euler(0f, 0f, start + i * stepDegrees) * aim;
-                Fire(from, direction * speed, damage, frames);
+                Fire(from, direction * speed, damage, frames, i == encoreIndex);
             }
         }
 
@@ -298,6 +308,7 @@ namespace SSW.Play
 
         protected bool HurtOnTouch(int damage)
         {
+            Player.TryGraze(Body.Bounds);
             if (Player.IsInvulnerable || !Body.Bounds.Overlaps(Player.Hurtbox))
             {
                 return false;
@@ -307,37 +318,48 @@ namespace SSW.Play
             return true;
         }
 
+        private void TriggerBreak()
+        {
+            overload = 0f;
+            breakTimer = BreakDuration;
+            hopSeconds = 0f;
+            Body.Velocity = Vector2.zero;
+            Guard = BossGuard.Exposed;
+            Say(BreakBannerText, BossMood.Exposed);
+            banner.SetOverload(1f, true);
+            Field.Numbers.Show(Body.Center + new Vector2(0f, -14f), BreakCallout, BreakColor);
+            Field.HitStop(0.11f);
+            Field.SlowMo(0.35f, 0.22f);
+            Field.Shake(4.2f, 0.35f);
+            Field.Play(UiSound.Error);
+            OnBreakStart();
+        }
+
         private float DamageScale()
         {
-            switch (Guard)
+            if (IsBroken || Guard == BossGuard.Exposed)
             {
-                case BossGuard.Guarded:
-                    return GuardedScale;
-                case BossGuard.Exposed:
-                    return ExposedScale;
-                default:
-                    return 1f;
+                return ExposedScale;
             }
+
+            return Guard == BossGuard.Guarded ? GuardedScale : 1f;
         }
 
         private Color NumberColor()
         {
-            switch (Guard)
+            if (IsBroken || Guard == BossGuard.Exposed)
             {
-                case BossGuard.Guarded:
-                    return GuardedNumber;
-                case BossGuard.Exposed:
-                    return ExposedNumber;
-                default:
-                    return BodyEnemy.DamageNumberColor;
+                return ExposedNumber;
             }
+
+            return Guard == BossGuard.Guarded ? GuardedNumber : BodyEnemy.DamageNumberColor;
         }
 
         private void Hop(float deltaTime)
         {
             hopTime += deltaTime;
             float t = Mathf.Clamp01(hopTime / hopSeconds);
-            Vector2 feet = Vector2.Lerp(hopFrom, hopTarget.Point(Field.World), t);
+            Vector2 feet = Vector2.Lerp(hopFrom, glideTarget, t);
             Body.PlaceFeet(feet - new Vector2(0f, Mathf.Sin(t * Mathf.PI) * hopHeight));
             if (t < 1f)
             {
@@ -346,9 +368,9 @@ namespace SSW.Play
 
             hopSeconds = 0f;
             Body.Velocity = Vector2.zero;
-            Field.Effects.Play(Field.Sprites.FxDust, Body.Feet + new Vector2(-Body.Size.x * 0.4f, -4f), 14f, -1);
-            Field.Effects.Play(Field.Sprites.FxDust, Body.Feet + new Vector2(Body.Size.x * 0.4f, -4f), 14f);
-            Field.Shake(HasEntered ? 2f : 4f, 0.25f);
+            Field.Effects.Play(Field.Sprites.FxDust, Body.Feet + new Vector2(-Body.Size.x * 0.35f, -4f), 14f, -1);
+            Field.Effects.Play(Field.Sprites.FxDust, Body.Feet + new Vector2(Body.Size.x * 0.35f, -4f), 14f);
+            Field.Shake(HasEntered ? 2f : 4f, 0.22f);
             Field.Play(UiSound.Land);
             HasEntered = true;
             OnLanded();
@@ -358,20 +380,21 @@ namespace SSW.Play
         {
             IsDefeated = true;
             hopSeconds = 0f;
+            breakTimer = 0f;
             Guard = BossGuard.Normal;
-            Body.GravityScale = 1f;
             Body.Velocity = Vector2.zero;
             Enter();
             OnDefeated();
             Field.RequestDismissEnemies(this);
+            Field.SpawnExpBits(Body.Center, Bounty);
             Field.HitStop(0.2f);
-            Field.Shake(5f, 0.8f);
+            Field.SlowMo(0.25f, 0.3f);
+            Field.Shake(5.5f, 0.8f);
             Field.Play(UiSound.EnemyDie);
         }
 
         private void Die(float deltaTime)
         {
-            Field.World.Step(Body, deltaTime);
             float length = DieFrames.Count / DieFramesPerSecond;
             poofTimer -= deltaTime;
             if (poofTimer <= 0f && StateTime < length)
@@ -393,8 +416,10 @@ namespace SSW.Play
             View.Show(IsDefeated ? Clock.Once(DieFrames, DieFramesPerSecond) : Frame());
             View.Face(Facing);
             View.Place(Body.Feet);
-            View.SetColor(hurtFlash > 0f ? HurtColor : Tint);
-            guardTag.Show(IsDefeated || !HasEntered ? BossGuard.Normal : Guard, Body.Feet - new Vector2(0f, View.Rect.sizeDelta.y), StateTime);
+            Color tone = hurtFlash > 0f ? HurtColor : IsBroken ? Color.Lerp(Tint, BreakColor, 0.35f) : Tint;
+            View.SetColor(tone);
+            BossGuard shownGuard = IsDefeated || !HasEntered ? BossGuard.Normal : IsBroken ? BossGuard.Exposed : Guard;
+            guardTag.Show(shownGuard, Body.Feet - new Vector2(0f, View.Rect.sizeDelta.y), StateTime);
         }
     }
 }

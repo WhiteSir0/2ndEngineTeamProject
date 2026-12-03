@@ -12,5 +12,6 @@ namespace SSW.Play
     {
         float HealthRatio { get; }
         bool IsGuarded { get; }
+        void AddOverload(float amount);
     }
 }

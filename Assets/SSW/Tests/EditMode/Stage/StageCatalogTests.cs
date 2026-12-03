@@ -17,7 +17,7 @@ namespace SSW.Tests.Stage
             Assert.That(stage.Index, Is.EqualTo(1));
             Assert.That(stage.Id, Is.EqualTo("dayul-2"));
             Assert.That(stage.IsBoss, Is.False);
-            Assert.That(stage.Title, Is.EqualTo("다율쌤 컴퓨터 · 2번 노드"));
+            Assert.That(stage.Title, Is.EqualTo("다율쌤 PC - 2번 노드"));
         }
 
         [Test]
@@ -35,7 +35,7 @@ namespace SSW.Tests.Stage
             StageInfo stage = StageCatalog.Resolve("seonhan-boss");
 
             Assert.That(stage.IsBoss, Is.True);
-            Assert.That(stage.Title, Is.EqualTo("선한쌤 컴퓨터 · 최종 노드"));
+            Assert.That(stage.Title, Is.EqualTo("선한쌤 PC - 최종전"));
         }
 
         [Test]

@@ -6,40 +6,34 @@ using UnityEngine.UI;
 
 namespace SSW.Play
 {
-    public sealed class ErrorPopup : IEnemy, ISurfaceSource
+    public sealed class ErrorPopup : IEnemy
     {
-        private const int Width = 112;
-        private const int Height = 58;
-        private const int ButtonWidth = 40;
-        private const int ButtonHeight = 16;
-        private const int ButtonOverhang = 6;
-        private const float AppearSeconds = 0.4f;
-        private const float FireCooldown = 2f;
-        private const float TelegraphSeconds = 0.4f;
-        private const float FirePause = 1f;
-        private const float DriftSpeed = 22f;
-        private const float SwayWidth = 34f;
-        private const float BulletSpeed = 150f;
-        private const float PressedSeconds = 0.25f;
-        private const float HoverAbovePlayer = 114f;
-        private const float MinTop = 22f;
-        private const float ClimbSpeed = 40f;
+        private const int Width = 110;
+        private const int Height = 56;
+        private const int BaseHealth = 32;
+        private const float AppearSeconds = 0.28f;
+        private const float FireCooldown = 1.8f;
+        private const float TelegraphSeconds = 0.35f;
+        private const float DriftSpeed = 34f;
+        private const float SwayWidth = 36f;
+        private const float BulletSpeed = 145f;
+        private const float BlastRadius = 74f;
+        private const string TitleText = "오류";
+        private const string BodyText = "응답 없음\n[X] 쏘면 즉사!";
+        private const string KillText = "강제 종료!";
+        private static readonly Color KillColor = new Color32(0x60, 0xF0, 0xFF, 0xFF);
 
         private readonly Playfield field;
         private readonly RectTransform root;
         private readonly Image eye;
-        private readonly Image button;
-        private readonly Sprite buttonNormal;
-        private readonly Sprite buttonPressed;
         private readonly float phase;
         private readonly float spread;
         private readonly float lift;
-        private float playerGround;
         private Vector2 anchor;
         private Vector2 topLeft;
+        private int health;
         private float age;
         private float fireTimer;
-        private float pressedTimer = -1f;
         private float shake;
         private PopupState state = PopupState.Appearing;
         private FrameClock eyeClock;
@@ -50,27 +44,23 @@ namespace SSW.Play
             this.phase = phase;
             this.spread = spread;
             this.lift = lift;
-            playerGround = field.Player.Body.Feet.y;
+            health = field.Threat.Health(BaseHealth);
             anchor = anchorTopLeft;
             topLeft = anchorTopLeft;
-            fireTimer = FireCooldown * 0.6f + phase;
+            fireTimer = FireCooldown * 0.6f + phase * 0.4f;
             PixelTheme theme = field.Ui.Theme;
-            buttonNormal = theme.Ui.ButtonNormal;
-            buttonPressed = theme.Ui.ButtonPressed;
             root = PixelNode.Create("ErrorPopup", field.ActorRoot);
-            PixelNode.Place(root, Mathf.RoundToInt(topLeft.x), Mathf.RoundToInt(topLeft.y), Width, Height + ButtonOverhang + ButtonHeight);
+            PixelNode.Place(root, Mathf.RoundToInt(topLeft.x), Mathf.RoundToInt(topLeft.y), Width, Height);
             Image frame = PixelNode.CreateImage("Frame", root, new RectInt(0, 0, Width, Height), theme.Ui.WindowFrame, Color.white);
             frame.type = Image.Type.Sliced;
             PixelNode.CreateImage("Title", root, new RectInt(3, 3, Width - 6, 14), field.Sprites.TitlebarError, Color.white);
-            PixelLabel.Create(root, new RectInt(6, 3, 60, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), "오류", false);
-            PixelNode.CreateImage("Close", root, new RectInt(Width - 19, 3, 16, 14), theme.Ui.TitleClose, Color.white);
+            PixelLabel.Create(root, new RectInt(6, 3, 60, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), TitleText, false);
+            PixelSpriteButton closeBtn = PixelSpriteButton.Create("Close", root, theme.Ui.TitleClose, theme.Ui.TitleClosePressed);
+            PixelNode.Place((RectTransform)closeBtn.transform, Width - 19, 3, 16, 14);
+            closeBtn.Clicked += CloseClicked;
             eye = PixelNode.CreateImage("Eye", root, new RectInt(8, 22, 24, 24), field.Sprites.PopupEye[0], Color.white);
-            PixelLabel.Create(root, new RectInt(38, 24, Width - 42, 28), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text), "오류가\n발생했습니다.", false);
-            button = PixelNode.CreateImage("Run", root, new RectInt((Width - ButtonWidth) / 2, Height - ButtonHeight + ButtonOverhang, ButtonWidth, ButtonHeight), buttonNormal, Color.white);
-            button.type = Image.Type.Sliced;
-            PixelLabel.Create(button.rectTransform, new RectInt(0, 0, ButtonWidth, ButtonHeight), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), "실행", false);
+            PixelLabel.Create(root, new RectInt(36, 22, Width - 40, 28), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text), BodyText, false);
             root.localScale = new Vector3(1f, 0f, 1f);
-            field.AddSurfaceSource(this);
             field.Play(UiSound.Error);
         }
 
@@ -78,20 +68,19 @@ namespace SSW.Play
         {
             Appearing,
             Hovering,
-            Telegraph,
-            Pressed
+            Telegraph
         }
 
         public bool IsFinished { get; private set; }
         public bool IsDefeated { get; private set; }
         public Rect Hurtbox => new Rect(topLeft.x, topLeft.y, Width, Height);
+        public Rect CloseRect => new Rect(topLeft.x + Width - 22f, topLeft.y, 24f, 20f);
         public bool CanBeHit => !IsDefeated && state != PopupState.Appearing;
         public int Bounty => 2;
-        private Rect ButtonRect => new Rect(topLeft.x + (Width - ButtonWidth) / 2f, topLeft.y + Height - ButtonHeight + ButtonOverhang, ButtonWidth, ButtonHeight);
 
         public static float HoverTop(float playerFeetY)
         {
-            return Mathf.Max(MinTop, playerFeetY - HoverAbovePlayer);
+            return Mathf.Max(22f, playerFeetY - 110f);
         }
 
         public void Tick(float deltaTime)
@@ -129,112 +118,101 @@ namespace SSW.Play
                     }
 
                     break;
-                case PopupState.Pressed:
-                    pressedTimer -= deltaTime;
-                    if (pressedTimer <= 0f)
-                    {
-                        Explode();
-                    }
-
-                    break;
             }
 
-            CheckButtonPress();
             Refresh();
         }
 
         public void TakeHit(Hit hit)
         {
-            if (!CanBeHit || state == PopupState.Pressed)
+            if (!CanBeHit)
             {
                 return;
             }
 
-            if (hit.Origin.y > topLeft.y + Height)
+            bool hitClose = CloseRect.Contains(hit.Origin) || CloseRect.Contains(hit.Origin + hit.Knockback.normalized * 8f);
+            int damage = hitClose || hit.IsCounter ? health : hit.Damage;
+            health -= damage;
+            field.Numbers.Show(Hurtbox.center, damage, BodyEnemy.DamageNumberColor);
+            shake = 0.16f;
+            if (health <= 0)
             {
-                Press();
-                return;
+                Explode(hitClose || hit.IsCounter);
             }
-
-            shake = 0.2f;
-            field.Play(UiSound.Deny);
-        }
-
-        public void CollectSurfaces(List<Surface> into)
-        {
-            if (IsDefeated || state == PopupState.Appearing)
-            {
-                return;
-            }
-
-            into.Add(new Surface(topLeft.x + 2f, topLeft.x + Width - 2f, topLeft.y, this));
         }
 
         public void Dispose()
         {
-            field.RemoveSurfaceSource(this);
             Object.Destroy(root.gameObject);
+        }
+
+        private void CloseClicked()
+        {
+            if (CanBeHit)
+            {
+                Explode(true);
+            }
         }
 
         private void Hover(float deltaTime)
         {
-            PlatformBody player = field.Player.Body;
-            if (player.Grounded)
-            {
-                playerGround = player.Feet.y;
-            }
-
-            float targetX = Mathf.Clamp(player.Center.x - Width * 0.5f + spread, 4f, field.World.Area.width - Width - 4f);
+            Rect area = field.World.Area;
+            Vector2 player = field.Player.Body.Center;
+            float targetX = Mathf.Clamp(player.x - Width * 0.5f + spread * 0.5f, area.xMin + 8f, area.xMax - Width - 8f);
+            float targetY = Mathf.Clamp(player.y - 70f - lift * 0.4f, area.yMin + 24f, area.yMax - Height - 24f);
             anchor.x = Mathf.MoveTowards(anchor.x, targetX, DriftSpeed * deltaTime);
-            anchor.y = Mathf.MoveTowards(anchor.y, HoverTop(playerGround) - lift, ClimbSpeed * deltaTime);
-            Vector2 next = new Vector2(anchor.x + Mathf.Sin(age * 0.7f + phase) * SwayWidth, anchor.y + Mathf.Sin(age * 1.4f + phase) * 5f);
-            next.x = Mathf.Clamp(next.x, 2f, field.World.Area.width - Width - 2f);
-            Vector2 delta = next - topLeft;
-            topLeft = next;
-            field.Carry(this, delta);
+            anchor.y = Mathf.MoveTowards(anchor.y, targetY, DriftSpeed * deltaTime);
+            topLeft = new Vector2(
+                Mathf.Clamp(anchor.x + Mathf.Sin(age * 0.9f + phase) * SwayWidth, area.xMin + 4f, area.xMax - Width - 4f),
+                Mathf.Clamp(anchor.y + Mathf.Sin(age * 1.5f + phase) * 8f, area.yMin + 20f, area.yMax - Height - 10f));
         }
 
         private void Fire()
         {
-            Vector2 muzzle = new Vector2(topLeft.x + Width * 0.5f, topLeft.y + Height + ButtonOverhang + 2f);
-            field.Spawn(new Bullet(field, muzzle, new Vector2(0f, BulletSpeed)));
+            Vector2 muzzle = Hurtbox.center;
+            Vector2 aim = (field.Player.Body.Center - muzzle).normalized;
+            for (int i = -1; i <= 1; i++)
+            {
+                Vector2 dir = Quaternion.Euler(0f, 0f, i * 16f) * aim;
+                field.Spawn(new Bullet(field, muzzle, dir * BulletSpeed));
+            }
+
             field.Play(UiSound.Shoot);
-            fireTimer = FireCooldown + FirePause;
+            fireTimer = FireCooldown;
             state = PopupState.Hovering;
         }
 
-        private void CheckButtonPress()
+        private void Explode(bool shockBlast)
         {
-            if (state == PopupState.Appearing || state == PopupState.Pressed)
+            IsDefeated = true;
+            IsFinished = true;
+            Vector2 center = Hurtbox.center;
+            field.Effects.Play(field.Sprites.FxPoof, center, 14f);
+            field.Effects.Play(field.Sprites.FxPoof, center + new Vector2(-26f, 6f), 16f);
+            field.Effects.Play(field.Sprites.FxPoof, center + new Vector2(26f, -4f), 16f);
+            field.Play(shockBlast ? UiSound.WindowClose : UiSound.EnemyDie);
+            field.SpawnExpBits(center, Bounty);
+            if (!shockBlast)
             {
                 return;
             }
 
-            PlatformBody player = field.Player.Body;
-            if (player.Velocity.y < 0f && player.Bounds.Overlaps(ButtonRect))
+            field.HitStop(0.05f);
+            field.Shake(2.4f, 0.14f);
+            field.Combo.Add(3);
+            field.Numbers.Show(center + new Vector2(0f, -8f), KillText, KillColor);
+            int blastDamage = field.Player.Stats.Scaled(1.5f);
+            IReadOnlyList<IHittable> targets = field.Targets;
+            for (int i = 0; i < targets.Count; i++)
             {
-                Press();
+                IHittable other = targets[i];
+                if (other == this || !other.CanBeHit || (other.Hurtbox.center - center).magnitude > BlastRadius)
+                {
+                    continue;
+                }
+
+                other.TakeHit(new Hit(blastDamage, center, (other.Hurtbox.center - center).normalized * 130f, 16f, true));
             }
-        }
-
-        private void Press()
-        {
-            state = PopupState.Pressed;
-            pressedTimer = PressedSeconds;
-            IsDefeated = true;
-            button.sprite = buttonPressed;
-            field.Play(UiSound.Click);
-            field.HitStop(0.06f);
-        }
-
-        private void Explode()
-        {
-            Rect area = Hurtbox;
-            field.Effects.Play(field.Sprites.FxPoof, area.center, 14f);
-            field.Effects.Play(field.Sprites.FxPoof, area.center + new Vector2(-28f, 6f), 16f);
-            field.Effects.Play(field.Sprites.FxPoof, area.center + new Vector2(28f, -4f), 16f);
-            field.Play(UiSound.EnemyDie);
-            IsFinished = true;
         }
 
         private void Refresh()
@@ -244,10 +222,6 @@ namespace SSW.Play
             bool alarmed = state == PopupState.Telegraph;
             eye.sprite = alarmed ? eyeClock.Loop(field.Sprites.PopupEye, 16f) : eyeClock.Loop(field.Sprites.PopupEye, 3f);
             eye.color = alarmed && Mathf.FloorToInt(fireTimer * 12f) % 2 == 0 ? new Color(1f, 0.6f, 0.6f, 1f) : Color.white;
-            if (state != PopupState.Pressed)
-            {
-                button.sprite = buttonNormal;
-            }
         }
     }
 }

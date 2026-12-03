@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    public sealed class FallingCube : IPlayActor
+    public sealed class FallingCube : IPlayActor, IParryable
     {
-        private const float Gravity = 620f;
-        private const float BounceKeep = 0.55f;
+        private const float Gravity = 420f;
+        private const float BounceKeep = 0.65f;
         private const int MaxBounces = 2;
-        private const float LifeSeconds = 6f;
+        private const float LifeSeconds = 5f;
         private const int Damage = 10;
         private static readonly Vector2 Size = new Vector2(14f, 14f);
 
@@ -28,15 +28,31 @@ namespace SSW.Play
         }
 
         public bool IsFinished { get; private set; }
+        public Vector2 Center => center;
+        public Vector2 Velocity => velocity;
+        public bool CanParry => !IsFinished;
+        public bool IsEncore => false;
+        public Rect Bounds => new Rect(center - Size * 0.5f, Size);
+
+        public void Consume()
+        {
+            Burst();
+        }
 
         public void Tick(float deltaTime)
         {
             clock.Advance(deltaTime);
-            float previousBottom = center.y + Size.y * 0.5f;
             velocity.y += Gravity * deltaTime;
             center += velocity * deltaTime;
-            Rect box = new Rect(center - Size * 0.5f, Size);
+            if (field.Infection.TryAbsorb(center, velocity))
+            {
+                IsFinished = true;
+                return;
+            }
+
+            Rect box = Bounds;
             VirusPlayer player = field.Player;
+            player.TryGraze(box);
             if (box.Overlaps(player.Hurtbox) && !player.IsInvulnerable)
             {
                 player.TakeDamage(Damage, center);
@@ -44,7 +60,7 @@ namespace SSW.Play
                 return;
             }
 
-            if (velocity.y > 0f && TryFindGround(previousBottom, box.yMax, out float ground))
+            if (velocity.y > 0f && box.yMax >= field.World.FloorY)
             {
                 bounces++;
                 if (bounces > MaxBounces)
@@ -53,9 +69,9 @@ namespace SSW.Play
                     return;
                 }
 
-                center.y = ground - Size.y * 0.5f;
+                center.y = field.World.FloorY - Size.y * 0.5f;
                 velocity.y = -velocity.y * BounceKeep;
-                field.Effects.Play(field.Sprites.FxDust, new Vector2(center.x, ground - 4f), 16f);
+                field.Effects.Play(field.Sprites.FxDust, new Vector2(center.x, field.World.FloorY - 4f), 16f);
             }
 
             Rect area = field.World.Area;
@@ -71,22 +87,6 @@ namespace SSW.Play
         public void Dispose()
         {
             view.Destroy();
-        }
-
-        private bool TryFindGround(float fromBottom, float toBottom, out float ground)
-        {
-            ground = field.World.FloorY;
-            bool found = toBottom >= ground;
-            foreach (Surface surface in field.World.Surfaces)
-            {
-                if (fromBottom <= surface.Top && toBottom >= surface.Top && center.x >= surface.Left && center.x <= surface.Right && surface.Top <= ground)
-                {
-                    ground = surface.Top;
-                    found = true;
-                }
-            }
-
-            return found;
         }
 
         private void Burst()

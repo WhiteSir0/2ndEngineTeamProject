@@ -62,8 +62,8 @@ namespace SSW.Play
 
             int contentLeft = BannerMargin + BannerWidth + 8;
             int contentWidth = ClientWidth - contentLeft - 8;
-            builder.Label(new RectInt(contentLeft, 6, contentWidth, 16), "설치할 프로그램을 고르십시오.", PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
-            builder.Label(new RectInt(contentLeft, 22, contentWidth, 13), "설치한 프로그램은 바탕 화면 아이콘으로 실행합니다.", PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(contentLeft, 6, contentWidth, 16), "깔아 둘 프로그램을 고르세요.", PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(contentLeft, 22, contentWidth, 13), "숫자 키(1~9)나 바탕화면 아이콘으로 바로 씁니다.", PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
 
             int groupHeight = separatorTop - GroupTop - 4;
             PixelGroupBox groupBox = builder.GroupBox(new RectInt(contentLeft, GroupTop, contentWidth, groupHeight), ComponentsTitle);

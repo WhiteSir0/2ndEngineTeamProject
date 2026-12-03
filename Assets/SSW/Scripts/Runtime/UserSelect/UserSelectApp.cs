@@ -47,6 +47,7 @@ namespace SSW.UserSelect
         private IEnumerator RunScreen()
         {
             yield return screen.PlayIntro();
+            context.Sound.PlayMusic(BgmTrack.Desktop);
             flow.Begin();
         }
 
@@ -62,6 +63,7 @@ namespace SSW.UserSelect
 
         private IEnumerator RunShutdown()
         {
+            context.Sound.StopMusic();
             shutdown = new ShutdownSequence(context.Ui, soundPlayer, this);
             yield return shutdown.Run();
             SceneTransitions.QuitApplication();

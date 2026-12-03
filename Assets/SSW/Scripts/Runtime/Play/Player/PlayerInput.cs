@@ -8,50 +8,87 @@ namespace SSW.Play
     {
         private readonly Func<Vector2, bool> isControlUnder;
         private readonly InputAction move;
-        private readonly InputAction jump;
-        private readonly InputAction attack;
-        private readonly InputAction click;
-        private readonly InputAction point;
         private readonly InputAction dash;
-        private readonly InputAction drop;
+        private readonly InputAction slash;
+        private readonly InputAction fireClick;
+        private readonly InputAction rightClick;
+        private readonly InputAction point;
         private readonly InputAction[] actions;
-        private bool jumpHeld;
-        private bool attackHeld;
-        private bool clickHeld;
         private bool dashHeld;
-        private bool dropHeld;
+        private bool slashHeld;
+        private bool leftHeld;
+        private bool leftFireActive;
+        private bool rightHeld;
 
         public PlayerInput(Func<Vector2, bool> isControlUnder)
         {
             this.isControlUnder = isControlUnder;
             move = new InputAction("Move", InputActionType.Value);
-            move.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/a").With("Positive", "<Keyboard>/d");
-            move.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/leftArrow").With("Positive", "<Keyboard>/rightArrow");
-            jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
-            attack = new InputAction("Attack", InputActionType.Button, "<Keyboard>/f");
-            click = new InputAction("ClickAttack", InputActionType.Button, "<Mouse>/leftButton");
+            move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
+
+            dash = new InputAction("Dash", InputActionType.Button, "<Keyboard>/space");
+            dash.AddBinding("<Keyboard>/leftShift");
+            slash = new InputAction("Slash", InputActionType.Button, "<Keyboard>/f");
+            fireClick = new InputAction("Fire", InputActionType.Button, "<Mouse>/leftButton");
+            rightClick = new InputAction("RightClick", InputActionType.Button, "<Mouse>/rightButton");
             point = new InputAction("Point", InputActionType.Value, "<Pointer>/position");
-            dash = new InputAction("Dash", InputActionType.Button, "<Keyboard>/leftShift");
-            drop = new InputAction("Drop", InputActionType.Button, "<Keyboard>/s");
-            drop.AddBinding("<Keyboard>/downArrow");
-            actions = new[] { move, jump, attack, click, point, dash, drop };
+            actions = new[] { move, dash, slash, fireClick, rightClick, point };
             SetEnabled(true);
         }
 
-        public float MoveX => move.ReadValue<float>();
-        public bool JumpPressed { get; private set; }
-        public bool JumpHeld => jumpHeld;
-        public bool AttackPressed { get; private set; }
+        public Vector2 Move { get; private set; }
+        public float MoveX => Move.x;
+        public Vector2 PointerScreen { get; private set; }
         public bool DashPressed { get; private set; }
-        public bool DropPressed { get; private set; }
+        public bool JumpPressed => DashPressed;
+        public bool JumpHeld => dashHeld;
+        public bool SlashPressed { get; private set; }
+        public bool AttackPressed => SlashPressed || FirePressed;
+        public bool FirePressed { get; private set; }
+        public bool FireHeld => leftFireActive;
+        public bool RightPressed { get; private set; }
+        public bool RightHeld { get; private set; }
+        public bool RightReleased { get; private set; }
+        public bool DropPressed => false;
 
         public void Sample()
         {
-            JumpPressed = Edge(jump, ref jumpHeld);
-            bool clicked = Edge(click, ref clickHeld) && !isControlUnder(point.ReadValue<Vector2>());
-            AttackPressed = Edge(attack, ref attackHeld) || clicked;
+            Vector2 raw = move.ReadValue<Vector2>();
+            Move = raw.sqrMagnitude > 1f ? raw.normalized : raw;
+            PointerScreen = point.ReadValue<Vector2>();
             DashPressed = Edge(dash, ref dashHeld);
-            DropPressed = Edge(drop, ref dropHeld);
+            SlashPressed = Edge(slash, ref slashHeld);
+
+            bool leftNow = fireClick.IsPressed();
+            bool leftDown = fireClick.WasPressedThisFrame() || (leftNow && !leftHeld);
+            FirePressed = false;
+            if (leftDown && !isControlUnder(PointerScreen))
+            {
+                leftFireActive = true;
+                FirePressed = true;
+            }
+            else if (!leftNow)
+            {
+                leftFireActive = false;
+            }
+
+            leftHeld = leftNow;
+
+            bool rightNow = rightClick.IsPressed();
+            bool rightDown = rightClick.WasPressedThisFrame() || (rightNow && !rightHeld);
+            RightPressed = rightDown && !isControlUnder(PointerScreen);
+            RightReleased = !rightNow && rightHeld;
+            RightHeld = rightNow;
+            rightHeld = rightNow;
         }
 
         public void SetEnabled(bool enabled)
@@ -66,6 +103,13 @@ namespace SSW.Play
                 {
                     action.Disable();
                 }
+            }
+
+            if (!enabled)
+            {
+                leftFireActive = false;
+                leftHeld = false;
+                rightHeld = false;
             }
         }
 

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace SSW.Play
 {
-    public sealed class NumberShot : IPlayActor
+    public sealed class NumberShot : IPlayActor, IParryable
     {
         private const float LifeSeconds = 4f;
         private const int Damage = 7;
@@ -32,13 +32,30 @@ namespace SSW.Play
         }
 
         public bool IsFinished { get; private set; }
+        public Vector2 Center => center;
+        public Vector2 Velocity => velocity;
+        public bool CanParry => !IsFinished;
+        public bool IsEncore => false;
+        public Rect Bounds => new Rect(center.x - Width * 0.5f, center.y - Height * 0.5f, Width, Height);
+
+        public void Consume()
+        {
+            Burst();
+        }
 
         public void Tick(float deltaTime)
         {
             age += deltaTime;
             center += velocity * deltaTime;
-            Rect box = new Rect(center.x - Width * 0.5f, center.y - Height * 0.5f, Width, Height);
+            if (field.Infection.TryAbsorb(center, velocity))
+            {
+                IsFinished = true;
+                return;
+            }
+
+            Rect box = Bounds;
             VirusPlayer player = field.Player;
+            player.TryGraze(box);
             if (box.Overlaps(player.Hurtbox) && !player.IsInvulnerable)
             {
                 player.TakeDamage(Damage, center);
@@ -46,7 +63,7 @@ namespace SSW.Play
                 return;
             }
 
-            if (age >= LifeSeconds || center.y >= field.World.FloorY || !field.World.Area.Contains(center))
+            if (age >= LifeSeconds || !field.World.Area.Contains(center))
             {
                 Burst();
                 return;

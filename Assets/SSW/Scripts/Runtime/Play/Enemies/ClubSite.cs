@@ -10,8 +10,8 @@ namespace SSW.Play
         private const int Height = ClubSiteView.Height;
         private const int MaxHealth = 50;
         private const float AppearSeconds = 0.4f;
-        private const float IdleSeconds = 4f;
-        private const float QuizSeconds = 1.6f;
+        private const float IdleSeconds = 2.2f;
+        private const float QuizSeconds = 1.3f;
         private const float FirstReelStop = 0.9f;
         private const float LeverSeconds = 0.25f;
         private const float SpinInterval = 0.06f;
@@ -35,7 +35,6 @@ namespace SSW.Play
         private readonly float phase;
         private Vector2 anchor;
         private Vector2 topLeft;
-        private float playerGround;
         private float age;
         private float stateTime;
         private float throwTimer;
@@ -58,7 +57,6 @@ namespace SSW.Play
             health = field.Threat.Health(MaxHealth);
             anchor = anchorTopLeft;
             topLeft = anchorTopLeft;
-            playerGround = field.Player.Body.Feet.y;
             view = new ClubSiteView(field.Ui.Theme, field.ActorRoot);
             root = view.Root;
             PixelNode.Move(root, new Vector2Int(Mathf.RoundToInt(topLeft.x), Mathf.RoundToInt(topLeft.y)));
@@ -158,7 +156,7 @@ namespace SSW.Play
                 return;
             }
 
-            int damage = state == SiteState.Open ? hit.Damage * 2 : hit.Damage;
+            int damage = state == SiteState.Open || hit.IsCounter ? hit.Damage * 2 : hit.Damage;
             health -= damage;
             field.Numbers.Show(new Vector2(Hurtbox.center.x, topLeft.y + Height), damage, BodyEnemy.DamageNumberColor);
             shake = 0.2f;
@@ -174,6 +172,7 @@ namespace SSW.Play
             field.Effects.Play(field.Sprites.FxPoof, area.center + new Vector2(-30f, 6f), 16f);
             field.Effects.Play(field.Sprites.FxPoof, area.center + new Vector2(30f, -4f), 16f);
             field.Play(UiSound.EnemyDie);
+            field.SpawnExpBits(area.center, Bounty);
         }
 
         public void Dispose()
@@ -272,16 +271,13 @@ namespace SSW.Play
 
         private void Hover(float deltaTime)
         {
-            PlatformBody player = field.Player.Body;
-            if (player.Grounded)
-            {
-                playerGround = player.Feet.y;
-            }
-
-            float targetX = Mathf.Clamp(player.Center.x - Width * 0.5f, 4f, field.World.Area.width - Width - 4f);
+            Rect area = field.World.Area;
+            Vector2 player = field.Player.Body.Center;
+            float targetX = Mathf.Clamp(player.x - Width * 0.5f, area.xMin + 8f, area.xMax - Width - 8f);
+            float targetY = Mathf.Clamp(player.y - HoverAbovePlayer - Height * 0.5f, MinTop, area.yMax - Height - 32f);
             anchor.x = Mathf.MoveTowards(anchor.x, targetX, DriftSpeed * deltaTime);
-            anchor.y = Mathf.MoveTowards(anchor.y, Mathf.Max(MinTop, playerGround - HoverAbovePlayer - Height), 30f * deltaTime);
-            topLeft = new Vector2(Mathf.Clamp(anchor.x + Mathf.Sin(age * 0.6f + phase) * SwayWidth, 2f, field.World.Area.width - Width - 2f), anchor.y + Mathf.Sin(age * 1.3f + phase) * 4f);
+            anchor.y = Mathf.MoveTowards(anchor.y, targetY, 30f * deltaTime);
+            topLeft = new Vector2(Mathf.Clamp(anchor.x + Mathf.Sin(age * 0.6f + phase) * SwayWidth, area.xMin + 4f, area.xMax - Width - 4f), anchor.y + Mathf.Sin(age * 1.3f + phase) * 5f);
         }
     }
 }

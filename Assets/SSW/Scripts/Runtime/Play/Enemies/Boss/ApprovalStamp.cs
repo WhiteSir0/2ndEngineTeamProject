@@ -1,36 +1,42 @@
+using System;
 using SSW.Core.Audio;
 using SSW.PixelUI;
 using UnityEngine;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace SSW.Play
 {
     internal sealed class ApprovalStamp
     {
         private const int Size = 44;
-        private const float TrackSeconds = 0.85f;
-        private const float LockSeconds = 0.35f;
+        private const float TrackSeconds = 0.72f;
+        private const float LockSeconds = 0.34f;
         private const float DropSeconds = 0.12f;
-        private const float HoldSeconds = 0.4f;
+        private const float HoldSeconds = 0.34f;
         private const float DropHeight = 140f;
         private const int Damage = 14;
-        private const float MinimizeSeconds = 4f;
-        private const int Splinters = 6;
-        private const float SplinterSpeed = 105f;
+        private const float MinimizeSeconds = 3.5f;
+        private const int Splinters = 8;
+        private const float SplinterSpeed = 115f;
         private const int SplinterDamage = 7;
+        private const string BouncedText = "결재 반려!";
+        private static readonly Color BouncedColor = new Color32(0x60, 0xF8, 0xFF, 0xFF);
 
         private readonly Playfield field;
         private readonly WindowBlackout blackout;
+        private readonly Action onBounced;
         private readonly RectTransform marker;
         private readonly RectTransform stamp;
         private Vector2 target;
         private float time;
         private StampPhase phase = StampPhase.Idle;
 
-        public ApprovalStamp(Playfield field, WindowBlackout blackout)
+        public ApprovalStamp(Playfield field, WindowBlackout blackout, Action onBounced = null)
         {
             this.field = field;
             this.blackout = blackout;
+            this.onBounced = onBounced;
             Image markerImage = PixelNode.CreateImage("StampMarker", field.ActorRoot, new RectInt(0, 0, Size, Size), field.Sprites.PrincipalStampTarget, Color.white);
             markerImage.type = Image.Type.Simple;
             marker = markerImage.rectTransform;
@@ -53,7 +59,7 @@ namespace SSW.Play
         {
             time = 0f;
             phase = StampPhase.Track;
-            target = field.Player.Body.Feet;
+            target = field.Player.Body.Center;
             marker.gameObject.SetActive(true);
             field.Play(UiSound.Warning);
         }
@@ -64,7 +70,7 @@ namespace SSW.Play
             switch (phase)
             {
                 case StampPhase.Track:
-                    target = field.Player.Body.Feet;
+                    target = field.Player.Body.Center;
                     if (time >= TrackSeconds)
                     {
                         Next(StampPhase.Lock);
@@ -122,30 +128,43 @@ namespace SSW.Play
             time = 0f;
         }
 
-        private Rect Area => new Rect(target.x - Size * 0.5f, target.y - Size, Size, Size);
+        private Rect Area => new Rect(target.x - Size * 0.5f, target.y - Size * 0.5f, Size, Size);
 
         private void Slam()
         {
             field.Play(UiSound.Shockwave);
-            field.Shake(3f, 0.25f);
-            field.Effects.Play(field.Sprites.FxDust, target + new Vector2(-Size * 0.4f, -4f), 14f, -1);
-            field.Effects.Play(field.Sprites.FxDust, target + new Vector2(Size * 0.4f, -4f), 14f);
+            field.Shake(3.2f, 0.22f);
+            field.Effects.Play(field.Sprites.FxDust, target + new Vector2(-Size * 0.35f, 0f), 14f, -1);
+            field.Effects.Play(field.Sprites.FxDust, target + new Vector2(Size * 0.35f, 0f), 14f);
+
+            WindowPlatform shield = WindowUnder(target);
+            if (shield != null && (shield.IsActiveShield || field.Infection.IsInfected(shield)))
+            {
+                shield.Window.Shake();
+                field.HitStop(0.08f);
+                field.Play(UiSound.Install);
+                field.Combo.Add(4);
+                field.Numbers.Show(target + new Vector2(0f, -12f), BouncedText, BouncedColor);
+                onBounced?.Invoke();
+                return;
+            }
+
             VirusPlayer player = field.Player;
+            player.TryGraze(Area);
             if (!player.IsInvulnerable && Area.Overlaps(player.Hurtbox))
             {
                 player.TakeDamage(Damage, Area.center);
             }
 
-            WindowPlatform platform = WindowUnder(target + new Vector2(0f, -2f));
-            if (platform != null)
+            if (shield != null)
             {
-                blackout.Minimize(platform, MinimizeSeconds);
+                blackout.Minimize(shield, MinimizeSeconds);
             }
 
             Vector2 center = Area.center;
             for (int i = 0; i < Splinters; i++)
             {
-                float angle = (200f + 140f * i / (Splinters - 1)) * Mathf.Deg2Rad;
+                float angle = 360f * i / Splinters * Mathf.Deg2Rad;
                 field.Spawn(new Bullet(field, center, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SplinterSpeed, null, SplinterDamage, field.Sprites.FxCode));
             }
         }

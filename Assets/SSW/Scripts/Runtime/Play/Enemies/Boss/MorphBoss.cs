@@ -6,58 +6,58 @@ namespace SSW.Play
 {
     public sealed class MorphBoss : SpriteBoss
     {
-        private const float ReadySeconds = 0.8f;
-        private const float SplitSeconds = 1.2f;
-        private const float ChainSeconds = 1f;
-        private const float PrepareSeconds = 1.8f;
-        private const int FizzleDamage = 60;
-        private const float FizzleSeconds = 2.2f;
-        private const float TiredSeconds = 2.1f;
-        private const float HopSeconds = 0.8f;
-        private const float HopHeight = 70f;
+        private const float ReadySeconds = 0.4f;
+        private const float SplitSeconds = 0.7f;
+        private const float ChainSeconds = 0.65f;
+        private const float PrepareSeconds = 1.25f;
+        private const int FizzleDamage = 48;
+        private const float FizzleSeconds = 2f;
+        private const float TiredSeconds = 1.7f;
+        private const float GlideSeconds = 0.55f;
+        private const float GlideHeight = 45f;
         private const int CopyScale = 3;
         private const int SummonCount = 2;
         private const int SlamCount = 3;
-        private const float SlamPause = 0.35f;
-        private const float SlamHopSeconds = 0.65f;
-        private const float SlamHeight = 90f;
-        private const float QuakeSpeed = 150f;
-        private const int QuakeBullets = 7;
-        private const float QuakeRingSpeed = 85f;
+        private const float SlamPause = 0.25f;
+        private const float SlamHopSeconds = 0.5f;
+        private const float SlamHeight = 55f;
+        private const float QuakeSpeed = 145f;
+        private const int QuakeBullets = 8;
+        private const float QuakeRingSpeed = 95f;
         private const int SlamDamage = 7;
-        private const float LaserChargeSeconds = 1f;
-        private const float LaserFireSeconds = 3f;
-        private const float LaserTurn = 40f;
+        private const float LaserChargeSeconds = 0.8f;
+        private const float LaserFireSeconds = 2.6f;
+        private const float LaserTurn = 48f;
         private const float LaserThickness = 4f;
         private const int LaserDamage = 8;
-        private const float SongSeconds = 4.5f;
+        private const float SongSeconds = 3.6f;
         private const float SongInterval = 0.2f;
         private const float SongTurn = 23f;
         private const int SongArms = 3;
-        private const float SongSpeed = 70f;
+        private const float SongSpeed = 76f;
         private const float HasteScale = 1.2f;
         private const float HasteRefresh = 0.25f;
         private const int BlobVolleys = 4;
-        private const float BlobInterval = 0.7f;
+        private const float BlobInterval = 0.55f;
         private const int BlobFan = 5;
         private const float BlobStep = 14f;
-        private const float BlobSpeed = 110f;
+        private const float BlobSpeed = 122f;
         private const int BlobRing = 12;
         private const int SmallDamage = 6;
-        private const string EntryText = "메타몽이 떨어졌습니다!";
-        private const string ReadyText = "메타몽이 주위를 살핍니다.";
-        private const string SplitText = "몸을 나누는 중...";
-        private const string ChainText = "가까운 적을 흉내 내려 합니다!";
-        private const string PrepareText = "변신 준비 중! 지금 공격하세요!";
-        private const string FizzleText = "변신 실패! 흐물흐물해졌습니다!";
-        private const string TiredText = "변신이 풀렸습니다! 지금 공격!";
-        private const string MoveText = "다른 자리로 뛰어갑니다.";
-        private const string CubeText = "큐브 변신! 떨어지는 큐브 주의!";
-        private const string SlamText = "몸통 박치기! 충격파는 점프!";
-        private const string LaserText = "곰돌이 변신! 레이저를 피하세요!";
-        private const string SweepText = "오류 창 변신! 초록 틈으로!";
-        private const string SongText = "노래 풍선 변신! 음표를 피하세요!";
-        private const string BlobText = "흉내 실패! 덩어리를 뱉습니다!";
+        private const string EntryText = "메타몽 등장!";
+        private const string ReadyText = "복사할 거 찾는 중...";
+        private const string SplitText = "분열한다!";
+        private const string ChainText = "Ctrl+C 복사 중...";
+        private const string PrepareText = "붙여넣기 준비! 지금 방해해!";
+        private const string FizzleText = "Ctrl+V 실패! 흐물흐물";
+        private const string TiredText = "메모리 부족... 변신 풀림!";
+        private const string MoveText = "자리 옮기는 중";
+        private const string CubeText = "큐브 복제! 큐브 비!";
+        private const string SlamText = "돌진 박치기! 대시로 피해!";
+        private const string LaserText = "곰돌이 복제! 창으로 막아!";
+        private const string SweepText = "오류 창 복제! 초록 틈으로!";
+        private const string SongText = "풍선 복제! 음표 쳐내!";
+        private const string BlobText = "가짜 창 투하 + 탄막!";
         private static readonly Color ChainColor = new Color(0.78f, 0.5f, 1f, 1f);
 
         private readonly IReadOnlyList<WaveSpawnKind> adds;
@@ -201,23 +201,42 @@ namespace SSW.Play
             }
         }
 
-        protected override void OnHurt(int damage)
+        protected override void OnHurt(int damage, bool isCounter)
         {
-            if (state != MorphState.Prepare)
+            if (state == MorphState.Prepare)
             {
+                prepareDamage += damage;
+                if (prepareDamage >= FizzleDamage || isCounter)
+                {
+                    chain.Hide();
+                    Field.Play(UiSound.Error);
+                    Field.Shake(3f, 0.25f);
+                    Begin(MorphState.Fizzle, FizzleText, BossMood.Exposed, BossGuard.Exposed);
+                }
+
                 return;
             }
 
-            prepareDamage += damage;
-            if (prepareDamage < FizzleDamage)
+            if (state == MorphState.Copy && isCounter)
             {
-                return;
+                AddOverload(32f);
             }
+        }
 
+        protected override void OnBreakStart()
+        {
             chain.Hide();
-            Field.Play(UiSound.Error);
-            Field.Shake(3f, 0.3f);
-            Begin(MorphState.Fizzle, FizzleText, BossMood.Exposed, BossGuard.Exposed);
+            laser.Hide();
+            cubeRain.Cancel();
+            errorSweep.Cancel();
+            View.SetScale(1);
+            Tint = Color.white;
+            Say(FizzleText, BossMood.Exposed);
+        }
+
+        protected override void OnBreakEnd()
+        {
+            Relocate();
         }
 
         protected override void OnLanded()
@@ -258,7 +277,7 @@ namespace SSW.Play
         {
             chain.Hide();
             Begin(MorphState.Relocate, MoveText, BossMood.Calm, BossGuard.Normal);
-            HopTo(PickPerch(), HopSeconds, HopHeight);
+            GlideTo(PickArenaSpot(), GlideSeconds, GlideHeight);
         }
 
         private void BeginChain()
@@ -288,7 +307,7 @@ namespace SSW.Play
             IReadOnlyList<IPlayActor> actors = Field.Actors;
             for (int i = 0; i < actors.Count; i++)
             {
-                if (!(actors[i] is IEnemy enemy) || ReferenceEquals(enemy, this) || enemy.IsDefeated || enemy is ClubSite)
+                if (!(actors[i] is IEnemy enemy) || ReferenceEquals(enemy, this) || enemy.IsDefeated || enemy is ClubSite || enemy is FakeWindow)
                 {
                     continue;
                 }
@@ -351,9 +370,10 @@ namespace SSW.Play
             Tint = copied ? MorphSlime.MorphTint : Color.white;
             View.SetScale(copied ? CopyScale : 1);
             count = 0;
-            timer = 0.4f;
+            timer = 0.3f;
             spin = 0f;
-            Begin(MorphState.Copy, CopyText(), BossMood.Danger, BossGuard.Guarded);
+            SpawnFakeWindow();
+            Begin(MorphState.Copy, CopyText(), BossMood.Danger, BossGuard.Normal);
             if (form == CopyForm.Cube)
             {
                 cubeRain.Begin(Hurtbox);
@@ -362,6 +382,18 @@ namespace SSW.Play
             {
                 errorSweep.Begin(Hurtbox);
             }
+        }
+
+        private void SpawnFakeWindow()
+        {
+            if (Field.CountActive<FakeWindow>() >= 2)
+            {
+                return;
+            }
+
+            Rect area = Field.World.Area;
+            Vector2 spot = new Vector2(Random.Range(area.xMin + 24f, area.xMax - 120f), Random.Range(area.yMin + 70f, area.yMax - 80f));
+            Field.Spawn(new FakeWindow(Field, spot));
         }
 
         private string CopyText()
@@ -424,7 +456,11 @@ namespace SSW.Play
                 return false;
             }
 
-            laser.Fire(eyes, LaserTurn, LaserThickness, LaserDamage, deltaTime);
+            if (laser.Fire(eyes, LaserTurn, LaserThickness, LaserDamage, deltaTime))
+            {
+                AddOverload(42f * deltaTime);
+            }
+
             return StateTime >= LaserChargeSeconds + LaserFireSeconds;
         }
 
@@ -444,24 +480,19 @@ namespace SSW.Play
             count++;
             timer = SlamPause;
             FacePlayer();
-            HopTo(PerchUnderPlayer(), SlamHopSeconds, SlamHeight);
+            GlideTo(Player.Body.Feet, SlamHopSeconds, SlamHeight);
             Field.Play(UiSound.Jump);
             return false;
         }
 
         private void Quake()
         {
-            Vector2 feet = Body.Feet;
-            Fire(feet + new Vector2(-Body.Size.x * 0.5f, -5f), new Vector2(-QuakeSpeed, 0f), SlamDamage);
-            Fire(feet + new Vector2(Body.Size.x * 0.5f, -5f), new Vector2(QuakeSpeed, 0f), SlamDamage);
-            for (int i = 0; i < QuakeBullets; i++)
-            {
-                float angle = Mathf.Lerp(195f, 345f, i / (QuakeBullets - 1f)) * Mathf.Deg2Rad;
-                Fire(Body.Center, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * QuakeRingSpeed, SmallDamage);
-            }
-
+            Vector2 center = Body.Center;
+            FireRing(center, QuakeBullets, QuakeRingSpeed, 15f, SmallDamage);
+            Fire(center, new Vector2(-QuakeSpeed, 0f), SlamDamage);
+            Fire(center, new Vector2(QuakeSpeed, 0f), SlamDamage);
             HurtOnTouch(SlamDamage);
-            Field.Shake(4f, 0.3f);
+            Field.Shake(4f, 0.25f);
             Field.Play(UiSound.Shockwave);
         }
 
@@ -474,7 +505,7 @@ namespace SSW.Play
             {
                 timer = SongInterval;
                 spin += SongTurn;
-                FireRing(Muzzle, SongArms, SongSpeed, spin, SmallDamage, Field.Sprites.FxNote);
+                FireRing(Muzzle, SongArms, SongSpeed, spin, SmallDamage, Field.Sprites.FxNote, 0);
                 Field.Play(UiSound.Shoot);
             }
 
@@ -501,7 +532,7 @@ namespace SSW.Play
             FireFan(mouth, AimAtPlayer(mouth), BlobFan, BlobStep, BlobSpeed, SmallDamage);
             if (count == BlobVolleys)
             {
-                FireRing(mouth, BlobRing, BlobSpeed * 0.75f, Random.Range(0f, 30f), SmallDamage);
+                FireRing(mouth, BlobRing, BlobSpeed * 0.78f, Random.Range(0f, 30f), SmallDamage, null, 0);
             }
 
             Field.Play(UiSound.Shoot);

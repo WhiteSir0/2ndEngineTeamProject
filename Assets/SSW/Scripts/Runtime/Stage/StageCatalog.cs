@@ -31,7 +31,7 @@ namespace SSW.Stage
         private static readonly string[] BossWaves = { StageTexts.MorphBossWave, StageTexts.SingerBossWave, StageTexts.BearBossWave, StageTexts.PrincipalBossWave };
         private static readonly string[] BossTitleFormats = { StageTexts.MorphBossTitleFormat, StageTexts.SingerBossTitleFormat, StageTexts.BearBossTitleFormat, StageTexts.PrincipalBossTitleFormat };
         private static readonly string[] BossStatusFormats = { StageTexts.MonsterStatusFormat, StageTexts.MonsterStatusFormat, StageTexts.MonsterStatusFormat, StageTexts.PrincipalStatusFormat };
-        private static readonly int[] BossHealth = { 500, 460, 480, 540 };
+        private static readonly int[] BossHealth = { 560, 520, 540, 640 };
         private static readonly int[] FirstNodeSweepFrom = { int.MaxValue, 2, 1, 0 };
         private static readonly int[] SecondNodeSweepFrom = { 2, 1, 0, 0 };
         private static readonly float[] SweepIntervals = { 16f, 15f, 14f, 13f };
@@ -75,9 +75,9 @@ namespace SSW.Stage
                 case 0:
                     return new[]
                     {
-                        Wave(StageTexts.WormWave, StageLayouts.Low, Lane(WaveSpawnKind.FileWorm, 4)),
+                        Wave(StageTexts.WormWave, StageLayouts.Low, Lane(WaveSpawnKind.FileWorm, 6)),
                         Wave(StageTexts.PopupWave, StageLayouts.Steps, Lane(WaveSpawnKind.ErrorPopup, 3)),
-                        Wave(StageTexts.MixedWave, StageLayouts.Tower, Lane(WaveSpawnKind.FileWorm, 3), Lane(WaveSpawnKind.ErrorPopup, 2))
+                        Wave(StageTexts.MixedWave, StageLayouts.Tower, Lane(WaveSpawnKind.FileWorm, 5), Lane(WaveSpawnKind.ErrorPopup, 2))
                     };
                 case 1:
                     return new[]
@@ -186,15 +186,15 @@ namespace SSW.Stage
             switch (kind)
             {
                 case WaveSpawnKind.FileWorm:
-                    return 1.4f;
+                    return 0.65f;
                 case WaveSpawnKind.ErrorPopup:
-                    return 2.2f;
+                    return 1.35f;
                 case WaveSpawnKind.SecurityGuard:
-                    return 0.8f;
+                    return 0.55f;
                 case WaveSpawnKind.ClubSite:
-                    return 6f;
+                    return 4f;
                 default:
-                    return 2.6f;
+                    return 1.45f;
             }
         }
     }

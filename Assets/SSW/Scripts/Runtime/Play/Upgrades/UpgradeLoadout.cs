@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace SSW.Play
 {
@@ -90,12 +91,14 @@ namespace SSW.Play
             stats.Reset();
             foreach (UpgradeCard card in permanent)
             {
-                Apply(stats, card.Stat, card.Amount);
+                ApplyStat(stats, card.Stat, card.Amount);
+                ApplyPerk(stats, card.Id, 1f);
             }
 
             foreach (UpgradeOffer offer in temporary)
             {
-                Apply(stats, offer.Card.Stat, offer.Amount);
+                ApplyStat(stats, offer.Card.Stat, offer.Amount);
+                ApplyPerk(stats, offer.Card.Id, 1.5f);
             }
 
             foreach (UpgradeCategory category in (UpgradeCategory[])Enum.GetValues(typeof(UpgradeCategory)))
@@ -103,7 +106,8 @@ namespace SSW.Play
                 int tier = SynergyTier(category);
                 if (tier > 0)
                 {
-                    Apply(stats, UpgradeCatalog.SynergyStat(category), UpgradeCatalog.SynergyAmount(category) * tier);
+                    ApplyStat(stats, UpgradeCatalog.SynergyStat(category), UpgradeCatalog.SynergyAmount(category) * tier);
+                    ApplySynergy(stats, category, tier);
                 }
             }
         }
@@ -129,7 +133,7 @@ namespace SSW.Play
             }
         }
 
-        private static void Apply(PlayerStats stats, UpgradeStat stat, float amount)
+        private static void ApplyStat(PlayerStats stats, UpgradeStat stat, float amount)
         {
             switch (stat)
             {
@@ -144,12 +148,75 @@ namespace SSW.Play
                     break;
                 case UpgradeStat.JumpHeight:
                     stats.JumpHeight += amount;
+                    stats.MoveSpeedBonus += amount * 0.25f;
                     break;
                 case UpgradeStat.DamageReduction:
                     stats.DamageReduction += amount;
                     break;
                 case UpgradeStat.Defense:
                     stats.Defense += (int)Math.Round(amount);
+                    break;
+            }
+        }
+
+        private static void ApplyPerk(PlayerStats stats, string id, float scale)
+        {
+            switch (id)
+            {
+                case "discord":
+                    stats.ChainCount = Mathf.Min(4, stats.ChainCount + 1);
+                    break;
+                case "kakaotalk":
+                    stats.AttackSpeed += 0.04f * scale;
+                    break;
+                case "spotify":
+                    stats.PierceCount = Mathf.Min(4, stats.PierceCount + 1);
+                    break;
+                case "paint":
+                    stats.BonusShots = Mathf.Min(4, stats.BonusShots + 1);
+                    break;
+                case "blender":
+                    stats.ShotScale = Mathf.Min(2f, stats.ShotScale + 0.22f * scale);
+                    break;
+                case "notepad":
+                    stats.EchoChance = Mathf.Min(0.85f, stats.EchoChance + 0.25f * scale);
+                    break;
+                case "notion":
+                    stats.SlashRadiusScale = Mathf.Min(1.8f, stats.SlashRadiusScale + 0.2f * scale);
+                    break;
+                case "chrome":
+                    stats.HomingStrength = Mathf.Min(320f, stats.HomingStrength + 115f * scale);
+                    break;
+                case "edge":
+                    stats.DashCooldownScale = Mathf.Max(0.45f, stats.DashCooldownScale * 0.85f);
+                    break;
+                case "explorer":
+                    stats.DeleteDamageScale += 0.35f * scale;
+                    break;
+                case "settings":
+                    stats.InfectionSpeedScale = Mathf.Min(3f, stats.InfectionSpeedScale + 0.6f * scale);
+                    break;
+            }
+        }
+
+        private static void ApplySynergy(PlayerStats stats, UpgradeCategory category, int tier)
+        {
+            switch (category)
+            {
+                case UpgradeCategory.Social:
+                    stats.PingShotTier = tier;
+                    break;
+                case UpgradeCategory.Media:
+                    stats.SplashRadius = 26f + tier * 14f;
+                    break;
+                case UpgradeCategory.Document:
+                    stats.AutoShieldTier = tier;
+                    break;
+                case UpgradeCategory.Browser:
+                    stats.DashBombTier = tier;
+                    break;
+                case UpgradeCategory.System:
+                    stats.SystemOverloadTier = tier;
                     break;
             }
         }

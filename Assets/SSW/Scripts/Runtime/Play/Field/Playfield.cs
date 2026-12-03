@@ -9,15 +9,20 @@ namespace SSW.Play
 {
     public sealed class Playfield : IDisposable
     {
+        private const float ReflectedShotSpeed = 300f;
+        private const int MinReflectedDamage = 6;
+
         private readonly List<WindowPlatform> platforms = new List<WindowPlatform>(8);
         private readonly List<PlatformBody> bodies = new List<PlatformBody>(16);
-        private readonly List<IPlayActor> actors = new List<IPlayActor>(16);
-        private readonly List<IPlayActor> pending = new List<IPlayActor>(8);
-        private readonly List<IHittable> targets = new List<IHittable>(16);
+        private readonly List<IPlayActor> actors = new List<IPlayActor>(32);
+        private readonly List<IPlayActor> pending = new List<IPlayActor>(16);
+        private readonly List<IHittable> targets = new List<IHittable>(24);
         private readonly Dictionary<IPlayActor, float> stuns = new Dictionary<IPlayActor, float>(8);
         private readonly List<IPlayActor> stunBuffer = new List<IPlayActor>(8);
         private readonly RectTransform root;
         private float hitStop;
+        private float slowMoTime;
+        private float slowMoScale = 1f;
         private float attackLock;
         private float enemyHaste = 1f;
         private float enemyHasteTime;
@@ -42,10 +47,13 @@ namespace SSW.Play
             Vector2Int size = ui.Screen.VirtualSize;
             World = new PlatformWorld(new Rect(0f, 0f, size.x, size.y));
             Infection = new WindowInfection(this);
+            Kinetics = new WindowKinetics(this);
+            Selector = new DesktopSelector(this);
             ui.Screen.MetricsChanged += OnMetricsChanged;
         }
 
         public event Action<IEnemy> EnemyDefeated;
+        public event Action<int> ExpCollected;
 
         public PixelUi Ui { get; }
         public PlaySprites Sprites { get; }
@@ -57,11 +65,20 @@ namespace SSW.Play
         public IReadOnlyList<WindowPlatform> Platforms => platforms;
         public FloatingNumbers Numbers { get; }
         public WindowInfection Infection { get; }
+        public WindowKinetics Kinetics { get; }
+        public DesktopSelector Selector { get; }
+        public ComboTracker Combo { get; } = new ComboTracker();
         public EnemyThreat Threat { get; set; } = EnemyThreat.Normal;
         public bool Paused { get; set; }
         public float FloorDamagePerSecond { get; set; }
         public PlayCheats Cheats { get; set; } = new PlayCheats();
         public IReadOnlyList<IPlayActor> Actors => actors;
+
+        public Vector2 PointerToField(Vector2 screenPoint)
+        {
+            Vector2Int pixel = PixelNode.LocalTopLeft(ActorRoot, screenPoint, Ui.Screen.EventCamera);
+            return new Vector2(pixel.x, pixel.y);
+        }
 
         public void Resize(Vector2Int virtualSize)
         {
@@ -113,6 +130,77 @@ namespace SSW.Play
             }
         }
 
+        public void GrantExp(int amount)
+        {
+            if (amount > 0)
+            {
+                ExpCollected?.Invoke(amount);
+            }
+        }
+
+        public void SpawnExpBits(Vector2 origin, int totalBounty)
+        {
+            if (totalBounty <= 0)
+            {
+                return;
+            }
+
+            int count = Mathf.Clamp(totalBounty, 2, 6);
+            int remaining = totalBounty;
+            for (int i = 0; i < count; i++)
+            {
+                int share = i == count - 1 ? remaining : Mathf.Max(1, remaining / (count - i));
+                if (share <= 0)
+                {
+                    break;
+                }
+
+                remaining -= share;
+                float angle = (360f * i / count + UnityEngine.Random.Range(-25f, 25f)) * Mathf.Deg2Rad;
+                float speed = UnityEngine.Random.Range(65f, 130f);
+                Vector2 burst = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
+                Spawn(new ExpBit(this, origin, burst, share, i % 2 == 1));
+            }
+        }
+
+        public void ReflectShot(Vector2 point, Vector2 incomingVelocity, float damageScale, float overload, Color tint, bool split)
+        {
+            IHittable target = NearestTarget(point);
+            Vector2 direction = target != null ? (target.Hurtbox.center - point).normalized : incomingVelocity.sqrMagnitude > 0.01f ? -incomingVelocity.normalized : Vector2.right;
+            int damage = Mathf.Max(MinReflectedDamage, Player != null ? Player.Stats.Scaled(damageScale) : 10);
+            PlayerShotSpec spec = new PlayerShotSpec
+            {
+                Damage = damage,
+                Homing = 190f,
+                Scale = 1.35f,
+                Overload = overload,
+                IsCounter = true,
+                Tint = tint
+            };
+            if (split)
+            {
+                Spawn(new PlayerShot(this, point, Quaternion.Euler(0f, 0f, -10f) * direction * ReflectedShotSpeed, spec));
+                Spawn(new PlayerShot(this, point, Quaternion.Euler(0f, 0f, 10f) * direction * ReflectedShotSpeed, spec));
+            }
+            else
+            {
+                Spawn(new PlayerShot(this, point, direction * ReflectedShotSpeed, spec));
+            }
+
+            Effects.Play(Sprites.FxHit, point, 24f);
+        }
+
+        public void AddBossOverload(float amount)
+        {
+            for (int i = 0; i < actors.Count; i++)
+            {
+                if (actors[i] is IBoss boss && !boss.IsDefeated)
+                {
+                    boss.AddOverload(amount);
+                }
+            }
+        }
+
         public void Play(UiSound sound)
         {
             Ui.Sound.Play(sound);
@@ -121,6 +209,12 @@ namespace SSW.Play
         public void HitStop(float seconds)
         {
             hitStop = Mathf.Max(hitStop, seconds);
+        }
+
+        public void SlowMo(float scale, float seconds)
+        {
+            slowMoScale = Mathf.Clamp(scale, 0.1f, 1f);
+            slowMoTime = Mathf.Max(slowMoTime, seconds);
         }
 
         public bool TryReserveAttack(float seconds)
@@ -194,13 +288,25 @@ namespace SSW.Play
                 return;
             }
 
+            if (slowMoTime > 0f)
+            {
+                slowMoTime -= deltaTime;
+                deltaTime *= slowMoScale;
+                if (slowMoTime <= 0f)
+                {
+                    slowMoScale = 1f;
+                }
+            }
+
             attackLock -= deltaTime;
-            CarryBodies();
+            Combo.Tick(deltaTime);
+            CarryBodies(deltaTime);
             World.RefreshSurfaces();
             actors.AddRange(pending);
             pending.Clear();
             Player?.Tick(deltaTime);
             Infection.Tick(deltaTime);
+            Kinetics.Tick();
             TickStuns(deltaTime);
             float enemyDelta = deltaTime * EnemyTimeScale(deltaTime) * Threat.Tempo;
             for (int i = 0; i < actors.Count; i++)
@@ -249,6 +355,11 @@ namespace SSW.Play
             pending.Clear();
             foreach (IPlayActor actor in actors)
             {
+                if (actor is ExpBit bit)
+                {
+                    bit.CollectNow();
+                }
+
                 actor.Dispose();
             }
 
@@ -256,11 +367,14 @@ namespace SSW.Play
             targets.Clear();
             stuns.Clear();
             Infection.Clear();
+            Selector.Cancel();
             Effects.Clear();
             Numbers.Clear();
             attackLock = 0f;
             enemyHaste = 1f;
             enemyHasteTime = 0f;
+            slowMoTime = 0f;
+            slowMoScale = 1f;
             dismissRequested = false;
             dismissKeeper = null;
         }
@@ -269,6 +383,7 @@ namespace SSW.Play
         {
             Ui.Screen.MetricsChanged -= OnMetricsChanged;
             ClearActors();
+            Selector.Dispose();
             Player?.Dispose();
             Object.Destroy(root.gameObject);
         }
@@ -277,6 +392,16 @@ namespace SSW.Play
         {
             enemyHaste = Mathf.Max(enemyHaste, scale);
             enemyHasteTime = Mathf.Max(enemyHasteTime, seconds);
+        }
+
+        public void StunActor(IPlayActor actor, float seconds)
+        {
+            if (actor == null || !(actor is IHoldable) || actor is IStunImmune)
+            {
+                return;
+            }
+
+            stuns[actor] = Mathf.Max(seconds, stuns.TryGetValue(actor, out float left) ? left : 0f);
         }
 
         public int StunEnemies(Vector2 center, float radius, float seconds)
@@ -328,6 +453,29 @@ namespace SSW.Play
             return body.Grounded && (body.Carrier is WindowPlatform || body.Carrier is IWindowPart);
         }
 
+        private IHittable NearestTarget(Vector2 point)
+        {
+            IHittable nearest = null;
+            float best = float.MaxValue;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                IHittable target = targets[i];
+                if (!(target is IEnemy) || !target.CanBeHit || (target is IBoss boss && boss.IsGuarded))
+                {
+                    continue;
+                }
+
+                float distance = (target.Hurtbox.center - point).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    nearest = target;
+                }
+            }
+
+            return nearest;
+        }
+
         private void DismissEnemies()
         {
             dismissRequested = false;
@@ -336,7 +484,7 @@ namespace SSW.Play
             for (int i = actors.Count - 1; i >= 0; i--)
             {
                 IPlayActor actor = actors[i];
-                if (actor == dismissKeeper || !(actor is IEnemy || actor is IWaveHazard))
+                if (actor == dismissKeeper || !(actor is IEnemy || actor is IWaveHazard || actor is IParryable))
                 {
                     continue;
                 }
@@ -418,11 +566,11 @@ namespace SSW.Play
             Resize(metrics.VirtualSize);
         }
 
-        private void CarryBodies()
+        private void CarryBodies(float deltaTime)
         {
             foreach (WindowPlatform platform in platforms)
             {
-                platform.Sync();
+                platform.Sync(deltaTime, World.Area);
                 if (platform.Delta == Vector2Int.zero)
                 {
                     continue;
@@ -436,7 +584,7 @@ namespace SSW.Play
         {
             foreach (PlatformBody body in bodies)
             {
-                if (body.Grounded && body.Carrier == carrier)
+                if (!body.FreeFlight && body.Grounded && body.Carrier == carrier)
                 {
                     body.Position += delta;
                 }
@@ -463,6 +611,11 @@ namespace SSW.Play
 
                 if (actor is IEnemy enemy && enemy.IsDefeated)
                 {
+                    if (Player != null && Player.Stats.DashBombTier > 0)
+                    {
+                        Player.ReduceDashCooldown(0.45f);
+                    }
+
                     EnemyDefeated?.Invoke(enemy);
                 }
             }

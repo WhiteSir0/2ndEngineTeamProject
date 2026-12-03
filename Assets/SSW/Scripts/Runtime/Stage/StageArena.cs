@@ -64,7 +64,7 @@ namespace SSW.Stage
             Spawner = new EnemySpawner(Field);
             healDrops = new HealDrops(Field);
             Programs = new AugmentDesktop(ui, icons, Augments);
-            Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart);
+            Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart, Field);
             floorHint = new FloorHint(ui, Field.Player.Body, StageTexts.FloorHint);
             ui.Screen.MetricsChanged += OnMetricsChanged;
         }
@@ -96,7 +96,6 @@ namespace SSW.Stage
             Augments.Tick(deltaTime);
             Programs.Tick();
             Hud.Tick(deltaTime);
-            floorHint.Tick(deltaTime);
         }
 
         public void LockLayout()
@@ -126,7 +125,7 @@ namespace SSW.Stage
             for (int i = 0; i < layout.Count; i++)
             {
                 StageWindowSpec spec = layout[i];
-                OpenPart(spec, ArenaLayout.LockedPosition(spec, screen), ArenaLayout.LockedClientSize(spec, screen), i, false);
+                OpenPart(spec, ArenaLayout.Scaled(spec, screen), spec.ClientSize, i, true);
             }
 
             Vector2Int client = ArenaLayout.TargetClient;

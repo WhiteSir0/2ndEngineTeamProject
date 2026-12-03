@@ -14,17 +14,17 @@ namespace SSW.Tutorial
 {
     public sealed class TutorialDirector : IDisposable
     {
-        private const float StepGap = 0.6f;
-        private const float WalkGoal = 48f;
+        private const float StepGap = 0.45f;
+        private const float WalkGoal = 56f;
         private const float DragGoal = 24f;
-        private const float AnnouncementSeconds = 2.4f;
-        private const float FadeInSeconds = 0.8f;
-        private const float ExitFadeSeconds = 0.6f;
+        private const float AnnouncementSeconds = 1.6f;
+        private const float FadeInSeconds = 0.6f;
+        private const float ExitFadeSeconds = 0.5f;
         private const int DummyOffsetFromRight = 40;
 
-        private static readonly WavePlan Wave = new WavePlan("웨이브 1", new[]
+        private static readonly WavePlan Wave = new WavePlan("연습 웨이브", new[]
         {
-            new WaveGroup(WaveSpawnKind.FileWorm, 5, 1.4f, TutorialTexts.WormAnnouncement),
+            new WaveGroup(WaveSpawnKind.FileWorm, 6, 0.7f, TutorialTexts.WormAnnouncement),
             new WaveGroup(WaveSpawnKind.ErrorPopup, 2, 1.1f, TutorialTexts.PopupAnnouncement)
         });
 
@@ -35,8 +35,8 @@ namespace SSW.Tutorial
         private GuideWindow guide;
         private WaveRunner wave;
         private Coroutine flow;
-        private int jumps;
         private int dashes;
+        private int deletes;
         private int launches;
         private bool installing;
         private bool recovering;
@@ -49,8 +49,8 @@ namespace SSW.Tutorial
             this.context = context;
             this.host = host;
             stage = new TutorialStage(context.Ui, sprites);
-            stage.Player.Jumped += () => jumps++;
             stage.Player.Dashed += () => dashes++;
+            stage.Field.Selector.Deleted += () => deletes++;
             stage.Programs.Launched += _ => launches++;
             keys = new TutorialKeys(context.Ui, stage.Programs, AskQuit);
             context.Ui.Keys.Push(keys);
@@ -100,6 +100,7 @@ namespace SSW.Tutorial
                 host.StopCoroutine(flow);
             }
 
+            context.Sound.StopMusic();
             Time.timeScale = 1f;
             Ui.Keys.Remove(keys);
             guide?.Destroy();
@@ -110,22 +111,27 @@ namespace SSW.Tutorial
         {
             stage.Hud.SetStatus(TutorialTexts.StatusPractice);
             yield return Ui.Transition.FadeInRoutine(FadeInSeconds);
+            context.Sound.PlayMusic(BgmTrack.Desktop);
             stage.LockLayout();
             stage.SetControls(true);
-            yield return Wait(0.4f);
+            yield return Wait(0.35f);
 
-            int jumpsBefore = jumps;
             float walkBefore = stage.Player.DistanceWalked;
-            yield return Step(TutorialTexts.MoveAndJump, new[] { TutorialTexts.KeyA, TutorialTexts.KeyD, TutorialTexts.KeySpace }, () => jumps > jumpsBefore && stage.Player.DistanceWalked - walkBefore >= WalkGoal);
+            yield return Step(TutorialTexts.MoveAndJump, new[] { TutorialTexts.KeyW, TutorialTexts.KeyA, TutorialTexts.KeyS, TutorialTexts.KeyD }, () => stage.Player.DistanceWalked - walkBefore >= WalkGoal);
 
             int dashesBefore = dashes;
-            yield return Step(TutorialTexts.Dash, new[] { TutorialTexts.KeyShift }, () => dashes > dashesBefore);
+            yield return Step(TutorialTexts.Dash, new[] { TutorialTexts.KeySpace, TutorialTexts.KeyShift }, () => dashes > dashesBefore);
+
+            PracticeDummy dummy = SpawnDummy();
+            yield return Step(TutorialTexts.Attack, new[] { TutorialTexts.KeyClick, TutorialTexts.KeyF }, () => dummy.IsDefeated);
 
             float dragBefore = stage.TotalDragged();
             yield return Step(TutorialTexts.DragWindow, new[] { TutorialTexts.KeyMouse }, () => stage.TotalDragged() - dragBefore >= DragGoal);
 
-            PracticeDummy dummy = SpawnDummy();
-            yield return Step(TutorialTexts.Attack, new[] { TutorialTexts.KeyF, TutorialTexts.KeyClick }, () => dummy.IsDefeated);
+            int deletesBefore = deletes;
+            stage.Field.Selector.ResetCooldown();
+            SpawnDummy();
+            yield return Step(TutorialTexts.MarqueeDelete, new[] { TutorialTexts.KeyRightDrag }, () => deletes > deletesBefore);
 
             AugmentInfo installed = null;
             installing = true;
@@ -142,11 +148,8 @@ namespace SSW.Tutorial
             string hotkey = stage.Programs.Count.ToString();
             yield return Step(string.Format(TutorialTexts.UseProgramFormat, installed.ExeName, hotkey), new[] { hotkey, TutorialTexts.KeyDoubleClick }, () => launches > launchesBefore);
 
+            context.Sound.PlayMusic(BgmTrack.Battle);
             yield return Announce(TutorialTexts.WaveWarning);
-            while (!stage.Player.Body.Grounded)
-            {
-                yield return null;
-            }
 
             StartWave();
             while (!wave.IsComplete)
@@ -206,8 +209,8 @@ namespace SSW.Tutorial
 
         private PracticeDummy SpawnDummy()
         {
-            RectInt start = stage.StartWindow.Bounds;
-            PracticeDummy dummy = new PracticeDummy(stage.Field, new Vector2(start.xMax - DummyOffsetFromRight, start.y));
+            Rect area = stage.Field.World.Area;
+            PracticeDummy dummy = new PracticeDummy(stage.Field, new Vector2(area.center.x + DummyOffsetFromRight, area.center.y + 10f));
             stage.Field.Spawn(dummy);
             return dummy;
         }
@@ -229,6 +232,7 @@ namespace SSW.Tutorial
         private IEnumerator Finish()
         {
             finishing = true;
+            context.Sound.StopMusic();
             stage.SetControls(false);
             stage.Hud.SetStatus(string.Empty);
             leaving = true;
@@ -313,6 +317,7 @@ namespace SSW.Tutorial
                 }
 
                 leaving = true;
+                context.Sound.StopMusic();
                 Ui.Cursor.Push(PixelCursorShape.Busy);
                 host.StartCoroutine(SceneTransitions.FadeAndLoad(Ui, context.Scenes, SceneNames.Title, ExitFadeSeconds));
             }, 1);

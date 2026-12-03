@@ -5,14 +5,13 @@ namespace SSW.Play
 {
     public sealed class UnityCube : BodyEnemy
     {
-        private const int MaxHealth = 30;
-        private const float CastSeconds = 0.6f;
-        private const float LingerSeconds = 2f;
-        private const float HiddenSeconds = 3f;
-        private const float OrbSpeed = 120f;
+        private const int MaxHealth = 32;
+        private const float CastSeconds = 0.45f;
+        private const float LingerSeconds = 1.6f;
+        private const float HiddenSeconds = 1.6f;
+        private const float OrbSpeed = 128f;
         private const float SpreadDegrees = 18f;
-        private const float FloatHeight = 8f;
-        private const float EdgeInset = 20f;
+        private const float EdgeInset = 28f;
         private const int OrbDamage = 8;
 
         private CubeState state = CubeState.Cast;
@@ -31,7 +30,7 @@ namespace SSW.Play
 
         public override bool CanBeHit => base.CanBeHit && state != CubeState.Hidden;
 
-        protected override Vector2 ViewAnchor => Body.Feet + new Vector2(0f, Mathf.Round(Mathf.Sin(Clock.Time * 4f) * 1.5f));
+        protected override Vector2 ViewAnchor => Body.Feet + new Vector2(0f, Mathf.Round(Mathf.Sin(Clock.Time * 4f) * 2f));
 
         protected override void Think(float deltaTime)
         {
@@ -103,16 +102,7 @@ namespace SSW.Play
         private Vector2 PickSpot()
         {
             Rect area = Field.World.Area;
-            int count = Field.World.Surfaces.Count;
-            int pick = Random.Range(0, count + 1);
-            if (pick >= count)
-            {
-                return new Vector2(Random.Range(area.xMin + EdgeInset, area.xMax - EdgeInset), area.yMax - FloatHeight);
-            }
-
-            Surface surface = Field.World.Surfaces[pick];
-            float x = Random.Range(surface.Left, surface.Right);
-            return new Vector2(Mathf.Clamp(x, area.xMin + EdgeInset, area.xMax - EdgeInset), Mathf.Max(area.yMin + Body.Size.y + 4f, surface.Top - FloatHeight));
+            return new Vector2(Random.Range(area.xMin + EdgeInset, area.xMax - EdgeInset), Random.Range(area.yMin + 42f, area.yMax - 24f));
         }
     }
 }
