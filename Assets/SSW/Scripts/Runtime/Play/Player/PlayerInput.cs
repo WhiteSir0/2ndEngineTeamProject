@@ -63,7 +63,8 @@ namespace SSW.Play
         public void Sample()
         {
             Vector2 raw = move.ReadValue<Vector2>();
-            Move = raw.sqrMagnitude > 1f ? raw.normalized : raw;
+            Vector2 directed = new Vector2(raw.x, -raw.y);
+            Move = directed.sqrMagnitude > 1f ? directed.normalized : directed;
             PointerScreen = point.ReadValue<Vector2>();
             DashPressed = Edge(dash, ref dashHeld);
             SlashPressed = Edge(slash, ref slashHeld);
