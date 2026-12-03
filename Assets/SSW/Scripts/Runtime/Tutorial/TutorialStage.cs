@@ -52,7 +52,7 @@ namespace SSW.Tutorial
             musicWindow = OpenWindow(TutorialTexts.MusicWindowTitle, PixelIcons.Sound, MusicClient, MusicPosition, BuildMusic);
             Field.World.RefreshSurfaces();
 
-            input = new PlayerInput();
+            input = new PlayerInput(ui.Windows.IsControlUnder);
             Field.Player = new VirusPlayer(Field, input, SpawnPoint);
             Augments = new AugmentRuntime(Field);
             Programs = new AugmentDesktop(ui, Icons, Augments);

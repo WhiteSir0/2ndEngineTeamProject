@@ -42,7 +42,7 @@ namespace SSW.Play
                     field.Spawn(new UnityCube(field, new Vector2(fromLeft ? area.xMin + 24f : area.xMax - 24f, area.yMin + CubeTop + order * 12f)));
                     break;
                 case WaveSpawnKind.ClubSite:
-                    float siteLeft = Mathf.Lerp(area.xMin, area.xMax, (order + 1f) / (count + 1f)) - 62f;
+                    float siteLeft = Mathf.Lerp(area.xMin, area.xMax, (order + 1f) / (count + 1f)) - ClubSite.Width * 0.5f;
                     field.Spawn(new ClubSite(field, new Vector2(siteLeft, 30f + order * 10f), order * 1.7f));
                     break;
                 default:

@@ -1,18 +1,23 @@
 using SSW.Core.Audio;
 using SSW.PixelUI;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace SSW.Play
 {
     public sealed class ClubSite : IEnemy
     {
-        private const int Width = 124;
-        private const int Height = 62;
+        public const int Width = ClubSiteView.Width;
+        private const int Height = ClubSiteView.Height;
         private const int MaxHealth = 50;
         private const float AppearSeconds = 0.4f;
         private const float IdleSeconds = 4f;
         private const float QuizSeconds = 1.6f;
+        private const float FirstReelStop = 0.9f;
+        private const float LeverSeconds = 0.25f;
+        private const float SpinInterval = 0.06f;
+        private const float SlowLampSeconds = 0.4f;
+        private const float FastLampSeconds = 0.08f;
+        private const float FlashLampSeconds = 0.15f;
         private const float OpenSeconds = 5f;
         private const float ThrowInterval = 0.3f;
         private const float AfterThrowSeconds = 2f;
@@ -23,14 +28,10 @@ namespace SSW.Play
         private const float MinTop = 22f;
         private const float DriftSpeed = 16f;
         private const float SwayWidth = 26f;
-        private static readonly Color OpenColor = new Color32(0x7C, 0xFF, 0x6B, 0xFF);
 
         private readonly Playfield field;
+        private readonly ClubSiteView view;
         private readonly RectTransform root;
-        private readonly PixelLabel headline;
-        private readonly PixelLabel detail;
-        private readonly Image screen;
-        private readonly Color screenColor;
         private readonly float phase;
         private Vector2 anchor;
         private Vector2 topLeft;
@@ -43,6 +44,11 @@ namespace SSW.Play
         private int secret;
         private int guess;
         private int thrown;
+        private bool correct;
+        private bool firstReelStopped;
+        private float spinTimer;
+        private SiteLamps lampPattern;
+        private int lampStep = -1;
         private SiteState state = SiteState.Appearing;
 
         public ClubSite(Playfield field, Vector2 anchorTopLeft, float phase)
@@ -53,20 +59,10 @@ namespace SSW.Play
             anchor = anchorTopLeft;
             topLeft = anchorTopLeft;
             playerGround = field.Player.Body.Feet.y;
-            PixelTheme theme = field.Ui.Theme;
-            screenColor = theme.Palette.Highlight;
-            root = PixelNode.Create("ClubSite", field.ActorRoot);
-            PixelNode.Place(root, Mathf.RoundToInt(topLeft.x), Mathf.RoundToInt(topLeft.y), Width, Height);
-            Image frame = PixelNode.CreateImage("Frame", root, new RectInt(0, 0, Width, Height), theme.Ui.WindowFrame, Color.white);
-            frame.type = Image.Type.Sliced;
-            PixelNode.CreateImage("Title", root, new RectInt(3, 3, Width - 6, 14), theme.Ui.TitlebarActive, Color.white);
-            PixelNode.CreateImage("Icon", root, new RectInt(4, 2, 16, 16), theme.Icon(PixelIcons.Network, PixelIconSize.Small), Color.white);
-            PixelLabel.Create(root, new RectInt(22, 3, Width - 26, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), "동아리 관리", false);
-            screen = PixelNode.CreateImage("Screen", root, new RectInt(5, 20, Width - 10, Height - 25), null, screenColor);
-            headline = PixelLabel.Create(root, new RectInt(8, 22, Width - 16, 16), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Navy, PixelTextAlign.Center, PixelTextVertical.Middle), string.Empty, false);
-            detail = PixelLabel.Create(root, new RectInt(8, 38, Width - 16, 18), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), string.Empty, false);
+            view = new ClubSiteView(field.Ui.Theme, field.ActorRoot);
+            root = view.Root;
+            PixelNode.Move(root, new Vector2Int(Mathf.RoundToInt(topLeft.x), Mathf.RoundToInt(topLeft.y)));
             root.localScale = new Vector3(1f, 0f, 1f);
-            ShowIdle();
             field.Play(UiSound.WindowOpen);
         }
 
@@ -104,6 +100,7 @@ namespace SSW.Play
                     break;
                 case SiteState.Idle:
                     Hover(deltaTime);
+                    Light(SiteLamps.Alternate, SlowLampSeconds);
                     if (stateTime >= IdleSeconds)
                     {
                         BeginQuiz();
@@ -112,7 +109,8 @@ namespace SSW.Play
                     break;
                 case SiteState.Quiz:
                     Hover(deltaTime);
-                    detail.SetText("내 숫자: " + Random.Range(1, 101));
+                    Light(SiteLamps.Chase, FastLampSeconds);
+                    Spin(deltaTime);
                     if (stateTime >= QuizSeconds)
                     {
                         Reveal();
@@ -120,15 +118,17 @@ namespace SSW.Play
 
                     break;
                 case SiteState.Open:
+                    Light(SiteLamps.Flash, FlashLampSeconds);
                     if (stateTime >= OpenSeconds)
                     {
-                        ShowIdle();
+                        view.ShowIdle();
                         Enter(SiteState.Idle);
                     }
 
                     break;
                 case SiteState.Throw:
                     Hover(deltaTime);
+                    Light(SiteLamps.Alarm, FlashLampSeconds);
                     throwTimer -= deltaTime;
                     if (throwTimer <= 0f)
                     {
@@ -137,9 +137,10 @@ namespace SSW.Play
 
                     break;
                 case SiteState.Rest:
+                    Light(SiteLamps.Alarm, SlowLampSeconds);
                     if (stateTime >= AfterThrowSeconds)
                     {
-                        ShowIdle();
+                        view.ShowIdle();
                         Enter(SiteState.Idle);
                     }
 
@@ -186,36 +187,69 @@ namespace SSW.Play
             stateTime = 0f;
         }
 
-        private void ShowIdle()
-        {
-            screen.color = screenColor;
-            headline.SetText("부원 명단 조회 중");
-            detail.SetText("잠시만 기다려 주십시오.");
-        }
-
         private void BeginQuiz()
         {
             secret = Random.Range(1, 101);
-            headline.SetText("1~100 숫자 맞히기");
+            correct = Random.value < CorrectChance;
+            guess = correct ? secret : (secret + Random.Range(1, 100) - 1) % 100 + 1;
+            firstReelStopped = false;
+            spinTimer = 0f;
+            view.ShowIdle();
             Enter(SiteState.Quiz);
-            field.Play(UiSound.Notify);
+            field.Play(UiSound.Toggle);
+        }
+
+        private void Spin(float deltaTime)
+        {
+            view.SetLever(stateTime < LeverSeconds);
+            if (!firstReelStopped && stateTime >= FirstReelStop)
+            {
+                firstReelStopped = true;
+                view.ShowNumber(0, guess);
+                field.Play(UiSound.Click);
+            }
+
+            spinTimer -= deltaTime;
+            if (spinTimer > 0f)
+            {
+                return;
+            }
+
+            spinTimer = SpinInterval;
+            if (!firstReelStopped)
+            {
+                view.ShowNumber(0, Random.Range(1, 101));
+            }
+
+            view.ShowNumber(1, Random.Range(1, 101));
+        }
+
+        private void Light(SiteLamps pattern, float stepSeconds)
+        {
+            int step = Mathf.FloorToInt(age / stepSeconds);
+            if (pattern == lampPattern && step == lampStep)
+            {
+                return;
+            }
+
+            lampPattern = pattern;
+            lampStep = step;
+            view.SetLamps(pattern, step);
         }
 
         private void Reveal()
         {
-            bool correct = Random.value < CorrectChance;
-            guess = correct ? secret : (secret + Random.Range(1, 100) - 1) % 100 + 1;
-            detail.SetText("내 숫자 " + guess + " · 정답 " + secret);
+            view.SetLever(false);
+            view.ShowNumber(0, guess);
+            view.ShowNumber(1, secret);
+            view.ShowResult(correct);
             if (correct)
             {
-                headline.SetText("정답! 서버 무방비");
-                screen.color = OpenColor;
                 field.Play(UiSound.Victory);
                 Enter(SiteState.Open);
                 return;
             }
 
-            headline.SetText("오답! 접근 차단");
             field.Play(UiSound.Error);
             thrown = 0;
             throwTimer = ThrowInterval;
@@ -224,7 +258,7 @@ namespace SSW.Play
 
         private void ThrowOne()
         {
-            Vector2 from = new Vector2(topLeft.x + Width * 0.5f, topLeft.y + Height + 4f);
+            Vector2 from = new Vector2(topLeft.x + ClubSiteView.TrayCenterX, topLeft.y + Height + 4f);
             Vector2 aim = (field.Player.Body.Center - from).normalized;
             field.Spawn(new NumberShot(field, from, aim * ShotSpeed, Random.Range(1, 101)));
             field.Play(UiSound.Shoot);

@@ -181,6 +181,11 @@ namespace SSW.Play
                 jumpBuffer = PlayerTuning.JumpBufferTime;
             }
 
+            if (input.DropPressed && dashTime <= 0f && Body.DropThrough())
+            {
+                coyote = 0f;
+            }
+
             if (input.DashPressed && dashTime <= 0f && dashCooldown <= 0f)
             {
                 BeginDash();

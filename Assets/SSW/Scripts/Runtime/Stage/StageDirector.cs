@@ -76,7 +76,7 @@ namespace SSW.Stage
                 }
             }
 
-            keys = new StageKeys(context.Ui, AskQuit, ShowStats);
+            keys = new StageKeys(context.Ui, arena.Programs, AskQuit, ShowStats);
             checkpointCards = new List<string>(save.cardIds);
             checkpointExp = save.exp;
             checkpointExpLevels = save.expLevels;
@@ -183,10 +183,13 @@ namespace SSW.Stage
             StageWave wave = stage.Waves[index];
             skipWave = false;
             arena.Field.FloorDamagePerSecond = FloorDamagePerSecond;
-            arena.OpenWindows(wave.Layout);
             if (wave.Kind == StageWaveKind.Capture)
             {
-                arena.OpenTarget();
+                arena.OpenCapture(wave.Layout);
+            }
+            else
+            {
+                arena.OpenWindows(wave.Layout);
             }
 
             yield return Announce(string.Format(StageTexts.WaveFormat, index + 1, stage.Waves.Count, wave.Description));

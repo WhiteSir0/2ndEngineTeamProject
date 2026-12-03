@@ -12,7 +12,7 @@ namespace SSW.UserSelect
         public const string BattleTitle = "전투 노드";
         public const string BattleBody = "웨이브로 몰려오는 적을 모두 처치하십시오.";
         public const string CaptureTitle = "기믹 노드";
-        public const string CaptureBody = "창을 옮겨 암호화된 창에 올라서서 복호화하십시오.";
+        public const string CaptureBody = "고정된 창을 타고 암호화된 창에 올라서서 복호화하십시오.";
         public const string ShopTitle = "상점 노드";
         public const string ShopBody = "레벨로 프로그램을 설치하고 체력을 회복합니다.";
         public const string BossTitle = "보스 노드";
@@ -31,7 +31,7 @@ namespace SSW.UserSelect
 
         public const string ShopWindowTitleFormat = "프로그램 추가/제거 - {0} 상점";
         public const string ShopHeader = "설치할 프로그램을 고르십시오.";
-        public const string ShopHint = "설치한 프로그램은 전투 중 바탕 화면 아이콘을 두 번 눌러 실행합니다.";
+        public const string ShopHint = "설치한 프로그램은 전투 중 숫자 키나 아이콘 더블클릭으로 실행합니다.";
         public const string CostFormat = "레벨 {0}";
         public const string InstallButton = "설치";
         public const string InstalledLabel = "설치됨";

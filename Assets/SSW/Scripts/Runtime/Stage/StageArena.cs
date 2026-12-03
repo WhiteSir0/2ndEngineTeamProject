@@ -11,19 +11,9 @@ namespace SSW.Stage
 {
     internal sealed class StageArena : IDisposable
     {
-        private static readonly Vector2Int BaseClient = new Vector2Int(300, 64);
-        private static readonly Vector2Int TargetClient = new Vector2Int(118, 40);
-        private const int BaseLeft = 12;
-        private const int BaseBottomGap = 8;
         private const int PlayerStartX = 40;
-        private const int TargetRightGap = 20;
-        private const int TargetTop = 40;
         private const int TierLedgeTop = 40;
         private const int TierLedgeLeft = 78;
-        private const int LiftInset = 22;
-        private const int LiftTop = 18;
-        private const float LiftSpeed = 34f;
-        private const int SpringLeft = 54;
         private const int RecycleCapacity = 3;
         private static readonly Color[] WallpaperTints =
         {
@@ -61,12 +51,12 @@ namespace SSW.Stage
             PixelNode.Stretch(icons, 0, 0, 0, 0);
 
             Field = new Playfield(ui, sprites);
-            BaseWindow = OpenWindow(string.Format(StageTexts.BaseWindowFormat, stage.Computer.Name), PixelIcons.FolderOpen, BaseClient, BasePosition(), BuildBase, false);
-            basePlatform = new WindowPlatform(BaseWindow, WindowPlatform.Floor(BaseClient));
+            BaseWindow = OpenWindow(string.Format(StageTexts.BaseWindowFormat, stage.Computer.Name), PixelIcons.FolderOpen, ArenaLayout.BaseClient, ArenaLayout.BasePosition(ui.Screen.VirtualSize), BuildBase, false);
+            basePlatform = new WindowPlatform(BaseWindow, WindowPlatform.Floor(ArenaLayout.BaseClient));
             Field.AddPlatform(basePlatform);
             Field.World.RefreshSurfaces();
 
-            input = new PlayerInput();
+            input = new PlayerInput(ui.Windows.IsControlUnder);
             Field.Player = new VirusPlayer(Field, input, SpawnPoint, stats);
             Field.Player.Health.Set(health, stats.MaxHealth);
             Augments = new AugmentRuntime(Field);
@@ -121,21 +111,26 @@ namespace SSW.Stage
 
         public void OpenWindows(IReadOnlyList<StageWindowSpec> layout)
         {
-            Vector2Int size = ui.Screen.VirtualSize;
+            Vector2Int screen = ui.Screen.VirtualSize;
             for (int i = 0; i < layout.Count; i++)
             {
                 StageWindowSpec spec = layout[i];
-                Vector2Int position = new Vector2Int(spec.Position.x * size.x / StageLayouts.ReferenceWidth, spec.Position.y * size.y / StageLayouts.ReferenceHeight);
-                OpenPart(spec, position, StageLayouts.Title(spec, stage.ComputerIndex, i));
+                OpenPart(spec, ArenaLayout.Scaled(spec, screen), spec.ClientSize, i, true);
             }
         }
 
-        public void OpenTarget()
+        public void OpenCapture(IReadOnlyList<StageWindowSpec> layout)
         {
-            Vector2Int frame = OsWindowMetrics.FrameSize(TargetClient);
-            Vector2Int position = new Vector2Int(ui.Screen.VirtualSize.x - frame.x - TargetRightGap, TargetTop);
-            OsWindow window = OpenWindow(StageTexts.CaptureWindowTitle, PixelIcons.Encrypt, TargetClient, position, BuildTarget, false);
-            Target = AddPlatform(window, WindowPlatform.Floor(TargetClient));
+            Vector2Int screen = ui.Screen.VirtualSize;
+            for (int i = 0; i < layout.Count; i++)
+            {
+                StageWindowSpec spec = layout[i];
+                OpenPart(spec, ArenaLayout.LockedPosition(spec, screen), ArenaLayout.LockedClientSize(spec, screen), i, false);
+            }
+
+            Vector2Int client = ArenaLayout.TargetClient;
+            OsWindow window = OpenWindow(StageTexts.CaptureWindowTitle, PixelIcons.Encrypt, client, ArenaLayout.TargetPosition(screen), BuildTarget, false);
+            Target = AddPlatform(window, WindowPlatform.Floor(client));
         }
 
         public void ShowCapture(float ratio)
@@ -200,17 +195,11 @@ namespace SSW.Stage
                 return;
             }
 
-            BaseWindow.MoveTo(BasePosition());
+            BaseWindow.MoveTo(ArenaLayout.BasePosition(ui.Screen.VirtualSize));
             PlatformBody body = Player.Body;
             body.Detach();
             body.PlaceFeet(SpawnPoint);
             body.Velocity = Vector2.zero;
-        }
-
-        private Vector2Int BasePosition()
-        {
-            Vector2Int frame = OsWindowMetrics.FrameSize(BaseClient);
-            return new Vector2Int(BaseLeft, ui.Screen.VirtualSize.y - frame.y - BaseBottomGap);
         }
 
         private OsWindow OpenWindow(string title, string icon, Vector2Int client, Vector2Int position, Action<OsWindow> build, bool movable)
@@ -228,10 +217,10 @@ namespace SSW.Stage
             return ui.Windows.Open(spec, build);
         }
 
-        private void OpenPart(StageWindowSpec spec, Vector2Int position, string title)
+        private void OpenPart(StageWindowSpec spec, Vector2Int position, Vector2Int client, int order, bool movable)
         {
-            Vector2Int client = spec.ClientSize;
-            OsWindow window = OpenWindow(title, StageLayouts.Icon(spec.Kind), client, position, opened => BuildPart(opened, spec), true);
+            string title = StageLayouts.Title(spec, stage.ComputerIndex, order);
+            OsWindow window = OpenWindow(title, StageLayouts.Icon(spec.Kind), client, position, opened => BuildPart(opened, spec.Kind, client), movable);
             switch (spec.Kind)
             {
                 case StageWindowKind.Tiers:
@@ -244,10 +233,10 @@ namespace SSW.Stage
                 case StageWindowKind.Lift:
                     WindowPlatform shaft = new WindowPlatform(window, Array.Empty<RectInt>());
                     waveWindows.Add(window);
-                    Field.Spawn(new WindowLift(Field, shaft, LiftInset, client.x - LiftInset * 2, LiftTop, client.y - WindowPlatform.LedgeThickness - 4, LiftSpeed));
+                    Field.Spawn(new WindowLift(Field, shaft, ArenaLayout.LiftInset, client.x - ArenaLayout.LiftInset * 2, ArenaLayout.LiftTop, ArenaLayout.LiftBottom(client), ArenaLayout.LiftSpeedFor(client)));
                     break;
                 case StageWindowKind.Spring:
-                    Field.Spawn(new WindowSpring(Field, AddPlatform(window, WindowPlatform.Floor(client)), 0, SpringLeft));
+                    Field.Spawn(new WindowSpring(Field, AddPlatform(window, WindowPlatform.Floor(client)), 0, ArenaLayout.SpringLeft));
                     break;
                 case StageWindowKind.Scanner:
                     Field.Spawn(new WindowScanner(Field, AddPlatform(window, WindowPlatform.Floor(client))));
@@ -274,15 +263,15 @@ namespace SSW.Stage
         private void BuildBase(OsWindow window)
         {
             PixelBuilder builder = ui.Build(window);
-            builder.Panel(new RectInt(0, 0, BaseClient.x, BaseClient.y), PixelPanel.Sunken);
-            builder.Label(new RectInt(6, 3, BaseClient.x - 12, 28), StageTexts.BaseWindowBody, PixelFontStyle.Small);
+            Vector2Int client = ArenaLayout.BaseClient;
+            builder.Panel(new RectInt(0, 0, client.x, client.y), PixelPanel.Sunken);
+            builder.Label(new RectInt(6, 3, client.x - 12, 28), StageTexts.BaseWindowBody, PixelFontStyle.Small);
         }
 
-        private void BuildPart(OsWindow window, StageWindowSpec spec)
+        private void BuildPart(OsWindow window, StageWindowKind kind, Vector2Int client)
         {
             PixelBuilder builder = ui.Build(window);
-            Vector2Int client = spec.ClientSize;
-            switch (spec.Kind)
+            switch (kind)
             {
                 case StageWindowKind.Recycle:
                     builder.Icon(4, 4, PixelIcons.RecycleFull);
@@ -294,8 +283,8 @@ namespace SSW.Stage
                     break;
                 case StageWindowKind.Lift:
                     builder.Panel(new RectInt(0, 0, client.x, client.y), PixelPanel.Sunken);
-                    builder.Fill(new RectInt(LiftInset - 3, 4, 1, client.y - 8), ui.Theme.Palette.Shadow);
-                    builder.Fill(new RectInt(client.x - LiftInset + 2, 4, 1, client.y - 8), ui.Theme.Palette.Shadow);
+                    builder.Fill(new RectInt(ArenaLayout.LiftInset - 3, 4, 1, client.y - 8), ui.Theme.Palette.Shadow);
+                    builder.Fill(new RectInt(client.x - ArenaLayout.LiftInset + 2, 4, 1, client.y - 8), ui.Theme.Palette.Shadow);
                     break;
                 default:
                     builder.Panel(new RectInt(0, 0, client.x, client.y), PixelPanel.Sunken);
@@ -306,8 +295,9 @@ namespace SSW.Stage
         private void BuildTarget(OsWindow window)
         {
             PixelBuilder builder = ui.Build(window);
-            targetLabel = builder.Label(new RectInt(4, 0, TargetClient.x - 8, 14), StageTexts.CaptureWindowBody, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
-            targetBar = builder.ProgressBar(new RectInt(4, 14, TargetClient.x - 8, 12));
+            int width = ArenaLayout.TargetClient.x - 8;
+            targetLabel = builder.Label(new RectInt(4, 0, width, 14), StageTexts.CaptureWindowBody, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            targetBar = builder.ProgressBar(new RectInt(4, 14, width, 12));
         }
     }
 }

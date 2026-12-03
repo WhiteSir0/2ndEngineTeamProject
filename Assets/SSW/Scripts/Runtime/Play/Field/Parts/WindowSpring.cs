@@ -10,7 +10,7 @@ namespace SSW.Play
         public const int Width = 22;
         private const int RestHeight = 6;
         private const int PressedHeight = 3;
-        private const float LaunchSpeed = 440f;
+        public const float LaunchSpeed = 440f;
         private const float RecoverSeconds = 0.25f;
         private static readonly Color PadColor = new Color32(0xE0, 0x28, 0x28, 0xFF);
         private static readonly Color CoilColor = new Color32(0x80, 0x80, 0x80, 0xFF);

@@ -17,6 +17,7 @@ namespace SSW.Play
         private const int Row = 56;
         private const int RowsPerColumn = 4;
         private const int ColumnGap = 2;
+        private const int BadgeSize = 11;
         private const float ProgramWindowSeconds = 0.55f;
         private static readonly Color CooldownShade = new Color(0f, 0f, 0f, 0.7f);
 
@@ -36,6 +37,8 @@ namespace SSW.Play
 
         public event Action<AugmentInfo> Launched;
 
+        public int Count => slots.Count;
+
         public void Add(AugmentInfo info)
         {
             int index = slots.Count;
@@ -48,11 +51,24 @@ namespace SSW.Play
             PixelNode.AddTiledImage(shadeRect, sprites.Checker, CooldownShade);
             PixelLabel seconds = PixelLabel.Create(view.Root, picture, PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Center, PixelTextVertical.Middle), string.Empty, false);
             seconds.SetEmbossed(true);
+            AddHotkeyBadge(view.Root, index);
             Slot slot = new Slot(info, view, shadeRect, seconds);
             slots.Add(slot);
             view.Relay.Down += _ => Select(slot);
             view.Relay.Clicked += eventData => OnClicked(slot, eventData);
             ui.Tweens.Move(view.Root, home + new Vector2Int(0, -10), home, new PixelTweenSettings(0.35f, PixelEase.OutBounce).WithSteps(7));
+        }
+
+        public void Launch(int index)
+        {
+            if (index >= slots.Count)
+            {
+                return;
+            }
+
+            Slot slot = slots[index];
+            Select(slot);
+            Run(slot);
         }
 
         public void Tick()
@@ -96,11 +112,14 @@ namespace SSW.Play
 
         private void OnClicked(Slot slot, PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left || eventData.clickCount < 2)
+            if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount >= 2)
             {
-                return;
+                Run(slot);
             }
+        }
 
+        private void Run(Slot slot)
+        {
             if (!runtime.TryActivate(slot.Info))
             {
                 ui.Sound.Play(UiSound.Deny);
@@ -111,6 +130,17 @@ namespace SSW.Play
 
             ShowProgramWindow(slot);
             Launched?.Invoke(slot.Info);
+        }
+
+        private void AddHotkeyBadge(RectTransform icon, int index)
+        {
+            RectInt picture = ShellIconView.PictureRect;
+            RectInt badge = new RectInt(picture.x - BadgeSize - 1, picture.y, BadgeSize, BadgeSize);
+            PixelPalette palette = ui.Theme.Palette;
+            PixelNode.CreateImage("HotkeyEdge", icon, badge, null, palette.Black);
+            RectInt face = new RectInt(badge.x + 1, badge.y + 1, badge.width - 2, badge.height - 2);
+            PixelNode.CreateImage("HotkeyFace", icon, face, null, palette.Face);
+            PixelLabel.Create(icon, face, PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Tiny, palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), (index + 1).ToString(), false);
         }
 
         private void ShowProgramWindow(Slot slot)

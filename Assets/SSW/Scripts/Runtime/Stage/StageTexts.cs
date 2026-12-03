@@ -18,7 +18,7 @@ namespace SSW.Stage
         public const string SingerWave = "노래 풍선이 적들을 빠르게 만듭니다. 먼저 처치하십시오.";
         public const string BearWave = "곰돌이의 눈이 빛나면 레이저를 피하십시오.";
         public const string SiteWave = "동아리 관리 사이트가 숫자를 던집니다. 정답이면 무방비!";
-        public const string CaptureWave = "암호화된 창 안에 올라서서 복호화를 끝내십시오.";
+        public const string CaptureWave = "창이 고정됩니다. 암호화된 창에 올라서서 복호화하십시오.";
         public const string BossGateWave = "관리자를 지키는 보안 프로세스를 정리하십시오.";
         public const string BossWave = "관리자 권한이 깨어났습니다. 과열될 때 공격하십시오.";
         public const string BossTitleFormat = "관리자 - {0}";

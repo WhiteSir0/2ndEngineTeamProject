@@ -47,7 +47,7 @@ namespace SSW.Play
 
         public void Step(PlatformBody body, float deltaTime)
         {
-            body.BeginStep();
+            body.BeginStep(deltaTime);
             Vector2 velocity = body.Velocity;
             float startFall = velocity.y;
             if (!body.Grounded)
@@ -163,7 +163,7 @@ namespace SSW.Play
             object carrier = null;
             foreach (Surface surface in surfaces)
             {
-                if (surface.Spans(body.Left, body.Right) && previousBottom <= surface.Top + LandingTolerance && body.Bottom >= surface.Top && surface.Top < bestTop)
+                if (!body.Ignores(surface.Owner) && surface.Spans(body.Left, body.Right) && previousBottom <= surface.Top + LandingTolerance && body.Bottom >= surface.Top && surface.Top < bestTop)
                 {
                     bestTop = surface.Top;
                     carrier = surface.Owner;

@@ -5,8 +5,8 @@ namespace SSW.Tutorial
         public const string MoveAndJump = "A / D 로 이동하고 Space 로 점프하십시오.";
         public const string Dash = "왼쪽 Shift 로 대시하십시오.";
         public const string DragWindow = "창의 제목 표시줄을 마우스로 끌어 옮기십시오.";
-        public const string Attack = "F 로 공격해 연습용 더미를 삭제하십시오.";
-        public const string UseProgramFormat = "바탕 화면의 {0} 아이콘을 더블클릭해 실행하십시오.";
+        public const string Attack = "F 나 마우스 클릭으로 공격해 연습용 더미를 삭제하십시오.";
+        public const string UseProgramFormat = "숫자 {1} 키나 {0} 아이콘 더블클릭으로 실행하십시오.";
         public const string WaveWarning = "경고! 학교 백신이 바이러스를 감지했습니다.";
         public const string WormAnnouncement = "파일 벌레 5마리가 창을 타고 올라옵니다. 돌진은 점프로 피하십시오.";
         public const string PopupAnnouncement = "오류 팝업! 점프해서 아래 [실행] 버튼을 누르십시오.";
@@ -20,6 +20,7 @@ namespace SSW.Tutorial
         public const string KeyShift = "Shift";
         public const string KeyMouse = "마우스";
         public const string KeyF = "F";
+        public const string KeyClick = "클릭";
         public const string KeyDoubleClick = "더블클릭";
 
         public const string DeathTitle = "치명적 오류";
