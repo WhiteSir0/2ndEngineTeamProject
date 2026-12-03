@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace SSW.Play
 {
-    public sealed class AdminBoss : IEnemy, IStunImmune
+    public sealed class AdminBoss : IBoss, IStunImmune
     {
         private const int Width = 150;
         private const int Height = 78;

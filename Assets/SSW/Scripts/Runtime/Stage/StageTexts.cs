@@ -19,9 +19,16 @@ namespace SSW.Stage
         public const string BearWave = "곰돌이의 눈이 빛나면 레이저를 피하십시오.";
         public const string SiteWave = "동아리 관리 사이트가 숫자를 던집니다. 정답이면 무방비!";
         public const string CaptureWave = "창이 고정됩니다. 암호화된 창에 올라서서 복호화하십시오.";
-        public const string BossGateWave = "관리자를 지키는 보안 프로세스를 정리하십시오.";
+        public const string BossGateWave = "보스를 지키는 보안 프로세스를 정리하십시오.";
         public const string BossWave = "관리자 권한이 깨어났습니다. 과열될 때 공격하십시오.";
+        public const string MorphBossWave = "메타몽이 적을 흉내 냅니다. 변신 준비 중에 공격하십시오.";
+        public const string SingerBossWave = "푸린이 노래합니다. 노래할 때 때리면 멈춥니다.";
+        public const string BearBossWave = "곰돌이가 레이저를 쏩니다. 쏘는 동안 때리면 멈춥니다.";
         public const string BossTitleFormat = "관리자 - {0}";
+        public const string MorphBossTitleFormat = "{0}의 메타몽";
+        public const string SingerBossTitleFormat = "{0}의 푸린";
+        public const string BearBossTitleFormat = "{0}의 곰돌이";
+        public const string MonsterStatusFormat = "보스 체력 {0}%";
         public const string CaptureStatusFormat = "기밀 문서 복호화 {0}%";
         public const string BossStatusFormat = "관리자 무결성 {0}%";
         public const string CaptureWindowTitle = "기밀 문서.zip";

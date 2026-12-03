@@ -116,19 +116,20 @@ namespace SSW.Tests.Stage
         }
 
         [Test]
-        public void BossNode_EndsWithAStrongerBossOnLaterComputers()
+        public void BossNode_EndsWithTheComputersOwnBoss()
         {
-            int previousHealth = 0;
+            HashSet<BossKind> kinds = new HashSet<BossKind>();
             for (int computer = 0; computer < TeacherComputers.Count; computer++)
             {
                 IReadOnlyList<StageWave> waves = StageCatalog.WavesFor(computer, 3);
                 StageWave last = waves[waves.Count - 1];
 
                 Assert.That(last.Kind, Is.EqualTo(StageWaveKind.Boss));
-                Assert.That(last.BossHealth, Is.GreaterThan(previousHealth));
+                Assert.That(last.BossHealth, Is.GreaterThan(0));
                 Assert.That(last.BossTitle, Does.Contain(TeacherComputers.All[computer].Name));
+                Assert.That(string.Format(last.BossStatusFormat, 50), Does.Contain("50"));
                 Assert.That(last.Reward, Is.EqualTo(StageCatalog.BossReward));
-                previousHealth = last.BossHealth;
+                Assert.That(kinds.Add(last.BossKind), Is.True, TeacherComputers.All[computer].Name);
             }
         }
 
@@ -186,17 +187,17 @@ namespace SSW.Tests.Stage
         }
 
         [Test]
-        public void Bosses_HaveTheirOwnSignatureAndOnlyTheLastHasAFinalPhase()
+        public void OnlyTheFinalAdminBossUsesSignaturesAndAFinalPhase()
         {
-            HashSet<string> signatures = new HashSet<string>();
             for (int computer = 0; computer < TeacherComputers.Count; computer++)
             {
                 IReadOnlyList<StageWave> waves = StageCatalog.WavesFor(computer, 3);
                 StageWave boss = waves[waves.Count - 1];
+                bool final = computer == TeacherComputers.Count - 1;
 
-                Assert.That(boss.Signatures.Count, Is.GreaterThan(0));
-                Assert.That(signatures.Add(string.Join(",", boss.Signatures)), Is.True);
-                Assert.That(boss.HasFinalPhase, Is.EqualTo(computer == TeacherComputers.Count - 1));
+                Assert.That(boss.BossKind == BossKind.Admin, Is.EqualTo(final));
+                Assert.That(boss.Signatures.Count > 0, Is.EqualTo(final));
+                Assert.That(boss.HasFinalPhase, Is.EqualTo(final));
             }
         }
 

@@ -116,6 +116,33 @@
       ]
     },
     {
+      "output": "Assets/SSW/Art/Play/boss_morph.png",
+      "sources": [
+        {
+          "file": "Play/boss_morph.aseprite",
+          "name": "boss_morph"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/boss_singer.png",
+      "sources": [
+        {
+          "file": "Play/boss_singer.aseprite",
+          "name": "boss_singer"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/boss_bear.png",
+      "sources": [
+        {
+          "file": "Play/boss_bear.aseprite",
+          "name": "boss_bear"
+        }
+      ]
+    },
+    {
       "output": "Assets/SSW/Art/Play/chick.png",
       "sources": [
         {

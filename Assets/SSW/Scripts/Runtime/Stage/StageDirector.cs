@@ -43,7 +43,7 @@ namespace SSW.Stage
         private Coroutine flow;
         private GuideWindow guide;
         private CaptureObjective capture;
-        private AdminBoss boss;
+        private IBoss boss;
         private int waveIndex = -1;
         private int reachedWave;
         private int wavesCleared;
@@ -208,7 +208,7 @@ namespace SSW.Stage
                     checkpointCards = loadout.PermanentIds();
                     checkpointExp = experience.Current;
                     checkpointExpLevels = experience.LevelsGained;
-                    boss = new AdminBoss(arena.Field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements, wave.Signatures, wave.HasFinalPhase);
+                    boss = CreateBoss(wave);
                     arena.Field.Spawn(boss);
                     while (!skipWave && !boss.IsFinished)
                     {
@@ -303,6 +303,22 @@ namespace SSW.Stage
             arena.CloseWaveWindows();
             arena.Field.FloorDamagePerSecond = 0f;
             arena.Hud.SetStatus(stage.Title);
+        }
+
+        private IBoss CreateBoss(StageWave wave)
+        {
+            Playfield field = arena.Field;
+            switch (wave.BossKind)
+            {
+                case BossKind.Morph:
+                    return new MorphBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
+                case BossKind.Singer:
+                    return new SingerBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
+                case BossKind.Bear:
+                    return new BearBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth);
+                default:
+                    return new AdminBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements, wave.Signatures, wave.HasFinalPhase);
+            }
         }
 
         private bool WaveComplete()
@@ -441,7 +457,7 @@ namespace SSW.Stage
 
             if (boss != null)
             {
-                return string.Format(StageTexts.BossStatusFormat, value);
+                return string.Format(stage.Waves[waveIndex].BossStatusFormat, value);
             }
 
             return string.Format(StageTexts.StatusFormat, waveIndex + 1, stage.Waves.Count, value);
