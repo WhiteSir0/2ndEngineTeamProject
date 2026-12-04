@@ -13,12 +13,12 @@ namespace SSW.Play
         private const float FloatHeight = 44f;
         private const float RiseSpeed = 90f;
         private const float SongInterval = 0.16f;
-        private const int SongArms = 3;
+        private const int SongArms = 4;
         private const float SongTurn = 17f;
-        private const float SongSpeed = 72f;
+        private const float SongSpeed = 80f;
         private const float HasteScale = 1.2f;
         private const float HasteRefresh = 0.25f;
-        private const float RestSeconds = 3f;
+        private const float RestSeconds = 2.5f;
         private const float StunSeconds = 2f;
         private const float PoundRestSeconds = 2f;
         private const float LullabyNotesAt = 1f;

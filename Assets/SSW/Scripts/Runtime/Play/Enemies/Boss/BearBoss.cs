@@ -10,12 +10,12 @@ namespace SSW.Play
         private const float ChargeSeconds = 2.5f;
         private const float FireSeconds = 5f;
         private const float TurnStart = 18f;
-        private const float TurnEnd = 55f;
+        private const float TurnEnd = 62f;
         private const float BeamThickness = 6f;
         private const int BeamDamage = 10;
         private const float EyeHeight = 30f;
-        private const float OverloadSeconds = 3f;
-        private const float SmokeSeconds = 2.5f;
+        private const float OverloadSeconds = 2.6f;
+        private const float SmokeSeconds = 2.1f;
         private const float SmokeInterval = 0.3f;
         private const float CallSeconds = 2f;
         private const int MaxSites = 2;

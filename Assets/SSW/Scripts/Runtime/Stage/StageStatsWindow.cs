@@ -11,16 +11,23 @@ namespace SSW.Stage
 {
     internal static class StageStatsWindow
     {
-        private static readonly Vector2Int Client = new Vector2Int(330, 150);
-        private const int StatWidth = 124;
-        private const int RowHeight = 15;
+        private static readonly Vector2Int Client = new Vector2Int(376, 196);
+        private const int Margin = 8;
+        private const int LeftWidth = 168;
+        private const int RightLeft = 184;
+        private const int RightWidth = 184;
+        private const int RowHeight = 13;
+        private const int ListHeaderHeight = 16;
+        private const string StatsGroupTitle = "능력치";
+        private const string UpgradesHeader = "설치된 증강";
 
         public static OsWindow Open(PixelUi ui, PlayerStats stats, UpgradeLoadout loadout, int levels)
         {
+            PixelTheme theme = ui.Theme;
             OsWindowSpec spec = new OsWindowSpec
             {
                 Title = StageTexts.StatsTitle,
-                Icon = ui.Theme.Icon(PixelIcons.Computer, PixelIconSize.Small),
+                Icon = theme.Icon(PixelIcons.Computer, PixelIconSize.Small),
                 ClientSize = Client,
                 Buttons = TitleBarButtons.Close,
                 Modal = true,
@@ -29,34 +36,48 @@ namespace SSW.Stage
             return ui.Windows.Open(spec, opened =>
             {
                 PixelBuilder builder = ui.Build(opened);
-                builder.Icon(8, 6, PixelIcons.Virus);
-                builder.Label(new RectInt(46, 6, StatWidth, 14), StageTexts.StatsHeader, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
-                builder.Label(new RectInt(46, 20, StatWidth, 14), string.Format(StageTexts.HeldFormat, levels), PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
-                string[] lines = StatLines(stats);
-                for (int i = 0; i < lines.Length; i++)
+                builder.Panel(new RectInt(Margin, Margin, 40, 40), PixelPanel.SunkenFace);
+                builder.Icon(Margin + 4, Margin + 4, PixelIcons.Virus);
+                builder.Label(new RectInt(56, Margin, LeftWidth - 48, 16), StageTexts.StatsHeader, PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Navy, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+                builder.Panel(new RectInt(56, 28, LeftWidth - 48, 18), PixelPanel.ThinSunken);
+                builder.Label(new RectInt(62, 28, LeftWidth - 60, 18), string.Format(StageTexts.HeldFormat, levels), PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+
+                PixelGroupBox statsGroup = builder.GroupBox(new RectInt(Margin, 52, LeftWidth, 108), StatsGroupTitle);
+                PixelBuilder statBuilder = builder.In(statsGroup.Content);
+                int statInnerWidth = LeftWidth - PixelGroupBox.ContentInset * 2;
+                PixelLabelStyle nameStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle);
+                PixelLabelStyle valueStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Navy, PixelTextAlign.Right, PixelTextVertical.Middle);
+                StatRow[] rows = StatRows(stats);
+                for (int i = 0; i < rows.Length; i++)
                 {
-                    builder.Label(new RectInt(10, 42 + i * RowHeight, StatWidth, RowHeight), lines[i], PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
+                    int top = i * RowHeight;
+                    statBuilder.Label(new RectInt(0, top, statInnerWidth - 52, RowHeight), rows[i].Name, nameStyle, false);
+                    statBuilder.Label(new RectInt(statInnerWidth - 52, top, 52, RowHeight), rows[i].Value, valueStyle, false);
                 }
 
-                builder.Panel(new RectInt(StatWidth + 16, 6, Client.x - StatWidth - 22, Client.y - 38), PixelPanel.Sunken);
-                builder.Label(new RectInt(StatWidth + 22, 9, Client.x - StatWidth - 34, Client.y - 44), CardLines(loadout), PixelFontStyle.Small);
-                PixelButton close = builder.Button(new RectInt(Client.x - 84, Client.y - 26, 80, 22), MessageBoxes.OkText, opened.Close);
+                builder.Panel(new RectInt(RightLeft, Margin, RightWidth, 152), PixelPanel.Sunken);
+                builder.Panel(new RectInt(RightLeft + 2, Margin + 2, RightWidth - 4, ListHeaderHeight), PixelPanel.Raised);
+                builder.Label(new RectInt(RightLeft + 7, Margin + 2, RightWidth - 14, ListHeaderHeight), UpgradesHeader, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+                builder.Label(new RectInt(RightLeft + 6, Margin + ListHeaderHeight + 5, RightWidth - 12, 128), CardLines(loadout), PixelFontStyle.Small);
+
+                builder.Separator(Margin, Client.y - 32, Client.x - Margin * 2);
+                PixelButton close = builder.Button(new RectInt(Client.x - 88, Client.y - 26, 80, 22), MessageBoxes.OkText, opened.Close);
                 opened.DefaultButton = close;
                 opened.CancelButton = close;
                 builder.Focus(close);
             });
         }
 
-        private static string[] StatLines(PlayerStats stats)
+        private static StatRow[] StatRows(PlayerStats stats)
         {
             return new[]
             {
-                UpgradeTexts.StatName(UpgradeStat.MaxHealth) + "  " + stats.MaxHealth,
-                UpgradeTexts.StatName(UpgradeStat.Attack) + "  " + stats.Attack,
-                UpgradeTexts.StatName(UpgradeStat.AttackSpeed) + "  " + stats.AttacksPerSecond.ToString("0.00", CultureInfo.InvariantCulture),
-                UpgradeTexts.StatName(UpgradeStat.JumpHeight) + "  " + stats.JumpHeight.ToString("0.0#", CultureInfo.InvariantCulture),
-                UpgradeTexts.StatName(UpgradeStat.DamageReduction) + "  " + Mathf.RoundToInt(stats.DamageReduction) + "%",
-                UpgradeTexts.StatName(UpgradeStat.Defense) + "  " + stats.Defense
+                new StatRow(UpgradeTexts.StatName(UpgradeStat.MaxHealth), stats.MaxHealth.ToString()),
+                new StatRow(UpgradeTexts.StatName(UpgradeStat.Attack), stats.Attack.ToString()),
+                new StatRow(UpgradeTexts.StatName(UpgradeStat.AttackSpeed), stats.AttacksPerSecond.ToString("0.00", CultureInfo.InvariantCulture)),
+                new StatRow(UpgradeTexts.StatName(UpgradeStat.JumpHeight), stats.JumpHeight.ToString("0.0#", CultureInfo.InvariantCulture)),
+                new StatRow(UpgradeTexts.StatName(UpgradeStat.DamageReduction), Mathf.RoundToInt(stats.DamageReduction) + "%"),
+                new StatRow(UpgradeTexts.StatName(UpgradeStat.Defense), stats.Defense.ToString())
             };
         }
 
@@ -99,6 +120,18 @@ namespace SSW.Stage
             }
 
             return string.Join(", ", names);
+        }
+
+        private readonly struct StatRow
+        {
+            public StatRow(string name, string value)
+            {
+                Name = name;
+                Value = value;
+            }
+
+            public string Name { get; }
+            public string Value { get; }
         }
     }
 }

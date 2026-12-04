@@ -32,9 +32,8 @@ namespace SSW.Stage
         public string BossTitle { get; private set; } = string.Empty;
         public string BossStatusFormat { get; private set; } = string.Empty;
         public IReadOnlyList<WaveSpawnKind> Reinforcements { get; private set; } = Array.Empty<WaveSpawnKind>();
-        public IReadOnlyList<BossSignature> Signatures { get; private set; } = Array.Empty<BossSignature>();
-        public bool HasFinalPhase { get; private set; }
         public float CaptureSeconds { get; private set; }
+        public float SweepInterval { get; private set; }
 
         public int PlatformWindows
         {
@@ -67,7 +66,7 @@ namespace SSW.Stage
             };
         }
 
-        public static StageWave Boss(string description, BossKind kind, string title, string statusFormat, int health, IReadOnlyList<WaveSpawnKind> reinforcements, IReadOnlyList<BossSignature> signatures, bool finalPhase, IReadOnlyList<StageWindowSpec> layout, int reward)
+        public static StageWave Boss(string description, BossKind kind, string title, string statusFormat, int health, IReadOnlyList<WaveSpawnKind> reinforcements, IReadOnlyList<StageWindowSpec> layout, int reward)
         {
             return new StageWave(StageWaveKind.Boss, description, Array.Empty<WavePlan>(), layout, reward)
             {
@@ -75,10 +74,14 @@ namespace SSW.Stage
                 BossTitle = title,
                 BossStatusFormat = statusFormat,
                 BossHealth = health,
-                Reinforcements = reinforcements,
-                Signatures = signatures,
-                HasFinalPhase = finalPhase
+                Reinforcements = reinforcements
             };
+        }
+
+        public StageWave WithSweeps(float interval)
+        {
+            SweepInterval = interval;
+            return this;
         }
 
         public int EnemyCount

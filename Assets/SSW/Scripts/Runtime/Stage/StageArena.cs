@@ -51,6 +51,7 @@ namespace SSW.Stage
             PixelNode.Stretch(icons, 0, 0, 0, 0);
 
             Field = new Playfield(ui, sprites);
+            Field.Infection.Enabled = true;
             BaseWindow = OpenWindow(string.Format(StageTexts.BaseWindowFormat, stage.Computer.Name), PixelIcons.FolderOpen, ArenaLayout.BaseClient, ArenaLayout.BasePosition(ui.Screen.VirtualSize), BuildBase, false);
             basePlatform = new WindowPlatform(BaseWindow, WindowPlatform.Floor(ArenaLayout.BaseClient));
             Field.AddPlatform(basePlatform);
@@ -162,8 +163,8 @@ namespace SSW.Stage
 
         public void ResetForRetry()
         {
-            Field.ClearActors();
             CloseWaveWindows();
+            Field.ClearActors();
             Player.Health.Set(Player.Stats.MaxHealth, Player.Stats.MaxHealth);
             Player.Respawn(SpawnPoint);
             Augments.Reset();

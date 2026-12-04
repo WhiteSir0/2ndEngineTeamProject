@@ -16,11 +16,11 @@ namespace SSW.Play
         public const string NoSynergy = "시너지 없음";
         public const string LevelUp = "LEVEL UP";
 
-        private static readonly Color HealthColor = new Color32(0x7C, 0xFF, 0x6B, 0xFF);
-        private static readonly Color AttackColor = new Color32(0xFF, 0x9E, 0x3D, 0xFF);
-        private static readonly Color SpeedColor = new Color32(0xFF, 0xE1, 0x4D, 0xFF);
-        private static readonly Color JumpColor = new Color32(0x6F, 0xD8, 0xFF, 0xFF);
-        private static readonly Color PlainColor = new Color32(0xFF, 0xFF, 0xFF, 0xFF);
+        private static readonly Color HealthColor = new Color32(0x00, 0x60, 0x00, 0xFF);
+        private static readonly Color AttackColor = new Color32(0x80, 0x00, 0x00, 0xFF);
+        private static readonly Color SpeedColor = new Color32(0x80, 0x50, 0x00, 0xFF);
+        private static readonly Color JumpColor = new Color32(0x00, 0x00, 0x80, 0xFF);
+        private static readonly Color PlainColor = new Color32(0x00, 0x00, 0x00, 0xFF);
 
         public static string StatName(UpgradeStat stat)
         {

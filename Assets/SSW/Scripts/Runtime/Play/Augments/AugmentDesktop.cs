@@ -17,9 +17,10 @@ namespace SSW.Play
         private const int Row = 56;
         private const int RowsPerColumn = 4;
         private const int ColumnGap = 2;
-        private const int BadgeSize = 11;
+        private const int BadgeSize = 13;
+        private const int CooldownTagWidth = 20;
+        private const int CooldownTagHeight = 14;
         private const float ProgramWindowSeconds = 0.55f;
-        private static readonly Color CooldownShade = new Color(0f, 0f, 0f, 0.7f);
 
         private readonly PixelUi ui;
         private readonly ShellSprites sprites;
@@ -48,11 +49,15 @@ namespace SSW.Play
             RectInt picture = ShellIconView.PictureRect;
             RectTransform shadeRect = PixelNode.Create("Cooldown", view.Root);
             PixelNode.Place(shadeRect, picture.x, picture.y, picture.width, 0);
-            PixelNode.AddTiledImage(shadeRect, sprites.Checker, CooldownShade);
-            PixelLabel seconds = PixelLabel.Create(view.Root, picture, PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Center, PixelTextVertical.Middle), string.Empty, false);
-            seconds.SetEmbossed(true);
+            PixelNode.AddTiledImage(shadeRect, ui.Theme.Ui.Dither50, Color.white);
+            RectTransform cooldownTag = PixelNode.Create("CooldownTag", view.Root);
+            PixelNode.Place(cooldownTag, picture.x + (picture.width - CooldownTagWidth) / 2, picture.y + 4, CooldownTagWidth, CooldownTagHeight);
+            PixelBuilder tagBuilder = ui.Build(cooldownTag);
+            tagBuilder.Panel(new RectInt(0, 0, CooldownTagWidth, CooldownTagHeight), PixelPanel.Tooltip);
+            PixelLabel seconds = tagBuilder.Label(new RectInt(0, 0, CooldownTagWidth, CooldownTagHeight), string.Empty, PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Bold, ui.Theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), false);
+            cooldownTag.gameObject.SetActive(false);
             AddHotkeyBadge(view.Root, index);
-            Slot slot = new Slot(info, view, shadeRect, seconds);
+            Slot slot = new Slot(info, view, shadeRect, cooldownTag, seconds);
             slots.Add(slot);
             view.Relay.Down += _ => Select(slot);
             view.Relay.Clicked += eventData => OnClicked(slot, eventData);
@@ -87,7 +92,16 @@ namespace SSW.Play
                 slot.ShownSeconds = whole;
                 RectInt picture = ShellIconView.PictureRect;
                 PixelNode.Place(slot.Shade, picture.x, picture.y, picture.width, height);
-                slot.Seconds.SetText(whole > 0 ? whole.ToString() : string.Empty);
+                bool active = whole > 0;
+                if (slot.CooldownTag.gameObject.activeSelf != active)
+                {
+                    slot.CooldownTag.gameObject.SetActive(active);
+                }
+
+                if (active)
+                {
+                    slot.Seconds.SetText(whole.ToString());
+                }
             }
         }
 
@@ -135,12 +149,10 @@ namespace SSW.Play
         private void AddHotkeyBadge(RectTransform icon, int index)
         {
             RectInt picture = ShellIconView.PictureRect;
-            RectInt badge = new RectInt(picture.x - BadgeSize - 1, picture.y, BadgeSize, BadgeSize);
-            PixelPalette palette = ui.Theme.Palette;
-            PixelNode.CreateImage("HotkeyEdge", icon, badge, null, palette.Black);
-            RectInt face = new RectInt(badge.x + 1, badge.y + 1, badge.width - 2, badge.height - 2);
-            PixelNode.CreateImage("HotkeyFace", icon, face, null, palette.Face);
-            PixelLabel.Create(icon, face, PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Tiny, palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), (index + 1).ToString(), false);
+            RectInt badge = new RectInt(picture.x - 4, picture.y + picture.height - BadgeSize, BadgeSize, BadgeSize);
+            PixelBuilder builder = ui.Build(icon);
+            builder.Panel(badge, PixelPanel.Raised);
+            builder.Label(badge, (index + 1).ToString(), PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Tiny, ui.Theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), false);
         }
 
         private void ShowProgramWindow(Slot slot)
@@ -152,7 +164,7 @@ namespace SSW.Play
             {
                 Title = slot.Info.ExeName,
                 Icon = ui.Theme.Icon(slot.Info.IconName, PixelIconSize.Small),
-                ClientSize = new Vector2Int(150, 40),
+                ClientSize = new Vector2Int(168, 46),
                 Position = new Vector2Int(position.x + ShellIconView.Width + 4, position.y),
                 Buttons = TitleBarButtons.Close,
                 OpenSound = null
@@ -160,9 +172,9 @@ namespace SSW.Play
             OsWindow window = ui.Windows.Open(spec, opened =>
             {
                 PixelBuilder builder = ui.Build(opened);
-                builder.Icon(4, 4, slot.Info.IconName);
-                builder.Label(new RectInt(40, 2, 108, 14), "실행 중...", PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
-                PixelProgressBar bar = builder.ProgressBar(new RectInt(40, 20, 106, 14));
+                builder.Icon(8, 7, slot.Info.IconName);
+                builder.Label(new RectInt(46, 6, 114, 15), "실행 중...", PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
+                PixelProgressBar bar = builder.ProgressBar(new RectInt(46, 24, 114, 14));
                 ui.Tweens.Value(0f, 1f, new PixelTweenSettings(ProgramWindowSeconds * 0.8f).WithSteps(8), bar.SetValue, null, opened);
             }, from);
             ui.Tweens.Delay(ProgramWindowSeconds, () =>
@@ -176,17 +188,19 @@ namespace SSW.Play
 
         private sealed class Slot
         {
-            public Slot(AugmentInfo info, ShellIconView view, RectTransform shade, PixelLabel seconds)
+            public Slot(AugmentInfo info, ShellIconView view, RectTransform shade, RectTransform cooldownTag, PixelLabel seconds)
             {
                 Info = info;
                 View = view;
                 Shade = shade;
+                CooldownTag = cooldownTag;
                 Seconds = seconds;
             }
 
             public AugmentInfo Info { get; }
             public ShellIconView View { get; }
             public RectTransform Shade { get; }
+            public RectTransform CooldownTag { get; }
             public PixelLabel Seconds { get; }
             public int ShownHeight { get; set; } = -1;
             public int ShownSeconds { get; set; } = -1;

@@ -37,6 +37,12 @@ namespace SSW.Play
             clock.Advance(deltaTime);
             Vector2 previous = center;
             center += velocity * deltaTime;
+            if (field.Infection.TryAbsorb(center, velocity))
+            {
+                IsFinished = true;
+                return;
+            }
+
             Rect box = new Rect(center - Size * 0.5f, Size);
             VirusPlayer player = field.Player;
             if (box.Overlaps(player.Hurtbox) && !player.IsInvulnerable)

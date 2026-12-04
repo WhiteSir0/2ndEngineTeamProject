@@ -236,6 +236,21 @@ MonoBehaviour:
   fxShot:
   - {fileID: 3158306802467008923, guid: c65fdcd19e5c64f2ce7c8e33fd202915, type: 3}
   - {fileID: 3781756857053737518, guid: c65fdcd19e5c64f2ce7c8e33fd202915, type: 3}
+  principalFace:
+  - {fileID: 21300000, guid: d82d4aaec0283469099dbe5e85856bc1, type: 3}
+  - {fileID: 21300000, guid: 6aa860cb335704fecaec29e72dd7ca5c, type: 3}
+  - {fileID: 21300000, guid: caa6c7f282e9a473aa10a1c667a1b5b6, type: 3}
+  - {fileID: 21300000, guid: ecd34898411194c0fba8642013d23d8d, type: 3}
+  - {fileID: 21300000, guid: af8ab77bdd569413abf3afed3c9ef3d4, type: 3}
+  - {fileID: 21300000, guid: 98a2a86672a0b446cac5c10648ee0dc3, type: 3}
+  - {fileID: 21300000, guid: 62131d8bb7f724b10b3274be922d6193, type: 3}
+  principalShield:
+  - {fileID: 21300000, guid: d2dcbf415031f4a3a9722573729a995f, type: 3}
+  - {fileID: 21300000, guid: aa15aaace6a174a31872ba8e10364d6e, type: 3}
   titlebarError: {fileID: 2794203109419908521, guid: fe6e5e444c510221a5e2f3248d6ba5a6, type: 3}
   hudHeart: {fileID: 21300000, guid: f5c936b2cf0c54792aec23b90c3d6fde, type: 3}
   photoHallway: {fileID: 21300000, guid: ff3cef3e87b944ff59bdf5a9b67762e2, type: 3}
+  principalStamp: {fileID: 21300000, guid: 87f637eb45e7b42d59037db5fda33bc1, type: 3}
+  principalStampTarget: {fileID: 21300000, guid: fa345c8d180af4a5185c71405ddd1812, type: 3}
+  principalWarn: {fileID: 21300000, guid: 5651f3e110ff244f5842a1bd0b1d43c3, type: 3}
+  principalWordTail: {fileID: 21300000, guid: 2b94b506a3d484d7aad1a08d5fe648d1, type: 3}

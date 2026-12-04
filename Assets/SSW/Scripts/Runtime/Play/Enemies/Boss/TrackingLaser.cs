@@ -35,7 +35,8 @@ namespace SSW.Play
         {
             VirusPlayer player = field.Player;
             aim = BeamMath.Rotate(aim, player.Body.Center - from, degreesPerSecond * deltaTime);
-            Vector2 to = from + aim * Length;
+            float length = field.Infection.ClipBeam(from, aim, Length, deltaTime);
+            Vector2 to = from + aim * length;
             beam.Show(from, to, thickness, BeamColor);
             core.Show(from, to, CoreThickness, CoreColor);
             if (!player.IsInvulnerable && BeamMath.SegmentHitsRect(from, to, player.Hurtbox, thickness * 0.5f))
@@ -44,14 +45,23 @@ namespace SSW.Play
             }
 
             sparkTimer -= deltaTime;
-            float floor = field.World.FloorY;
-            if (sparkTimer > 0f || aim.y <= 0.05f || from.y >= floor)
+            if (sparkTimer > 0f)
             {
                 return;
             }
 
             sparkTimer = SparkInterval;
-            field.Effects.Play(field.Sprites.FxHit, from + aim * ((floor - from.y) / aim.y) + new Vector2(0f, -3f), 24f);
+            if (length < Length)
+            {
+                field.Effects.Play(field.Sprites.FxHit, to, 24f);
+                return;
+            }
+
+            float floor = field.World.FloorY;
+            if (aim.y > 0.05f && from.y < floor)
+            {
+                field.Effects.Play(field.Sprites.FxHit, from + aim * ((floor - from.y) / aim.y) + new Vector2(0f, -3f), 24f);
+            }
         }
 
         public void Hide()

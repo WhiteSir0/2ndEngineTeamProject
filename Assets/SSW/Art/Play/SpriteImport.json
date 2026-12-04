@@ -96,6 +96,97 @@
       "sheet": true
     },
     {
+      "file": "principal_face_00.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_face_01.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_face_02.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_face_03.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_face_04.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_face_05.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_face_06.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_shield_00.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_shield_01.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_stamp.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_stamp_target.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_warn.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "principal_word_tail.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
       "file": "rider.png",
       "ppu": 16,
       "filter": "point",

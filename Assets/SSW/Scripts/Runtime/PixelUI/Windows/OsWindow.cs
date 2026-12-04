@@ -409,27 +409,28 @@ namespace SSW.PixelUI
         {
             RectTransform outline = PixelNode.Create("DragOutline", rect);
             PixelNode.Stretch(outline, -DragOutlineThickness, -DragOutlineThickness, -DragOutlineThickness, -DragOutlineThickness);
-            Color color = kit.Palette.Cyan;
+            Sprite pattern = kit.Sprites.ScrollTrack;
+            Color color = kit.Palette.Light;
             RectTransform top = PixelNode.Create("Top", outline);
             PixelNode.StretchTop(top, 0, 0, 0, DragOutlineThickness);
-            PixelNode.AddImage(top, null, color);
+            PixelNode.AddTiledImage(top, pattern, color);
             RectTransform bottom = PixelNode.Create("Bottom", outline);
             PixelNode.StretchBottom(bottom, 0, 0, 0, DragOutlineThickness);
-            PixelNode.AddImage(bottom, null, color);
+            PixelNode.AddTiledImage(bottom, pattern, color);
             RectTransform left = PixelNode.Create("Left", outline);
             left.anchorMin = new Vector2(0f, 0f);
             left.anchorMax = new Vector2(0f, 1f);
             left.pivot = new Vector2(0f, 0.5f);
             left.sizeDelta = new Vector2(DragOutlineThickness, 0f);
             left.anchoredPosition = Vector2.zero;
-            PixelNode.AddImage(left, null, color);
+            PixelNode.AddTiledImage(left, pattern, color);
             RectTransform right = PixelNode.Create("Right", outline);
             right.anchorMin = new Vector2(1f, 0f);
             right.anchorMax = new Vector2(1f, 1f);
             right.pivot = new Vector2(1f, 0.5f);
             right.sizeDelta = new Vector2(DragOutlineThickness, 0f);
             right.anchoredPosition = Vector2.zero;
-            PixelNode.AddImage(right, null, color);
+            PixelNode.AddTiledImage(right, pattern, color);
             return outline;
         }
 

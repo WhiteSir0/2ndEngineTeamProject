@@ -59,9 +59,15 @@ namespace SSW.Play
         [SerializeField] private Sprite[] fxNote;
         [SerializeField] private Sprite[] fxFreeze;
         [SerializeField] private Sprite[] fxShot;
+        [SerializeField] private Sprite[] principalFace;
+        [SerializeField] private Sprite[] principalShield;
         [SerializeField] private Sprite titlebarError;
         [SerializeField] private Sprite hudHeart;
         [SerializeField] private Sprite photoHallway;
+        [SerializeField] private Sprite principalStamp;
+        [SerializeField] private Sprite principalStampTarget;
+        [SerializeField] private Sprite principalWarn;
+        [SerializeField] private Sprite principalWordTail;
 
         public IReadOnlyList<Sprite> PlayerIdle => playerIdle;
         public IReadOnlyList<Sprite> PlayerRun => playerRun;
@@ -117,8 +123,14 @@ namespace SSW.Play
         public IReadOnlyList<Sprite> FxNote => fxNote;
         public IReadOnlyList<Sprite> FxFreeze => fxFreeze;
         public IReadOnlyList<Sprite> FxShot => fxShot;
+        public IReadOnlyList<Sprite> PrincipalFace => principalFace;
+        public IReadOnlyList<Sprite> PrincipalShield => principalShield;
         public Sprite TitlebarError => titlebarError;
         public Sprite HudHeart => hudHeart;
         public Sprite PhotoHallway => photoHallway;
+        public Sprite PrincipalStamp => principalStamp;
+        public Sprite PrincipalStampTarget => principalStampTarget;
+        public Sprite PrincipalWarn => principalWarn;
+        public Sprite PrincipalWordTail => principalWordTail;
     }
 }

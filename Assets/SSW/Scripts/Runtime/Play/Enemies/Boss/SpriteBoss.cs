@@ -67,6 +67,7 @@ namespace SSW.Play
         public bool CanBeHit => !IsDefeated && HasEntered;
         public float HealthRatio => health / (float)maxHealth;
         public int Bounty => 12;
+        public bool IsGuarded => Guard == BossGuard.Guarded;
 
         protected Playfield Field { get; }
         protected EnemySpawner Spawner { get; }

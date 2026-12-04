@@ -11,8 +11,8 @@ namespace SSW.Play
         private const float ChainSeconds = 1f;
         private const float PrepareSeconds = 1.8f;
         private const int FizzleDamage = 60;
-        private const float FizzleSeconds = 2.5f;
-        private const float TiredSeconds = 2.5f;
+        private const float FizzleSeconds = 2.2f;
+        private const float TiredSeconds = 2.1f;
         private const float HopSeconds = 0.8f;
         private const float HopHeight = 70f;
         private const int CopyScale = 3;
@@ -41,7 +41,7 @@ namespace SSW.Play
         private const float BlobInterval = 0.7f;
         private const int BlobFan = 5;
         private const float BlobStep = 14f;
-        private const float BlobSpeed = 95f;
+        private const float BlobSpeed = 110f;
         private const int BlobRing = 12;
         private const int SmallDamage = 6;
         private const string EntryText = "메타몽이 떨어졌습니다!";

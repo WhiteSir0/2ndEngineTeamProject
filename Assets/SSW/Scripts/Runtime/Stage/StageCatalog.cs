@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using SSW.Play;
 using SSW.UserSelect;
@@ -10,6 +9,7 @@ namespace SSW.Stage
         public const int CaptureReward = 3;
         public const int BossReward = 5;
         private const float CaptureSeconds = 14f;
+        private const float GateSweepInterval = 15f;
 
         private static readonly WaveSpawnKind[][] CaptureGuards =
         {
@@ -27,12 +27,14 @@ namespace SSW.Stage
             new[] { WaveSpawnKind.Studio, WaveSpawnKind.UnityCube, WaveSpawnKind.Bear, WaveSpawnKind.Rider }
         };
 
-        private static readonly BossKind[] BossKinds = { BossKind.Morph, BossKind.Singer, BossKind.Bear, BossKind.Admin };
-        private static readonly string[] BossWaves = { StageTexts.MorphBossWave, StageTexts.SingerBossWave, StageTexts.BearBossWave, StageTexts.BossWave };
-        private static readonly string[] BossTitleFormats = { StageTexts.MorphBossTitleFormat, StageTexts.SingerBossTitleFormat, StageTexts.BearBossTitleFormat, StageTexts.BossTitleFormat };
-        private static readonly string[] BossStatusFormats = { StageTexts.MonsterStatusFormat, StageTexts.MonsterStatusFormat, StageTexts.MonsterStatusFormat, StageTexts.BossStatusFormat };
-        private static readonly BossSignature[] AdminSignatures = { BossSignature.CubeRain, BossSignature.ErrorSweep, BossSignature.TwinLaser };
-        private static readonly int[] BossHealth = { 420, 380, 400, 340 };
+        private static readonly BossKind[] BossKinds = { BossKind.Morph, BossKind.Singer, BossKind.Bear, BossKind.Principal };
+        private static readonly string[] BossWaves = { StageTexts.MorphBossWave, StageTexts.SingerBossWave, StageTexts.BearBossWave, StageTexts.PrincipalBossWave };
+        private static readonly string[] BossTitleFormats = { StageTexts.MorphBossTitleFormat, StageTexts.SingerBossTitleFormat, StageTexts.BearBossTitleFormat, StageTexts.PrincipalBossTitleFormat };
+        private static readonly string[] BossStatusFormats = { StageTexts.MonsterStatusFormat, StageTexts.MonsterStatusFormat, StageTexts.MonsterStatusFormat, StageTexts.PrincipalStatusFormat };
+        private static readonly int[] BossHealth = { 500, 460, 480, 540 };
+        private static readonly int[] FirstNodeSweepFrom = { int.MaxValue, 2, 1, 0 };
+        private static readonly int[] SecondNodeSweepFrom = { 2, 1, 0, 0 };
+        private static readonly float[] SweepIntervals = { 16f, 15f, 14f, 13f };
 
         public static StageInfo Resolve(string stageId)
         {
@@ -56,9 +58,9 @@ namespace SSW.Stage
             switch (index)
             {
                 case 0:
-                    return FirstNode(computer);
+                    return Sweeping(FirstNode(computer), FirstNodeSweepFrom[computer], SweepIntervals[computer]);
                 case 1:
-                    return SecondNode(computer);
+                    return Sweeping(SecondNode(computer), SecondNodeSweepFrom[computer], SweepIntervals[computer]);
                 case 2:
                     return new[] { StageWave.Capture(StageTexts.CaptureWave, CaptureSeconds, CaptureGuards[computer], computer < 2 ? StageLayouts.Climb : StageLayouts.ClimbHard, CaptureReward) };
                 default:
@@ -146,12 +148,27 @@ namespace SSW.Stage
             TeacherComputer owner = TeacherComputers.All[computer];
             WaveSpawnKind[] adds = BossAdds[computer];
             BossKind kind = BossKinds[computer];
-            bool admin = kind == BossKind.Admin;
+            StageWave gate = Wave(StageTexts.BossGateWave, StageLayouts.Steps, Lane(adds[0], 2), Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 3));
+            if (computer > 0)
+            {
+                gate.WithSweeps(GateSweepInterval);
+            }
+
             return new[]
             {
-                Wave(StageTexts.BossGateWave, StageLayouts.Steps, Lane(adds[0], 2), Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 3)),
-                StageWave.Boss(BossWaves[computer], kind, string.Format(BossTitleFormats[computer], owner.Name), BossStatusFormats[computer], BossHealth[computer], adds, admin ? AdminSignatures : Array.Empty<BossSignature>(), admin, admin ? StageLayouts.FinalArena : StageLayouts.Arena, BossReward)
+                gate,
+                StageWave.Boss(BossWaves[computer], kind, string.Format(BossTitleFormats[computer], owner.Name), BossStatusFormats[computer], BossHealth[computer], adds, kind == BossKind.Principal ? StageLayouts.PrincipalHall : StageLayouts.Arena, BossReward)
             };
+        }
+
+        private static IReadOnlyList<StageWave> Sweeping(IReadOnlyList<StageWave> waves, int from, float interval)
+        {
+            for (int i = from; i < waves.Count; i++)
+            {
+                waves[i].WithSweeps(interval);
+            }
+
+            return waves;
         }
 
         private static StageWave Wave(string description, IReadOnlyList<StageWindowSpec> layout, params WavePlan[] lanes)
