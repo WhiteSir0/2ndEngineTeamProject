@@ -108,7 +108,8 @@ ui.Windows.Show(window, zoomFrom: iconRect);
 ## 5. 키보드
 
 - `PixelKeyboard`(=`ui.Keys`)가 매 프레임 맨 위 핸들러 하나에만 키를 준다. 기본 핸들러는 `WindowManager`(활성 창의 `PixelFocusScope`), 팝업 메뉴가 열리면 메뉴가 위에 올라간다.
-- 창 안: Tab/Shift+Tab 포커스 이동, 방향키(라디오·슬라이더·탭은 자체 처리, 그 외 포커스 이동), Enter(포커스된 버튼, 아니면 `DefaultButton`), Space(포커스 컨트롤 누름), Esc(`CancelButton`, 없으면 X 버튼 동작), 영문/숫자 단축키(텍스트 입력 중에는 Alt+키).
+- 창 안: Tab/Shift+Tab 포커스 이동, 방향키(라디오·슬라이더·탭은 자체 처리, 그 외 포커스 이동), Enter(포커스된 버튼, 아니면 `DefaultButton`), Space(포커스 컨트롤 누름, `ui.Windows.SpacePressesControls`가 false면 무시. Space가 점프인 전투 화면에서 끈다), Esc(`CancelButton`, 없으면 X 버튼 동작), 영문/숫자 단축키(텍스트 입력 중에는 Alt+키).
+- `ui.Windows.IsControlUnder(screenPosition)`은 포인터 아래 맨 위 UI가 누르기·클릭·끌기를 받는 컨트롤(제목 표시줄, 아이콘, 버튼 등)인지 알려 준다. 전투 화면은 이것으로 빈 곳 클릭만 공격으로 받는다.
 - 창이 없는 화면(BIOS 스킵 등)의 전역 키는 `IPixelKeyHandler`를 구현해 `ui.Keys.Push(handler)` / `Remove(handler)`. 창보다 아래에 두려면 `PushBase`.
 
 ## 6. 메시지 상자

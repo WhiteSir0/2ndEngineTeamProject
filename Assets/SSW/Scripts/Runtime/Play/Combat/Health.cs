@@ -13,6 +13,7 @@ namespace SSW.Play
         public event Action<int> Damaged;
         public event Action<int> Healed;
         public event Action Died;
+        public event Action Changed;
 
         public int Max { get; private set; }
         public int Current { get; private set; }
@@ -23,6 +24,7 @@ namespace SSW.Play
         {
             Max = Math.Max(1, max);
             Current = Math.Clamp(current, 0, Max);
+            Changed?.Invoke();
         }
 
         public int Damage(int amount)

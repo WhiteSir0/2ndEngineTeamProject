@@ -13,7 +13,10 @@ namespace SSW.Play
         private const float AttackTop = 4f;
         private const float HardLandingSpeed = 220f;
         private const float AttackBufferTime = 0.25f;
+        private const float SnoreInterval = 0.5f;
+        private const string SnoreText = "Z";
         private static readonly Color SlowColor = new Color(0.6f, 0.75f, 1f, 1f);
+        private static readonly Color SleepColor = new Color(0.82f, 0.7f, 1f, 1f);
         private static readonly Color HurtNumberColor = new Color(1f, 0.35f, 0.35f, 1f);
 
         private readonly Playfield field;
@@ -38,6 +41,8 @@ namespace SSW.Play
         private float hasteTime;
         private float slowScale = 1f;
         private float slowTime;
+        private float sleepTime;
+        private float snoreTimer;
 
         public VirusPlayer(Playfield field, PlayerInput input, Vector2 feet, PlayerStats stats = null)
         {
@@ -70,6 +75,7 @@ namespace SSW.Play
         public Rect Hurtbox => Body.Bounds;
         public bool IsHasted => hasteTime > 0f;
         public bool IsSlowed => slowTime > 0f;
+        public bool IsAsleep => sleepTime > 0f;
         private float SpeedScale => (hasteTime > 0f ? hasteScale : 1f) * (slowTime > 0f ? slowScale : 1f) * field.Cheats.MoveScale;
 
         public void Tick(float deltaTime)
@@ -124,6 +130,7 @@ namespace SSW.Play
             field.Shake(2f, 0.2f);
             invulnerable = PlayerTuning.InvulnerableTime;
             hurtStun = PlayerTuning.HurtStunTime;
+            sleepTime = 0f;
             attackTime = 0f;
             jumpCut = true;
             float away = Body.Center.x >= from.x ? 1f : -1f;
@@ -145,10 +152,27 @@ namespace SSW.Play
             slowTime = seconds;
         }
 
+        public bool Sleep(float seconds)
+        {
+            if (IsAsleep || Health.IsDead || field.Cheats.Invincible)
+            {
+                return false;
+            }
+
+            sleepTime = seconds;
+            snoreTimer = 0f;
+            attackTime = 0f;
+            attackBuffer = 0f;
+            jumpBuffer = 0f;
+            field.Play(UiSound.Static);
+            return true;
+        }
+
         public void Respawn(Vector2 feet)
         {
             hasteTime = 0f;
             slowTime = 0f;
+            sleepTime = 0f;
             Body.Detach();
             Body.PlaceFeet(feet);
             Body.Velocity = Vector2.zero;
@@ -171,7 +195,7 @@ namespace SSW.Play
 
         private void ReadActions()
         {
-            if (!ControlsEnabled || hurtStun > 0f)
+            if (!ControlsEnabled || hurtStun > 0f || IsAsleep)
             {
                 return;
             }
@@ -179,6 +203,11 @@ namespace SSW.Play
             if (input.JumpPressed)
             {
                 jumpBuffer = PlayerTuning.JumpBufferTime;
+            }
+
+            if (input.DropPressed && dashTime <= 0f && Body.DropThrough())
+            {
+                coyote = 0f;
             }
 
             if (input.DashPressed && dashTime <= 0f && dashCooldown <= 0f)
@@ -209,6 +238,7 @@ namespace SSW.Play
             hurtStun -= deltaTime;
             hasteTime -= deltaTime;
             slowTime -= deltaTime;
+            Snore(deltaTime);
             if (attackTime > 0f)
             {
                 attackTime -= deltaTime;
@@ -219,9 +249,27 @@ namespace SSW.Play
             }
         }
 
+        private void Snore(float deltaTime)
+        {
+            if (!IsAsleep)
+            {
+                return;
+            }
+
+            sleepTime -= deltaTime;
+            snoreTimer -= deltaTime;
+            if (snoreTimer > 0f)
+            {
+                return;
+            }
+
+            snoreTimer = SnoreInterval;
+            field.Numbers.Show(new Vector2(Body.Center.x + Facing * 4f, Body.Top - 2f), SnoreText, SleepColor);
+        }
+
         private void Run(float deltaTime)
         {
-            float move = ControlsEnabled && hurtStun <= 0f ? input.MoveX : 0f;
+            float move = ControlsEnabled && hurtStun <= 0f && !IsAsleep ? input.MoveX : 0f;
             float acceleration = Body.Grounded ? PlayerTuning.GroundAcceleration : PlayerTuning.AirAcceleration;
             Vector2 velocity = Body.Velocity;
             velocity.x = Mathf.MoveTowards(velocity.x, move * PlayerTuning.MoveSpeed * SpeedScale, acceleration * deltaTime);
@@ -364,7 +412,7 @@ namespace SSW.Play
             view.Face(Facing);
             view.Place(Body.Feet);
             bool blinkOff = invulnerable > 0f && dashTime <= 0f && Mathf.FloorToInt(invulnerable / BlinkInterval) % 2 == 1;
-            Color tone = slowTime > 0f ? SlowColor : Color.white;
+            Color tone = IsAsleep ? SleepColor : slowTime > 0f ? SlowColor : Color.white;
             view.SetColor(blinkOff ? new Color(tone.r, tone.g, tone.b, 0.5f) : tone);
         }
 
@@ -374,6 +422,11 @@ namespace SSW.Play
             if (Health.IsDead || hurtStun > 0f)
             {
                 return clock.Loop(sprites.PlayerHurt, 10f);
+            }
+
+            if (IsAsleep && Body.Grounded)
+            {
+                return sprites.PlayerIdle[0];
             }
 
             if (dashTime > 0f)

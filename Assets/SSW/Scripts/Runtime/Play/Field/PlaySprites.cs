@@ -43,6 +43,13 @@ namespace SSW.Play
         [SerializeField] private Sprite[] bearCharge;
         [SerializeField] private Sprite[] bearSmoke;
         [SerializeField] private Sprite[] bossEye;
+        [SerializeField] private Sprite[] morphBossIdle;
+        [SerializeField] private Sprite[] morphBossDie;
+        [SerializeField] private Sprite[] singerBossIdle;
+        [SerializeField] private Sprite[] singerBossDie;
+        [SerializeField] private Sprite[] bearBossIdle;
+        [SerializeField] private Sprite[] bearBossPattern;
+        [SerializeField] private Sprite[] bearBossDie;
         [SerializeField] private Sprite[] chickWalk;
         [SerializeField] private Sprite[] chickPeck;
         [SerializeField] private Sprite[] fxEgg;
@@ -94,6 +101,13 @@ namespace SSW.Play
         public IReadOnlyList<Sprite> BearCharge => bearCharge;
         public IReadOnlyList<Sprite> BearSmoke => bearSmoke;
         public IReadOnlyList<Sprite> BossEye => bossEye;
+        public IReadOnlyList<Sprite> MorphBossIdle => morphBossIdle;
+        public IReadOnlyList<Sprite> MorphBossDie => morphBossDie;
+        public IReadOnlyList<Sprite> SingerBossIdle => singerBossIdle;
+        public IReadOnlyList<Sprite> SingerBossDie => singerBossDie;
+        public IReadOnlyList<Sprite> BearBossIdle => bearBossIdle;
+        public IReadOnlyList<Sprite> BearBossPattern => bearBossPattern;
+        public IReadOnlyList<Sprite> BearBossDie => bearBossDie;
         public IReadOnlyList<Sprite> ChickWalk => chickWalk;
         public IReadOnlyList<Sprite> ChickPeck => chickPeck;
         public IReadOnlyList<Sprite> FxEgg => fxEgg;

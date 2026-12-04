@@ -4,6 +4,11 @@ namespace SSW.Play
 {
     public sealed class PlatformBody
     {
+        private const float DropSeconds = 0.15f;
+
+        private object droppedFrom;
+        private float dropTime;
+
         public PlatformBody(Vector2 size)
         {
             Size = size;
@@ -32,6 +37,19 @@ namespace SSW.Play
             Position = new Vector2(feet.x - Size.x * 0.5f, feet.y - Size.y);
         }
 
+        public bool DropThrough()
+        {
+            if (!Grounded || OnFloor)
+            {
+                return false;
+            }
+
+            droppedFrom = Carrier;
+            dropTime = DropSeconds;
+            Detach();
+            return true;
+        }
+
         public void Detach()
         {
             Grounded = false;
@@ -39,8 +57,15 @@ namespace SSW.Play
             Carrier = null;
         }
 
+        internal bool Ignores(object owner)
+        {
+            return dropTime > 0f && owner == droppedFrom;
+        }
+
         internal void Land(float top, object carrier, bool onFloor)
         {
+            droppedFrom = null;
+            dropTime = 0f;
             JustLanded = !Grounded;
             Position = new Vector2(Position.x, top - Size.y);
             Velocity = new Vector2(Velocity.x, 0f);
@@ -49,8 +74,9 @@ namespace SSW.Play
             Carrier = carrier;
         }
 
-        internal void BeginStep()
+        internal void BeginStep(float deltaTime)
         {
+            dropTime -= deltaTime;
             JustLanded = false;
             HitWall = false;
         }

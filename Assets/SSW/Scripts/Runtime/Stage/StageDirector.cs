@@ -43,7 +43,7 @@ namespace SSW.Stage
         private Coroutine flow;
         private GuideWindow guide;
         private CaptureObjective capture;
-        private AdminBoss boss;
+        private IBoss boss;
         private int waveIndex = -1;
         private int reachedWave;
         private int wavesCleared;
@@ -76,11 +76,12 @@ namespace SSW.Stage
                 }
             }
 
-            keys = new StageKeys(context.Ui, AskQuit, ShowStats);
+            keys = new StageKeys(context.Ui, arena.Programs, AskQuit, ShowStats);
             checkpointCards = new List<string>(save.cardIds);
             checkpointExp = save.exp;
             checkpointExpLevels = save.expLevels;
             context.Ui.Keys.Push(keys);
+            context.Ui.Windows.SpacePressesControls = false;
         }
 
         private PixelUi Ui => context.Ui;
@@ -182,10 +183,13 @@ namespace SSW.Stage
             StageWave wave = stage.Waves[index];
             skipWave = false;
             arena.Field.FloorDamagePerSecond = FloorDamagePerSecond;
-            arena.OpenWindows(wave.Layout);
             if (wave.Kind == StageWaveKind.Capture)
             {
-                arena.OpenTarget();
+                arena.OpenCapture(wave.Layout);
+            }
+            else
+            {
+                arena.OpenWindows(wave.Layout);
             }
 
             yield return Announce(string.Format(StageTexts.WaveFormat, index + 1, stage.Waves.Count, wave.Description));
@@ -204,7 +208,7 @@ namespace SSW.Stage
                     checkpointCards = loadout.PermanentIds();
                     checkpointExp = experience.Current;
                     checkpointExpLevels = experience.LevelsGained;
-                    boss = new AdminBoss(arena.Field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements, wave.Signatures, wave.HasFinalPhase);
+                    boss = CreateBoss(wave);
                     arena.Field.Spawn(boss);
                     while (!skipWave && !boss.IsFinished)
                     {
@@ -263,7 +267,6 @@ namespace SSW.Stage
                     break;
             }
 
-            arena.Hud.Refresh();
             ShowLevel();
         }
 
@@ -300,6 +303,22 @@ namespace SSW.Stage
             arena.CloseWaveWindows();
             arena.Field.FloorDamagePerSecond = 0f;
             arena.Hud.SetStatus(stage.Title);
+        }
+
+        private IBoss CreateBoss(StageWave wave)
+        {
+            Playfield field = arena.Field;
+            switch (wave.BossKind)
+            {
+                case BossKind.Morph:
+                    return new MorphBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
+                case BossKind.Singer:
+                    return new SingerBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
+                case BossKind.Bear:
+                    return new BearBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth);
+                default:
+                    return new AdminBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements, wave.Signatures, wave.HasFinalPhase);
+            }
         }
 
         private bool WaveComplete()
@@ -438,7 +457,7 @@ namespace SSW.Stage
 
             if (boss != null)
             {
-                return string.Format(StageTexts.BossStatusFormat, value);
+                return string.Format(stage.Waves[waveIndex].BossStatusFormat, value);
             }
 
             return string.Format(StageTexts.StatusFormat, waveIndex + 1, stage.Waves.Count, value);

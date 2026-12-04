@@ -11,6 +11,7 @@ namespace SSW.Play
         private readonly Image image;
         private Sprite shown;
         private int facing = 1;
+        private int scale = 1;
 
         public ActorView(Transform parent, string name, Vector2 pivot)
         {
@@ -47,7 +48,21 @@ namespace SSW.Play
             image.enabled = sprite != null;
             if (sprite != null)
             {
-                rect.sizeDelta = PixelNode.NativeSize(sprite);
+                rect.sizeDelta = PixelNode.NativeSize(sprite) * scale;
+            }
+        }
+
+        public void SetScale(int value)
+        {
+            if (value == scale)
+            {
+                return;
+            }
+
+            scale = value;
+            if (shown != null)
+            {
+                rect.sizeDelta = PixelNode.NativeSize(shown) * scale;
             }
         }
 

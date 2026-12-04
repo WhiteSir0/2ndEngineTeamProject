@@ -69,6 +69,50 @@ namespace SSW.Tests.Play
         }
 
         [Test]
+        public void DropThrough_FallsPastTheWindowItStoodOn()
+        {
+            PlatformWorld world = WorldWith(new Surface(0f, 100f, 50f, "upper"), new Surface(0f, 100f, 120f, "lower"));
+            PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
+            body.PlaceFeet(new Vector2(20f, 50f));
+            Simulate(world, body, 0.1f);
+
+            Assert.That(body.DropThrough(), Is.True);
+            Simulate(world, body, 1f);
+
+            Assert.That(body.Carrier, Is.EqualTo("lower"));
+            Assert.That(body.Bottom, Is.EqualTo(120f).Within(0.001f));
+        }
+
+        [Test]
+        public void DropThrough_StillLandsOnALowerLedgeOfTheSameWindow()
+        {
+            PlatformWorld world = WorldWith(new Surface(0f, 100f, 50f, "window"), new Surface(0f, 100f, 90f, "window"));
+            PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
+            body.PlaceFeet(new Vector2(20f, 50f));
+            Simulate(world, body, 0.1f);
+
+            body.DropThrough();
+            Simulate(world, body, 1f);
+
+            Assert.That(body.Carrier, Is.EqualTo("window"));
+            Assert.That(body.Bottom, Is.EqualTo(90f).Within(0.001f));
+        }
+
+        [Test]
+        public void DropThrough_DoesNothingOnTheDesktopFloorOrInTheAir()
+        {
+            PlatformWorld world = WorldWith();
+            PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
+            body.PlaceFeet(new Vector2(20f, 100f));
+
+            Assert.That(body.DropThrough(), Is.False);
+            Simulate(world, body, 2f);
+
+            Assert.That(body.DropThrough(), Is.False);
+            Assert.That(body.OnFloor, Is.True);
+        }
+
+        [Test]
         public void Body_StaysInsideHorizontalBounds()
         {
             PlatformWorld world = WorldWith();
@@ -160,6 +204,21 @@ namespace SSW.Tests.Play
             Assert.That(health.IsDead, Is.True);
             Assert.That(health.Heal(10), Is.EqualTo(0));
             Assert.That(died, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Health_SetAnnouncesRevivalForDisplays()
+        {
+            Health health = new Health(100);
+            health.Damage(500);
+            int changed = 0;
+            health.Changed += () => changed++;
+
+            health.Set(120, 120);
+
+            Assert.That(changed, Is.EqualTo(1));
+            Assert.That(health.Current, Is.EqualTo(120));
+            Assert.That(health.IsDead, Is.False);
         }
 
         [Test]

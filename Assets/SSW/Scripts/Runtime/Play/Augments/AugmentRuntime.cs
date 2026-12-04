@@ -74,7 +74,7 @@ namespace SSW.Play
 
         public bool TryActivate(AugmentInfo info)
         {
-            if (!Cooldowns.IsReady(info.Kind) || field.Player.Health.IsDead)
+            if (!Cooldowns.IsReady(info.Kind) || field.Player.Health.IsDead || field.Player.IsAsleep)
             {
                 return false;
             }

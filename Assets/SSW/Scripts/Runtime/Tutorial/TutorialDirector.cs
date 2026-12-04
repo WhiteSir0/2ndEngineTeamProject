@@ -52,8 +52,9 @@ namespace SSW.Tutorial
             stage.Player.Jumped += () => jumps++;
             stage.Player.Dashed += () => dashes++;
             stage.Programs.Launched += _ => launches++;
-            keys = new TutorialKeys(context.Ui, AskQuit);
+            keys = new TutorialKeys(context.Ui, stage.Programs, AskQuit);
             context.Ui.Keys.Push(keys);
+            context.Ui.Windows.SpacePressesControls = false;
         }
 
         private PixelUi Ui => context.Ui;
@@ -124,7 +125,7 @@ namespace SSW.Tutorial
             yield return Step(TutorialTexts.DragWindow, new[] { TutorialTexts.KeyMouse }, () => stage.TotalDragged() - dragBefore >= DragGoal);
 
             PracticeDummy dummy = SpawnDummy();
-            yield return Step(TutorialTexts.Attack, new[] { TutorialTexts.KeyF }, () => dummy.IsDefeated);
+            yield return Step(TutorialTexts.Attack, new[] { TutorialTexts.KeyF, TutorialTexts.KeyClick }, () => dummy.IsDefeated);
 
             AugmentInfo installed = null;
             installing = true;
@@ -138,7 +139,8 @@ namespace SSW.Tutorial
             stage.Augments.Install(installed);
             stage.Programs.Add(installed);
             int launchesBefore = launches;
-            yield return Step(string.Format(TutorialTexts.UseProgramFormat, installed.ExeName), new[] { TutorialTexts.KeyDoubleClick }, () => launches > launchesBefore);
+            string hotkey = stage.Programs.Count.ToString();
+            yield return Step(string.Format(TutorialTexts.UseProgramFormat, installed.ExeName, hotkey), new[] { hotkey, TutorialTexts.KeyDoubleClick }, () => launches > launchesBefore);
 
             yield return Announce(TutorialTexts.WaveWarning);
             while (!stage.Player.Body.Grounded)

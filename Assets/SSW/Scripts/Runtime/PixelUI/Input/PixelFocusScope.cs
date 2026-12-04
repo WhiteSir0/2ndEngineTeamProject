@@ -92,7 +92,7 @@ namespace SSW.PixelUI
             eventSystem.SetSelectedGameObject(null);
         }
 
-        public void HandleKeys(Keyboard keyboard)
+        public void HandleKeys(Keyboard keyboard, bool spacePresses)
         {
             IPixelFocusable current = Current;
             if (keyboard.tabKey.wasPressedThisFrame)
@@ -113,7 +113,7 @@ namespace SSW.PixelUI
                 return;
             }
 
-            if (keyboard.spaceKey.wasPressedThisFrame)
+            if (spacePresses && keyboard.spaceKey.wasPressedThisFrame)
             {
                 if (current != null)
                 {

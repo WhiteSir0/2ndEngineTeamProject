@@ -44,6 +44,7 @@ namespace SSW.PixelUI
         public IReadOnlyList<OsWindow> Windows => windows;
         public OsWindow ActiveWindow => active;
         public bool HasModal => modals.Count > 0;
+        public bool SpacePressesControls { get; set; } = true;
 
         public RectInt WorkArea
         {
@@ -210,8 +211,17 @@ namespace SSW.PixelUI
         {
             if (active != null && !active.IsMinimized && !active.IsClosing)
             {
-                active.Focus.HandleKeys(keyboard);
+                active.Focus.HandleKeys(keyboard, SpacePressesControls);
             }
+        }
+
+        public bool IsControlUnder(Vector2 screenPosition)
+        {
+            GameObject top = RaycastTop(screenPosition);
+            return top != null
+                && (ExecuteEvents.GetEventHandler<IPointerDownHandler>(top) != null
+                    || ExecuteEvents.GetEventHandler<IPointerClickHandler>(top) != null
+                    || ExecuteEvents.GetEventHandler<IBeginDragHandler>(top) != null);
         }
 
         internal void Move(OsWindow window, Vector2Int topLeft)
@@ -360,19 +370,25 @@ namespace SSW.PixelUI
             }
         }
 
-        private OsWindow FindWindowUnder(Vector2 screenPosition, out bool onDesktop)
+        private GameObject RaycastTop(Vector2 screenPosition)
         {
-            onDesktop = false;
             pointerData.position = screenPosition;
             raycastHits.Clear();
             eventSystem.RaycastAll(pointerData, raycastHits);
-            if (raycastHits.Count == 0)
+            return raycastHits.Count > 0 ? raycastHits[0].gameObject : null;
+        }
+
+        private OsWindow FindWindowUnder(Vector2 screenPosition, out bool onDesktop)
+        {
+            onDesktop = false;
+            GameObject top = RaycastTop(screenPosition);
+            if (top == null)
             {
                 onDesktop = true;
                 return null;
             }
 
-            Transform current = raycastHits[0].gameObject.transform;
+            Transform current = top.transform;
             while (current != null)
             {
                 if (windowByTransform.TryGetValue(current, out OsWindow window))

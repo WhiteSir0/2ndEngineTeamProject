@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SSW.Play;
 using SSW.UserSelect;
@@ -26,15 +27,12 @@ namespace SSW.Stage
             new[] { WaveSpawnKind.Studio, WaveSpawnKind.UnityCube, WaveSpawnKind.Bear, WaveSpawnKind.Rider }
         };
 
-        private static readonly BossSignature[][] BossSignatures =
-        {
-            new[] { BossSignature.CubeRain },
-            new[] { BossSignature.ErrorSweep },
-            new[] { BossSignature.TwinLaser },
-            new[] { BossSignature.CubeRain, BossSignature.ErrorSweep, BossSignature.TwinLaser }
-        };
-
-        private static readonly int[] BossHealth = { 220, 250, 280, 340 };
+        private static readonly BossKind[] BossKinds = { BossKind.Morph, BossKind.Singer, BossKind.Bear, BossKind.Admin };
+        private static readonly string[] BossWaves = { StageTexts.MorphBossWave, StageTexts.SingerBossWave, StageTexts.BearBossWave, StageTexts.BossWave };
+        private static readonly string[] BossTitleFormats = { StageTexts.MorphBossTitleFormat, StageTexts.SingerBossTitleFormat, StageTexts.BearBossTitleFormat, StageTexts.BossTitleFormat };
+        private static readonly string[] BossStatusFormats = { StageTexts.MonsterStatusFormat, StageTexts.MonsterStatusFormat, StageTexts.MonsterStatusFormat, StageTexts.BossStatusFormat };
+        private static readonly BossSignature[] AdminSignatures = { BossSignature.CubeRain, BossSignature.ErrorSweep, BossSignature.TwinLaser };
+        private static readonly int[] BossHealth = { 420, 380, 400, 340 };
 
         public static StageInfo Resolve(string stageId)
         {
@@ -147,10 +145,12 @@ namespace SSW.Stage
         {
             TeacherComputer owner = TeacherComputers.All[computer];
             WaveSpawnKind[] adds = BossAdds[computer];
+            BossKind kind = BossKinds[computer];
+            bool admin = kind == BossKind.Admin;
             return new[]
             {
                 Wave(StageTexts.BossGateWave, StageLayouts.Steps, Lane(adds[0], 2), Lane(WaveSpawnKind.SecurityGuard, 2), Lane(WaveSpawnKind.FileWorm, 3)),
-                StageWave.Boss(StageTexts.BossWave, string.Format(StageTexts.BossTitleFormat, owner.Name), BossHealth[computer], adds, BossSignatures[computer], computer == TeacherComputers.Count - 1, computer == TeacherComputers.Count - 1 ? StageLayouts.FinalArena : StageLayouts.Arena, BossReward)
+                StageWave.Boss(BossWaves[computer], kind, string.Format(BossTitleFormats[computer], owner.Name), BossStatusFormats[computer], BossHealth[computer], adds, admin ? AdminSignatures : Array.Empty<BossSignature>(), admin, admin ? StageLayouts.FinalArena : StageLayouts.Arena, BossReward)
             };
         }
 

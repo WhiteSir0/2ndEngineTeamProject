@@ -104,26 +104,35 @@ namespace SSW.UserSelect
 
         private void Install(AugmentInfo info)
         {
-            if (!ledger.TryInstall(info))
-            {
-                ui.Sound.Play(UiSound.Deny);
-                return;
-            }
-
-            ui.Sound.Play(UiSound.Install);
-            purchased();
-            Refresh();
+            ConfirmPurchase(info.Name, info.Cost, () => Complete(ledger.TryInstall(info), UiSound.Install));
         }
 
         private void Heal()
         {
-            if (!ledger.TryHeal())
+            ConfirmPurchase(NetworkTexts.HealName, ShopLedger.HealCost, () => Complete(ledger.TryHeal(), UiSound.PowerUp));
+        }
+
+        private void ConfirmPurchase(string name, int cost, Action buy)
+        {
+            string body = string.Format(NetworkTexts.BuyBodyFormat, name, cost, ledger.Levels - cost);
+            ui.MessageBoxes.Show(NetworkTexts.BuyTitle, body, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
+            {
+                if (result == MessageBoxResult.Yes)
+                {
+                    buy();
+                }
+            });
+        }
+
+        private void Complete(bool bought, UiSound sound)
+        {
+            if (!bought)
             {
                 ui.Sound.Play(UiSound.Deny);
                 return;
             }
 
-            ui.Sound.Play(UiSound.PowerUp);
+            ui.Sound.Play(sound);
             purchased();
             Refresh();
         }
