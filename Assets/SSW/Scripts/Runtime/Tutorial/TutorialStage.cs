@@ -14,7 +14,7 @@ namespace SSW.Tutorial
         private static readonly Vector2Int PictureClient = new Vector2Int(150, 82);
         private static readonly Vector2Int MusicClient = new Vector2Int(130, 34);
         private const int StartLeft = 14;
-        private const int StartBottomGap = 12;
+        private const int StartBottomGap = 34;
         private const int PlayerStartX = 64;
         private const int PictureRightGap = 182;
         private const int PictureTop = 150;

@@ -12,7 +12,7 @@ namespace SSW.Stage
         public static readonly Vector2Int BaseClient = new Vector2Int(300, 64);
         public static readonly Vector2Int TargetClient = new Vector2Int(118, 40);
         private const int BaseLeft = 12;
-        private const int BaseBottomGap = 8;
+        private const int BaseBottomGap = 34;
         private const int TargetRightGap = 20;
         private const int TargetTop = 40;
         private const int LiftBottomGap = 4;

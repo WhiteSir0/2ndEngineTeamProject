@@ -13,8 +13,8 @@ namespace SSW.Play
     public sealed class AugmentDesktop : IDisposable
     {
         private const int Left = 2;
-        private const int Top = 6;
-        private const int Row = 56;
+        private const int Top = 22;
+        private const int Row = 52;
         private const int RowsPerColumn = 4;
         private const int ColumnGap = 2;
         private const int BadgeSize = 13;

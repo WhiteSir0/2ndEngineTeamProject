@@ -107,7 +107,8 @@ namespace SSW.UserSelect
 
         private void Enter()
         {
-            MapNode node = Selected;
+            int index = Mathf.Clamp(group.SelectedIndex, 0, map.Nodes.Count - 1);
+            MapNode node = map.Nodes[index];
             if (node.State == MapNodeState.Open)
             {
                 chosen(node);
@@ -116,7 +117,11 @@ namespace SSW.UserSelect
 
             ui.Sound.Play(UiSound.Deny);
             Window.Shake();
-            meta.SetText(node.State == MapNodeState.Locked ? NetworkTexts.LockedMessage : NetworkTexts.DoneMessage);
+            bool waitingShop = node.State == MapNodeState.Locked
+                && index > 0
+                && map.Nodes[index - 1].Kind == MapNodeKind.Shop
+                && map.Nodes[index - 1].State == MapNodeState.Open;
+            meta.SetText(waitingShop ? NetworkTexts.ShopRequiredMessage : node.State == MapNodeState.Locked ? NetworkTexts.LockedMessage : NetworkTexts.DoneMessage);
         }
 
         private static string Label(MapNode node)

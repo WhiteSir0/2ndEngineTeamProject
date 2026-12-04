@@ -27,7 +27,7 @@ namespace SSW.Play
         public const float HurtKnockbackX = 120f;
         public const float HurtKnockbackY = -120f;
         public const float FloorDamageInterval = 0.5f;
-        public const float BodyWidth = 12f;
-        public const float BodyHeight = 16f;
+        public const float BodyWidth = 10f;
+        public const float BodyHeight = 10f;
     }
 }

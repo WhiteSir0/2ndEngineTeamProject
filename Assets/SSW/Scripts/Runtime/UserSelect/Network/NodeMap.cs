@@ -50,7 +50,9 @@ namespace SSW.UserSelect
             {
                 if (i == ShopSlot)
                 {
-                    nodes.Add(ShopNode(computer, data, previousCleared));
+                    MapNode shop = ShopNode(computer, data, previousCleared);
+                    nodes.Add(shop);
+                    previousCleared = shop.State == MapNodeState.Done;
                 }
 
                 string id = computer.StageIds[i];

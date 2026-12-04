@@ -48,9 +48,9 @@ PLAY_FOLDER = os.path.join(PROJECT_ROOT, "Assets", "SSW", "Art", "Play")
 PLAYER_SIZE = 24
 GROUND_Y = 21.6
 BASE_X = 11.5
-BASE_Y = 13.0
-BASE_RADIUS = 6.6
-SPIKE_ANGLES = (-122, -58, -8, 34, 146, 188)
+BASE_Y = 11.5
+BASE_RADIUS = 5.6
+SPIKE_ANGLES = (-135, -90, -45, 0, 45, 90, 135, 180)
 
 
 def _normalized(x, y, z):
@@ -117,7 +117,7 @@ MOUTHS = {
 
 
 class Spike:
-    def __init__(self, angle, stalk=1.0, knob=1.4):
+    def __init__(self, angle, stalk=0.9, knob=1.25):
         self.angle = angle
         self.stalk = stalk
         self.knob = knob
@@ -132,18 +132,19 @@ class Foot:
 
 class VirusPose:
     def __init__(self, cx=BASE_X, cy=BASE_Y, rx=BASE_RADIUS, ry=BASE_RADIUS, tilt=0.0, spikes=None, feet=None,
-                 eyes="open", mouth="smile", face_dx=1.6, face_dy=-0.4, sway=0.0):
+                 eyes="open", mouth="smile", face_dx=1.1, face_dy=-0.3, sway=0.0, glow_tips=False):
         self.cx = cx
         self.cy = cy
         self.rx = rx
         self.ry = ry
         self.tilt = tilt
         self.spikes = spikes if spikes is not None else [Spike(angle + sway) for angle in SPIKE_ANGLES]
-        self.feet = feet if feet is not None else [Foot(8.6, GROUND_Y, True), Foot(14.6, GROUND_Y)]
+        self.feet = feet if feet is not None else []
         self.eyes = eyes
         self.mouth = mouth
         self.face_dx = face_dx
         self.face_dy = face_dy
+        self.glow_tips = glow_tips
 
     def to_frame(self, local_x, local_y):
         rx, ry = rotate(local_x, local_y, self.tilt)
@@ -192,7 +193,10 @@ def paint_virus(canvas, pose, outline=BLACK):
             canvas.set(x, y, MAGENTA if foot.behind and tone == HOT_PINK else tone)
     for kx, ky, radius, points in knobs:
         for x, y in points - body:
-            canvas.set(x, y, ellipse_tone(x, y, kx, ky, radius + 0.5, radius + 0.5, 0.0))
+            if pose.glow_tips and math.hypot(x + 0.5 - kx, y + 0.5 - ky) < radius * 0.7:
+                canvas.set(x, y, CYAN_PALE if y < ky else CYAN)
+            else:
+                canvas.set(x, y, ellipse_tone(x, y, kx, ky, radius + 0.5, radius + 0.5, 0.0))
     for x, y in body:
         canvas.set(x, y, ellipse_tone(x, y, pose.cx, pose.cy, pose.rx, pose.ry, pose.tilt))
     if outline is not None:
@@ -249,68 +253,90 @@ def spike_ring(sway=0.0, back=0.0, down=0.0, front_stalk=1.0):
     return spikes
 
 
+def paint_thruster(canvas, pixels):
+    for x, y, color in pixels:
+        if canvas.inside(x, y) and canvas.get(x, y)[3] == 0:
+            canvas.set(x, y, color)
+
+
 def player_idle():
-    cycle = [(0.0, 0.0, 0.0), (-0.5, 0.1, 5.0), (-1.0, 0.2, 0.0), (-0.5, 0.1, -5.0)]
+    cycle = [
+        (0.0, 0.0, 0.0, [(10, 21, CYAN), (13, 22, CYAN_PALE)]),
+        (-0.7, 0.15, 7.0, [(11, 21, CYAN_PALE), (12, 22, CYAN)]),
+        (-1.2, 0.25, 14.0, [(11, 20, WHITE), (12, 21, CYAN), (10, 22, CYAN)]),
+        (-0.7, 0.15, 7.0, [(12, 21, CYAN_PALE), (11, 22, CYAN)]),
+    ]
     frames = []
-    for lift, stretch, sway in cycle:
-        pose = VirusPose(cy=BASE_Y + lift, rx=BASE_RADIUS - stretch, ry=BASE_RADIUS + stretch, spikes=spike_ring(sway))
-        frames.append(virus_frame(pose))
+    for lift, stretch, sway, sparks in cycle:
+        pose = VirusPose(
+            cy=BASE_Y + lift,
+            rx=BASE_RADIUS - stretch,
+            ry=BASE_RADIUS + stretch,
+            spikes=spike_ring(sway),
+        )
+        canvas = virus_frame(pose)
+        paint_thruster(canvas, sparks)
+        frames.append(canvas)
     return frames
 
 
 def player_run():
     steps = [
-        (1.0, (15.6, GROUND_Y), (7.4, GROUND_Y - 1.0)),
-        (0.0, (13.6, GROUND_Y), (9.6, GROUND_Y - 3.0)),
-        (-1.0, (10.6, GROUND_Y), (13.6, GROUND_Y - 3.0)),
-        (1.0, (7.4, GROUND_Y - 1.0), (15.6, GROUND_Y)),
-        (0.0, (9.6, GROUND_Y - 3.0), (13.6, GROUND_Y)),
-        (-1.0, (13.6, GROUND_Y - 3.0), (10.6, GROUND_Y)),
+        (-0.4, 0.2, 4.0, [(0, 11, CYAN), (1, 12, WHITE), (2, 12, CYAN_PALE), (1, 13, CYAN)]),
+        (-0.8, 0.1, 9.0, [(1, 10, CYAN), (0, 12, CYAN), (1, 12, WHITE), (2, 11, CYAN_PALE), (1, 14, CYAN)]),
+        (-0.4, -0.1, 14.0, [(0, 11, CYAN_PALE), (1, 12, WHITE), (2, 12, CYAN), (1, 13, CYAN)]),
+        (0.3, 0.2, 9.0, [(0, 12, CYAN), (1, 11, CYAN_PALE), (2, 12, WHITE), (1, 13, CYAN)]),
+        (0.6, 0.1, 4.0, [(1, 11, WHITE), (0, 13, CYAN), (2, 12, CYAN_PALE), (0, 10, CYAN)]),
+        (0.2, -0.1, 0.0, [(0, 12, CYAN), (1, 12, WHITE), (2, 11, CYAN), (1, 13, CYAN_PALE)]),
     ]
     frames = []
-    for index, (bob, first, second) in enumerate(steps):
-        squash = 0.35 if bob > 0 else (-0.3 if bob < 0 else 0.0)
+    for bob, squash, sway, sparks in steps:
         pose = VirusPose(
-            cx=BASE_X + 0.5,
+            cx=BASE_X + 1.1,
             cy=BASE_Y + bob,
-            rx=BASE_RADIUS + squash,
-            ry=BASE_RADIUS - squash,
-            tilt=12.0,
-            spikes=spike_ring(-6.0 if index % 3 == 0 else 4.0, back=6.0),
-            feet=[Foot(first[0], first[1], index >= 3), Foot(second[0], second[1], index < 3)],
-            face_dx=2.0,
+            rx=BASE_RADIUS + squash + 0.3,
+            ry=BASE_RADIUS - squash - 0.15,
+            tilt=8.0,
+            spikes=[Spike(streamed(angle + sway, 4.0, 0.0), 0.9, 1.15) for angle in SPIKE_ANGLES],
+            eyes="open",
+            mouth="smile",
+            face_dx=1.4,
         )
-        frames.append(virus_frame(pose))
+        canvas = virus_frame(pose)
+        paint_thruster(canvas, sparks)
+        frames.append(canvas)
     return frames
 
 
 def player_jump():
     pose = VirusPose(
-        cy=BASE_Y - 1.6,
-        rx=5.5,
-        ry=7.6,
+        cy=BASE_Y - 1.0,
+        rx=5.0,
+        ry=6.4,
         tilt=4.0,
-        spikes=spike_ring(down=16.0),
-        feet=[Foot(9.8, GROUND_Y, True), Foot(13.6, GROUND_Y)],
+        spikes=spike_ring(down=8.0),
         eyes="look_up",
         mouth="grin",
-        face_dy=-1.4,
+        face_dy=-1.0,
     )
-    return [virus_frame(pose)]
+    canvas = virus_frame(pose)
+    paint_thruster(canvas, [(10, 20, CYAN), (11, 21, WHITE), (12, 21, CYAN_PALE), (11, 22, CYAN), (13, 20, CYAN)])
+    return [canvas]
 
 
 def player_fall():
     pose = VirusPose(
-        cx=BASE_X + 0.4,
-        cy=BASE_Y - 1.2,
-        rx=7.0,
-        ry=6.1,
-        spikes=spike_ring(down=-18.0),
-        feet=[Foot(7.2, GROUND_Y, True), Foot(16.4, GROUND_Y)],
+        cx=BASE_X,
+        cy=BASE_Y - 0.4,
+        rx=6.2,
+        ry=5.2,
+        spikes=spike_ring(down=-8.0),
         eyes="round",
         mouth="o",
     )
-    return [virus_frame(pose)]
+    canvas = virus_frame(pose)
+    paint_thruster(canvas, [(10, 2, CYAN), (13, 1, CYAN_PALE)])
+    return [canvas]
 
 
 def paint_afterimage(canvas, cx, cy, rx, ry, density):
@@ -318,9 +344,9 @@ def paint_afterimage(canvas, cx, cy, rx, ry, density):
         if canvas.get(x, y)[3] != 0:
             continue
         if density >= 2 and (x + y) % 2 == 0:
-            canvas.set(x, y, PINK_LIGHT if y < cy else HOT_PINK)
+            canvas.set(x, y, CYAN_PALE if y < cy else CYAN)
         elif density == 1 and x % 2 == 0 and y % 2 == 0:
-            canvas.set(x, y, PINK_LIGHT if y < cy else MAGENTA)
+            canvas.set(x, y, PINK_LIGHT if y < cy else CYAN)
 
 
 def paint_speed_lines(canvas, lines):
@@ -330,12 +356,12 @@ def paint_speed_lines(canvas, lines):
                 canvas.set(x, y, color)
 
 
-DASH_SPIKES = (-168.0, -134.0, -96.0, 84.0, 132.0)
+DASH_SPIKES = (-158.0, -124.0, -82.0, 82.0, 124.0, 158.0)
 
 DASH_SHAPES = [
-    (13.0, 7.4, 5.6, 0.7, [(-3.0, 2)], [(0, 4, 12, WHITE), (1, 5, 15, CYAN), (0, 3, 18, CYAN)]),
-    (13.6, 8.0, 4.9, 0.4, [(-3.0, 2), (-6.0, 1)], [(0, 6, 10, CYAN), (0, 7, 13, WHITE), (0, 6, 16, WHITE), (1, 6, 19, CYAN)]),
-    (13.4, 7.7, 5.2, 0.5, [(-3.0, 1)], [(0, 1, 11, CYAN), (4, 6, 11, CYAN), (0, 5, 14, WHITE), (2, 4, 17, CYAN)]),
+    (13.2, 6.8, 4.8, 0.7, [(-3.2, 2)], [(0, 4, 9, WHITE), (1, 5, 12, CYAN), (0, 4, 15, CYAN)]),
+    (14.0, 7.4, 4.3, 0.4, [(-3.2, 2), (-6.2, 1)], [(0, 6, 8, CYAN), (0, 7, 11, WHITE), (0, 7, 13, WHITE), (1, 6, 16, CYAN)]),
+    (13.6, 7.1, 4.6, 0.5, [(-3.2, 1)], [(0, 2, 9, CYAN), (4, 6, 9, CYAN), (0, 5, 12, WHITE), (2, 5, 15, CYAN)]),
 ]
 
 
@@ -345,15 +371,15 @@ def player_dash():
         canvas = transparent(PLAYER_SIZE, PLAYER_SIZE)
         pose = VirusPose(
             cx=cx,
-            cy=GROUND_Y - ry - 1.0,
+            cy=BASE_Y,
             rx=rx,
             ry=ry,
-            tilt=2.0,
-            spikes=[Spike(angle, stalk, 1.15) for angle in DASH_SPIKES],
-            feet=[Foot(cx - 4.5, GROUND_Y - 0.3, True), Foot(cx - 1.2, GROUND_Y)],
+            tilt=0.0,
+            spikes=[Spike(angle, stalk, 1.05) for angle in DASH_SPIKES],
             eyes="focus",
-            mouth="smile",
-            face_dx=2.2,
+            mouth="grin",
+            face_dx=1.8,
+            glow_tips=True,
         )
         paint_virus(canvas, pose)
         for offset, density in ghosts:
@@ -365,24 +391,24 @@ def player_dash():
 
 def player_attack():
     poses = [
-        VirusPose(cx=BASE_X - 0.9, cy=BASE_Y + 0.4, rx=6.1, ry=6.9, tilt=-16.0, spikes=spike_ring(-20.0),
-                  feet=[Foot(7.6, GROUND_Y, True), Foot(13.6, GROUND_Y)], eyes="focus", mouth="flat", face_dx=1.2),
-        VirusPose(cx=BASE_X + 1.4, cy=BASE_Y + 0.8, rx=7.5, ry=5.7, tilt=20.0, spikes=spike_ring(12.0, back=12.0, front_stalk=1.2),
-                  feet=[Foot(6.8, GROUND_Y, True), Foot(16.4, GROUND_Y)], eyes="focus", mouth="open", face_dx=2.6),
-        VirusPose(cx=BASE_X + 0.8, cy=BASE_Y + 0.4, rx=7.0, ry=6.2, tilt=10.0, spikes=spike_ring(26.0, back=4.0),
-                  feet=[Foot(7.4, GROUND_Y, True), Foot(15.8, GROUND_Y)], eyes="focus", mouth="grin", face_dx=2.2),
-        VirusPose(cx=BASE_X + 0.4, cy=BASE_Y, rx=6.7, ry=6.5, tilt=4.0, spikes=spike_ring(8.0),
-                  feet=[Foot(8.2, GROUND_Y, True), Foot(15.0, GROUND_Y)], eyes="open", mouth="smile", face_dx=1.8),
+        VirusPose(cx=BASE_X - 0.8, cy=BASE_Y, rx=5.2, ry=6.1, tilt=-14.0, spikes=spike_ring(-18.0),
+                  eyes="focus", mouth="flat", face_dx=0.8, glow_tips=True),
+        VirusPose(cx=BASE_X + 1.5, cy=BASE_Y, rx=6.6, ry=5.0, tilt=12.0, spikes=spike_ring(14.0, back=12.0, front_stalk=1.3),
+                  eyes="focus", mouth="open", face_dx=2.0, glow_tips=True),
+        VirusPose(cx=BASE_X + 0.9, cy=BASE_Y, rx=6.1, ry=5.4, tilt=6.0, spikes=spike_ring(26.0, back=4.0),
+                  eyes="focus", mouth="grin", face_dx=1.6, glow_tips=True),
+        VirusPose(cx=BASE_X + 0.3, cy=BASE_Y, rx=5.8, ry=5.6, tilt=2.0, spikes=spike_ring(8.0),
+                  eyes="open", mouth="smile", face_dx=1.2),
     ]
     return [virus_frame(pose) for pose in poses]
 
 
 def player_hurt():
     poses = [
-        VirusPose(cx=BASE_X - 1.0, cy=BASE_Y - 0.4, rx=5.6, ry=7.2, tilt=-16.0, spikes=spike_ring(-12.0, back=-8.0),
-                  feet=[Foot(8.0, GROUND_Y, True), Foot(13.2, GROUND_Y)], eyes="x", mouth="wavy", face_dx=0.8),
-        VirusPose(cx=BASE_X - 0.1, cy=BASE_Y + 1.4, rx=7.2, ry=5.4, tilt=-8.0, spikes=spike_ring(6.0, down=-8.0),
-                  feet=[Foot(7.4, GROUND_Y, True), Foot(15.4, GROUND_Y)], eyes="x", mouth="wavy", face_dx=1.0),
+        VirusPose(cx=BASE_X - 1.0, cy=BASE_Y - 0.5, rx=5.0, ry=6.2, tilt=-16.0, spikes=spike_ring(-12.0, back=-8.0),
+                  eyes="x", mouth="wavy", face_dx=0.5),
+        VirusPose(cx=BASE_X + 0.2, cy=BASE_Y + 0.8, rx=6.3, ry=4.8, tilt=-6.0, spikes=spike_ring(6.0, down=-8.0),
+                  eyes="x", mouth="wavy", face_dx=0.8),
     ]
     return [virus_frame(pose) for pose in poses]
 

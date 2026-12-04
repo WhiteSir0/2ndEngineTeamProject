@@ -27,7 +27,7 @@ namespace SSW.Tests.UserSelect
         }
 
         [Test]
-        public void SecondNodeCleared_OpensShopAndThirdNode()
+        public void SecondNodeCleared_OpensOnlyShopUntilVisited()
         {
             SaveData data = new SaveData();
             data.clearedStageIds.Add("dayul-1");
@@ -38,13 +38,13 @@ namespace SSW.Tests.UserSelect
             Assert.That(map.Nodes[0].State, Is.EqualTo(MapNodeState.Done));
             Assert.That(map.Nodes[1].State, Is.EqualTo(MapNodeState.Done));
             Assert.That(map.Nodes[NodeMap.ShopSlot].State, Is.EqualTo(MapNodeState.Open));
-            Assert.That(map.Nodes[3].State, Is.EqualTo(MapNodeState.Open));
+            Assert.That(map.Nodes[3].State, Is.EqualTo(MapNodeState.Locked));
             Assert.That(map.Nodes[4].State, Is.EqualTo(MapNodeState.Locked));
             Assert.That(map.DefaultIndex, Is.EqualTo(NodeMap.ShopSlot));
         }
 
         [Test]
-        public void VisitedShop_IsDoneAndSkippedByDefaultSelection()
+        public void VisitedShop_UnlocksThirdNodeAndSelectsIt()
         {
             SaveData data = new SaveData();
             data.clearedStageIds.Add("dayul-1");
@@ -54,6 +54,8 @@ namespace SSW.Tests.UserSelect
             NodeMap map = new NodeMap(Dayul, data);
 
             Assert.That(map.Nodes[NodeMap.ShopSlot].State, Is.EqualTo(MapNodeState.Done));
+            Assert.That(map.Nodes[3].State, Is.EqualTo(MapNodeState.Open));
+            Assert.That(map.Nodes[4].State, Is.EqualTo(MapNodeState.Locked));
             Assert.That(map.DefaultIndex, Is.EqualTo(3));
         }
 

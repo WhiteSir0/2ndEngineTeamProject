@@ -9,14 +9,14 @@ namespace SSW.Play
         private readonly float duration;
         private float time;
 
-        public Afterimage(Playfield field, Sprite sprite, Vector2 feet, int facing, Color tint, float duration = 0.18f)
+        public Afterimage(Playfield field, Sprite sprite, Vector2 center, int facing, Color tint, float duration = 0.18f)
         {
             this.duration = duration;
             baseColor = tint;
-            view = ActorView.Feet(field.ActorRoot, "Afterimage");
+            view = ActorView.Centered(field.ActorRoot, "Afterimage");
             view.Show(sprite);
             view.Face(facing);
-            view.Place(feet);
+            view.Place(center);
             view.SetColor(tint);
             view.Rect.SetAsFirstSibling();
         }

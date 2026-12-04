@@ -96,7 +96,7 @@ namespace SSW.Play
             PixelBuilder statusBuilder = ui.Build(statusRoot);
             statusBuilder.Panel(new RectInt(0, 0, Width, StatusHeight), PixelPanel.Raised);
             statusBuilder.Panel(new RectInt(2, 2, Width - 4, StatusHeight - 4), PixelPanel.ThinSunken);
-            status = statusBuilder.Label(new RectInt(5, 2, Width - 10, StatusHeight - 4), string.Empty, PixelFontStyle.Small, PixelTextAlign.Right, PixelTextVertical.Middle);
+            status = statusBuilder.Label(new RectInt(5, 2, Width - 10, StatusHeight - 4), string.Empty, PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Right, PixelTextVertical.Middle), false);
             statusRoot.gameObject.SetActive(false);
 
             RectTransform actionRoot = PixelNode.Create("ActionBar", root);
@@ -104,7 +104,7 @@ namespace SSW.Play
             PixelBuilder actionBuilder = ui.Build(actionRoot);
             actionBuilder.Panel(new RectInt(0, 0, Width, ActionHeight), PixelPanel.Raised);
             actionBuilder.Panel(new RectInt(2, 2, Width - 4, ActionHeight - 4), PixelPanel.Tooltip);
-            actionLabel = actionBuilder.Label(new RectInt(5, 2, Width - 10, ActionHeight - 4), string.Empty, PixelFontStyle.Small, PixelTextAlign.Center, PixelTextVertical.Middle);
+            actionLabel = actionBuilder.Label(new RectInt(5, 2, Width - 10, ActionHeight - 4), string.Empty, PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), false);
             actionRoot.gameObject.SetActive(field != null);
 
             shownLag = health.Current;

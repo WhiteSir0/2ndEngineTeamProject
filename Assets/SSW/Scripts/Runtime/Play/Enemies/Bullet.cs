@@ -7,20 +7,25 @@ namespace SSW.Play
     {
         private const float LifeSeconds = 4.5f;
         private const int DefaultDamage = 8;
+        private const float HomingWarningSeconds = 0.75f;
         private static readonly Vector2 NormalSize = new Vector2(5f, 5f);
         private static readonly Vector2 EncoreSize = new Vector2(10f, 10f);
         private static readonly Color EncoreColor = new Color32(0xFF, 0xEA, 0x50, 0xFF);
+        private static readonly Color HomingColor = new Color32(0xFF, 0x58, 0xC8, 0xFF);
+        private static readonly Color HomingPulse = new Color32(0xFF, 0xE6, 0x80, 0xFF);
 
         private readonly Playfield field;
         private readonly ActorView view;
-        private readonly Vector2 velocity;
         private readonly int damage;
         private readonly IReadOnlyList<Sprite> frames;
         private readonly bool encore;
+        private readonly float lifeSeconds;
+        private readonly float homingTurnRate;
+        private Vector2 velocity;
         private Vector2 center;
         private FrameClock clock;
 
-        public Bullet(Playfield field, Vector2 center, Vector2 velocity, object ignoredOwner = null, int damage = DefaultDamage, IReadOnlyList<Sprite> frames = null, bool encore = false)
+        public Bullet(Playfield field, Vector2 center, Vector2 velocity, object ignoredOwner = null, int damage = DefaultDamage, IReadOnlyList<Sprite> frames = null, bool encore = false, float lifeSeconds = LifeSeconds, float homingTurnRate = 0f)
         {
             this.frames = frames ?? field.Sprites.FxBullet;
             this.field = field;
@@ -28,11 +33,17 @@ namespace SSW.Play
             this.velocity = velocity;
             this.damage = damage;
             this.encore = encore;
+            this.lifeSeconds = lifeSeconds;
+            this.homingTurnRate = homingTurnRate;
             view = ActorView.Centered(field.ActorRoot, encore ? "EncoreBullet" : "Bullet");
             if (encore)
             {
                 view.SetScale(2);
                 view.SetColor(EncoreColor);
+            }
+            else if (homingTurnRate > 0f)
+            {
+                view.SetColor(HomingColor);
             }
 
             Refresh();
@@ -60,7 +71,20 @@ namespace SSW.Play
         public void Tick(float deltaTime)
         {
             clock.Advance(deltaTime);
+            VirusPlayer player = field.Player;
+            if (homingTurnRate > 0f && !player.Health.IsDead)
+            {
+                SteerToward(player.Body.Center, deltaTime);
+            }
+
             center += velocity * deltaTime;
+            if (homingTurnRate > 0f)
+            {
+                Rect area = field.World.Area;
+                center.x = Mathf.Clamp(center.x, area.xMin + 2f, area.xMax - 2f);
+                center.y = Mathf.Clamp(center.y, area.yMin + 2f, area.yMax - 2f);
+            }
+
             if (field.Infection.TryAbsorb(center, velocity))
             {
                 IsFinished = true;
@@ -68,7 +92,6 @@ namespace SSW.Play
             }
 
             Rect box = Bounds;
-            VirusPlayer player = field.Player;
             if (player.TryGraze(box))
             {
                 if (encore)
@@ -86,7 +109,7 @@ namespace SSW.Play
                 return;
             }
 
-            if (!field.World.Area.Contains(center) || clock.Time >= LifeSeconds)
+            if (clock.Time >= lifeSeconds || (homingTurnRate <= 0f && !field.World.Area.Contains(center)))
             {
                 Burst();
                 return;
@@ -98,6 +121,18 @@ namespace SSW.Play
         public void Dispose()
         {
             view.Destroy();
+        }
+
+        private void SteerToward(Vector2 target, float deltaTime)
+        {
+            float speed = velocity.magnitude;
+            if (speed <= 0.01f)
+            {
+                return;
+            }
+
+            Vector2 dir = BeamMath.Rotate(velocity / speed, target - center, homingTurnRate * deltaTime);
+            velocity = dir * speed;
         }
 
         private void Burst()
@@ -113,6 +148,11 @@ namespace SSW.Play
             if (encore)
             {
                 view.SetColor(Mathf.FloorToInt(clock.Time * 12f) % 2 == 0 ? EncoreColor : Color.white);
+            }
+            else if (homingTurnRate > 0f)
+            {
+                float blinkRate = lifeSeconds - clock.Time <= HomingWarningSeconds ? 16f : 6f;
+                view.SetColor(Mathf.FloorToInt(clock.Time * blinkRate) % 2 == 0 ? HomingColor : HomingPulse);
             }
         }
     }

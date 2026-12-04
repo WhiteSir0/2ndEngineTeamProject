@@ -79,7 +79,7 @@ namespace SSW.Play
             };
             Body.PlaceFeet(feet);
             Health = new Health(Stats.MaxHealth);
-            view = ActorView.Feet(field.ActorRoot, "Player");
+            view = ActorView.Centered(field.ActorRoot, "Player");
             reticle = new AimReticle(field.ActorRoot);
             field.Track(Body);
             aimPoint = Body.Center + new Vector2(40f, 0f);
@@ -479,7 +479,7 @@ namespace SSW.Play
             {
                 ghostTimer = GhostInterval;
                 Sprite sprite = view.Current ?? field.Sprites.PlayerDash[0];
-                field.Spawn(new Afterimage(field, sprite, Body.Feet, Facing, IsOvercharged ? OverchargeColor : GhostColor));
+                field.Spawn(new Afterimage(field, sprite, Body.Center, Facing, IsOvercharged ? OverchargeColor : GhostColor));
             }
 
             if (dashTime > 0f)
@@ -621,8 +621,8 @@ namespace SSW.Play
             TriggerStretch(1.22f, 0.86f);
             field.Play(UiSound.Slash);
             Vector2 dir = slashDir;
-            int facing = Facing;
-            field.Effects.Follow(field.Sprites.FxSlash, () => Body.Center + dir * 16f, 22f, facing);
+            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            field.Effects.Follow(field.Sprites.FxSlash, () => Body.Center + dir * 16f, 22f, 1, angle);
             ParryProjectiles();
             Attacked?.Invoke();
         }
@@ -731,7 +731,8 @@ namespace SSW.Play
             clock.Advance(deltaTime);
             view.Show(CurrentFrame());
             view.Face(Facing);
-            view.Place(Body.Feet);
+            view.Place(Body.Center);
+            view.SetRotation(dashTime > 0f ? 0f : Mathf.Clamp(Body.Velocity.x * 0.06f, -11f, 11f));
             if (stretchTime > 0f)
             {
                 float t = stretchTime / 0.1f;

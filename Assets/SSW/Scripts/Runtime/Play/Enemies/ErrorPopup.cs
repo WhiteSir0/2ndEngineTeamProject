@@ -12,11 +12,13 @@ namespace SSW.Play
         private const int Height = 56;
         private const int BaseHealth = 32;
         private const float AppearSeconds = 0.28f;
-        private const float FireCooldown = 1.8f;
+        private const float FireCooldown = 2.2f;
         private const float TelegraphSeconds = 0.35f;
         private const float DriftSpeed = 34f;
         private const float SwayWidth = 36f;
-        private const float BulletSpeed = 145f;
+        private const float BulletSpeed = 108f;
+        private const float BulletLifeSeconds = 4f;
+        private const float BulletHomingTurnRate = 155f;
         private const float BlastRadius = 74f;
         private const string TitleText = "오류";
         private const string BodyText = "응답 없음\n[X] 쏘면 즉사!";
@@ -130,7 +132,10 @@ namespace SSW.Play
                 return;
             }
 
-            bool hitClose = CloseRect.Contains(hit.Origin) || CloseRect.Contains(hit.Origin + hit.Knockback.normalized * 8f);
+            Vector2 dir = hit.Knockback.sqrMagnitude > 0.01f ? hit.Knockback.normalized : Vector2.zero;
+            bool hitClose = CloseRect.Contains(hit.Origin)
+                || CloseRect.Contains(hit.Origin + dir * 6f)
+                || CloseRect.Contains(hit.Origin + dir * 12f);
             int damage = hitClose || hit.IsCounter ? health : hit.Damage;
             health -= damage;
             field.Numbers.Show(Hurtbox.center, damage, BodyEnemy.DamageNumberColor);
@@ -173,8 +178,8 @@ namespace SSW.Play
             Vector2 aim = (field.Player.Body.Center - muzzle).normalized;
             for (int i = -1; i <= 1; i++)
             {
-                Vector2 dir = Quaternion.Euler(0f, 0f, i * 16f) * aim;
-                field.Spawn(new Bullet(field, muzzle, dir * BulletSpeed));
+                Vector2 dir = Quaternion.Euler(0f, 0f, i * 26f) * aim;
+                field.Spawn(new Bullet(field, muzzle, dir * BulletSpeed, null, 8, null, false, BulletLifeSeconds, BulletHomingTurnRate));
             }
 
             field.Play(UiSound.Shoot);

@@ -27,6 +27,7 @@ namespace SSW.UserSelect
         public const string OpenShopButton = "열기(&E)";
         public const string CloseButton = "닫기(&C)";
         public const string LockedMessage = "이전 노드부터 깨고 오세요.";
+        public const string ShopRequiredMessage = "상점을 먼저 들르고 오세요.";
         public const string DoneMessage = "이미 깬 노드예요.";
 
         public const string ShopWindowTitleFormat = "프로그램 상점 - {0}";

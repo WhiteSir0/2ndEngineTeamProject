@@ -79,6 +79,18 @@ namespace SSW.Tests.Stage
             Assert.That(tall, Is.GreaterThan(reference));
         }
 
+        [TestCase(640, 360)]
+        [TestCase(600, 340)]
+        [TestCase(860, 360)]
+        public void BaseWindow_ClearsBottomTaskbarHeight(int width, int height)
+        {
+            Vector2Int screen = new Vector2Int(width, height);
+            Vector2Int position = ArenaLayout.BasePosition(screen);
+            Vector2Int frame = OsWindowMetrics.FrameSize(ArenaLayout.BaseClient);
+
+            Assert.That(position.y + frame.y, Is.LessThanOrEqualTo(screen.y - 28));
+        }
+
         private static float Height(float speed)
         {
             return speed * speed / (2f * PlatformWorld.Gravity);
