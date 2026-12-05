@@ -89,7 +89,21 @@ namespace SSW.EditorTools.Play
             ("quarantineThrow", "quarantine_throw"),
             ("fxCage", "fx_cage"),
             ("fxFloppy", "fx_floppy"),
-            ("fxMail", "fx_mail")
+            ("fxMail", "fx_mail"),
+            ("danmakuPellet", "dm8_pellet"),
+            ("danmakuOrb", "dm8_orb"),
+            ("danmakuStar", "dm8_star"),
+            ("danmakuRice", "dm12_rice"),
+            ("danmakuArrow", "dm12_arrow"),
+            ("danmakuNote", "dm12_note"),
+            ("danmakuBubble", "dm12_bubble"),
+            ("danmakuBig", "dm16_big"),
+            ("laserBeam", "laser_beam"),
+            ("laserDash", "laser_dash"),
+            ("laserOrb", "laser_orb"),
+            ("laserSpark", "laser_spark"),
+            ("laserImpact", "laser_impact"),
+            ("laserFlash", "laser_flash")
         };
 
         private static readonly (string Field, string File)[] Singles =
@@ -100,7 +114,9 @@ namespace SSW.EditorTools.Play
             ("principalStamp", "principal_stamp.png"),
             ("principalStampTarget", "principal_stamp_target.png"),
             ("principalWarn", "principal_warn.png"),
-            ("principalWordTail", "principal_word_tail.png")
+            ("principalWordTail", "principal_word_tail.png"),
+            ("danmakuHitbox", "danmaku_hitbox.png"),
+            ("shortcutBadge", "shortcut_badge.png")
         };
 
         [MenuItem("SSW/Build/Play Sprites")]

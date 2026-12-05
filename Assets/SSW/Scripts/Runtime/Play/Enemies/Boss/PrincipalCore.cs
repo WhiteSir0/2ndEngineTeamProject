@@ -26,20 +26,23 @@ namespace SSW.Play
         private const int HurtInsetBottom = 2;
         private const string QuarantineTitle = "격리됨";
         private const float FirstDelay = 2f;
-        private const float BlobInterval = 3.2f;
-        private const int BlobCount = 5;
-        private const float BlobSpread = 14f;
-        private const float BlobSpeed = 120f;
-        private const int BlobDamage = 8;
-        private const float NoteInterval = 4.5f;
+        private const float BlobInterval = 2.6f;
+        private const int BlobCount = 9;
+        private const float BlobSpread = 58f;
+        private const float BlobSpeed = 84f;
+        private const int BlobDamage = 6;
+        private const float NoteInterval = 3.4f;
         private const float NoteSpeed = 55f;
         private const float NoteSleep = 1.5f;
-        private const float LaserInterval = 5.5f;
-        private const float LaserCharge = 1f;
+        private const float LaserInterval = 4.6f;
+        private const float LaserWarn = 0.45f;
+        private const float LaserCharge = 0.55f;
         private const float LaserFire = 1.4f;
-        private const float LaserTurn = 40f;
-        private const float LaserThickness = 4f;
+        private const float LaserLockLead = 0.3f;
+        private const float LaserTurn = 34f;
+        private const float LaserWidth = 6f;
         private const int LaserDamage = 8;
+        private const float ReflectGap = 0.18f;
         private static readonly Color Captured = new Color(0.78f, 0.92f, 1f, 1f);
         private static readonly Color HurtColor = new Color(1f, 0.55f, 0.55f, 1f);
         private static readonly Color QuarantineScreen = new Color32(0x18, 0x22, 0x32, 0xFF);
@@ -50,13 +53,15 @@ namespace SSW.Play
         private readonly BossKind kind;
         private readonly RectTransform frame;
         private readonly ActorView view;
-        private readonly TrackingLaser laser;
+        private readonly SteeredLaser laser;
         private readonly Vector2Int spriteSize;
         private readonly int frameWidth;
         private readonly int maxHealth;
         private int health;
         private float timer = FirstDelay;
-        private float laserTime = -1f;
+        private float firingTime;
+        private bool lasing;
+        private int laserBurst;
         private float hurtFlash;
         private float age;
         private Vector2 feet;
@@ -73,7 +78,7 @@ namespace SSW.Play
             frameWidth = Mathf.Max(MinBayWidth, spriteSize.x + BayPadX * 2) + FrameInset * 2;
             frame = BuildFrame(field.Ui.Theme, Describe(kind));
             view = ActorView.Feet(field.ActorRoot, "PrincipalCore");
-            laser = kind == BossKind.Bear ? new TrackingLaser(field, "CoreLaser") : null;
+            laser = new SteeredLaser(field, "CoreLaserMirror");
             Follow();
             Refresh();
         }
@@ -151,7 +156,7 @@ namespace SSW.Play
 
         public void Dispose()
         {
-            laser?.Destroy();
+            laser.Destroy();
             view.Destroy();
             Object.Destroy(frame.gameObject);
         }
@@ -183,7 +188,7 @@ namespace SSW.Play
 
         private void Attack(float deltaTime)
         {
-            if (laserTime >= 0f)
+            if (lasing)
             {
                 FireLaser(deltaTime);
                 return;
@@ -203,13 +208,11 @@ namespace SSW.Play
                     break;
                 case BossKind.Singer:
                     timer = NoteInterval;
-                    field.Spawn(new SleepNote(field, Center, (field.Player.Body.Center - Center).normalized, NoteSpeed, NoteSleep));
-                    field.Play(UiSound.Notify);
+                    FireNotes();
                     break;
                 default:
                     timer = LaserInterval;
-                    laserTime = 0f;
-                    field.Play(UiSound.Alarm);
+                    ChargeLaser();
                     break;
             }
         }
@@ -217,52 +220,70 @@ namespace SSW.Play
         private void FireBlobs()
         {
             Vector2 from = Center;
-            Vector2 aim = (field.Player.Body.Center - from).normalized;
-            float start = -(BlobCount - 1) * 0.5f * BlobSpread;
-            for (int i = 0; i < BlobCount; i++)
-            {
-                Vector2 direction = Quaternion.Euler(0f, 0f, start + i * BlobSpread) * aim;
-                field.Spawn(new Bullet(field, from, direction * BlobSpeed, platform, BlobDamage, field.Sprites.FxOrb));
-            }
-
+            DanmakuField danmaku = field.Danmaku;
+            float aim = danmaku.AngleTo(from);
+            DanmakuShot stars = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Purple, from, aim, BlobSpeed).Hurting(BlobDamage);
+            DanmakuShot orbs = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Pink, from, age * 25f, 60f).Hurting(5);
+            danmaku.Fan(in stars, danmaku.Scaled(BlobCount), BlobSpread);
+            danmaku.Ring(in orbs, danmaku.Scaled(8));
             field.Play(UiSound.Shoot);
+        }
+
+        private void FireNotes()
+        {
+            Vector2 from = Center;
+            field.Spawn(new SleepNote(field, from, (field.Player.Body.Center - from).normalized, NoteSpeed, NoteSleep));
+            DanmakuField danmaku = field.Danmaku;
+            DanmakuShot notes = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Pink, from, age * 20f, 62f).Hurting(5);
+            danmaku.Ring(in notes, danmaku.Scaled(12));
+            field.Play(UiSound.Notify);
+        }
+
+        private void ChargeLaser()
+        {
+            lasing = true;
+            firingTime = 0f;
+            laserBurst = 0;
+            LaserShot shot = LaserShot.Of(DanmakuTint.Orange, Center, 0f, LaserWidth)
+                .Hurting(LaserDamage)
+                .Timed(LaserWarn, LaserCharge, LaserFire, LaserShot.DefaultFade);
+            laser.Charge(in shot, LaserLockLead);
+            field.Play(UiSound.Alarm);
         }
 
         private void FireLaser(float deltaTime)
         {
-            laserTime += deltaTime;
-            if (laserTime < LaserCharge)
+            laser.Tick(deltaTime, Center, LaserTurn);
+            if (!laser.IsAlive)
             {
-                laser.Telegraph(Center, laserTime);
+                lasing = false;
                 return;
             }
 
-            if (laser.Fire(Center, LaserTurn, LaserThickness, LaserDamage, deltaTime))
+            if (!laser.IsFiring)
             {
-                if (Mathf.FloorToInt((laserTime - deltaTime) / 0.18f) != Mathf.FloorToInt(laserTime / 0.18f))
-                {
-                    TakeHit(new Hit(field.Player.Stats.Scaled(1.1f), Center, Vector2.zero, 0f, true));
-                    if (IsDefeated)
-                    {
-                        return;
-                    }
-                }
+                return;
             }
-            if (laserTime >= LaserCharge + LaserFire)
+
+            firingTime += deltaTime;
+            if ((laserBurst == 0 && firingTime >= 0.25f) || (laserBurst == 1 && firingTime >= 0.85f))
             {
-                StopLaser();
+                laserBurst++;
+                DanmakuField danmaku = field.Danmaku;
+                DanmakuShot rice = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Orange, Center, firingTime * 40f, 78f).Hurting(5);
+                danmaku.Ring(in rice, danmaku.Scaled(8));
+            }
+
+            if (laser.IsMirrored && Mathf.FloorToInt((firingTime - deltaTime) / ReflectGap) != Mathf.FloorToInt(firingTime / ReflectGap))
+            {
+                TakeHit(new Hit(field.Player.Stats.Scaled(1.1f), Center, Vector2.zero, 0f, true));
             }
         }
 
         private void StopLaser()
         {
-            if (laser == null)
-            {
-                return;
-            }
-
-            laser.Hide();
-            laserTime = -1f;
+            laser.Cancel();
+            lasing = false;
         }
 
         private void Refresh()

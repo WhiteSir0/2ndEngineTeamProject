@@ -8,6 +8,7 @@ namespace SSW.Stage
         public const string IntrusionFormat = "{0} 접속 완료! 좌클릭 사격, F 반사, 우클릭 드래그 DEL";
         public const string WaveFormat = "웨이브 {0}/{1} - {2}";
         public const string WormWave = "파일 벌레 떼 몰려온다!";
+        public const string ShortcutWave = "바로 가기 편대 몰려온다! 탄막 사이를 뚫어";
         public const string PopupWave = "오류 팝업 등장! 빨간 X 쏘면 즉사";
         public const string MixedWave = "이것저것 다 쏟아진다!";
         public const string GuardWave = "보안 프로그램 출동! 창으로 막고 F로 반사";
@@ -20,6 +21,7 @@ namespace SSW.Stage
         public const string SiteWave = "동아리 사이트 출현! 잭팟 터지면 2배 딜";
         public const string ReinforceTip = "보안 증원 도착! 아직 안 끝났다";
         public const string GateTip = "최종 방어선 가동! 다 뚫어야 보스 방";
+        public const string ShortcutTip = "바로 가기 편대 접근! 약하니 한 번에 싹 쓸어";
         public const string SpamTip = "스팸 메일 떼! 줄줄이 따라오니 앞장선 놈부터";
         public const string ZipTip = "압축 파일! 깨면 작게 풀려서 또 나옴";
         public const string ForkTip = "fork 폭탄! 놔두면 계속 복제된다, 빨리 지워";
@@ -35,6 +37,18 @@ namespace SSW.Stage
         public const string MorphBossWave = "메타몽 등장! 가짜 창 X 터뜨리고 반사해";
         public const string SingerBossWave = "푸린 등장! 금색 음표 베거나 대시로 쳐내";
         public const string BearBossWave = "곰돌이 등장! 레이저 앞에 창 밀어 넣어 반사";
+        public const string DefragBossWave = "디스크 조각 모음 폭주! 닫기 [X]가 약점";
+        public const string DefragReturnWave = "조각 모음 재실행! 배드 섹터까지 터진다";
+        public const string CdBossWave = "CD 플레이어 무한 재생! 나선 틈으로 돌아";
+        public const string CdReturnWave = "CD 플레이어 재생 재개! 멈춘 탄은 다시 날아온다";
+        public const string ModemBossWave = "전화 접속 폭주! 빨간 링 뜨면 거리 벌려";
+        public const string ModemReturnWave = "모뎀 재접속! 회선 과부하 틈을 따라 돌아";
+        public const string PrinterBossWave = "프린터 대기열 폭주! 큰 종이는 느리다";
+        public const string DefragBossTitleFormat = "{0}의 디스크 조각 모음";
+        public const string CdBossTitleFormat = "{0}의 CD 플레이어";
+        public const string ModemBossTitleFormat = "{0}의 전화 접속";
+        public const string PrinterBossTitleFormat = "{0}의 프린터 대기열";
+        public const string ProgramStatusFormat = "프로그램 체력 {0}%";
         public const string PrincipalBossTitleFormat = "{0} 훈화 방송";
         public const string MorphBossTitleFormat = "{0}의 메타몽";
         public const string SingerBossTitleFormat = "{0}의 푸린";

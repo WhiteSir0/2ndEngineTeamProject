@@ -21,6 +21,10 @@ namespace SSW.Play
         private const int MaxActiveForks = 14;
         private const int ContactDamage = 5;
         private const float ContactCooldown = 0.6f;
+        private const int SplitRingCount = 6;
+        private const float SplitBulletSpeed = 56f;
+        private const int DeathRingCount = 4;
+        private const float DeathBulletSpeed = 54f;
         private const float IdleFps = 6f;
         private const string ForkText = "fork()!";
         private static readonly Color ForkColor = new Color32(0x78, 0xFF, 0x8C, 0xFF);
@@ -86,6 +90,17 @@ namespace SSW.Play
                 : Clock.Loop(sprites.ForkIdle, IdleFps);
         }
 
+        protected override void OnDefeated()
+        {
+            if (isCopy)
+            {
+                return;
+            }
+
+            DanmakuField danmaku = Field.Danmaku;
+            danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Green, Body.Center, danmaku.AngleTo(Body.Center) + 45f, DeathBulletSpeed), danmaku.Scaled(DeathRingCount));
+        }
+
         private void DriftTowardPlayer()
         {
             Vector2 to = ToPlayer;
@@ -116,6 +131,8 @@ namespace SSW.Play
             {
                 Vector2 copyFeet = PickCopyFeet();
                 Field.Spawn(new ForkBomb(Field, copyFeet, Facing) { isCopy = true });
+                DanmakuField danmaku = Field.Danmaku;
+                danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Green, Body.Center, danmaku.AngleTo(Body.Center), SplitBulletSpeed), danmaku.Scaled(SplitRingCount));
                 Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), ForkText, ForkColor);
             }
 

@@ -13,6 +13,9 @@ namespace SSW.Play
         private const float RestSeconds = 1.2f;
         private const float ThrowCooldown = 2.4f;
         private const float ThrowSpeed = 165f;
+        private const int FanCount = 3;
+        private const float FanSpread = 32f;
+        private const float FanSpeed = 88f;
 
         private RiderState state = RiderState.Orbit;
         private float cooldown = 0.8f;
@@ -83,6 +86,9 @@ namespace SSW.Play
             Vector2 from = Body.Center + new Vector2(Facing * 4f, -4f);
             Vector2 aim = (Player.Body.Center - from).normalized;
             Field.Spawn(new LobbedCode(Field, from, aim * ThrowSpeed));
+            DanmakuField danmaku = Field.Danmaku;
+            float angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
+            danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Blue, from, angle, FanSpeed), danmaku.Scaled(FanCount), FanSpread);
             Field.Play(UiSound.Dash);
             cooldown = ThrowCooldown;
             state = RiderState.Rest;

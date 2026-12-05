@@ -6,7 +6,10 @@ namespace SSW.Play
 {
     public sealed class WaveRunner
     {
-        private const float GroupDelay = 1.2f;
+        private const float GroupDelay = 0.85f;
+        private const float EmptyLaneSettle = 0.15f;
+        private const float PhasePushSeconds = 12f;
+        private const int PushAliveLimit = 2;
 
         private readonly Playfield field;
         private readonly WavePlan plan;
@@ -14,6 +17,7 @@ namespace SSW.Play
         private int groupIndex = -1;
         private int spawned;
         private float timer;
+        private float phaseTime;
         private bool waitingForClear;
 
         public WaveRunner(Playfield field, WavePlan plan, EnemySpawner spawner)
@@ -52,6 +56,7 @@ namespace SSW.Play
             }
 
             timer -= deltaTime;
+            phaseTime += deltaTime;
             if (groupIndex < 0)
             {
                 BeginGroup(0);
@@ -61,6 +66,12 @@ namespace SSW.Play
             WaveGroup group = plan.Groups[groupIndex];
             if (!waitingForClear)
             {
+                if (group.Count == 0)
+                {
+                    waitingForClear = timer <= -EmptyLaneSettle;
+                    return;
+                }
+
                 if (timer <= 0f && spawned < group.Count)
                 {
                     SpawnOne(group);
@@ -71,12 +82,14 @@ namespace SSW.Play
                 return;
             }
 
-            if (field.CountEnemiesAlive() > 0)
+            int alive = field.CountEnemiesAlive();
+            bool hasNext = groupIndex + 1 < plan.Groups.Count;
+            if (alive > 0 && !(hasNext && phaseTime >= PhasePushSeconds && alive <= PushAliveLimit))
             {
                 return;
             }
 
-            if (groupIndex + 1 >= plan.Groups.Count)
+            if (!hasNext)
             {
                 IsComplete = true;
                 Completed?.Invoke();
@@ -92,6 +105,7 @@ namespace SSW.Play
             spawned = 0;
             waitingForClear = false;
             timer = GroupDelay;
+            phaseTime = 0f;
             field.Play(UiSound.Alarm);
             GroupStarted?.Invoke(plan.Groups[index]);
         }

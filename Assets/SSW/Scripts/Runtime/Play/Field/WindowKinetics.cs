@@ -14,6 +14,7 @@ namespace SSW.Play
         private const float SlamBrake = 0.35f;
         private const float PushSpeed = 200f;
         private const float BlockStrain = 0.1f;
+        private const float DanmakuStrain = 0.012f;
         private const float BeamStrainPerSecond = 0.2f;
         private const string SlamText = "창 강타!";
         private const string ShieldText = "방화벽!";
@@ -58,6 +59,15 @@ namespace SSW.Play
         {
             Block(platform, point);
             AnnounceBlock(platform);
+        }
+
+        public void AbsorbDanmaku(WindowPlatform platform, Vector2 point, bool showFx)
+        {
+            platform.AddStrain(DanmakuStrain);
+            if (showFx)
+            {
+                field.Rings.Burst(point, ShieldColor, 3f, 12f, 0.14f);
+            }
         }
 
         public void HoldBeam(WindowPlatform platform, float deltaTime)

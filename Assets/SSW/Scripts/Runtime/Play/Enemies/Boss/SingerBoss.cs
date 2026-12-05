@@ -9,36 +9,64 @@ namespace SSW.Play
         private const float ReadySeconds = 0.45f;
         private const float EncoreSeconds = 0.7f;
         private const int EncoreAdds = 2;
-        private const float SongSeconds = 4f;
-        private const float SongInterval = 0.2f;
-        private const int SongArms = 4;
-        private const float SongTurn = 19f;
-        private const float SongSpeed = 88f;
+        private const float SongSeconds = 4.2f;
+        private const float SongInterval = 0.16f;
+        private const int SongArms = 6;
+        private const float SongTurn = 16f;
+        private const float SongSpeed = 78f;
         private const float HasteScale = 1.25f;
         private const float HasteRefresh = 0.25f;
         private const float RestSeconds = 2f;
         private const float StunSeconds = 2.2f;
         private const float PoundRestSeconds = 1.6f;
-        private const float LullabyNotesAt = 0.55f;
-        private const float FirstRingAt = 1f;
-        private const float RingGap = 0.55f;
-        private const int LullabyRings = 2;
-        private const float LullabyEnd = 2.3f;
+        private const float LullabyNotesAt = 0.45f;
+        private const float FirstRingAt = 0.85f;
+        private const float RingGap = 0.44f;
+        private const int LullabyRings = 4;
+        private const float LullabyEnd = 2.75f;
         private const int SleepNotes = 3;
         private const float SleepSpread = 26f;
         private const float SleepSpeed = 58f;
         private const float SleepSeconds = 1.6f;
-        private const int RingCount = 12;
-        private const float RingSpeed = 72f;
+        private const int RingCount = 18;
+        private const float RingSpeed = 74f;
         private const int NoteDamage = 6;
         private const float PoundSeconds = 0.5f;
         private const float PoundHeight = 44f;
         private const int PoundDamage = 12;
-        private const int PoundRing = 10;
-        private const float PoundRingSpeed = 100f;
+        private const int PoundRing = 22;
+        private const float PoundRingSpeed = 92f;
         private const float GlideSeconds = 0.6f;
         private const float GlideHeight = 32f;
         private const float NoteFxInterval = 0.45f;
+        private const int PatternCycle = 4;
+        private const float HighPerchTop = 128f;
+        private const float HighGlideSeconds = 0.5f;
+        private const float HighPoseSeconds = 0.95f;
+        private const float HighWidth = 26f;
+        private const float HighWarnSeconds = 0.7f;
+        private const float HighChargeSeconds = 1f;
+        private const float HighSustainSeconds = 3f;
+        private const float HighFadeSeconds = 0.3f;
+        private const float HighStartAngle = 172f;
+        private const float HighEndAngle = 8f;
+        private const int HighDamage = 12;
+        private const float HighRainInterval = 0.7f;
+        private const int HighRainColumns = 8;
+        private const float HighRainSafeHalf = 40f;
+        private const float HighRainSpeed = 50f;
+        private const float ChordPoseSeconds = 0.6f;
+        private const int ChordSets = 3;
+        private const float ChordGap = 1.5f;
+        private const int ChordArms = 4;
+        private const float ChordWidth = 12f;
+        private const float ChordWarnSeconds = 0.5f;
+        private const float ChordChargeSeconds = 0.6f;
+        private const float ChordSustainSeconds = 0.8f;
+        private const float ChordSpin = 20f;
+        private const float WindupGap = 0.15f;
+        private static readonly Color HighColor = new Color32(0xFF, 0x8C, 0xD8, 0xFF);
+        private static readonly Color ChordColor = new Color32(0xFF, 0xE4, 0x58, 0xFF);
         private const string EntryText = "푸린 등장!";
         private const string ReadyText = "마이크 테스트...";
         private const string EncoreText = "앵콜! 친구들 불러!";
@@ -50,8 +78,11 @@ namespace SSW.Play
         private const string MoveText = "둥실둥실 이동 중";
 
         private readonly IReadOnlyList<WaveSpawnKind> adds;
+        private readonly LaserWindup windup;
         private SingerState state = SingerState.Relocate;
-        private bool songNext = true;
+        private int cycle;
+        private int sets;
+        private bool sweepLeft = true;
         private float timer;
         private float noteFx;
         private float spin;
@@ -62,6 +93,8 @@ namespace SSW.Play
             : base(field, spawner, "SingerBoss", title, maxHealth, new Vector2(44f, 40f))
         {
             this.adds = adds;
+            windup = new LaserWindup(field);
+            SetCards(SingerBossCards.Create());
             Say(EntryText, BossMood.Calm);
         }
 
@@ -74,7 +107,9 @@ namespace SSW.Play
             Rest,
             Stunned,
             Lullaby,
-            Pound
+            Pound,
+            HighNote,
+            Chord
         }
 
         protected override IReadOnlyList<Sprite> DieFrames => Field.Sprites.SingerBossDie;
@@ -133,6 +168,12 @@ namespace SSW.Play
                     }
 
                     break;
+                case SingerState.HighNote:
+                    TickHighNote(deltaTime);
+                    break;
+                case SingerState.Chord:
+                    TickChord(deltaTime);
+                    break;
             }
         }
 
@@ -140,11 +181,18 @@ namespace SSW.Play
         {
             IReadOnlyList<Sprite> idle = Field.Sprites.SingerBossIdle;
             IReadOnlyList<Sprite> die = Field.Sprites.SingerBossDie;
+            if (IsCardActive)
+            {
+                return idle[Mathf.FloorToInt(StateTime * 8f) % 2];
+            }
+
             switch (state)
             {
                 case SingerState.Song:
                 case SingerState.Lullaby:
                 case SingerState.Encore:
+                case SingerState.HighNote:
+                case SingerState.Chord:
                     return idle[Mathf.FloorToInt(StateTime * 6f) % 2];
                 case SingerState.Rest:
                     return idle[Mathf.Min(3, idle.Count - 1)];
@@ -157,8 +205,11 @@ namespace SSW.Play
 
         protected override void OnHurt(int damage, bool isCounter)
         {
-            if (state == SingerState.Song && isCounter)
+            bool singing = state == SingerState.Song || (state == SingerState.HighNote && Beams.IsFiring);
+            if (singing && isCounter)
             {
+                Beams.CancelAll();
+                Deflate();
                 Field.Play(UiSound.Error);
                 Field.Shake(3f, 0.25f);
                 Begin(SingerState.Stunned, StunText, BossMood.Exposed, BossGuard.Exposed);
@@ -167,10 +218,27 @@ namespace SSW.Play
 
         protected override void OnBreakStart()
         {
+            Deflate();
             Say(StunText, BossMood.Exposed);
         }
 
         protected override void OnBreakEnd()
+        {
+            Relocate();
+        }
+
+        protected override void OnCardStarted()
+        {
+            Body.Velocity = Vector2.zero;
+            Deflate();
+        }
+
+        protected override void OnDefeated()
+        {
+            Deflate();
+        }
+
+        protected override void OnCardEnded()
         {
             Relocate();
         }
@@ -183,7 +251,15 @@ namespace SSW.Play
             }
 
             HurtOnTouch(PoundDamage);
-            FireRing(Body.Center, PoundRing, PoundRingSpeed, 0f, NoteDamage, Field.Sprites.FxNote, 0);
+            Vector2 center = Body.Center;
+            DanmakuField danmaku = Field.Danmaku;
+            DanmakuShot notes = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Yellow, center, 0f, PoundRingSpeed).Hurting(NoteDamage);
+            DanmakuShot stars = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Pink, center, 11f, 64f).Hurting(5);
+            DanmakuShot bubbles = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.White, center, 0f, 46f).Hurting(5);
+            danmaku.Ring(in notes, danmaku.Scaled(PoundRing));
+            danmaku.Ring(in stars, danmaku.Scaled(16));
+            danmaku.Ring(in bubbles, danmaku.Scaled(12));
+            Fire(center, AimAtPlayer(center) * PoundRingSpeed, NoteDamage, Field.Sprites.FxNote, true);
             Field.Shake(4f, 0.3f);
             Field.Play(UiSound.Shockwave);
             Say(RestText, BossMood.Exposed);
@@ -207,13 +283,25 @@ namespace SSW.Play
 
         private void NextPattern()
         {
-            bool song = songNext;
-            songNext = !songNext;
-            if (!song)
+            int slot = cycle % PatternCycle;
+            cycle++;
+            if (slot == 1)
+            {
+                BeginHighNote();
+                return;
+            }
+
+            if (slot == 2)
             {
                 beat = 0;
                 Begin(SingerState.Lullaby, LullabyText, BossMood.Danger, BossGuard.Normal);
                 Field.Play(UiSound.Notify);
+                return;
+            }
+
+            if (slot == 3)
+            {
+                BeginChord();
                 return;
             }
 
@@ -245,10 +333,23 @@ namespace SSW.Play
             if (timer <= 0f)
             {
                 timer = SongInterval;
-                spin += SongTurn;
+                spin = Mathf.Repeat(spin + SongTurn, 360f);
                 volley++;
-                int encoreIndex = volley % 3 == 0 ? volley % SongArms : -1;
-                FireRing(Muzzle, SongArms, SongSpeed, spin, NoteDamage, Field.Sprites.FxNote, encoreIndex);
+                DanmakuField danmaku = Field.Danmaku;
+                Vector2 mouth = Muzzle;
+                DanmakuShot notes = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Pink, mouth, spin, SongSpeed).Hurting(5);
+                danmaku.Ring(in notes, danmaku.Scaled(SongArms));
+                if (volley % 2 == 0)
+                {
+                    DanmakuTint tint = volley % 4 == 0 ? DanmakuTint.Yellow : DanmakuTint.Cyan;
+                    DanmakuShot counter = DanmakuShot.Of(DanmakuStyle.Orb, tint, mouth, -spin, 58f).Curving(volley % 4 == 0 ? 12f : -12f).Hurting(5);
+                    danmaku.Ring(in counter, danmaku.Scaled(SongArms));
+                }
+
+                if (volley % 4 == 0)
+                {
+                    Fire(mouth, AimAtPlayer(mouth) * SongSpeed, NoteDamage, Field.Sprites.FxNote, true);
+                }
             }
 
             noteFx -= deltaTime;
@@ -286,7 +387,20 @@ namespace SSW.Play
             }
             else if (beat >= 1 && beat <= LullabyRings && StateTime >= FirstRingAt + (beat - 1) * RingGap)
             {
-                FireRing(Muzzle, RingCount, RingSpeed, beat * 180f / RingCount, NoteDamage, Field.Sprites.FxNote, 0);
+                Vector2 mouth = Muzzle;
+                DanmakuField danmaku = Field.Danmaku;
+                int notesCount = danmaku.Scaled(RingCount);
+                float offset = beat * 180f / notesCount;
+                DanmakuTint noteTint = beat % 2 == 0 ? DanmakuTint.Yellow : DanmakuTint.Pink;
+                DanmakuShot noteRing = DanmakuShot.Of(DanmakuStyle.Note, noteTint, mouth, offset, RingSpeed).Hurting(NoteDamage);
+                DanmakuShot bubbleRing = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Purple, mouth, offset + 15f, 52f).Hurting(5);
+                danmaku.Ring(in noteRing, notesCount);
+                danmaku.Ring(in bubbleRing, danmaku.Scaled(12));
+                if (beat == 1 || beat == 3)
+                {
+                    Fire(mouth, AimAtPlayer(mouth) * RingSpeed, NoteDamage, Field.Sprites.FxNote, true);
+                }
+
                 Field.Play(UiSound.Shoot);
                 beat++;
             }
@@ -303,6 +417,169 @@ namespace SSW.Play
             }
 
             Relocate();
+        }
+
+        private void Deflate()
+        {
+            View.SetScale(1);
+            Tint = Color.white;
+        }
+
+        private void Rest()
+        {
+            Deflate();
+            Body.Velocity = Vector2.zero;
+            Begin(SingerState.Rest, RestText, BossMood.Exposed, BossGuard.Exposed);
+        }
+
+        private void BeginHighNote()
+        {
+            sets = 0;
+            timer = 0f;
+            windup.Reset();
+            Rect area = Field.World.Area;
+            Begin(SingerState.HighNote, BossLaserTexts.SingerHighNote, BossMood.Danger, BossGuard.Normal);
+            GlideTo(new Vector2(area.center.x, area.yMin + HighPerchTop), HighGlideSeconds, 0f);
+            Field.Play(UiSound.Notify);
+        }
+
+        private void TickHighNote(float deltaTime)
+        {
+            FacePlayer();
+            if (sets == 0)
+            {
+                View.SetScale(StateTime >= HighPoseSeconds * 0.5f ? 2 : 1);
+                Tint = HighColor;
+                windup.Gather(Muzzle, HighColor, 44f, WindupGap, deltaTime);
+                if (StateTime >= HighPoseSeconds)
+                {
+                    FireHighNote();
+                }
+
+                return;
+            }
+
+            EmitFx(deltaTime);
+            if (Beams.IsFiring)
+            {
+                FallingNotes(deltaTime);
+            }
+
+            if (!Beams.IsBusy)
+            {
+                Rest();
+            }
+        }
+
+        private void FireHighNote()
+        {
+            sets = 1;
+            noteFx = 0f;
+            float from = sweepLeft ? HighStartAngle : HighEndAngle;
+            float to = sweepLeft ? HighEndAngle : HighStartAngle;
+            sweepLeft = !sweepLeft;
+            LaserShot note = LaserShot.Of(DanmakuTint.Pink, Muzzle, from, HighWidth)
+                .Hurting(HighDamage)
+                .Sweeping(to)
+                .Timed(HighWarnSeconds, HighChargeSeconds, HighSustainSeconds, HighFadeSeconds)
+                .Marked();
+            Beams.Attach(in note, Body.Center);
+            windup.Pose(Muzzle, HighColor, 70f);
+            Say(BossLaserTexts.SingerHighNoteFire, BossMood.Danger);
+            Field.Play(UiSound.Warning);
+        }
+
+        private void FallingNotes(float deltaTime)
+        {
+            timer -= deltaTime;
+            if (timer > 0f)
+            {
+                return;
+            }
+
+            timer = HighRainInterval;
+            Rect area = Field.World.Area;
+            DanmakuField danmaku = Field.Danmaku;
+            int columns = danmaku.Scaled(HighRainColumns);
+            float stepX = area.width / columns;
+            float safeX = area.center.x + Mathf.Sin(StateTime * 0.9f) * (area.width * 0.3f);
+            DanmakuTint tint = beat % 2 == 0 ? DanmakuTint.Yellow : DanmakuTint.Cyan;
+            beat++;
+            for (int i = 0; i < columns; i++)
+            {
+                float x = area.xMin + (i + 0.5f) * stepX;
+                if (BossCardMath.InSafeLane(x, safeX, HighRainSafeHalf))
+                {
+                    continue;
+                }
+
+                DanmakuShot note = DanmakuShot.Of(DanmakuStyle.Note, tint, new Vector2(x, area.yMin + 4f), 90f, HighRainSpeed).Hurting(5);
+                danmaku.Fire(in note);
+            }
+        }
+
+        private void EmitFx(float deltaTime)
+        {
+            noteFx -= deltaTime;
+            if (noteFx > 0f)
+            {
+                return;
+            }
+
+            noteFx = NoteFxInterval;
+            Field.Effects.Play(Field.Sprites.FxNote, Body.Center + new Vector2(Facing * 14f, -Body.Size.y * 0.6f), 6f);
+        }
+
+        private void BeginChord()
+        {
+            sets = 0;
+            windup.Reset();
+            Begin(SingerState.Chord, BossLaserTexts.SingerChord, BossMood.Danger, BossGuard.Normal);
+            Field.Play(UiSound.Notify);
+        }
+
+        private void TickChord(float deltaTime)
+        {
+            FacePlayer();
+            float nextAt = ChordPoseSeconds + sets * ChordGap;
+            if (sets < ChordSets)
+            {
+                windup.Gather(Muzzle, ChordColor, 40f, WindupGap, deltaTime);
+                if (StateTime >= nextAt)
+                {
+                    FireChord();
+                }
+
+                return;
+            }
+
+            if (!Beams.IsBusy)
+            {
+                Rest();
+            }
+        }
+
+        private void FireChord()
+        {
+            bool cross = sets % 2 == 0;
+            float offset = cross ? 0f : 45f;
+            float spin = cross ? ChordSpin : -ChordSpin;
+            DanmakuTint tint = cross ? DanmakuTint.Yellow : DanmakuTint.Cyan;
+            Vector2 mouth = Muzzle;
+            for (int i = 0; i < ChordArms; i++)
+            {
+                LaserShot arm = LaserShot.Of(tint, mouth, offset + i * 90f, ChordWidth)
+                    .Spinning(spin)
+                    .Timed(ChordWarnSeconds, ChordChargeSeconds, ChordSustainSeconds, LaserShot.DefaultFade);
+                Beams.Attach(in arm, Body.Center);
+            }
+
+            sets++;
+            windup.Pose(mouth, ChordColor, 52f);
+            DanmakuField danmaku = Field.Danmaku;
+            DanmakuShot notes = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Pink, mouth, offset + 22.5f, 60f).Hurting(5);
+            danmaku.Ring(in notes, danmaku.Scaled(8));
+            Field.Play(UiSound.Shoot);
         }
 
         private void BeginPound()

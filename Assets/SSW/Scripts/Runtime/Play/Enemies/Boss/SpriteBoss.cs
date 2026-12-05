@@ -24,21 +24,29 @@ namespace SSW.Play
         private const int MaxAdds = 4;
         private const float OverloadLimit = 100f;
         private const float BreakDuration = 3f;
+        private const int CardStripTop = 68;
+        private const float CardDamageScale = 0.78f;
+        private const float CardGlideSpeed = 340f;
+        private const float CardDriftSpeed = 95f;
+        private const float InvulnerableNoticeSeconds = 0.35f;
         private const string BreakBannerText = "응답 없음! (BREAK)";
         private const string BreakCallout = "BREAK!";
         private static readonly Color HurtColor = new Color(1f, 0.55f, 0.55f, 1f);
         private static readonly Color GuardedNumber = new Color(0.76f, 0.78f, 0.86f, 1f);
         private static readonly Color ExposedNumber = new Color(1f, 0.55f, 0.2f, 1f);
         private static readonly Color BreakColor = new Color32(0x50, 0xF8, 0xFF, 0xFF);
+        private static readonly Color InvulnerableColor = new Color32(0x60, 0xE8, 0xFF, 0xFF);
 
         private readonly int maxHealth;
         private readonly BossBanner banner;
         private readonly GuardTag guardTag;
+        private readonly BossCardRunner cards;
         private int health;
         private int summoned;
         private float overload;
         private float breakTimer;
         private float hurtFlash;
+        private float invulnerableNotice;
         private float poofTimer;
         private Vector2 glideTarget;
         private Vector2 hopFrom;
@@ -61,6 +69,8 @@ namespace SSW.Play
             View = ActorView.Feet(field.ActorRoot, name);
             banner = new BossBanner(field, title);
             guardTag = new GuardTag(field);
+            cards = new BossCardRunner(field, maxHealth, CardStripTop, CardDamageScale);
+            Beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;
             float side = field.Player.Body.Center.x < area.center.x ? 1f : -1f;
             float x = area.center.x + side * area.width * 0.25f;
@@ -76,13 +86,16 @@ namespace SSW.Play
         public bool CanBeHit => !IsDefeated && HasEntered;
         public float HealthRatio => health / (float)maxHealth;
         public int Bounty => 14;
-        public bool IsGuarded => Guard == BossGuard.Guarded && breakTimer <= 0f;
+        public bool IsGuarded => (Guard == BossGuard.Guarded && breakTimer <= 0f) || cards.IsInvulnerable;
         protected bool IsBroken => breakTimer > 0f;
+        protected bool IsCardActive => cards.IsActive;
+        protected bool IsCardWindup => cards.IsWindup;
 
         protected Playfield Field { get; }
         protected EnemySpawner Spawner { get; }
         protected PlatformBody Body { get; }
         protected ActorView View { get; }
+        private protected BossLaserSet Beams { get; }
         protected VirusPlayer Player => Field.Player;
         protected int Facing { get; set; } = 1;
         protected float StateTime { get; private set; }
@@ -98,7 +111,7 @@ namespace SSW.Play
 
         public void AddOverload(float amount)
         {
-            if (IsDefeated || !HasEntered || IsBroken || amount <= 0f)
+            if (IsDefeated || !HasEntered || IsBroken || cards.IsActive || amount <= 0f)
             {
                 return;
             }
@@ -118,13 +131,20 @@ namespace SSW.Play
             Clock.Advance(deltaTime);
             StateTime += deltaTime;
             hurtFlash -= deltaTime;
+            invulnerableNotice -= deltaTime;
             banner.Follow(Field.World.Area);
             if (IsDefeated)
             {
+                cards.Tick(deltaTime, Body.Center);
                 Die(deltaTime);
+            }
+            else if (cards.IsActive)
+            {
+                TickCard(deltaTime);
             }
             else if (IsBroken)
             {
+                cards.Tick(deltaTime, Body.Center);
                 breakTimer -= deltaTime;
                 banner.SetOverload(breakTimer / BreakDuration, true);
                 if (breakTimer <= 0f)
@@ -136,17 +156,20 @@ namespace SSW.Play
             }
             else if (IsHopping)
             {
+                cards.Tick(deltaTime, Body.Center);
                 Hop(deltaTime);
             }
             else
             {
+                cards.Tick(deltaTime, Body.Center);
                 Think(deltaTime);
-                if (!IsHopping)
+                if (!IsHopping && !cards.IsActive)
                 {
                     Field.World.Step(Body, deltaTime);
                 }
             }
 
+            Beams.Follow(Body.Center);
             Refresh();
         }
 
@@ -157,32 +180,73 @@ namespace SSW.Play
                 return;
             }
 
-            int damage = Mathf.Max(1, Mathf.RoundToInt(hit.Damage * DamageScale()));
+            bool bypass = hit.Damage >= PlayCheats.OneHitDamage;
+            if (!bypass && cards.IsInvulnerable)
+            {
+                if (invulnerableNotice <= 0f)
+                {
+                    invulnerableNotice = InvulnerableNoticeSeconds;
+                    Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), BossCardTexts.InvulnerableCallout, InvulnerableColor);
+                    Field.Play(UiSound.Deny);
+                }
+
+                return;
+            }
+
+            int scaled = bypass ? hit.Damage : Mathf.Max(1, Mathf.RoundToInt(hit.Damage * DamageScale()));
+            int damage = cards.ClampDamage(health, scaled, bypass);
+            if (damage <= 0)
+            {
+                return;
+            }
+
             health = Mathf.Max(0, health - damage);
             Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), damage, NumberColor());
             hurtFlash = HurtFlashSeconds;
             banner.SetHealth(HealthRatio);
-            if (hit.Overload > 0f && !IsBroken)
+            if (hit.Overload > 0f && !IsBroken && !cards.IsActive)
             {
                 AddOverload(hit.Overload);
             }
 
-            if (health > 0)
+            if (health <= 0)
             {
-                OnHurt(damage, hit.IsCounter);
+                Defeat();
                 return;
             }
 
-            Defeat();
+            if (cards.IsActive)
+            {
+                if (cards.RecordDamage(damage, Body.Center))
+                {
+                    FinishCard();
+                }
+
+                return;
+            }
+
+            if (cards.TryTrigger(HealthRatio, Body.Center, HasEntered))
+            {
+                StartCard();
+                return;
+            }
+
+            OnHurt(damage, hit.IsCounter);
         }
 
         public void Dispose()
         {
             OnDispose();
+            cards.Dispose();
             Field.Untrack(Body);
             View.Destroy();
             banner.Destroy();
             guardTag.Destroy();
+        }
+
+        internal void SetCards(IBossCard[] list)
+        {
+            cards.SetCards(list);
         }
 
         protected abstract void Think(float deltaTime);
@@ -198,6 +262,14 @@ namespace SSW.Play
         }
 
         protected virtual void OnBreakEnd()
+        {
+        }
+
+        protected virtual void OnCardStarted()
+        {
+        }
+
+        protected virtual void OnCardEnded()
         {
         }
 
@@ -323,6 +395,7 @@ namespace SSW.Play
             overload = 0f;
             breakTimer = BreakDuration;
             hopSeconds = 0f;
+            Beams.CancelAll();
             Body.Velocity = Vector2.zero;
             Guard = BossGuard.Exposed;
             Say(BreakBannerText, BossMood.Exposed);
@@ -337,6 +410,11 @@ namespace SSW.Play
 
         private float DamageScale()
         {
+            if (cards.IsActive)
+            {
+                return cards.DamageScale;
+            }
+
             if (IsBroken || Guard == BossGuard.Exposed)
             {
                 return ExposedScale;
@@ -347,12 +425,62 @@ namespace SSW.Play
 
         private Color NumberColor()
         {
+            if (cards.IsActive)
+            {
+                return BodyEnemy.DamageNumberColor;
+            }
+
             if (IsBroken || Guard == BossGuard.Exposed)
             {
                 return ExposedNumber;
             }
 
             return Guard == BossGuard.Guarded ? GuardedNumber : BodyEnemy.DamageNumberColor;
+        }
+
+        private void StartCard()
+        {
+            hopSeconds = 0f;
+            breakTimer = 0f;
+            overload = 0f;
+            banner.SetOverload(0f, false);
+            Guard = BossGuard.Normal;
+            Body.Velocity = Vector2.zero;
+            Say(cards.IsSurviveActive ? BossCardTexts.BannerSurviveText : BossCardTexts.BannerActiveText, BossMood.Danger);
+            OnCardStarted();
+        }
+
+        private void TickCard(float deltaTime)
+        {
+            FacePlayer();
+            Rect area = Field.World.Area;
+            Vector2 target = cards.DesiredCenter(area);
+            if (cards.IsRunning)
+            {
+                float t = cards.CardElapsed;
+                target += new Vector2(Mathf.Sin(t * 1.1f) * 20f, Mathf.Sin(t * 1.7f) * 6f);
+            }
+
+            float halfW = Body.Size.x * 0.5f + 8f;
+            float feetX = Mathf.Clamp(target.x, area.xMin + halfW, area.xMax - halfW);
+            float feetY = Mathf.Clamp(target.y + Body.Size.y * 0.5f, area.yMin + Body.Size.y + 8f, area.yMax - 12f);
+            float speed = cards.IsWindup ? CardGlideSpeed : CardDriftSpeed;
+            Body.PlaceFeet(Vector2.MoveTowards(Body.Feet, new Vector2(feetX, feetY), speed * deltaTime));
+            Body.Velocity = Vector2.zero;
+
+            BossCardOutcome outcome = cards.Tick(deltaTime, Muzzle);
+            if (outcome == BossCardOutcome.Cleared || outcome == BossCardOutcome.Survived || outcome == BossCardOutcome.TimedOut)
+            {
+                FinishCard();
+            }
+        }
+
+        private void FinishCard()
+        {
+            Guard = BossGuard.Normal;
+            Body.Velocity = Vector2.zero;
+            Say(BossCardTexts.BannerClearedText, BossMood.Exposed);
+            OnCardEnded();
         }
 
         private void Hop(float deltaTime)
@@ -384,6 +512,7 @@ namespace SSW.Play
             Guard = BossGuard.Normal;
             Body.Velocity = Vector2.zero;
             Enter();
+            cards.Abort();
             OnDefeated();
             Field.RequestDismissEnemies(this);
             Field.SpawnExpBits(Body.Center, Bounty);
@@ -418,7 +547,7 @@ namespace SSW.Play
             View.Place(Body.Feet);
             Color tone = hurtFlash > 0f ? HurtColor : IsBroken ? Color.Lerp(Tint, BreakColor, 0.35f) : Tint;
             View.SetColor(tone);
-            BossGuard shownGuard = IsDefeated || !HasEntered ? BossGuard.Normal : IsBroken ? BossGuard.Exposed : Guard;
+            BossGuard shownGuard = IsDefeated || !HasEntered || cards.IsActive ? BossGuard.Normal : IsBroken ? BossGuard.Exposed : Guard;
             guardTag.Show(shownGuard, Body.Feet - new Vector2(0f, View.Rect.sizeDelta.y), StateTime);
         }
     }

@@ -10,30 +10,35 @@ namespace SSW.Play
         private const float HoverHeight = 4f;
         private const float BobSpeed = 2.5f;
         private const float IdleSeconds = 2.6f;
-        private const float WarmSeconds = 0.9f;
-        private const float SweepSeconds = 3.2f;
+        private const float RetrySeconds = 0.5f;
+        private const float WarningSeconds = 0.42f;
+        private const float ChargeSeconds = 0.58f;
+        private const float SustainSeconds = 2.8f;
+        private const float FadeSeconds = 0.22f;
         private const float CoolSeconds = 1.5f;
         private const float StartOffsetDegrees = 60f;
-        private const float WarmDegreesPerSecond = 18f;
-        private const float SweepDegreesPerSecond = 70f;
-        private const float BeamThickness = 5f;
-        private const int TickDamage = 8;
-        private const float DamageTickSeconds = 0.35f;
-        private static readonly Color GuideColor = new Color(1f, 0.6f, 0.2f, 0.35f);
-        private static readonly Color BeamColor = new Color(1f, 0.45f, 0.1f, 1f);
+        private const float SweepDegreesPerSecond = 68f;
+        private const float SpinRampSeconds = 0.3f;
+        private const float BeamWidth = 8f;
+        private const int BeamDamage = 10;
+        private const float ShedInterval = 0.42f;
+        private const float ShedRiceSpeed = 58f;
+        private const float ShedBackSpeed = 66f;
+        private const int EndRingCount = 8;
+        private const float EndRingSpeed = 64f;
 
-        private readonly EnemyBeam beam;
         private ScanState state = ScanState.Idle;
+        private int laserHandle = LaserField.InvalidHandle;
         private float idleSeconds;
         private float startAngle;
         private float sweepAngle;
+        private float spinSpeed;
         private float turn = 1f;
-        private float damageTimer;
+        private float shedTimer;
 
         public RealtimeScan(Playfield field, Vector2 feet, float phase)
             : base(field, "RealtimeScan", new Vector2(18f, 18f), feet, MaxHealth, -1)
         {
-            beam = new EnemyBeam(field, "ScanBeam");
             idleSeconds = IdleSeconds * 0.5f + Mathf.Repeat(phase, IdleSeconds * 0.5f);
         }
 
@@ -57,32 +62,16 @@ namespace SSW.Play
             switch (state)
             {
                 case ScanState.Idle:
-                    FacePlayer();
-                    if (StateTime >= idleSeconds)
-                    {
-                        BeginWarm();
-                    }
-
+                    ThinkIdle();
                     break;
                 case ScanState.Warm:
-                    float warmAngle = startAngle - turn * WarmDegreesPerSecond * (WarmSeconds - StateTime);
-                    beam.Guide(Muzzle, Direction(warmAngle), GuideColor);
-                    if (StateTime >= WarmSeconds)
-                    {
-                        BeginSweep();
-                    }
-
+                    ThinkWarm();
                     break;
                 case ScanState.Sweep:
-                    SweepBeam(deltaTime);
+                    ThinkSweep(deltaTime);
                     break;
                 case ScanState.Cool:
-                    if (StateTime >= CoolSeconds)
-                    {
-                        idleSeconds = IdleSeconds;
-                        Switch(ScanState.Idle);
-                    }
-
+                    ThinkCool();
                     break;
             }
         }
@@ -95,60 +84,106 @@ namespace SSW.Play
 
         protected override void OnDefeated()
         {
-            beam.Hide();
+            CancelLaser();
         }
 
         protected override void OnDispose()
         {
-            beam.Destroy();
+            CancelLaser();
         }
 
-        private static Vector2 Direction(float degrees)
+        private void ThinkIdle()
         {
-            float radians = degrees * Mathf.Deg2Rad;
-            return new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
+            FacePlayer();
+            if (StateTime < idleSeconds)
+            {
+                return;
+            }
+
+            if (!EnemyLaserCap.TryClaim(Field, 1, EnemyLaserCap.PrimaryLimit, EnemyLaserCap.PrimaryStagger))
+            {
+                idleSeconds = StateTime + RetrySeconds;
+                return;
+            }
+
+            BeginWarm();
         }
 
         private void BeginWarm()
         {
-            Vector2 toPlayer = Player.Body.Center - Muzzle;
             turn = Random.value < 0.5f ? 1f : -1f;
-            startAngle = Mathf.Atan2(toPlayer.y, toPlayer.x) * Mathf.Rad2Deg - turn * StartOffsetDegrees;
+            startAngle = Field.Danmaku.AngleTo(Muzzle) - turn * StartOffsetDegrees;
+            LaserShot shot = LaserShot.Of(DanmakuTint.Orange, Muzzle, startAngle, BeamWidth)
+                .Spinning(turn * SweepDegreesPerSecond)
+                .Timed(WarningSeconds, ChargeSeconds, SustainSeconds, FadeSeconds)
+                .Hurting(BeamDamage)
+                .Marked()
+                .From(this);
+            laserHandle = Field.Lasers.Charge(shot);
+            if (laserHandle == LaserField.InvalidHandle)
+            {
+                idleSeconds = StateTime + RetrySeconds;
+                return;
+            }
+
             Switch(ScanState.Warm);
             Field.Play(UiSound.Warning);
+        }
+
+        private void ThinkWarm()
+        {
+            if (!Field.Lasers.IsAlive(laserHandle))
+            {
+                Switch(ScanState.Cool);
+                return;
+            }
+
+            Field.Lasers.Move(laserHandle, Muzzle);
+            if (Field.Lasers.IsFiring(laserHandle))
+            {
+                BeginSweep();
+            }
         }
 
         private void BeginSweep()
         {
             sweepAngle = startAngle;
-            damageTimer = 0f;
+            spinSpeed = 0f;
+            shedTimer = ShedInterval * 0.5f;
             Switch(ScanState.Sweep);
-            Field.Play(UiSound.Shockwave);
         }
 
-        private void SweepBeam(float deltaTime)
+        private void ThinkSweep(float deltaTime)
         {
-            sweepAngle += turn * SweepDegreesPerSecond * deltaTime;
-            Vector2 direction = Direction(sweepAngle);
-            Facing = direction.x >= 0f ? 1 : -1;
-            bool touching = beam.Fire(Muzzle, direction, BeamThickness, BeamColor, deltaTime);
-            damageTimer -= deltaTime;
-            if (touching && damageTimer <= 0f)
+            Field.Lasers.Move(laserHandle, Muzzle);
+            if (!Field.Lasers.IsFiring(laserHandle))
             {
-                damageTimer = DamageTickSeconds;
-                Player.TakeDamage(TickDamage, Muzzle);
-            }
-
-            beam.ReflectInto(this, Muzzle, deltaTime);
-            if (IsDefeated)
-            {
+                DanmakuField endDanmaku = Field.Danmaku;
+                endDanmaku.Ring(DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Orange, Muzzle, sweepAngle, EndRingSpeed), endDanmaku.Scaled(EndRingCount));
+                Switch(ScanState.Cool);
                 return;
             }
 
-            if (StateTime >= SweepSeconds)
+            float targetSpin = turn * SweepDegreesPerSecond;
+            spinSpeed = Mathf.MoveTowards(spinSpeed, targetSpin, SweepDegreesPerSecond * deltaTime / SpinRampSeconds);
+            sweepAngle += spinSpeed * deltaTime;
+            Facing = Mathf.Cos(sweepAngle * Mathf.Deg2Rad) >= 0f ? 1 : -1;
+            shedTimer -= deltaTime;
+            if (shedTimer <= 0f)
             {
-                beam.Hide();
-                Switch(ScanState.Cool);
+                shedTimer += ShedInterval;
+                DanmakuField danmaku = Field.Danmaku;
+                danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Orange, Muzzle, sweepAngle + 90f, ShedRiceSpeed), danmaku.Scaled(2));
+                danmaku.Fire(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, Muzzle, sweepAngle + 180f, ShedBackSpeed));
+            }
+        }
+
+        private void ThinkCool()
+        {
+            if (StateTime >= CoolSeconds)
+            {
+                idleSeconds = IdleSeconds;
+                Switch(ScanState.Idle);
             }
         }
 
@@ -156,6 +191,12 @@ namespace SSW.Play
         {
             state = next;
             Enter();
+        }
+
+        private void CancelLaser()
+        {
+            Field.Lasers.Cancel(laserHandle);
+            laserHandle = LaserField.InvalidHandle;
         }
     }
 }

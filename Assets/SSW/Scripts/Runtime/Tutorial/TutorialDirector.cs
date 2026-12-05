@@ -120,7 +120,7 @@ namespace SSW.Tutorial
             yield return Step(TutorialTexts.MoveAndJump, new[] { TutorialTexts.KeyW, TutorialTexts.KeyA, TutorialTexts.KeyS, TutorialTexts.KeyD }, () => stage.Player.DistanceWalked - walkBefore >= WalkGoal);
 
             int dashesBefore = dashes;
-            yield return Step(TutorialTexts.Dash, new[] { TutorialTexts.KeySpace, TutorialTexts.KeyShift }, () => dashes > dashesBefore);
+            yield return Step(TutorialTexts.Dash, new[] { TutorialTexts.KeySpace }, () => dashes > dashesBefore);
 
             PracticeDummy dummy = SpawnDummy();
             yield return Step(TutorialTexts.Attack, new[] { TutorialTexts.KeyClick, TutorialTexts.KeyF }, () => dummy.IsDefeated);

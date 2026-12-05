@@ -77,9 +77,23 @@ namespace SSW.Play
         [SerializeField] private Sprite[] vaccineDash;
         [SerializeField] private Sprite[] quarantineIdle;
         [SerializeField] private Sprite[] quarantineThrow;
+        [SerializeField] private Sprite[] danmakuPellet;
+        [SerializeField] private Sprite[] danmakuOrb;
+        [SerializeField] private Sprite[] danmakuStar;
+        [SerializeField] private Sprite[] danmakuRice;
+        [SerializeField] private Sprite[] danmakuArrow;
+        [SerializeField] private Sprite[] danmakuNote;
+        [SerializeField] private Sprite[] danmakuBubble;
+        [SerializeField] private Sprite[] danmakuBig;
         [SerializeField] private Sprite[] fxCage;
         [SerializeField] private Sprite[] fxFloppy;
         [SerializeField] private Sprite[] fxMail;
+        [SerializeField] private Sprite[] laserBeam;
+        [SerializeField] private Sprite[] laserDash;
+        [SerializeField] private Sprite[] laserOrb;
+        [SerializeField] private Sprite[] laserSpark;
+        [SerializeField] private Sprite[] laserImpact;
+        [SerializeField] private Sprite[] laserFlash;
         [SerializeField] private Sprite titlebarError;
         [SerializeField] private Sprite hudHeart;
         [SerializeField] private Sprite photoHallway;
@@ -87,6 +101,8 @@ namespace SSW.Play
         [SerializeField] private Sprite principalStampTarget;
         [SerializeField] private Sprite principalWarn;
         [SerializeField] private Sprite principalWordTail;
+        [SerializeField] private Sprite danmakuHitbox;
+        [SerializeField] private Sprite shortcutBadge;
 
         public IReadOnlyList<Sprite> PlayerIdle => playerIdle;
         public IReadOnlyList<Sprite> PlayerRun => playerRun;
@@ -163,6 +179,12 @@ namespace SSW.Play
         public IReadOnlyList<Sprite> FxCage => fxCage;
         public IReadOnlyList<Sprite> FxFloppy => fxFloppy;
         public IReadOnlyList<Sprite> FxMail => fxMail;
+        public IReadOnlyList<Sprite> LaserBeam => laserBeam;
+        public IReadOnlyList<Sprite> LaserDash => laserDash;
+        public IReadOnlyList<Sprite> LaserOrb => laserOrb;
+        public IReadOnlyList<Sprite> LaserSpark => laserSpark;
+        public IReadOnlyList<Sprite> LaserImpact => laserImpact;
+        public IReadOnlyList<Sprite> LaserFlash => laserFlash;
         public Sprite TitlebarError => titlebarError;
         public Sprite HudHeart => hudHeart;
         public Sprite PhotoHallway => photoHallway;
@@ -170,5 +192,30 @@ namespace SSW.Play
         public Sprite PrincipalStampTarget => principalStampTarget;
         public Sprite PrincipalWarn => principalWarn;
         public Sprite PrincipalWordTail => principalWordTail;
+        public Sprite DanmakuHitbox => danmakuHitbox;
+        public Sprite ShortcutBadge => shortcutBadge;
+
+        public IReadOnlyList<Sprite> Danmaku(DanmakuStyle style)
+        {
+            switch (style)
+            {
+                case DanmakuStyle.Pellet:
+                    return danmakuPellet;
+                case DanmakuStyle.Orb:
+                    return danmakuOrb;
+                case DanmakuStyle.Star:
+                    return danmakuStar;
+                case DanmakuStyle.Rice:
+                    return danmakuRice;
+                case DanmakuStyle.Arrow:
+                    return danmakuArrow;
+                case DanmakuStyle.Note:
+                    return danmakuNote;
+                case DanmakuStyle.Bubble:
+                    return danmakuBubble;
+                default:
+                    return danmakuBig;
+            }
+        }
     }
 }

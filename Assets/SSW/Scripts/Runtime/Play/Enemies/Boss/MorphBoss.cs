@@ -22,27 +22,63 @@ namespace SSW.Play
         private const float SlamHopSeconds = 0.5f;
         private const float SlamHeight = 55f;
         private const float QuakeSpeed = 145f;
-        private const int QuakeBullets = 8;
-        private const float QuakeRingSpeed = 95f;
+        private const int QuakeBullets = 18;
+        private const float QuakeRingSpeed = 88f;
         private const int SlamDamage = 7;
-        private const float LaserChargeSeconds = 0.8f;
+        private const float LaserWarnSeconds = 0.4f;
+        private const float LaserChargeSeconds = 0.6f;
         private const float LaserFireSeconds = 2.6f;
-        private const float LaserTurn = 48f;
-        private const float LaserThickness = 4f;
+        private const float LaserLockLead = 0.3f;
+        private const float LaserTurn = 40f;
+        private const float LaserWidth = 8f;
         private const int LaserDamage = 8;
-        private const float SongSeconds = 3.6f;
-        private const float SongInterval = 0.2f;
-        private const float SongTurn = 23f;
-        private const int SongArms = 3;
+        private const float LaserBurstInterval = 0.48f;
+        private const int PatternCycle = 4;
+        private const int MirrorSlot = 1;
+        private const int TridentSlot = 3;
+        private const float MirrorPoseSeconds = 0.55f;
+        private const float MirrorVolleyGap = 1.6f;
+        private const int MirrorVolleys = 2;
+        private const int MirrorVolleysEnraged = 3;
+        private const float MirrorStagger = 0.4f;
+        private const float MirrorMinGap = 150f;
+        private const float MirrorEdge = 30f;
+        private const float MirrorWidth = 12f;
+        private const float MirrorWarn = 0.55f;
+        private const float MirrorCharge = 0.7f;
+        private const float MirrorSustain = 0.55f;
+        private const float MirrorLockLead = 0.3f;
+        private const float MirrorFlickerHz = 12f;
+        private const float TridentPoseSeconds = 0.65f;
+        private const int TridentArms = 3;
+        private const float TridentWidth = 14f;
+        private const float TridentWarn = 0.6f;
+        private const float TridentCharge = 0.8f;
+        private const float TridentSustain = 2.8f;
+        private const float TridentFade = 0.3f;
+        private const float TridentSpin = 44f;
+        private const float TridentReach = 200f;
+        private const float TridentOrbInterval = 0.95f;
+        private const float TridentOrbSpeed = 46f;
+        private const float TridentSplitRadius = 22f;
+        private const float WindupGap = 0.16f;
+        private const float EnragedRatio = 0.5f;
+        private const float EyeForward = 8f;
+        private const float EyeLift = 10f;
+        private const float SongSeconds = 4.2f;
+        private const float SongInterval = 0.17f;
+        private const float SongTurn = 18f;
+        private const int SongArms = 6;
         private const float SongSpeed = 76f;
+        private const float CopyPulseInterval = 0.55f;
         private const float HasteScale = 1.2f;
         private const float HasteRefresh = 0.25f;
-        private const int BlobVolleys = 4;
-        private const float BlobInterval = 0.55f;
-        private const int BlobFan = 5;
-        private const float BlobStep = 14f;
-        private const float BlobSpeed = 122f;
-        private const int BlobRing = 12;
+        private const int BlobVolleys = 6;
+        private const float BlobInterval = 0.42f;
+        private const int BlobFan = 9;
+        private const float BlobSpread = 76f;
+        private const float BlobSpeed = 82f;
+        private const int BlobRing = 20;
         private const int SmallDamage = 6;
         private const string EntryText = "메타몽 등장!";
         private const string ReadyText = "복사할 거 찾는 중...";
@@ -59,10 +95,15 @@ namespace SSW.Play
         private const string SongText = "풍선 복제! 음표 쳐내!";
         private const string BlobText = "가짜 창 투하 + 탄막!";
         private static readonly Color ChainColor = new Color(0.78f, 0.5f, 1f, 1f);
+        private static readonly Color MirrorColor = new Color32(0x60, 0xE8, 0xFF, 0xFF);
+        private static readonly Color MirrorFade = new Color32(0x60, 0xE8, 0xFF, 0x90);
+        private static readonly Color TridentColor = new Color32(0xFF, 0x7C, 0xD8, 0xFF);
 
         private readonly IReadOnlyList<WaveSpawnKind> adds;
         private readonly BeamView chain;
-        private readonly TrackingLaser laser;
+        private readonly SteeredLaser laser;
+        private readonly ActorView mirror;
+        private readonly LaserWindup windup;
         private readonly IBossAttack cubeRain;
         private readonly IBossAttack errorSweep;
         private MorphState state = MorphState.Relocate;
@@ -72,16 +113,25 @@ namespace SSW.Play
         private int prepareDamage;
         private int count;
         private float timer;
+        private float auxTimer;
         private float spin;
+        private int cycle;
+        private int volleys;
+        private float tridentTurn;
+        private Vector2 mirrorFeet;
 
         public MorphBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth, IReadOnlyList<WaveSpawnKind> adds)
             : base(field, spawner, "MorphBoss", title, maxHealth, new Vector2(40f, 32f))
         {
             this.adds = adds;
             chain = new BeamView(field.Fx, "MorphChain");
-            laser = new TrackingLaser(field, "MorphLaser");
+            laser = new SteeredLaser(field, "MorphLaserMirror");
+            mirror = ActorView.Feet(field.ActorRoot, "MorphMirror");
+            mirror.SetVisible(false);
+            windup = new LaserWindup(field);
             cubeRain = new CubeRainAttack(field);
             errorSweep = new ErrorSweepAttack(field);
+            SetCards(MorphBossCards.Create());
             Say(EntryText, BossMood.Calm);
         }
 
@@ -94,7 +144,9 @@ namespace SSW.Play
             Prepare,
             Copy,
             Tired,
-            Fizzle
+            Fizzle,
+            Mirror,
+            Trident
         }
 
         private enum CopyForm
@@ -109,6 +161,10 @@ namespace SSW.Play
 
         protected override IReadOnlyList<Sprite> DieFrames => Field.Sprites.MorphBossDie;
 
+        private Vector2 Eyes => Body.Center + new Vector2(Facing * EyeForward, -EyeLift);
+        private int MirrorFacing => Player.Body.Center.x < mirrorFeet.x ? -1 : 1;
+        private Vector2 MirrorEyes => mirrorFeet + new Vector2(MirrorFacing * EyeForward, -Body.Size.y * 0.5f - EyeLift);
+
         protected override void Think(float deltaTime)
         {
             switch (state)
@@ -120,14 +176,7 @@ namespace SSW.Play
                     FacePlayer();
                     if (StateTime >= ReadySeconds)
                     {
-                        if (AddsAlive <= 0)
-                        {
-                            Begin(MorphState.Split, SplitText, BossMood.Calm, BossGuard.Normal);
-                        }
-                        else
-                        {
-                            BeginChain();
-                        }
+                        NextPattern();
                     }
 
                     break;
@@ -180,18 +229,31 @@ namespace SSW.Play
                     }
 
                     break;
+                case MorphState.Mirror:
+                    TickMirror(deltaTime);
+                    break;
+                case MorphState.Trident:
+                    TickTrident(deltaTime);
+                    break;
             }
         }
 
         protected override Sprite Frame()
         {
             PlaySprites sprites = Field.Sprites;
+            if (IsCardActive)
+            {
+                return Clock.Loop(sprites.MorphBossIdle, 16f);
+            }
+
             switch (state)
             {
                 case MorphState.Copy:
                     return Clock.Loop(copyFrames, form == CopyForm.Blob ? 14f : 8f);
                 case MorphState.Split:
                 case MorphState.Prepare:
+                case MorphState.Mirror:
+                case MorphState.Trident:
                     return Clock.Loop(sprites.MorphBossIdle, 16f);
                 case MorphState.Tired:
                 case MorphState.Fizzle:
@@ -225,16 +287,21 @@ namespace SSW.Play
 
         protected override void OnBreakStart()
         {
-            chain.Hide();
-            laser.Hide();
-            cubeRain.Cancel();
-            errorSweep.Cancel();
-            View.SetScale(1);
-            Tint = Color.white;
+            StopAll();
             Say(FizzleText, BossMood.Exposed);
         }
 
         protected override void OnBreakEnd()
+        {
+            Relocate();
+        }
+
+        protected override void OnCardStarted()
+        {
+            StopAll();
+        }
+
+        protected override void OnCardEnded()
         {
             Relocate();
         }
@@ -249,20 +316,27 @@ namespace SSW.Play
 
         protected override void OnDefeated()
         {
-            chain.Hide();
-            laser.Hide();
-            cubeRain.Cancel();
-            errorSweep.Cancel();
-            View.SetScale(1);
-            Tint = Color.white;
+            StopAll();
         }
 
         protected override void OnDispose()
         {
             chain.Destroy();
             laser.Destroy();
+            mirror.Destroy();
             cubeRain.Dispose();
             errorSweep.Dispose();
+        }
+
+        private void StopAll()
+        {
+            chain.Hide();
+            laser.Cancel();
+            mirror.SetVisible(false);
+            cubeRain.Cancel();
+            errorSweep.Cancel();
+            View.SetScale(1);
+            Tint = Color.white;
         }
 
         private void Begin(MorphState next, string text, BossMood mood, BossGuard guard)
@@ -278,6 +352,28 @@ namespace SSW.Play
             chain.Hide();
             Begin(MorphState.Relocate, MoveText, BossMood.Calm, BossGuard.Normal);
             GlideTo(PickArenaSpot(), GlideSeconds, GlideHeight);
+        }
+
+        private void NextPattern()
+        {
+            int slot = cycle % PatternCycle;
+            cycle++;
+            if (slot == MirrorSlot)
+            {
+                BeginMirror();
+            }
+            else if (slot == TridentSlot)
+            {
+                BeginTrident();
+            }
+            else if (AddsAlive <= 0)
+            {
+                Begin(MorphState.Split, SplitText, BossMood.Calm, BossGuard.Normal);
+            }
+            else
+            {
+                BeginChain();
+            }
         }
 
         private void BeginChain()
@@ -370,7 +466,8 @@ namespace SSW.Play
             Tint = copied ? MorphSlime.MorphTint : Color.white;
             View.SetScale(copied ? CopyScale : 1);
             count = 0;
-            timer = 0.3f;
+            timer = 0.25f;
+            auxTimer = 0.35f;
             spin = 0f;
             SpawnFakeWindow();
             Begin(MorphState.Copy, CopyText(), BossMood.Danger, BossGuard.Normal);
@@ -381,6 +478,14 @@ namespace SSW.Play
             else if (form == CopyForm.Sweep)
             {
                 errorSweep.Begin(Hurtbox);
+            }
+            else if (form == CopyForm.Laser)
+            {
+                FacePlayer();
+                LaserShot shot = LaserShot.Of(DanmakuTint.Red, Eyes, 0f, LaserWidth)
+                    .Hurting(LaserDamage)
+                    .Timed(LaserWarnSeconds, LaserChargeSeconds, LaserFireSeconds, LaserShot.DefaultFade);
+                laser.Charge(in shot, LaserLockLead);
             }
         }
 
@@ -421,9 +526,11 @@ namespace SSW.Play
             {
                 case CopyForm.Cube:
                     FacePlayer();
+                    EmitCopyPulse(deltaTime, DanmakuTint.Cyan);
                     return cubeRain.Tick(deltaTime, Hurtbox);
                 case CopyForm.Sweep:
                     FacePlayer();
+                    EmitCopyPulse(deltaTime, DanmakuTint.Purple);
                     return errorSweep.Tick(deltaTime, Hurtbox);
                 case CopyForm.Laser:
                     return TickLaser(deltaTime);
@@ -438,7 +545,7 @@ namespace SSW.Play
 
         private void EndCopy()
         {
-            laser.Hide();
+            laser.Cancel();
             View.SetScale(1);
             Tint = Color.white;
             Field.Effects.Play(Field.Sprites.FxPoof, Body.Center, 16f);
@@ -448,20 +555,183 @@ namespace SSW.Play
 
         private bool TickLaser(float deltaTime)
         {
-            Vector2 eyes = Body.Center + new Vector2(Facing * 8f, -10f);
-            if (StateTime < LaserChargeSeconds)
+            Vector2 eyes = Eyes;
+            laser.Tick(deltaTime, eyes, LaserTurn);
+            if (!laser.IsFiring)
             {
                 FacePlayer();
-                laser.Telegraph(eyes, StateTime);
-                return false;
+                return !laser.IsAlive;
             }
 
-            if (laser.Fire(eyes, LaserTurn, LaserThickness, LaserDamage, deltaTime))
+            if (laser.IsMirrored)
             {
                 AddOverload(42f * deltaTime);
             }
 
-            return StateTime >= LaserChargeSeconds + LaserFireSeconds;
+            auxTimer -= deltaTime;
+            if (auxTimer <= 0f)
+            {
+                auxTimer = LaserBurstInterval;
+                spin = Mathf.Repeat(spin + 17f, 360f);
+                DanmakuField danmaku = Field.Danmaku;
+                DanmakuShot stars = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Purple, eyes, spin, 66f).Hurting(5);
+                DanmakuShot bubbles = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Cyan, eyes, spin + 15f, 52f).Hurting(5);
+                danmaku.Ring(in stars, danmaku.Scaled(10));
+                danmaku.Ring(in bubbles, danmaku.Scaled(5));
+            }
+
+            return false;
+        }
+
+        private void BeginMirror()
+        {
+            FacePlayer();
+            Rect area = Field.World.Area;
+            float here = Body.Center.x;
+            float x = area.center.x * 2f - here;
+            if (Mathf.Abs(x - here) < MirrorMinGap)
+            {
+                x = here < area.center.x ? here + MirrorMinGap : here - MirrorMinGap;
+            }
+
+            mirrorFeet = new Vector2(Mathf.Clamp(x, area.xMin + MirrorEdge, area.xMax - MirrorEdge), Body.Feet.y);
+            volleys = 0;
+            windup.Reset();
+            Tint = MirrorColor;
+            mirror.SetVisible(true);
+            mirror.Place(mirrorFeet);
+            Field.Effects.Play(Field.Sprites.FxPoof, mirrorFeet - new Vector2(0f, Body.Size.y * 0.5f), 16f);
+            Field.Play(UiSound.Static);
+            Begin(MorphState.Mirror, BossLaserTexts.MorphMirror, BossMood.Danger, BossGuard.Normal);
+        }
+
+        private void TickMirror(float deltaTime)
+        {
+            FacePlayer();
+            ShowMirror();
+            int planned = HealthRatio <= EnragedRatio ? MirrorVolleysEnraged : MirrorVolleys;
+            float nextAt = MirrorPoseSeconds + volleys * MirrorVolleyGap;
+            if (volleys < planned)
+            {
+                windup.Gather(Eyes, MirrorColor, 34f, WindupGap, deltaTime);
+                if (StateTime >= nextAt)
+                {
+                    FireMirrorVolley();
+                }
+
+                return;
+            }
+
+            if (!Beams.IsBusy)
+            {
+                mirror.SetVisible(false);
+                Field.Effects.Play(Field.Sprites.FxPoof, mirrorFeet - new Vector2(0f, Body.Size.y * 0.5f), 16f);
+                EndCopy();
+            }
+        }
+
+        private void ShowMirror()
+        {
+            mirror.Show(Clock.Loop(Field.Sprites.MorphBossIdle, 8f));
+            mirror.Face(MirrorFacing);
+            mirror.SetColor(Mathf.FloorToInt(StateTime * MirrorFlickerHz) % 2 == 0 ? MirrorColor : MirrorFade);
+        }
+
+        private void FireMirrorVolley()
+        {
+            float stagger = volleys % 2 == 0 ? 0f : MirrorStagger;
+            volleys++;
+            LaserShot own = LaserShot.Of(DanmakuTint.Purple, Eyes, 0f, MirrorWidth)
+                .Aimed(MirrorLockLead)
+                .Timed(MirrorWarn, MirrorCharge, MirrorSustain, LaserShot.DefaultFade);
+            LaserShot copy = own.At(MirrorEyes).Colored(DanmakuTint.Cyan).Warned(MirrorWarn + stagger);
+            Beams.Attach(in own, Body.Center);
+            Beams.Fire(in copy);
+            windup.Pose(Eyes, MirrorColor, 40f);
+            windup.Pose(MirrorEyes, MirrorColor, 40f);
+            Field.Play(UiSound.Warning);
+            DanmakuField danmaku = Field.Danmaku;
+            DanmakuShot stars = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Purple, Eyes, volleys * 17f, 58f).Hurting(5);
+            DanmakuShot bubbles = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Cyan, MirrorEyes, volleys * 17f + 15f, 50f).Hurting(5);
+            danmaku.Ring(in stars, danmaku.Scaled(8));
+            danmaku.Ring(in bubbles, danmaku.Scaled(8));
+        }
+
+        private void BeginTrident()
+        {
+            FacePlayer();
+            volleys = 0;
+            auxTimer = TridentOrbInterval;
+            tridentTurn = Random.value < 0.5f ? 1f : -1f;
+            windup.Reset();
+            Tint = TridentColor;
+            View.SetScale(2);
+            Field.Play(UiSound.PowerUp);
+            Begin(MorphState.Trident, BossLaserTexts.MorphTrident, BossMood.Danger, BossGuard.Normal);
+        }
+
+        private void TickTrident(float deltaTime)
+        {
+            if (volleys == 0)
+            {
+                windup.Gather(Body.Center, TridentColor, 48f, WindupGap, deltaTime);
+                if (StateTime >= TridentPoseSeconds)
+                {
+                    SplitTrident();
+                }
+
+                return;
+            }
+
+            if (Beams.IsFiring)
+            {
+                EmitTridentOrbs(deltaTime);
+            }
+
+            if (!Beams.IsBusy)
+            {
+                EndCopy();
+            }
+        }
+
+        private void SplitTrident()
+        {
+            volleys = 1;
+            View.SetScale(1);
+            Vector2 center = Body.Center;
+            float baseAngle = Field.Danmaku.AngleTo(center) + 180f / TridentArms;
+            for (int i = 0; i < TridentArms; i++)
+            {
+                float angle = baseAngle + i * 360f / TridentArms;
+                LaserShot arm = LaserShot.Of(DanmakuTint.Pink, center, angle, TridentWidth)
+                    .Reaching(TridentReach)
+                    .Spinning(tridentTurn * TridentSpin)
+                    .Timed(TridentWarn, TridentCharge, TridentSustain, TridentFade)
+                    .Marked();
+                Beams.Attach(in arm, center);
+                float radians = angle * Mathf.Deg2Rad;
+                Field.Effects.Play(Field.Sprites.SlimeMorph, center + new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * TridentSplitRadius, 14f);
+            }
+
+            windup.Pose(center, TridentColor, 64f);
+            Field.Play(UiSound.Warning);
+            Say(BossLaserTexts.MorphTridentFire, BossMood.Danger);
+        }
+
+        private void EmitTridentOrbs(float deltaTime)
+        {
+            auxTimer -= deltaTime;
+            if (auxTimer > 0f)
+            {
+                return;
+            }
+
+            auxTimer = TridentOrbInterval;
+            spin = Mathf.Repeat(spin + 23f, 360f);
+            DanmakuField danmaku = Field.Danmaku;
+            DanmakuShot orbs = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Purple, Body.Center, spin, TridentOrbSpeed).Hurting(5);
+            danmaku.Ring(in orbs, danmaku.Scaled(9));
+            Field.Play(UiSound.Shoot);
         }
 
         private bool TickSlam(float deltaTime)
@@ -488,7 +758,15 @@ namespace SSW.Play
         private void Quake()
         {
             Vector2 center = Body.Center;
-            FireRing(center, QuakeBullets, QuakeRingSpeed, 15f, SmallDamage);
+            DanmakuField danmaku = Field.Danmaku;
+            DanmakuShot stars = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Purple, center, 15f, QuakeRingSpeed).Hurting(SmallDamage);
+            DanmakuShot bubbles = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Pink, center, 0f, 54f).Accelerating(18f, 90f).Hurting(SmallDamage);
+            DanmakuShot leftWave = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Cyan, center, 180f, 96f).Hurting(SmallDamage);
+            DanmakuShot rightWave = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Cyan, center, 0f, 96f).Hurting(SmallDamage);
+            danmaku.Ring(in stars, danmaku.Scaled(QuakeBullets));
+            danmaku.Ring(in bubbles, danmaku.Scaled(14));
+            danmaku.Fan(in leftWave, danmaku.Scaled(5), 36f);
+            danmaku.Fan(in rightWave, danmaku.Scaled(5), 36f);
             Fire(center, new Vector2(-QuakeSpeed, 0f), SlamDamage);
             Fire(center, new Vector2(QuakeSpeed, 0f), SlamDamage);
             HurtOnTouch(SlamDamage);
@@ -504,9 +782,23 @@ namespace SSW.Play
             if (timer <= 0f)
             {
                 timer = SongInterval;
-                spin += SongTurn;
-                FireRing(Muzzle, SongArms, SongSpeed, spin, SmallDamage, Field.Sprites.FxNote, 0);
-                Field.Play(UiSound.Shoot);
+                spin = Mathf.Repeat(spin + SongTurn, 360f);
+                count++;
+                DanmakuField danmaku = Field.Danmaku;
+                Vector2 mouth = Muzzle;
+                DanmakuShot stars = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Pink, mouth, spin, SongSpeed).Curving(9f).Hurting(5);
+                danmaku.Ring(in stars, danmaku.Scaled(SongArms));
+                if (count % 2 == 0)
+                {
+                    DanmakuShot notes = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Cyan, mouth, -spin, 60f).Curving(-9f).Hurting(5);
+                    danmaku.Ring(in notes, danmaku.Scaled(SongArms));
+                }
+
+                if (count % 4 == 0)
+                {
+                    Fire(mouth, AimAtPlayer(mouth) * SongSpeed, SmallDamage, Field.Sprites.FxNote, true);
+                    Field.Play(UiSound.Shoot);
+                }
             }
 
             return StateTime >= SongSeconds;
@@ -529,14 +821,43 @@ namespace SSW.Play
             count++;
             timer = BlobInterval;
             Vector2 mouth = Muzzle;
-            FireFan(mouth, AimAtPlayer(mouth), BlobFan, BlobStep, BlobSpeed, SmallDamage);
+            DanmakuField danmaku = Field.Danmaku;
+            float aim = danmaku.AngleTo(mouth);
+            DanmakuTint primary = count % 2 == 0 ? DanmakuTint.Pink : DanmakuTint.Purple;
+            DanmakuShot fan = DanmakuShot.Of(DanmakuStyle.Bubble, primary, mouth, aim, BlobSpeed).Hurting(SmallDamage);
+            DanmakuShot inner = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.White, mouth, aim, 102f).Hurting(5);
+            danmaku.Fan(in fan, danmaku.Scaled(BlobFan), BlobSpread);
+            danmaku.Fan(in inner, danmaku.Scaled(5), 36f);
+            if (count % 2 == 0)
+            {
+                DanmakuShot midRing = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Cyan, mouth, count * 13f, 64f).Hurting(5);
+                danmaku.Ring(in midRing, danmaku.Scaled(16));
+            }
+
             if (count == BlobVolleys)
             {
-                FireRing(mouth, BlobRing, BlobSpeed * 0.78f, Random.Range(0f, 30f), SmallDamage, null, 0);
+                DanmakuShot endRing = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Pink, mouth, Random.Range(0f, 30f), 76f).Hurting(SmallDamage);
+                danmaku.Ring(in endRing, danmaku.Scaled(BlobRing));
+                Fire(mouth, AimAtPlayer(mouth) * 96f, SmallDamage, null, true);
             }
 
             Field.Play(UiSound.Shoot);
             return false;
+        }
+
+        private void EmitCopyPulse(float deltaTime, DanmakuTint tint)
+        {
+            auxTimer -= deltaTime;
+            if (auxTimer > 0f)
+            {
+                return;
+            }
+
+            auxTimer = CopyPulseInterval;
+            spin = Mathf.Repeat(spin + 19f, 360f);
+            DanmakuField danmaku = Field.Danmaku;
+            DanmakuShot pulse = DanmakuShot.Of(DanmakuStyle.Star, tint, Muzzle, spin, 64f).Hurting(5);
+            danmaku.Ring(in pulse, danmaku.Scaled(12));
         }
     }
 }

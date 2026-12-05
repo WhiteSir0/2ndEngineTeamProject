@@ -36,6 +36,7 @@ namespace SSW.Play
         private int wave;
         private float left;
         private float time;
+        private float sparkTimer;
         private bool struck;
 
         public ChartCrashAttack(Playfield field)
@@ -67,11 +68,13 @@ namespace SSW.Play
             {
                 field.Play(UiSound.Shockwave);
                 field.Shake(3f, 0.25f);
+                EmitWaveBurst(boss.center);
             }
 
             if (time >= WarnSeconds && time < WarnSeconds + RiseSeconds + HoldSeconds)
             {
                 HurtPlayer();
+                EmitColumnSparks(deltaTime);
             }
 
             Draw();
@@ -128,7 +131,42 @@ namespace SSW.Play
             }
 
             time = 0f;
+            sparkTimer = 0f;
             struck = false;
+        }
+
+        private void EmitWaveBurst(Vector2 origin)
+        {
+            DanmakuField danmaku = field.Danmaku;
+            DanmakuShot arrows = DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.Red, origin, wave * 12f, 78f);
+            DanmakuShot rice = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Yellow, origin, wave * 12f + 10f, 56f).Hurting(5);
+            danmaku.Ring(in arrows, danmaku.Scaled(18));
+            danmaku.Ring(in rice, danmaku.Scaled(14));
+        }
+
+        private void EmitColumnSparks(float deltaTime)
+        {
+            sparkTimer -= deltaTime;
+            if (sparkTimer > 0f)
+            {
+                return;
+            }
+
+            sparkTimer = 0.22f;
+            DanmakuField danmaku = field.Danmaku;
+            float ceiling = field.World.Area.yMin + 6f;
+            int step = Mathf.Max(1, count / Mathf.Max(1, danmaku.Scaled(6)));
+            for (int i = wave % step; i < count; i += step)
+            {
+                if (heights[i] <= 0f)
+                {
+                    continue;
+                }
+
+                float x = left + (i + 0.5f) * BarWidth;
+                DanmakuShot drop = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Orange, new Vector2(x, ceiling), 90f, 66f).Hurting(5);
+                danmaku.Fire(in drop);
+            }
         }
 
         private static float RandomHeight(float tallest)

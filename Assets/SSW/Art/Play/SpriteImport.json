@@ -41,6 +41,14 @@
       "sheet": true
     },
     {
+      "file": "danmaku.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
       "file": "effects.png",
       "ppu": 16,
       "filter": "point",
@@ -86,6 +94,14 @@
       "filter": "point",
       "wrap": "clamp",
       "readable": false
+    },
+    {
+      "file": "laser.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
     },
     {
       "file": "laser_bear.png",

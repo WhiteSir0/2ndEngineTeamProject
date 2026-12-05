@@ -12,9 +12,9 @@ namespace SSW.Play
         private const int CloseSize = 14;
         private const int BaseHealth = 35;
         private const float LifeSeconds = 7f;
-        private const float BurstCount = 8;
-        private const float BurstSpeed = 115f;
-        private const int BurstDamage = 7;
+        private const int BurstCount = 16;
+        private const float BurstSpeed = 74f;
+        private const int BurstDamage = 6;
         private const string TitleText = "복사본 - 오류";
         private const string BodyText = "가짜 창!\nX 쏘거나 치워";
         private static readonly Color GlitchTint = new Color32(0xE8, 0xB8, 0xFF, 0xFF);
@@ -125,12 +125,11 @@ namespace SSW.Play
             IsDefeated = true;
             IsFinished = true;
             Vector2 center = Hurtbox.center;
-            for (int i = 0; i < BurstCount; i++)
-            {
-                float angle = 360f * i / BurstCount * Mathf.Deg2Rad;
-                field.Spawn(new Bullet(field, center, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * BurstSpeed, null, BurstDamage));
-            }
-
+            DanmakuField danmaku = field.Danmaku;
+            DanmakuShot stars = DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Purple, center, 0f, BurstSpeed).Hurting(BurstDamage);
+            DanmakuShot bubbles = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Pink, center, 18f, 52f).Hurting(5);
+            danmaku.Ring(in stars, danmaku.Scaled(BurstCount));
+            danmaku.Ring(in bubbles, danmaku.Scaled(10));
             field.Effects.Play(field.Sprites.FxPoof, center, 14f);
             field.Play(UiSound.Shockwave);
         }

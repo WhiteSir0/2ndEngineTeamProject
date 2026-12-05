@@ -5,7 +5,11 @@ namespace SSW.Play
         Principal,
         Morph,
         Singer,
-        Bear
+        Bear,
+        Defrag,
+        CdPlayer,
+        Modem,
+        Printer
     }
 
     public interface IBoss : IEnemy

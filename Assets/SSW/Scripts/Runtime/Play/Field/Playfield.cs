@@ -49,6 +49,8 @@ namespace SSW.Play
             RectTransform effectRoot = PixelNode.Create("Effects", root);
             PixelNode.Stretch(effectRoot, 0, 0, 0, 0);
             Effects = new EffectPlayer(effectRoot);
+            Lasers = new LaserField(this, root);
+            Danmaku = new DanmakuField(this, root);
             Numbers = new FloatingNumbers(ui, effectRoot);
             Sparks = new SparkBursts(Fx);
             Rings = new FxRings(Fx);
@@ -69,6 +71,8 @@ namespace SSW.Play
         public RectTransform ActorRoot { get; }
         public EffectPlayer Effects { get; }
         public FxLayer Fx { get; }
+        public DanmakuField Danmaku { get; }
+        public LaserField Lasers { get; }
         public VirusPlayer Player { get; set; }
         public IReadOnlyList<IHittable> Targets => targets;
         public IReadOnlyList<WindowPlatform> Platforms => platforms;
@@ -340,6 +344,12 @@ namespace SSW.Play
                 actor.Tick(actor is IEnemy ? enemyDelta : deltaTime);
             }
 
+            if (Player != null)
+            {
+                Danmaku.Tick(deltaTime);
+                Lasers.Tick(deltaTime);
+            }
+
             RemoveFinished();
             if (dismissRequested)
             {
@@ -387,6 +397,8 @@ namespace SSW.Play
             actors.Clear();
             targets.Clear();
             stuns.Clear();
+            Danmaku.Clear();
+            Lasers.Clear();
             Infection.Clear();
             Selector.Cancel();
             Effects.Clear();
@@ -524,6 +536,8 @@ namespace SSW.Play
             }
 
             dismissKeeper = null;
+            Danmaku.CancelAll();
+            Lasers.CancelAll();
         }
 
         private void TickShake(float deltaTime)

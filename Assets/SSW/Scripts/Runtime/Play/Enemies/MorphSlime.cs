@@ -11,6 +11,8 @@ namespace SSW.Play
         private const float ChaseSpeed = 48f;
         private const float MorphAfter = 2.4f;
         private const float MorphSeconds = 0.85f;
+        private const int MorphPuffCount = 4;
+        private const float MorphPuffSpeed = 55f;
 
         private readonly EnemySpawner spawner;
         private float age;
@@ -41,6 +43,8 @@ namespace SSW.Play
             Stop();
             if (StateTime >= MorphSeconds)
             {
+                DanmakuField danmaku = Field.Danmaku;
+                danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Purple, Body.Center, danmaku.AngleTo(Body.Center) + 45f, MorphPuffSpeed), danmaku.Scaled(MorphPuffCount));
                 spawner.SpawnMorphed(Body.Feet, Facing);
                 Field.Effects.Play(Field.Sprites.FxPoof, Body.Center, 18f);
                 Finish();

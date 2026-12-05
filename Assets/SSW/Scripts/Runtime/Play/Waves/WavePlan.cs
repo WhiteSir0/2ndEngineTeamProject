@@ -22,7 +22,8 @@ namespace SSW.Play
         ZipArchive,
         ForkBomb,
         Vaccine,
-        Quarantine
+        Quarantine,
+        Shortcut
     }
 
     public readonly struct WaveGroup

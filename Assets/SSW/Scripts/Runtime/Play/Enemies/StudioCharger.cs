@@ -15,6 +15,9 @@ namespace SSW.Play
         private const float DashCooldown = 1.9f;
         private const int DashDamage = 10;
         private const int SpillCount = 3;
+        private const int EndFanCount = 6;
+        private const float EndFanSpread = 92f;
+        private const float EndArrowSpeed = 76f;
 
         private StudioState state = StudioState.Chase;
         private Vector2 dashDir = Vector2.right;
@@ -123,6 +126,9 @@ namespace SSW.Play
 
             if (StateTime >= DashSeconds || Body.HitWall)
             {
+                DanmakuField danmaku = Field.Danmaku;
+                float angle = Mathf.Atan2(dashDir.y, dashDir.x) * Mathf.Rad2Deg;
+                danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.Purple, Body.Center, angle, EndArrowSpeed), danmaku.Scaled(EndFanCount), EndFanSpread);
                 state = StudioState.Rest;
                 Enter();
             }

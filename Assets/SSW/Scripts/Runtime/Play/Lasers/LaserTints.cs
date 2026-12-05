@@ -1,0 +1,25 @@
+using UnityEngine;
+
+namespace SSW.Play
+{
+    internal static class LaserTints
+    {
+        private static readonly Color[] Lights =
+        {
+            new Color32(0xFF, 0x8C, 0x96, 0xFF),
+            new Color32(0xFF, 0xBE, 0x7C, 0xFF),
+            new Color32(0xFF, 0xF0, 0xA0, 0xFF),
+            new Color32(0xA6, 0xF8, 0xAE, 0xFF),
+            new Color32(0xA8, 0xF0, 0xFF, 0xFF),
+            new Color32(0xA4, 0xB8, 0xFF, 0xFF),
+            new Color32(0xD4, 0xAA, 0xFF, 0xFF),
+            new Color32(0xFF, 0xB2, 0xDE, 0xFF),
+            new Color32(0xF0, 0xF0, 0xFF, 0xFF)
+        };
+
+        public static Color Light(DanmakuTint tint)
+        {
+            return Lights[(int)tint];
+        }
+    }
+}

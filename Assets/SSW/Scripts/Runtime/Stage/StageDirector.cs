@@ -73,6 +73,7 @@ namespace SSW.Stage
             experience = new Experience(save.exp, save.expLevels);
             arena = new StageArena(context.Ui, sprites, stage, stats, loadout, Mathf.Min(StageProgress.StartingHealth(save), stats.MaxHealth));
             arena.Field.Threat = StageProgress.ThreatFor(stage.ComputerIndex);
+            arena.Field.Danmaku.Density = StageProgress.DanmakuDensityFor(stage.ComputerIndex);
             arena.Field.ExpCollected += GainExperience;
             arena.Field.EnemyDefeated += CountKill;
             arena.Player.Health.Damaged += stageRecord.AddDamage;
@@ -396,6 +397,14 @@ namespace SSW.Stage
                     return new SingerBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
                 case BossKind.Bear:
                     return new BearBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth);
+                case BossKind.Defrag:
+                    return new DefragBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
+                case BossKind.CdPlayer:
+                    return new CdPlayerBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
+                case BossKind.Modem:
+                    return new ModemBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
+                case BossKind.Printer:
+                    return new PrinterBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
                 default:
                     return new PrincipalBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
             }

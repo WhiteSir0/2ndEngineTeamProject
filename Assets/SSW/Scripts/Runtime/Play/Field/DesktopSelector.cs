@@ -213,6 +213,7 @@ namespace SSW.Play
                 }
             }
 
+            hitCount += field.Danmaku.Cancel(rect);
             IReadOnlyList<IHittable> targets = field.Targets;
             for (int i = 0; i < targets.Count; i++)
             {

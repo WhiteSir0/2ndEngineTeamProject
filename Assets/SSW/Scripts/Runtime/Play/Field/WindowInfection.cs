@@ -95,6 +95,42 @@ namespace SSW.Play
             return mark != null && mark.IsInfected;
         }
 
+        public DanmakuBlock AbsorbDanmaku(Vector2 point, Vector2 velocity, bool reflect, bool showFx)
+        {
+            IReadOnlyList<WindowPlatform> platforms = field.Platforms;
+            Vector2Int pixel = Vector2Int.FloorToInt(point);
+            for (int i = 0; i < platforms.Count; i++)
+            {
+                WindowPlatform platform = platforms[i];
+                if (platform.IsActiveShield && platform.Window.Bounds.Contains(pixel))
+                {
+                    field.Kinetics.AbsorbDanmaku(platform, point, showFx);
+                    return DanmakuBlock.Absorbed;
+                }
+            }
+
+            foreach (InfectionMark mark in marks)
+            {
+                if (!mark.IsInfected || !mark.Platform.IsSolid || !mark.Platform.Window.Bounds.Contains(pixel))
+                {
+                    continue;
+                }
+
+                if (!reflect)
+                {
+                    return DanmakuBlock.Absorbed;
+                }
+
+                bool split = field.Player.Stats.SystemOverloadTier > 0;
+                field.ReflectShot(point, velocity, 1.15f, 6f, InfectedNumber, split);
+                field.Combo.Add(1);
+                Spend(mark, 1);
+                return DanmakuBlock.Reflected;
+            }
+
+            return DanmakuBlock.None;
+        }
+
         public bool TryAbsorb(Vector2 point, Vector2 velocity)
         {
             IReadOnlyList<WindowPlatform> platforms = field.Platforms;

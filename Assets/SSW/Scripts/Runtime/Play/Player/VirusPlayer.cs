@@ -29,6 +29,9 @@ namespace SSW.Play
         private const string ParryText = "반사!";
         private const string ShieldText = "읽기 전용!";
         private const int PassiveGrazesPerOvercharge = 5;
+        private const int DanmakuGrazesPerOvercharge = 14;
+        private const float DanmakuGrazeDashRefund = 0.05f;
+        private const float GrazeFxGap = 0.07f;
         private static readonly Color SlowColor = new Color(0.6f, 0.75f, 1f, 1f);
         private static readonly Color SleepColor = new Color(0.82f, 0.7f, 1f, 1f);
         private static readonly Color OverchargeColor = new Color32(0x70, 0xF8, 0xFF, 0xFF);
@@ -88,6 +91,8 @@ namespace SSW.Play
         private float spitTime;
         private Vector2 spitDir = Vector2.right;
         private float dangerTime;
+        private float grazeFxCooldown;
+        private int danmakuGrazes;
         private Vector2 targetStretch = Vector2.one;
 
         public VirusPlayer(Playfield field, PlayerInput input, Vector2 feet, PlayerStats stats = null)
@@ -139,8 +144,10 @@ namespace SSW.Play
         public bool IsHasted => hasteTime > 0f;
         public bool IsSlowed => slowTime > 0f;
         public bool IsAsleep => sleepTime > 0f;
+        public bool IsFocused { get; private set; }
+        public bool ShowsHitbox => IsFocused && !Health.IsDead;
 
-        private float SpeedScale => (1f + Stats.MoveSpeedBonus) * (hasteTime > 0f ? hasteScale : 1f) * (slowTime > 0f ? slowScale : 1f) * field.Cheats.MoveScale;
+        private float SpeedScale => (1f + Stats.MoveSpeedBonus) * (hasteTime > 0f ? hasteScale : 1f) * (slowTime > 0f ? slowScale : 1f) * (IsFocused ? PlayerTuning.FocusSpeedScale : 1f) * field.Cheats.MoveScale;
 
         private Rect GrazeBox
         {
@@ -162,6 +169,7 @@ namespace SSW.Play
             }
 
             input.Sample();
+            IsFocused = input.FocusHeld && ControlsEnabled;
             UpdateAim();
             field.Selector.Tick(input, deltaTime, ControlsEnabled, TrySlash);
             ReadActions();
@@ -219,21 +227,14 @@ namespace SSW.Play
                 return false;
             }
 
-            Vector2 sparkPos = Vector2.Lerp(Body.Center, source, 0.45f);
-            Vector2 away = Body.Center - source;
-            field.Sparks.Burst(sparkPos, away, 4, 115f, Color.white, GrazeColor, 55f, 0.16f, 2);
+            GrazeSpark(source);
             field.Combo.Add(1);
             ReduceDashCooldown(0.12f);
-            grazeFlash = 0.22f;
             passiveGrazes++;
             if (passiveGrazes >= PassiveGrazesPerOvercharge)
             {
                 passiveGrazes = 0;
-                overchargeShots = Mathf.Max(overchargeShots, 3);
-                overchargeTime = PlayerTuning.OverchargeSeconds;
-                field.Play(UiSound.PowerUp);
-                field.Numbers.Show(Body.Center + new Vector2(0f, -14f), OverchargeText, OverchargeColor);
-                field.Sparks.Burst(Body.Center, Vector2.right, 10, 150f, Color.white, OverchargeColor, 180f, 0.24f, 2);
+                Overcharge();
             }
             else
             {
@@ -241,6 +242,45 @@ namespace SSW.Play
             }
 
             return true;
+        }
+
+        public void GrazeDanmaku(Vector2 source)
+        {
+            ReduceDashCooldown(DanmakuGrazeDashRefund);
+            danmakuGrazes++;
+            if (danmakuGrazes >= DanmakuGrazesPerOvercharge)
+            {
+                danmakuGrazes = 0;
+                field.Combo.Add(1);
+                Overcharge();
+                return;
+            }
+
+            if (grazeFxCooldown > 0f)
+            {
+                return;
+            }
+
+            grazeFxCooldown = GrazeFxGap;
+            GrazeSpark(source);
+            field.Play(UiSound.Hover);
+        }
+
+        private void GrazeSpark(Vector2 source)
+        {
+            Vector2 sparkPos = Vector2.Lerp(Body.Center, source, 0.45f);
+            Vector2 away = Body.Center - source;
+            field.Sparks.Burst(sparkPos, away, 4, 115f, Color.white, GrazeColor, 55f, 0.16f, 2);
+            grazeFlash = 0.22f;
+        }
+
+        private void Overcharge()
+        {
+            overchargeShots = Mathf.Max(overchargeShots, 3);
+            overchargeTime = PlayerTuning.OverchargeSeconds;
+            field.Play(UiSound.PowerUp);
+            field.Numbers.Show(Body.Center + new Vector2(0f, -14f), OverchargeText, OverchargeColor);
+            field.Sparks.Burst(Body.Center, Vector2.right, 10, 150f, Color.white, OverchargeColor, 180f, 0.24f, 2);
         }
 
         public bool TryGrazeSegment(Vector2 from, Vector2 to, float radius)
@@ -415,6 +455,7 @@ namespace SSW.Play
             grazeCooldown = Mathf.Max(0f, grazeCooldown - deltaTime);
             grazeFlash = Mathf.Max(0f, grazeFlash - deltaTime);
             dangerTime = Mathf.Max(0f, dangerTime - deltaTime);
+            grazeFxCooldown -= deltaTime;
             if (overchargeTime > 0f)
             {
                 overchargeTime -= deltaTime;
@@ -743,6 +784,11 @@ namespace SSW.Play
                 parried = true;
             }
 
+            if (field.Danmaku.Parry(origin, Body.Center, radius, 2.5f, 10f, ParryColor, Stats.SystemOverloadTier > 0) > 0)
+            {
+                parried = true;
+            }
+
             if (!parried)
             {
                 return;
@@ -838,7 +884,7 @@ namespace SSW.Play
             view.SetColor(blinkOff ? new Color(tone.r, tone.g, tone.b, 0.45f) : tone);
 
             bool hot = IsOvercharged || grazeFlash > 0f || dashTime > 0f;
-            bool showCore = !Health.IsDead && (hot || dangerTime > 0f);
+            bool showCore = !Health.IsDead && (hot || dangerTime > 0f || IsFocused);
             if (coreRoot.gameObject.activeSelf != showCore)
             {
                 coreRoot.gameObject.SetActive(showCore);

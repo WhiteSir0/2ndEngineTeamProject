@@ -21,6 +21,9 @@ namespace SSW.Play
         private const float ThrowCooldown = 3.6f;
         private const float InitialThrowDelay = 1.2f;
         private const float ThrowSeconds = 0.4f;
+        private const int BubbleFanCount = 5;
+        private const float BubbleSpread = 64f;
+        private const float BubbleSpeed = 66f;
         private const float IdleFps = 5f;
 
         private QuarantineState state = QuarantineState.Hover;
@@ -93,6 +96,9 @@ namespace SSW.Play
         {
             Vector2 from = Body.Center + new Vector2(Facing * 4f, -2f);
             Field.Spawn(new QuarantineCage(Field, from, Player.Body.Center));
+            DanmakuField danmaku = Field.Danmaku;
+            float aim = danmaku.AngleTo(from);
+            danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Purple, from, aim, BubbleSpeed), danmaku.Scaled(BubbleFanCount), BubbleSpread);
             Field.Play(UiSound.Dash);
             throwTimer = ThrowCooldown;
             state = QuarantineState.Hover;

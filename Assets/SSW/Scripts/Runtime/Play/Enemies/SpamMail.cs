@@ -17,11 +17,18 @@ namespace SSW.Play
         private const int TrailCapacity = 16;
         private const float TrailInterval = 0.03f;
         private const float FacingThreshold = 0.01f;
+        private const float LeaderFireInterval = 1.7f;
+        private const float FollowerFireInterval = 2.4f;
+        private const float LeaderShotSpeed = 82f;
+        private const float FollowerShotSpeed = 48f;
+        private const float LeaderFanSpread = 28f;
+        private const int LeaderFanCount = 3;
 
         private readonly Vector2[] trail = new Vector2[TrailCapacity];
         private SpamMail leader;
         private Vector2 heading;
         private float flightTime;
+        private float fireTimer;
         private float contactTimer;
         private int trailCount;
 
@@ -32,6 +39,7 @@ namespace SSW.Play
             heading = new Vector2(facing, 0f);
             trail[0] = Body.Center;
             trailCount = 1;
+            fireTimer = leader == null ? 1.1f : 1.2f + Random.Range(0f, 1.1f);
         }
 
         public override int Bounty => Reward;
@@ -68,7 +76,30 @@ namespace SSW.Play
 
             FaceMotion(Body.Center - before);
             RecordTrail();
+            TickFire(deltaTime);
             StrikeOnContact(deltaTime);
+        }
+
+        private void TickFire(float deltaTime)
+        {
+            fireTimer -= deltaTime;
+            if (fireTimer > 0f || !Field.World.Area.Contains(Body.Center))
+            {
+                return;
+            }
+
+            DanmakuField danmaku = Field.Danmaku;
+            if (leader == null)
+            {
+                fireTimer = LeaderFireInterval;
+                float aim = danmaku.AngleTo(Body.Center);
+                danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, Body.Center, aim, LeaderShotSpeed), danmaku.Scaled(LeaderFanCount), LeaderFanSpread);
+                return;
+            }
+
+            fireTimer = FollowerFireInterval;
+            float back = Mathf.Atan2(-heading.y, -heading.x) * Mathf.Rad2Deg + (trailCount % 2 == 0 ? 40f : -40f);
+            danmaku.Fire(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Cyan, Body.Center, back, FollowerShotSpeed));
         }
 
         protected override Sprite Frame()

@@ -17,6 +17,8 @@ namespace SSW.Play
         private const int ZipTier = 3;
 
         private readonly Playfield field;
+        private int shortcutFormation;
+        private int shortcutSide = 1;
 
         public EnemySpawner(Playfield field)
         {
@@ -75,6 +77,15 @@ namespace SSW.Play
                     break;
                 case WaveSpawnKind.Quarantine:
                     field.Spawn(new Quarantine(field, edge, order * 0.8f));
+                    break;
+                case WaveSpawnKind.Shortcut:
+                    if (order == 0)
+                    {
+                        shortcutFormation = (shortcutFormation + 1) % ShortcutIcon.FormationCount;
+                        shortcutSide = -shortcutSide;
+                    }
+
+                    field.Spawn(new ShortcutIcon(field, (ShortcutFormation)shortcutFormation, order, count, shortcutSide));
                     break;
                 default:
                     field.Spawn(CreateWalker(kind, edge, facing));

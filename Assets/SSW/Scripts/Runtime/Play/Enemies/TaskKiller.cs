@@ -14,32 +14,34 @@ namespace SSW.Play
         private const float HoverHeight = 3f;
         private const float BobSpeed = 3f;
         private const float WatchSeconds = 3.4f;
-        private const float AimSeconds = 1.1f;
-        private const float TrackSeconds = 0.75f;
-        private const float FireSeconds = 0.3f;
+        private const float RetrySeconds = 0.45f;
+        private const float WarningSeconds = 0.65f;
+        private const float ChargeSeconds = 0.55f;
+        private const float LockLead = 0.28f;
+        private const float SustainSeconds = 0.24f;
+        private const float FadeSeconds = 0.14f;
         private const float RecoverSeconds = 1f;
-        private const float TrackBlinkRate = 8f;
-        private const float LockBlinkRate = 22f;
-        private const float BeamThickness = 7f;
+        private const float BeamWidth = 6f;
         private const int BeamDamage = 16;
-        private const float ShakeAmplitude = 1.6f;
-        private const float ShakeSeconds = 0.12f;
+        private const int ArrowFanCount = 5;
+        private const float ArrowSpread = 34f;
+        private const float ArrowSpeed = 115f;
+        private const int ArrowDamage = 7;
+        private const int FollowRiceCount = 3;
+        private const float FollowSpread = 22f;
+        private const float FollowSpeed = 78f;
         private const float TextRise = 12f;
         private const string ShotText = "작업 끝내기!";
-        private static readonly Color GuideColor = new Color(1f, 0.2f, 0.2f, 0.6f);
-        private static readonly Color BeamColor = new Color(1f, 0.15f, 0.15f, 1f);
         private static readonly Color ShotTextColor = new Color32(0xFF, 0x50, 0x50, 0xFF);
 
-        private readonly EnemyBeam beam;
         private TaskState state = TaskState.Watch;
-        private Vector2 aim = Vector2.left;
+        private int laserHandle = LaserField.InvalidHandle;
         private float watchSeconds;
-        private bool shotLanded;
+        private float aimAngle = 180f;
 
         public TaskKiller(Playfield field, Vector2 feet, float phase)
             : base(field, "TaskKiller", new Vector2(16f, 16f), feet, MaxHealth, -1)
         {
-            beam = new EnemyBeam(field, "TaskKillerBeam");
             watchSeconds = WatchSeconds * 0.5f + Mathf.Repeat(phase, WatchSeconds * 0.5f);
         }
 
@@ -62,35 +64,16 @@ namespace SSW.Play
             switch (state)
             {
                 case TaskState.Watch:
-                    KeepRangeFromPlayer(MinRange, MaxRange, OrbitSpeed);
-                    if (StateTime >= watchSeconds)
-                    {
-                        Switch(TaskState.Aim);
-                        Field.Play(UiSound.Alarm);
-                    }
-
+                    ThinkWatch();
                     break;
                 case TaskState.Aim:
-                    Stop();
-                    TakeAim();
-                    if (StateTime >= AimSeconds)
-                    {
-                        BeginFire();
-                    }
-
+                    ThinkAim();
                     break;
                 case TaskState.Fire:
-                    Stop();
-                    FireBeam(deltaTime);
+                    ThinkFire();
                     break;
                 case TaskState.Recover:
-                    KeepRangeFromPlayer(MinRange, MaxRange, OrbitSpeed * RecoverOrbitScale);
-                    if (StateTime >= RecoverSeconds)
-                    {
-                        watchSeconds = WatchSeconds;
-                        Switch(TaskState.Watch);
-                    }
-
+                    ThinkRecover();
                     break;
             }
         }
@@ -103,55 +86,102 @@ namespace SSW.Play
 
         protected override void OnDefeated()
         {
-            beam.Hide();
+            CancelLaser();
         }
 
         protected override void OnDispose()
         {
-            beam.Destroy();
+            CancelLaser();
         }
 
-        private void TakeAim()
+        private void ThinkWatch()
         {
-            bool tracking = StateTime < TrackSeconds;
-            if (tracking)
-            {
-                FacePlayer();
-                aim = (Player.Body.Center - Muzzle).normalized;
-            }
-
-            float blinkRate = tracking ? TrackBlinkRate : LockBlinkRate;
-            beam.Guide(Muzzle, aim, Mathf.FloorToInt(StateTime * blinkRate) % 2 == 0 ? GuideColor : Color.clear);
-        }
-
-        private void BeginFire()
-        {
-            shotLanded = false;
-            Switch(TaskState.Fire);
-            Field.Play(UiSound.Shockwave);
-            Field.Shake(ShakeAmplitude, ShakeSeconds);
-            Field.Numbers.Show(Muzzle + new Vector2(0f, -TextRise), ShotText, ShotTextColor);
-        }
-
-        private void FireBeam(float deltaTime)
-        {
-            bool touching = beam.Fire(Muzzle, aim, BeamThickness, BeamColor, deltaTime);
-            if (touching && !shotLanded)
-            {
-                shotLanded = true;
-                Player.TakeDamage(BeamDamage, Muzzle);
-            }
-
-            beam.ReflectInto(this, Muzzle, deltaTime);
-            if (IsDefeated)
+            KeepRangeFromPlayer(MinRange, MaxRange, OrbitSpeed);
+            if (StateTime < watchSeconds)
             {
                 return;
             }
 
-            if (StateTime >= FireSeconds)
+            if (!EnemyLaserCap.TryClaim(Field, 1, EnemyLaserCap.PrimaryLimit, EnemyLaserCap.PrimaryStagger))
             {
-                beam.Hide();
+                watchSeconds = StateTime + RetrySeconds;
+                return;
+            }
+
+            BeginAim();
+        }
+
+        private void BeginAim()
+        {
+            Stop();
+            FacePlayer();
+            aimAngle = Field.Danmaku.AngleTo(Muzzle);
+            LaserShot shot = LaserShot.Of(DanmakuTint.Red, Muzzle, aimAngle, BeamWidth)
+                .Aimed(LockLead)
+                .Timed(WarningSeconds, ChargeSeconds, SustainSeconds, FadeSeconds)
+                .Hurting(BeamDamage)
+                .Marked()
+                .From(this);
+            laserHandle = Field.Lasers.Charge(shot);
+            if (laserHandle == LaserField.InvalidHandle)
+            {
+                watchSeconds = StateTime + RetrySeconds;
+                return;
+            }
+
+            Switch(TaskState.Aim);
+            Field.Play(UiSound.Warning);
+        }
+
+        private void ThinkAim()
+        {
+            Stop();
+            if (!Field.Lasers.IsAlive(laserHandle))
+            {
                 Switch(TaskState.Recover);
+                return;
+            }
+
+            Field.Lasers.Move(laserHandle, Muzzle);
+            if (Field.Lasers.IsFiring(laserHandle))
+            {
+                BeginFire();
+                return;
+            }
+
+            if (StateTime < WarningSeconds + ChargeSeconds - LockLead)
+            {
+                FacePlayer();
+                aimAngle = Field.Danmaku.AngleTo(Muzzle);
+            }
+        }
+
+        private void BeginFire()
+        {
+            Switch(TaskState.Fire);
+            DanmakuField danmaku = Field.Danmaku;
+            danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.Red, Muzzle, aimAngle, ArrowSpeed).Hurting(ArrowDamage), danmaku.Scaled(ArrowFanCount), ArrowSpread);
+            danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Orange, Muzzle, aimAngle, FollowSpeed), danmaku.Scaled(FollowRiceCount), FollowSpread);
+            Field.Numbers.Show(Muzzle + new Vector2(0f, -TextRise), ShotText, ShotTextColor);
+        }
+
+        private void ThinkFire()
+        {
+            Stop();
+            Field.Lasers.Move(laserHandle, Muzzle);
+            if (!Field.Lasers.IsFiring(laserHandle))
+            {
+                Switch(TaskState.Recover);
+            }
+        }
+
+        private void ThinkRecover()
+        {
+            KeepRangeFromPlayer(MinRange, MaxRange, OrbitSpeed * RecoverOrbitScale);
+            if (StateTime >= RecoverSeconds)
+            {
+                watchSeconds = WatchSeconds;
+                Switch(TaskState.Watch);
             }
         }
 
@@ -159,6 +189,12 @@ namespace SSW.Play
         {
             state = next;
             Enter();
+        }
+
+        private void CancelLaser()
+        {
+            Field.Lasers.Cancel(laserHandle);
+            laserHandle = LaserField.InvalidHandle;
         }
     }
 }

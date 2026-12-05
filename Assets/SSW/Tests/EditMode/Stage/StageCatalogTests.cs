@@ -39,13 +39,14 @@ namespace SSW.Tests.Stage
         }
 
         [Test]
-        public void FirstBattle_OpensWithWormsAndIntroducesANewThreatEachWave()
+        public void FirstBattle_OpensWithShortcutsAndWormsAndIntroducesANewThreatEachWave()
         {
             IReadOnlyList<StageWave> waves = StageCatalog.WavesFor(0, 0);
             WaveSpawnKind[] introduced = { WaveSpawnKind.SpamSwarm, WaveSpawnKind.ZipArchive, WaveSpawnKind.ForkBomb };
 
             Assert.That(waves.Count, Is.EqualTo(3));
-            Assert.That(waves[0].Lanes[0].Groups[0].Kind, Is.EqualTo(WaveSpawnKind.FileWorm));
+            Assert.That(waves[0].Lanes[0].Groups[0].Kind, Is.EqualTo(WaveSpawnKind.Shortcut));
+            Assert.That(waves[0].Lanes[1].Groups[0].Kind, Is.EqualTo(WaveSpawnKind.FileWorm));
             for (int i = 0; i < waves.Count; i++)
             {
                 Assert.That(System.Array.IndexOf(Kinds(waves[i]), introduced[i]), Is.GreaterThanOrEqualTo(0), introduced[i].ToString());
@@ -59,7 +60,7 @@ namespace SSW.Tests.Stage
             {
                 for (int index = 0; index < 2; index++)
                 {
-                    foreach (StageWave wave in StageCatalog.WavesFor(computer, index))
+                    foreach (StageWave wave in Battles(StageCatalog.WavesFor(computer, index)))
                     {
                         IReadOnlyList<WaveGroup> phases = wave.Lanes[0].Groups;
 
@@ -80,12 +81,12 @@ namespace SSW.Tests.Stage
         {
             for (int computer = 0; computer < TeacherComputers.Count; computer++)
             {
-                Assert.That(StageCatalog.WavesFor(computer, 0).Count, Is.EqualTo(3));
-                Assert.That(StageCatalog.WavesFor(computer, 1).Count, Is.GreaterThanOrEqualTo(4));
+                Assert.That(Battles(StageCatalog.WavesFor(computer, 0)).Count, Is.EqualTo(3));
+                Assert.That(Battles(StageCatalog.WavesFor(computer, 1)).Count, Is.GreaterThanOrEqualTo(4));
                 Assert.That(Total(StageCatalog.WavesFor(computer, 1)), Is.GreaterThan(Total(StageCatalog.WavesFor(computer, 0))));
             }
 
-            Assert.That(StageCatalog.WavesFor(TeacherComputers.Count - 1, 1).Count, Is.EqualTo(5));
+            Assert.That(Battles(StageCatalog.WavesFor(TeacherComputers.Count - 1, 1)).Count, Is.EqualTo(5));
         }
 
         [Test]
@@ -127,17 +128,42 @@ namespace SSW.Tests.Stage
         }
 
         [Test]
-        public void ThirdNode_IsASingleCaptureObjective()
+        public void ThirdNode_CapturesThenFightsADifferentProgramEachComputer()
         {
+            HashSet<BossKind> programs = new HashSet<BossKind>();
             for (int computer = 0; computer < TeacherComputers.Count; computer++)
             {
                 IReadOnlyList<StageWave> waves = StageCatalog.WavesFor(computer, 2);
 
-                Assert.That(waves.Count, Is.EqualTo(1));
+                Assert.That(waves.Count, Is.EqualTo(2));
                 Assert.That(waves[0].Kind, Is.EqualTo(StageWaveKind.Capture));
                 Assert.That(waves[0].CaptureSeconds, Is.GreaterThan(0f));
                 Assert.That(waves[0].Reinforcements.Count, Is.GreaterThan(0));
                 Assert.That(waves[0].Reward, Is.EqualTo(StageCatalog.CaptureReward));
+                Assert.That(waves[1].Kind, Is.EqualTo(StageWaveKind.Boss));
+                Assert.That(waves[1].BossHealth, Is.GreaterThan(0));
+                Assert.That(waves[1].BossTitle, Does.Contain(TeacherComputers.All[computer].Name));
+                Assert.That(waves[1].Reward, Is.EqualTo(StageCatalog.MidBossReward));
+                Assert.That(programs.Add(waves[1].BossKind), Is.True, TeacherComputers.All[computer].Name);
+            }
+        }
+
+        [Test]
+        public void SecondNode_BringsBackThePreviousComputersProgramStronger()
+        {
+            IReadOnlyList<StageWave> first = StageCatalog.WavesFor(0, 1);
+            Assert.That(first[first.Count - 1].Kind, Is.EqualTo(StageWaveKind.Battle));
+            for (int computer = 1; computer < TeacherComputers.Count; computer++)
+            {
+                IReadOnlyList<StageWave> waves = StageCatalog.WavesFor(computer, 1);
+                StageWave debut = StageCatalog.WavesFor(computer - 1, 2)[1];
+                StageWave comeback = waves[waves.Count - 1];
+
+                Assert.That(comeback.Kind, Is.EqualTo(StageWaveKind.Boss));
+                Assert.That(comeback.BossKind, Is.EqualTo(debut.BossKind));
+                Assert.That(comeback.BossTier, Is.GreaterThan(debut.BossTier));
+                Assert.That(comeback.BossHealth, Is.GreaterThan(debut.BossHealth));
+                Assert.That(comeback.Reward, Is.EqualTo(StageCatalog.MidBossReward));
             }
         }
 
@@ -174,7 +200,7 @@ namespace SSW.Tests.Stage
         public void TotalReward_SumsEveryWave()
         {
             Assert.That(StageCatalog.Resolve("myeonghui-1").TotalReward, Is.EqualTo(3));
-            Assert.That(StageCatalog.Resolve("myeonghui-3").TotalReward, Is.EqualTo(StageCatalog.CaptureReward));
+            Assert.That(StageCatalog.Resolve("myeonghui-3").TotalReward, Is.EqualTo(StageCatalog.CaptureReward + StageCatalog.MidBossReward));
             Assert.That(StageCatalog.Resolve("myeonghui-boss").TotalReward, Is.EqualTo(1 + StageCatalog.BossReward));
         }
 
@@ -232,7 +258,7 @@ namespace SSW.Tests.Stage
             float previous = float.MaxValue;
             for (int computer = 0; computer < TeacherComputers.Count; computer++)
             {
-                IReadOnlyList<StageWave> second = StageCatalog.WavesFor(computer, 1);
+                List<StageWave> second = Battles(StageCatalog.WavesFor(computer, 1));
                 float interval = second[second.Count - 1].SweepInterval;
 
                 Assert.That(interval, Is.GreaterThan(0f), TeacherComputers.All[computer].Name);
@@ -288,6 +314,20 @@ namespace SSW.Tests.Stage
             }
 
             return kinds.ToArray();
+        }
+
+        private static List<StageWave> Battles(IReadOnlyList<StageWave> waves)
+        {
+            List<StageWave> battles = new List<StageWave>();
+            foreach (StageWave wave in waves)
+            {
+                if (wave.Kind == StageWaveKind.Battle)
+                {
+                    battles.Add(wave);
+                }
+            }
+
+            return battles;
         }
 
         private static int Total(IReadOnlyList<StageWave> waves)

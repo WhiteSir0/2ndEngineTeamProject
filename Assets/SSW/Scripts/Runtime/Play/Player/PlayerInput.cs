@@ -10,6 +10,7 @@ namespace SSW.Play
         private readonly InputAction move;
         private readonly InputAction dash;
         private readonly InputAction slash;
+        private readonly InputAction focus;
         private readonly InputAction fireClick;
         private readonly InputAction rightClick;
         private readonly InputAction point;
@@ -36,12 +37,13 @@ namespace SSW.Play
                 .With("Right", "<Keyboard>/rightArrow");
 
             dash = new InputAction("Dash", InputActionType.Button, "<Keyboard>/space");
-            dash.AddBinding("<Keyboard>/leftShift");
+            focus = new InputAction("Focus", InputActionType.Button, "<Keyboard>/leftShift");
+            focus.AddBinding("<Keyboard>/rightShift");
             slash = new InputAction("Slash", InputActionType.Button, "<Keyboard>/f");
             fireClick = new InputAction("Fire", InputActionType.Button, "<Mouse>/leftButton");
             rightClick = new InputAction("RightClick", InputActionType.Button, "<Mouse>/rightButton");
             point = new InputAction("Point", InputActionType.Value, "<Pointer>/position");
-            actions = new[] { move, dash, slash, fireClick, rightClick, point };
+            actions = new[] { move, dash, focus, slash, fireClick, rightClick, point };
             SetEnabled(true);
         }
 
@@ -49,6 +51,7 @@ namespace SSW.Play
         public float MoveX => Move.x;
         public Vector2 PointerScreen { get; private set; }
         public bool DashPressed { get; private set; }
+        public bool FocusHeld { get; private set; }
         public bool JumpPressed => DashPressed;
         public bool JumpHeld => dashHeld;
         public bool SlashPressed { get; private set; }
@@ -67,6 +70,7 @@ namespace SSW.Play
             Move = directed.sqrMagnitude > 1f ? directed.normalized : directed;
             PointerScreen = point.ReadValue<Vector2>();
             DashPressed = Edge(dash, ref dashHeld);
+            FocusHeld = focus.IsPressed();
             SlashPressed = Edge(slash, ref slashHeld);
 
             bool leftNow = fireClick.IsPressed();

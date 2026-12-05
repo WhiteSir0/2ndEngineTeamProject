@@ -22,7 +22,7 @@ namespace SSW.Play
         private const float SlowSeconds = 1.5f;
         private const int PopupWidth = 236;
         private const int PopupHeight = 64;
-        private const int PopupTop = 62;
+        private const int PopupTop = 80;
         private const float WarnFlashHz = 4f;
         private const string TitleText = "백신 실시간 검사";
         private const string WarnText = "감염 창에 숨거나 대시로 통과!";

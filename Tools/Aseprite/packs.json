@@ -437,6 +437,60 @@
           "slices": true
         }
       ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/danmaku.png",
+      "sources": [
+        {
+          "file": "Play/Danmaku/bullet8.aseprite",
+          "name": "dm8"
+        },
+        {
+          "file": "Play/Danmaku/bullet12.aseprite",
+          "name": "dm12"
+        },
+        {
+          "file": "Play/Danmaku/bullet16.aseprite",
+          "name": "dm16"
+        },
+        {
+          "file": "Play/Danmaku/hitbox.aseprite",
+          "name": "danmaku_hitbox"
+        },
+        {
+          "file": "Play/Danmaku/shortcut_badge.aseprite",
+          "name": "shortcut_badge"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/laser.png",
+      "sources": [
+        {
+          "file": "Play/Lasers/beam.aseprite",
+          "name": "laser_beam"
+        },
+        {
+          "file": "Play/Lasers/dash.aseprite",
+          "name": "laser_dash"
+        },
+        {
+          "file": "Play/Lasers/orb.aseprite",
+          "name": "laser_orb"
+        },
+        {
+          "file": "Play/Lasers/spark.aseprite",
+          "name": "laser_spark"
+        },
+        {
+          "file": "Play/Lasers/impact.aseprite",
+          "name": "laser_impact"
+        },
+        {
+          "file": "Play/Lasers/flash.aseprite",
+          "name": "laser_flash"
+        }
+      ]
     }
   ],
   "singles": [

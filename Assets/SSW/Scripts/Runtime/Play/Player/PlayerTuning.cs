@@ -3,6 +3,8 @@ namespace SSW.Play
     public static class PlayerTuning
     {
         public const float MoveSpeed = 185f;
+        public const float FocusSpeedScale = 0.48f;
+        public const float BulletHitRadius = 1.5f;
         public const float GroundAcceleration = 2200f;
         public const float AirAcceleration = 2000f;
         public const float JumpSpeed = 315f;

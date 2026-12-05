@@ -17,9 +17,9 @@ namespace SSW.Play
         private const float DropHeight = 140f;
         private const int Damage = 14;
         private const float MinimizeSeconds = 3.5f;
-        private const int Splinters = 8;
-        private const float SplinterSpeed = 115f;
-        private const int SplinterDamage = 7;
+        private const int Splinters = 18;
+        private const float SplinterSpeed = 88f;
+        private const int SplinterDamage = 6;
         private const string BouncedText = "결재 반려!";
         private static readonly Color BouncedColor = new Color32(0x60, 0xF8, 0xFF, 0xFF);
 
@@ -162,11 +162,11 @@ namespace SSW.Play
             }
 
             Vector2 center = Area.center;
-            for (int i = 0; i < Splinters; i++)
-            {
-                float angle = 360f * i / Splinters * Mathf.Deg2Rad;
-                field.Spawn(new Bullet(field, center, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SplinterSpeed, null, SplinterDamage, field.Sprites.FxCode));
-            }
+            DanmakuField danmaku = field.Danmaku;
+            DanmakuShot arrows = DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.Red, center, 0f, SplinterSpeed).Hurting(SplinterDamage);
+            DanmakuShot bigs = DanmakuShot.Of(DanmakuStyle.Big, DanmakuTint.Yellow, center, 13f, 54f).Accelerating(-14f, 38f).Hurting(7);
+            danmaku.Ring(in arrows, danmaku.Scaled(Splinters));
+            danmaku.Ring(in bigs, danmaku.Scaled(12));
         }
 
         private WindowPlatform WindowUnder(Vector2 point)

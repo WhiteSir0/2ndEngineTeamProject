@@ -16,7 +16,23 @@ namespace SSW.Play
         private const float RageRingFrom = 20f;
         private const float RageRingTo = 64f;
         private const float RageRingSeconds = 0.3f;
+        private const int BounceFanCount = 5;
+        private const float BounceFanSpread = 96f;
+        private const float BounceBulletSpeed = 68f;
+        private const int RageStarCount = 10;
+        private const float RageStarSpeed = 80f;
         private static readonly Vector2 Size = new Vector2(40f, 24f);
+        private static readonly DanmakuTint[] BulletTints =
+        {
+            DanmakuTint.White,
+            DanmakuTint.Red,
+            DanmakuTint.Yellow,
+            DanmakuTint.Green,
+            DanmakuTint.Cyan,
+            DanmakuTint.Blue,
+            DanmakuTint.Purple,
+            DanmakuTint.Pink
+        };
         private static readonly Color[] Palette =
         {
             new Color32(0xFF, 0xFF, 0xFF, 0xFF),
@@ -53,6 +69,7 @@ namespace SSW.Play
             if (BounceOffEdges())
             {
                 CycleTint();
+                SplashBounce();
             }
 
             StrikeOnContact(deltaTime);
@@ -74,6 +91,8 @@ namespace SSW.Play
 
             speedTier = tier;
             speed = BaseSpeed * Mathf.Pow(SpeedStep, speedTier);
+            DanmakuField danmaku = Field.Danmaku;
+            danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Star, BulletTints[paletteIndex], Body.Center, danmaku.AngleTo(Body.Center), RageStarSpeed), danmaku.Scaled(RageStarCount));
             Field.Rings.Burst(Body.Center, Tint, RageRingFrom, RageRingTo, RageRingSeconds);
             Field.Play(UiSound.Alarm);
         }
@@ -128,6 +147,13 @@ namespace SSW.Play
             paletteIndex = (paletteIndex + 1) % Palette.Length;
             Tint = Palette[paletteIndex];
             Field.Play(UiSound.Land);
+        }
+
+        private void SplashBounce()
+        {
+            DanmakuField danmaku = Field.Danmaku;
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Bubble, BulletTints[paletteIndex], Body.Center, angle, BounceBulletSpeed), danmaku.Scaled(BounceFanCount), BounceFanSpread);
         }
 
         private void StrikeOnContact(float deltaTime)

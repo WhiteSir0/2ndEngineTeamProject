@@ -31,12 +31,22 @@ namespace SSW.Play
         private const float SplitBurstSpeed = 135f;
         private const float SplitLiftSpeed = 42f;
         private const float SplitDrag = 340f;
+        private const float SpitCooldown = 2.6f;
+        private const float SpitInitialDelay = 1.6f;
+        private const int SpitFanCount = 3;
+        private const float SpitSpread = 30f;
+        private const float SpitSpeed = 64f;
+        private const int Tier3RingCount = 10;
+        private const int Tier3OuterCount = 6;
+        private const int Tier2RingCount = 8;
+        private const int Tier1RingCount = 4;
         private const string UnzipText = "압축 해제!";
         private static readonly Color UnzipColor = new Color32(0xFF, 0xE4, 0x6B, 0xFF);
 
         private readonly int tier;
         private float contactCooldown;
         private float hurtPoseTime;
+        private float spitTimer = SpitInitialDelay;
         private Vector2 splitVelocity;
 
         public ZipArchive(Playfield field, Vector2 feet, int facing, int tier)
@@ -59,6 +69,18 @@ namespace SSW.Play
                 splitVelocity = Vector2.MoveTowards(splitVelocity, Vector2.zero, SplitDrag * deltaTime);
             }
 
+            if (tier >= MaxTier)
+            {
+                spitTimer -= deltaTime;
+                if (spitTimer <= 0f)
+                {
+                    spitTimer = SpitCooldown;
+                    DanmakuField danmaku = Field.Danmaku;
+                    float aim = danmaku.AngleTo(Body.Center);
+                    danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, Body.Center, aim, SpitSpeed), danmaku.Scaled(SpitFanCount), SpitSpread);
+                }
+            }
+
             HurtPlayerOnContact();
         }
 
@@ -76,6 +98,7 @@ namespace SSW.Play
 
         protected override void OnDefeated()
         {
+            EmitUnzipBurst();
             if (tier <= MinTier)
             {
                 return;
@@ -85,6 +108,27 @@ namespace SSW.Play
             int childTier = tier - 1;
             SpawnChild(childTier, -1);
             SpawnChild(childTier, 1);
+        }
+
+        private void EmitUnzipBurst()
+        {
+            DanmakuField danmaku = Field.Danmaku;
+            Vector2 center = Body.Center;
+            float aim = danmaku.AngleTo(center);
+            if (tier >= MaxTier)
+            {
+                danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Yellow, center, aim, 62f), danmaku.Scaled(Tier3RingCount));
+                danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Orange, center, aim + 30f, 86f), danmaku.Scaled(Tier3OuterCount));
+                return;
+            }
+
+            if (tier == 2)
+            {
+                danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, center, aim + 22.5f, 68f), danmaku.Scaled(Tier2RingCount));
+                return;
+            }
+
+            danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Orange, center, aim + 45f, 60f), danmaku.Scaled(Tier1RingCount));
         }
 
         private void HurtPlayerOnContact()

@@ -8,11 +8,13 @@ namespace SSW.Play
         private const int MaxHealth = 32;
         private const float CastSeconds = 0.45f;
         private const float LingerSeconds = 1.5f;
-        private const float HiddenSeconds = 1.35f;
-        private const float OrbSpeed = 136f;
-        private const int RingCount = 8;
+        private const float HiddenSeconds = 1.15f;
+        private const float OuterStarSpeed = 92f;
+        private const float InnerStarSpeed = 64f;
+        private const int OuterRingCount = 10;
+        private const int InnerRingCount = 8;
         private const float EdgeInset = 32f;
-        private const int OrbDamage = 8;
+        private const int StarDamage = 7;
 
         private CubeState state = CubeState.Cast;
         private int volleyIndex;
@@ -70,13 +72,23 @@ namespace SSW.Play
 
         private void Fire()
         {
-            float offset = (volleyIndex++ % 2) * (180f / RingCount);
-            for (int i = 0; i < RingCount; i++)
-            {
-                float angle = (offset + 360f * i / RingCount) * Mathf.Deg2Rad;
-                Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                Field.Spawn(new Bullet(Field, Body.Center, direction * OrbSpeed, null, OrbDamage, Field.Sprites.FxOrb));
-            }
+            DanmakuField danmaku = Field.Danmaku;
+            float curve = volleyIndex++ % 2 == 0 ? 1f : -1f;
+            float baseAngle = danmaku.AngleTo(Body.Center);
+            int outer = danmaku.Scaled(OuterRingCount);
+            int inner = danmaku.Scaled(InnerRingCount);
+            danmaku.Ring(
+                DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Cyan, Body.Center, baseAngle, OuterStarSpeed)
+                    .Curving(18f * curve)
+                    .Accelerating(-14f, 58f)
+                    .Hurting(StarDamage),
+                outer);
+            danmaku.Ring(
+                DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.White, Body.Center, baseAngle + 180f / inner, InnerStarSpeed)
+                    .Curving(-22f * curve)
+                    .Accelerating(12f, 96f)
+                    .Hurting(StarDamage),
+                inner);
 
             Field.Play(UiSound.Shoot);
             state = CubeState.Linger;

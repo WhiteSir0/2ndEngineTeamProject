@@ -3,7 +3,7 @@ namespace SSW.Tutorial
     internal static class TutorialTexts
     {
         public const string MoveAndJump = "WASD로 자유롭게 날아다녀 봐!";
-        public const string Dash = "Space나 Shift로 대시! (탄 스치면 쿨 초기화)";
+        public const string Dash = "Space로 대시! Shift 꾹 누르면 느린 정밀 이동";
         public const string Attack = "좌클릭 꾹 사격! F나 우클릭 톡으로 베기 반사!";
         public const string DragWindow = "창 제목줄을 잡고 휙 던지거나 끌어 봐!";
         public const string MarqueeDelete = "우클릭 드래그로 네모 긁어서 DEL 폭파!";
@@ -20,7 +20,6 @@ namespace SSW.Tutorial
         public const string KeyS = "S";
         public const string KeyD = "D";
         public const string KeySpace = "Space";
-        public const string KeyShift = "Shift";
         public const string KeyMouse = "드래그";
         public const string KeyF = "F";
         public const string KeyClick = "좌클릭";

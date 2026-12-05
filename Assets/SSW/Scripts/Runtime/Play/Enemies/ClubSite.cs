@@ -23,6 +23,9 @@ namespace SSW.Play
         private const float AfterThrowSeconds = 2f;
         private const int ThrowCount = 3;
         private const float ShotSpeed = 140f;
+        private const int StarFanCount = 5;
+        private const float StarFanSpread = 56f;
+        private const float StarSpeed = 82f;
         private const float CorrectChance = 0.3f;
         private const float HoverAbovePlayer = 66f;
         private const float MinTop = 22f;
@@ -260,6 +263,9 @@ namespace SSW.Play
             Vector2 from = new Vector2(topLeft.x + ClubSiteView.TrayCenterX, topLeft.y + Height + 4f);
             Vector2 aim = (field.Player.Body.Center - from).normalized;
             field.Spawn(new NumberShot(field, from, aim * ShotSpeed, Random.Range(1, 101)));
+            DanmakuField danmaku = field.Danmaku;
+            float angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
+            danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Yellow, from, angle, StarSpeed), danmaku.Scaled(StarFanCount), StarFanSpread);
             field.Play(UiSound.Shoot);
             thrown++;
             throwTimer = ThrowInterval;

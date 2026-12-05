@@ -16,9 +16,16 @@ namespace SSW.Play
         private const float TelegraphSeconds = 0.35f;
         private const float DriftSpeed = 34f;
         private const float SwayWidth = 36f;
-        private const float BulletSpeed = 108f;
-        private const float BulletLifeSeconds = 4f;
-        private const float BulletHomingTurnRate = 155f;
+        private const float ArrowLaunchSpeed = 76f;
+        private const float ArrowBrake = -48f;
+        private const float ArrowMinSpeed = 18f;
+        private const float ArrowRetargetDelay = 0.85f;
+        private const float ArrowRetargetSpeed = 102f;
+        private const float ArrowFanSpread = 140f;
+        private const int ArrowCount = 6;
+        private const float CrossPelletSpeed = 62f;
+        private const int CrossPelletCount = 4;
+        private const int ArrowDamage = 7;
         private const float BlastRadius = 74f;
         private const string TitleText = "오류";
         private const string BodyText = "응답 없음\n[X] 쏘면 즉사!";
@@ -175,12 +182,16 @@ namespace SSW.Play
         private void Fire()
         {
             Vector2 muzzle = Hurtbox.center;
-            Vector2 aim = (field.Player.Body.Center - muzzle).normalized;
-            for (int i = -1; i <= 1; i++)
-            {
-                Vector2 dir = Quaternion.Euler(0f, 0f, i * 26f) * aim;
-                field.Spawn(new Bullet(field, muzzle, dir * BulletSpeed, null, 8, null, false, BulletLifeSeconds, BulletHomingTurnRate));
-            }
+            DanmakuField danmaku = field.Danmaku;
+            float aim = danmaku.AngleTo(muzzle);
+            danmaku.Fan(
+                DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.Red, muzzle, aim, ArrowLaunchSpeed)
+                    .Accelerating(ArrowBrake, ArrowMinSpeed)
+                    .Retargeting(ArrowRetargetDelay, ArrowRetargetSpeed)
+                    .Hurting(ArrowDamage),
+                danmaku.Scaled(ArrowCount),
+                ArrowFanSpread);
+            danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, muzzle, aim + 45f, CrossPelletSpeed), danmaku.Scaled(CrossPelletCount));
 
             field.Play(UiSound.Shoot);
             fireTimer = FireCooldown;
@@ -206,6 +217,7 @@ namespace SSW.Play
             field.HitStop(0.05f);
             field.Shake(2.4f, 0.14f);
             field.Combo.Add(3);
+            field.Danmaku.Cancel(center, BlastRadius);
             field.Numbers.Show(center + new Vector2(0f, -8f), KillText, KillColor);
             int blastDamage = field.Player.Stats.Scaled(1.5f);
             IReadOnlyList<IHittable> targets = field.Targets;
