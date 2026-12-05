@@ -45,7 +45,7 @@ namespace SSW.UserSelect
         private bool interactive;
         private int selected = -1;
 
-        public UserSelectScreen(PixelUi ui, SettingsService settings, ComputerProgress progress, IReadOnlyList<Sprite> avatars, Sprite lockedAvatar)
+        public UserSelectScreen(PixelUi ui, SettingsService settings, ComputerProgress progress, IReadOnlyList<Sprite> avatars, IReadOnlyList<Sprite> lockedAvatars)
         {
             this.ui = ui;
             this.progress = progress;
@@ -59,7 +59,7 @@ namespace SSW.UserSelect
             tiles = new AccountTile[progress.Count];
             for (int i = 0; i < tiles.Length; i++)
             {
-                tiles[i] = CreateTile(i, avatars, lockedAvatar);
+                tiles[i] = CreateTile(i, avatars, lockedAvatars);
             }
 
             outline = new SelectionOutline(ui, root, sprites);
@@ -164,10 +164,10 @@ namespace SSW.UserSelect
             sprites.Dispose();
         }
 
-        private AccountTile CreateTile(int index, IReadOnlyList<Sprite> avatars, Sprite lockedAvatar)
+        private AccountTile CreateTile(int index, IReadOnlyList<Sprite> avatars, IReadOnlyList<Sprite> lockedAvatars)
         {
             bool unlocked = progress.IsUnlocked(index);
-            AccountTileState state = new AccountTileState(progress.Computer(index).Name, unlocked ? avatars[index] : lockedAvatar, unlocked, progress.IsCaptured(index), progress.ClearedCount(index));
+            AccountTileState state = new AccountTileState(progress.Computer(index).Name, unlocked ? avatars[index] : lockedAvatars[index], unlocked, progress.IsCaptured(index), progress.ClearedCount(index));
             AccountTile tile = new AccountTile(ui, root, state);
             tile.Relay.Down += eventData => OnTileDown(index, eventData);
             tile.Relay.Clicked += eventData => OnTileClicked(eventData);

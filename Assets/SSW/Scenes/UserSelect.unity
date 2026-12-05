@@ -161,7 +161,11 @@ MonoBehaviour:
   - {fileID: 1057411475305354341, guid: a78c2b2bc2be25e8820c33e6e1e8b322, type: 3}
   - {fileID: -8538938014828769449, guid: a78c2b2bc2be25e8820c33e6e1e8b322, type: 3}
   - {fileID: -1419930308992582573, guid: a78c2b2bc2be25e8820c33e6e1e8b322, type: 3}
-  lockedAvatar: {fileID: -1894066798004490081, guid: a78c2b2bc2be25e8820c33e6e1e8b322, type: 3}
+  lockedAvatars:
+  - {fileID: 91662784850350246, guid: a78c2b2bc2be25e8820c33e6e1e8b322, type: 3}
+  - {fileID: 6362916033000149869, guid: a78c2b2bc2be25e8820c33e6e1e8b322, type: 3}
+  - {fileID: -7400031665657590494, guid: a78c2b2bc2be25e8820c33e6e1e8b322, type: 3}
+  - {fileID: 7895015437850409630, guid: a78c2b2bc2be25e8820c33e6e1e8b322, type: 3}
 --- !u!114 &1239542048
 MonoBehaviour:
   m_ObjectHideFlags: 0
