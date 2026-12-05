@@ -12,10 +12,12 @@ namespace SSW.Play
     {
         private const float DragThreshold = 14f;
         private const float CooldownSeconds = 4.2f;
+        private const float DamageScale = 2f;
         private const float FlashSeconds = 0.2f;
         private const float StunSeconds = 0.9f;
         private const int MaxReflected = 6;
-        private const string CountFormat = "DEL ({0})";
+        private const string CountFormat = "DEL ({0})  {1}/{2}";
+        private const string EmptyFormat = "DEL 0/{0}";
         private const string DeleteText = "DEL!";
         private static readonly Color FillColor = new Color32(0x10, 0x48, 0xB8, 0x50);
         private static readonly Color BorderColor = new Color32(0x88, 0xD8, 0xFF, 0xEE);
@@ -37,6 +39,7 @@ namespace SSW.Play
         private bool selecting;
         private float cooldown;
         private float flashTime;
+        private int spent;
 
         public DesktopSelector(Playfield field)
         {
@@ -58,11 +61,13 @@ namespace SSW.Play
             flashRoot.gameObject.SetActive(false);
         }
 
-        public event Action Deleted;
-
         public bool IsSelecting => selecting && (endPoint - startPoint).magnitude >= DragThreshold;
         public float CooldownRemaining => Mathf.Max(0f, cooldown);
         public float ReadyRatio => 1f - Mathf.Clamp01(cooldown / CooldownSeconds);
+        public int MaxUses => field.Player.Stats.DeleteCharges;
+        public int UsesLeft => Mathf.Max(0, MaxUses - spent);
+        public bool IsUnlocked => MaxUses > 0;
+        private bool IsBlocked => !field.Cheats.NoCooldowns && (cooldown > 0f || UsesLeft == 0);
 
         public void Tick(PlayerInput input, float deltaTime, bool controlsEnabled, Action onQuickTap)
         {
@@ -90,7 +95,7 @@ namespace SSW.Play
 
             endPoint = pointer;
             bool dragged = (endPoint - startPoint).magnitude >= DragThreshold;
-            if (input.RightHeld && dragged)
+            if (input.RightHeld && dragged && IsUnlocked)
             {
                 DrawBox(CurrentRect());
             }
@@ -112,7 +117,12 @@ namespace SSW.Play
                 return;
             }
 
-            if (cooldown > 0f && !field.Cheats.NoCooldowns)
+            if (!IsUnlocked)
+            {
+                return;
+            }
+
+            if (IsBlocked)
             {
                 field.Play(UiSound.Deny);
                 return;
@@ -127,9 +137,10 @@ namespace SSW.Play
             boxRoot.gameObject.SetActive(false);
         }
 
-        public void ResetCooldown()
+        public void Recharge()
         {
             cooldown = 0f;
+            spent = 0;
         }
 
         public void Dispose()
@@ -156,11 +167,25 @@ namespace SSW.Play
             PixelNode.Place(bottomEdge, 0, h - 1, w, 1);
             PixelNode.Place(leftEdge, 0, 0, 1, h);
             PixelNode.Place(rightEdge, w - 1, 0, 1, h);
-            int targets = CountInside(rect);
-            badge.SetText(cooldown > 0f && !field.Cheats.NoCooldowns ? string.Format("{0:0.0}s", cooldown) : string.Format(CountFormat, targets));
-            fill.color = cooldown > 0f && !field.Cheats.NoCooldowns ? new Color32(0x80, 0x20, 0x20, 0x38) : FillColor;
+            badge.SetText(BadgeText(rect));
+            fill.color = IsBlocked ? new Color32(0x80, 0x20, 0x20, 0x38) : FillColor;
             boxRoot.gameObject.SetActive(true);
             boxRoot.SetAsLastSibling();
+        }
+
+        private string BadgeText(Rect rect)
+        {
+            if (field.Cheats.NoCooldowns)
+            {
+                return string.Format(CountFormat, CountInside(rect), UsesLeft, MaxUses);
+            }
+
+            if (UsesLeft == 0)
+            {
+                return string.Format(EmptyFormat, MaxUses);
+            }
+
+            return cooldown > 0f ? string.Format("{0:0.0}s", cooldown) : string.Format(CountFormat, CountInside(rect), UsesLeft, MaxUses);
         }
 
         private int CountInside(Rect rect)
@@ -190,7 +215,7 @@ namespace SSW.Play
         private void ExecuteDelete(Rect rect)
         {
             PlayerStats stats = field.Player.Stats;
-            int damage = stats.Scaled(2f * stats.DeleteDamageScale);
+            int damage = stats.Scaled(DamageScale);
             int hitCount = 0;
             int reflected = 0;
 
@@ -242,6 +267,7 @@ namespace SSW.Play
             }
 
             cooldown = field.Cheats.NoCooldowns ? 0f : CooldownSeconds;
+            spent = field.Cheats.NoCooldowns ? spent : spent + 1;
             flashTime = FlashSeconds;
             PixelNode.Place(flashRoot, Mathf.RoundToInt(rect.xMin), Mathf.RoundToInt(rect.yMin), Mathf.Max(4, Mathf.RoundToInt(rect.width)), Mathf.Max(4, Mathf.RoundToInt(rect.height)));
             flashRoot.gameObject.SetActive(true);
@@ -252,7 +278,6 @@ namespace SSW.Play
             field.Sparks.Burst(rect.center, Vector2.right, 14, 220f, Color.white, DeleteCallout, 180f, 0.28f, 3);
             field.Play(UiSound.Shockwave);
             field.Numbers.Show(rect.center, DeleteText, DeleteCallout);
-            Deleted?.Invoke();
         }
 
         private void TickFlash(float deltaTime)

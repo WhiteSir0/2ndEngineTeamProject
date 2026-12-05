@@ -36,7 +36,6 @@ namespace SSW.Tutorial
         private WaveRunner wave;
         private Coroutine flow;
         private int dashes;
-        private int deletes;
         private int launches;
         private bool installing;
         private bool recovering;
@@ -50,7 +49,6 @@ namespace SSW.Tutorial
             this.host = host;
             stage = new TutorialStage(context.Ui, sprites);
             stage.Player.Dashed += () => dashes++;
-            stage.Field.Selector.Deleted += () => deletes++;
             stage.Programs.Launched += _ => launches++;
             keys = new TutorialKeys(context.Ui, stage.Programs, AskQuit);
             context.Ui.Keys.Push(keys);
@@ -127,11 +125,6 @@ namespace SSW.Tutorial
 
             float dragBefore = stage.TotalDragged();
             yield return Step(TutorialTexts.DragWindow, new[] { TutorialTexts.KeyMouse }, () => stage.TotalDragged() - dragBefore >= DragGoal);
-
-            int deletesBefore = deletes;
-            stage.Field.Selector.ResetCooldown();
-            SpawnDummy();
-            yield return Step(TutorialTexts.MarqueeDelete, new[] { TutorialTexts.KeyRightDrag }, () => deletes > deletesBefore);
 
             AugmentInfo installed = null;
             installing = true;

@@ -14,11 +14,13 @@ namespace SSW.Play
         {
             return new[]
             {
-                new ProgramMove(new NoiseAttack(field, tier), ProgramBossTexts.ModemNoiseStatus, ProgramRelocation.Drag),
-                new ProgramMove(new DialLinkAttack(field, host, tier), ProgramBossTexts.ModemDialStatus, ProgramRelocation.Stay),
-                new ProgramMove(new PacketAttack(field, tier), ProgramBossTexts.ModemPacketStatus, ProgramRelocation.Teleport),
-                new ProgramMove(new PacketFanAttack(field, host, tier), ProgramBossTexts.ModemFanStatus, ProgramRelocation.Drag),
-                new ProgramMove(new DisconnectAttack(field, panel, tier), ProgramBossTexts.ModemDropStatus, ProgramRelocation.Drag)
+                new ProgramMove(new NoiseAttack(field, tier), ProgramBossTexts.ModemNoisePattern, ProgramBossTexts.ModemNoiseStatus, ProgramRelocation.Drag),
+                new ProgramMove(new DialLinkAttack(field, host, tier), ProgramBossTexts.ModemDialPattern, ProgramBossTexts.ModemDialStatus, ProgramRelocation.Stay),
+                new ProgramMove(new CarrierAttack(field, tier), ProgramBossTexts.ModemCarrierPattern, ProgramBossTexts.ModemCarrierStatus, ProgramRelocation.Drag),
+                new ProgramMove(new PacketAttack(field, tier), ProgramBossTexts.ModemPacketPattern, ProgramBossTexts.ModemPacketStatus, ProgramRelocation.Teleport),
+                new ProgramMove(new PacketFanAttack(field, host, tier), ProgramBossTexts.ModemFanPattern, ProgramBossTexts.ModemFanStatus, ProgramRelocation.Drag),
+                new ProgramMove(new RouterAttack(field, tier), ProgramBossTexts.ModemRouterPattern, ProgramBossTexts.ModemRouterStatus, ProgramRelocation.Teleport),
+                new ProgramMove(new DisconnectAttack(field, panel, tier), ProgramBossTexts.ModemDropPattern, ProgramBossTexts.ModemDropStatus, ProgramRelocation.Drag)
             };
         }
 
@@ -546,6 +548,252 @@ namespace SSW.Play
                 }
 
                 staggerTimer = stagger;
+            }
+        }
+
+        private sealed class CarrierAttack : IBossAttack
+        {
+            private const float Duration = 4.6f;
+            private const float TierDuration = 5.6f;
+            private const float EmitInterval = 0.08f;
+            private const int BurstLength = 5;
+            private const int BurstGap = 2;
+            private const float Amplitude = 36f;
+            private const float Frequency = 2.6f;
+            private const float TrackRate = 30f;
+            private const float StreamSpeed = 92f;
+            private const float TierStreamSpeed = 100f;
+            private const float RingInterval = 1f;
+            private const int RingCount = 12;
+            private const int TierRingCount = 14;
+            private const float RingSpeed = 44f;
+            private const float RingSpin = 17f;
+
+            private readonly Playfield field;
+            private readonly float duration;
+            private readonly float streamSpeed;
+            private readonly int ringCount;
+            private float elapsed;
+            private float emitTimer;
+            private float ringTimer;
+            private float soundTimer;
+            private float aim;
+            private int pulse;
+            private int rings;
+
+            public CarrierAttack(Playfield field, int tier)
+            {
+                this.field = field;
+                duration = tier > 0 ? TierDuration : Duration;
+                streamSpeed = tier > 0 ? TierStreamSpeed : StreamSpeed;
+                ringCount = tier > 0 ? TierRingCount : RingCount;
+            }
+
+            public string Message => ProgramBossTexts.ModemCarrierBanner;
+
+            public void Begin(Rect boss)
+            {
+                elapsed = 0f;
+                emitTimer = 0f;
+                ringTimer = RingInterval * 0.5f;
+                soundTimer = 0f;
+                pulse = 0;
+                rings = 0;
+                aim = field.Danmaku.AngleTo(Port(boss));
+            }
+
+            public bool Tick(float deltaTime, Rect boss)
+            {
+                elapsed += deltaTime;
+                if (elapsed >= duration)
+                {
+                    return true;
+                }
+
+                DanmakuField danmaku = field.Danmaku;
+                Vector2 port = Port(boss);
+                float track = TrackRate * deltaTime;
+                aim += Mathf.Clamp(Mathf.DeltaAngle(aim, danmaku.AngleTo(port)), -track, track);
+                emitTimer -= deltaTime;
+                if (emitTimer <= 0f)
+                {
+                    emitTimer = EmitInterval;
+                    if (pulse % (BurstLength + BurstGap) < BurstLength)
+                    {
+                        float swing = Mathf.Sin(elapsed * Frequency) * Amplitude;
+                        DanmakuShot wave = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Green, port, aim + swing, streamSpeed).Hurting(5);
+                        danmaku.Fire(in wave);
+                        danmaku.Fire(wave.Toward(aim - swing).Colored(DanmakuTint.Yellow));
+                    }
+
+                    pulse++;
+                }
+
+                ringTimer -= deltaTime;
+                if (ringTimer <= 0f)
+                {
+                    ringTimer = RingInterval;
+                    DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Cyan, boss.center, rings * RingSpin, RingSpeed).Hurting(5);
+                    danmaku.Ring(in bubble, danmaku.Scaled(ringCount));
+                    rings++;
+                }
+
+                soundTimer -= deltaTime;
+                if (soundTimer <= 0f)
+                {
+                    soundTimer = SoundGap;
+                    field.Play(UiSound.KeyPress);
+                }
+
+                return false;
+            }
+
+            public void Cancel()
+            {
+            }
+
+            public void Dispose()
+            {
+            }
+        }
+
+        private sealed class RouterAttack : IBossAttack
+        {
+            private const int Waves = 3;
+            private const int TierWaves = 4;
+            private const int Nodes = 3;
+            private const int TierNodes = 4;
+            private const float WaveGap = 1.45f;
+            private const float WarnSeconds = 0.75f;
+            private const float MinRadius = 92f;
+            private const float MaxRadius = 136f;
+            private const float MinClearance = 64f;
+            private const float EdgeInset = 24f;
+            private const int Arms = 4;
+            private const int Packets = 3;
+            private const float PacketSpeed = 62f;
+            private const float PacketStep = 18f;
+            private const int HissCount = 8;
+            private const float HissSpeed = 46f;
+            private const int AimCount = 5;
+            private const float AimSpread = 48f;
+            private const float AimSpeed = 78f;
+
+            private readonly Playfield field;
+            private readonly DelayedBursts bursts = new DelayedBursts();
+            private readonly int waves;
+            private readonly int nodes;
+            private float timer;
+            private int planted;
+            private int detonated;
+            private int pending;
+
+            public RouterAttack(Playfield field, int tier)
+            {
+                this.field = field;
+                waves = tier > 0 ? TierWaves : Waves;
+                nodes = tier > 0 ? TierNodes : Nodes;
+            }
+
+            public string Message => ProgramBossTexts.ModemRouterBanner;
+
+            public void Begin(Rect boss)
+            {
+                bursts.Clear();
+                timer = 0f;
+                planted = 0;
+                detonated = 0;
+                pending = 0;
+            }
+
+            public bool Tick(float deltaTime, Rect boss)
+            {
+                bursts.Advance(deltaTime);
+                bool detonatedNow = false;
+                while (bursts.TryTakeReady(out Vector2 node))
+                {
+                    pending--;
+                    Detonate(node);
+                    detonatedNow = true;
+                }
+
+                if (detonatedNow)
+                {
+                    field.Play(UiSound.Shockwave);
+                }
+
+                timer -= deltaTime;
+                if (planted < waves && timer <= 0f)
+                {
+                    timer = WaveGap;
+                    Plant(Port(boss));
+                    planted++;
+                }
+
+                return planted >= waves && pending == 0;
+            }
+
+            public void Cancel()
+            {
+                bursts.Clear();
+                pending = 0;
+            }
+
+            public void Dispose()
+            {
+            }
+
+            private void Plant(Vector2 port)
+            {
+                Rect area = field.World.Area;
+                Vector2 player = field.Player.Body.Center;
+                float start = Random.Range(0f, 360f);
+                for (int i = 0; i < nodes; i++)
+                {
+                    float radians = (start + 360f * i / nodes) * Mathf.Deg2Rad;
+                    Vector2 offset = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * Random.Range(MinRadius, MaxRadius);
+                    Vector2 node = Inside(area, player + offset);
+                    if ((node - player).sqrMagnitude < MinClearance * MinClearance)
+                    {
+                        node = Inside(area, player - offset);
+                    }
+
+                    if (bursts.Add(node, WarnSeconds))
+                    {
+                        pending++;
+                        field.Rings.Burst(node, LinkColor, 34f, 4f, WarnSeconds);
+                    }
+                }
+
+                DanmakuField danmaku = field.Danmaku;
+                DanmakuShot packet = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, port, danmaku.AngleTo(port), AimSpeed).Hurting(5);
+                danmaku.Fan(in packet, danmaku.Scaled(AimCount), AimSpread);
+                field.Play(UiSound.Warning);
+            }
+
+            private void Detonate(Vector2 node)
+            {
+                DanmakuField danmaku = field.Danmaku;
+                float tilt = detonated / nodes % 2 == 0 ? 0f : 45f;
+                DanmakuShot packet = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Green, node, tilt, PacketSpeed).Hurting(5);
+                for (int arm = 0; arm < Arms; arm++)
+                {
+                    float angle = tilt + arm * 360f / Arms;
+                    for (int i = 0; i < Packets; i++)
+                    {
+                        danmaku.Fire(packet.Toward(angle).Moving(PacketSpeed + i * PacketStep));
+                    }
+                }
+
+                DanmakuShot hiss = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, node, tilt + 22.5f, HissSpeed).Hurting(5);
+                danmaku.Ring(in hiss, danmaku.Scaled(HissCount));
+                field.Rings.Burst(node, LinkColor, 4f, 28f, 0.25f);
+                detonated++;
+            }
+
+            private static Vector2 Inside(Rect area, Vector2 point)
+            {
+                return new Vector2(Mathf.Clamp(point.x, area.xMin + EdgeInset, area.xMax - EdgeInset), Mathf.Clamp(point.y, area.yMin + EdgeInset, area.yMax - EdgeInset));
             }
         }
     }

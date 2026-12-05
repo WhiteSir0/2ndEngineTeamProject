@@ -98,18 +98,37 @@ namespace SSW.Tests.UserSelect
         }
 
         [Test]
-        public void Heal_RestoresFortyOncePerVisitAndNeverAboveMax()
+        public void Heal_RestoresTwentyOncePerComputerAndNeverAboveMax()
         {
-            SaveData data = new SaveData { levels = 10, currentHealth = 75, maxHealth = 100 };
-            ShopLedger ledger = new ShopLedger(data, new List<string>());
+            SaveData data = new SaveData { levels = 10, currentHealth = 10, maxHealth = 50 };
+            string firstShop = NodeMap.ShopId(TeacherComputers.All[0]);
+            string secondShop = NodeMap.ShopId(TeacherComputers.All[1]);
 
-            Assert.That(ledger.TryHeal(), Is.True);
-            Assert.That(data.currentHealth, Is.EqualTo(100));
+            Assert.That(ShopLedger.For(data).TryHeal(firstShop), Is.True);
+            Assert.That(data.currentHealth, Is.EqualTo(30));
             Assert.That(data.levels, Is.EqualTo(10 - ShopLedger.HealCost));
-            Assert.That(ledger.TryHeal(), Is.False);
+            Assert.That(ShopLedger.For(data).TryHeal(firstShop), Is.False);
+            Assert.That(ShopLedger.For(data).TryHeal(secondShop), Is.True);
+            Assert.That(data.currentHealth, Is.EqualTo(50));
+
+            SaveData nearFull = new SaveData { levels = 10, currentHealth = 45, maxHealth = 50 };
+            Assert.That(new ShopLedger(nearFull, new List<string>()).TryHeal(firstShop), Is.True);
+            Assert.That(nearFull.currentHealth, Is.EqualTo(50));
 
             SaveData full = new SaveData { levels = 10 };
-            Assert.That(new ShopLedger(full, new List<string>()).CanHeal, Is.False);
+            Assert.That(new ShopLedger(full, new List<string>()).CanHeal(firstShop), Is.False);
+        }
+
+        [Test]
+        public void Featured_PutsUnlockedTeacherProgramsFirstAndSkipsOwnedOnes()
+        {
+            SaveData data = new SaveData { tutorialCleared = true };
+            data.clearedStageIds.AddRange(TeacherComputers.All[0].StageIds);
+            data.augments.Add(new AugmentRecord(AugmentCatalog.Shockwave.Id, false));
+
+            List<AugmentInfo> featured = ShopLedger.For(data).Featured(4);
+
+            Assert.That(featured, Is.EqualTo(new[] { AugmentCatalog.Incubator, AugmentCatalog.Clone, AugmentCatalog.Overclock, AugmentCatalog.Freeze }));
         }
 
         [Test]

@@ -30,19 +30,13 @@ namespace SSW.UserSelect
         public const string ShopRequiredMessage = "상점을 먼저 들르고 오세요.";
         public const string DoneMessage = "이미 깬 노드예요.";
 
-        public const string ShopWindowTitleFormat = "프로그램 상점 - {0}";
-        public const string ShopHeader = "깔아 둘 프로그램을 골라 보세요.";
-        public const string ShopHint = "전투 중 숫자 키(1~9)나 바탕화면 아이콘으로 바로 실행!";
         public const string CostFormat = "Lv.{0}";
-        public const string InstallButton = "설치";
         public const string InstalledLabel = "설치됨";
         public const string HealName = "체력 회복";
         public const string HealSummaryFormat = "체력 +{0} 회복 (방문당 1회)";
-        public const string HealButton = "회복";
         public const string HealDoneLabel = "회복 끝";
         public const string BuyTitle = "설치 확인";
         public const string BuyBodyFormat = "{0} (Lv.{1})\n\n바로 설치할까요?\n남는 레벨: {2}";
-        public const string LeaveShopButton = "나가기(&X)";
         public const string LeaveShopTitle = "상점 나가기";
         public const string LeaveShopBody = "나가면 이 PC 상점은 다시 못 열어요.\n그래도 나갈까요?";
         public const string SaveFailedFormat = "세이브({0}) 저장 실패.";

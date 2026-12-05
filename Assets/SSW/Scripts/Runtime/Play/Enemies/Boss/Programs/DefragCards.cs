@@ -75,7 +75,7 @@ namespace SSW.Play
             {
                 this.owner = owner;
                 beamCount = tier > 0 ? MaxBeams : 1;
-                Spec = new BossCardSpec(BossCardTexts.DefragCollapseHeader, BossCardTexts.DefragCollapseCleared, trigger, HealthChunk, Duration, WindupSeconds, false, CollapseAccent);
+                Spec = new BossCardSpec(BossCardTexts.DefragCollapseHeader, BossCardTexts.DefragCollapseCleared, BossCardTexts.DefragCollapseDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, CollapseAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -243,7 +243,7 @@ namespace SSW.Play
             public BadSectorCard(Playfield field, float trigger)
             {
                 scan = new ScanLine(field);
-                Spec = new BossCardSpec(BossCardTexts.DefragBadSectorHeader, BossCardTexts.DefragBadSectorCleared, trigger, HealthChunk, Duration, WindupSeconds, false, SectorAccent);
+                Spec = new BossCardSpec(BossCardTexts.DefragBadSectorHeader, BossCardTexts.DefragBadSectorCleared, BossCardTexts.DefragBadSectorDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, SectorAccent);
             }
 
             public BossCardSpec Spec { get; }

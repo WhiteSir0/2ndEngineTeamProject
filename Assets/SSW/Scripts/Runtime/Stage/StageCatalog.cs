@@ -90,7 +90,7 @@ namespace SSW.Stage
                 case 2:
                     return new[]
                     {
-                        StageWave.Capture(StageTexts.CaptureWave, CaptureSeconds, CaptureGuards[computer], computer < 2 ? StageLayouts.Climb : StageLayouts.ClimbHard, CaptureReward),
+                        StageWave.Capture(StageTexts.CaptureWave, CaptureSeconds, CaptureGuards[computer], Array.Empty<StageWindowSpec>(), CaptureReward),
                         MidBossWave(computer, CaptureNodeMidBosses[computer])
                     };
                 default:

@@ -171,6 +171,21 @@ namespace SSW.Play
             return cancelled;
         }
 
+        public int Cancel(DanmakuStyle style, DanmakuTint tint)
+        {
+            int cancelled = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (!shots[i].Fading && shots[i].Style == style && shots[i].Tint == tint)
+                {
+                    Fade(ref shots[i]);
+                    cancelled++;
+                }
+            }
+
+            return cancelled;
+        }
+
         public int CancelAll()
         {
             int cancelled = 0;

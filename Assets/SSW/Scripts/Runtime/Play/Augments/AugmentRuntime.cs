@@ -264,7 +264,7 @@ namespace SSW.Play
             PlayerShotSpec spec = new PlayerShotSpec
             {
                 Damage = field.Player.Stats.Scaled(DoomPower),
-                Homing = 220f,
+                Homing = 140f,
                 Scale = 1.25f,
                 Overload = 6f,
                 Tint = DoomColor

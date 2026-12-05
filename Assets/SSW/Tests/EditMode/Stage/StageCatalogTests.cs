@@ -90,7 +90,7 @@ namespace SSW.Tests.Stage
         }
 
         [Test]
-        public void BattleWaves_OpenWindowsAndHaveEnemies()
+        public void Waves_OpenWindowsExceptCaptureAndHaveEnemies()
         {
             for (int computer = 0; computer < TeacherComputers.Count; computer++)
             {
@@ -98,7 +98,7 @@ namespace SSW.Tests.Stage
                 {
                     foreach (StageWave wave in StageCatalog.WavesFor(computer, index))
                     {
-                        Assert.That(wave.Layout.Count, Is.InRange(1, 4));
+                        Assert.That(wave.Layout.Count, wave.Kind == StageWaveKind.Capture ? Is.EqualTo(0) : Is.InRange(1, 4));
                         Assert.That(wave.Reward, Is.GreaterThan(0));
                         if (wave.Kind == StageWaveKind.Battle)
                         {

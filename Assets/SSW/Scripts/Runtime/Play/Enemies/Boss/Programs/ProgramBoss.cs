@@ -69,6 +69,7 @@ namespace SSW.Play
         private readonly DragOutline destination;
         private readonly DragOutline ghost;
         private readonly BossBanner banner;
+        private readonly PatternDeclaration declaration;
         private readonly GuardTag guardTag;
         private readonly BossCardRunner cards;
         private readonly BossLaserSet beams;
@@ -107,8 +108,9 @@ namespace SSW.Play
             destination = new DragOutline(field, "ProgramOutline", view.Size);
             ghost = new DragOutline(field, "ProgramGhost", view.Size);
             banner = new BossBanner(field, profile.BannerTitle);
+            declaration = new PatternDeclaration(field, spec.Icon);
             guardTag = new GuardTag(field);
-            cards = new BossCardRunner(field, profile.MaxHealth, CardStripTop, CardDamageScale);
+            cards = new BossCardRunner(field, profile.MaxHealth, CardStripTop, CardDamageScale, declaration);
             beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;
             float side = field.Player.Body.Center.x < area.center.x ? 1f : -1f;
@@ -192,6 +194,7 @@ namespace SSW.Play
             weakCallout -= deltaTime;
             invulnerableNotice -= deltaTime;
             banner.Follow(Field.World.Area);
+            declaration.Tick(deltaTime);
             switch (state)
             {
                 case ProgramState.Opening:
@@ -287,6 +290,7 @@ namespace SSW.Play
 
             cards.Dispose();
             banner.Destroy();
+            declaration.Destroy();
             guardTag.Destroy();
             destination.Destroy();
             ghost.Destroy();
@@ -471,6 +475,7 @@ namespace SSW.Play
             ProgramMove move = moves[moveIndex];
             view.SetStatus(move.Status);
             Say(move.Attack.Message, BossMood.Danger);
+            declaration.Show(move.Pattern);
             Field.Rings.Burst(Center, profile.Accent, 110f, 18f, TelegraphSeconds);
             Field.Play(UiSound.Warning);
         }
@@ -544,6 +549,7 @@ namespace SSW.Play
             view.SetTitle(ProgramTitleState.Hung);
             view.SetStatus(ProgramBossTexts.HungStatus);
             Say(ProgramBossTexts.BreakBanner, BossMood.Exposed);
+            declaration.Dismiss();
             banner.SetOverload(1f, true);
             Field.Numbers.Show(Center + new Vector2(0f, -14f), ProgramBossTexts.BreakCallout, BreakColor);
             Field.HitStop(0.11f);
@@ -612,6 +618,7 @@ namespace SSW.Play
             view.SetTitle(ProgramTitleState.Closed);
             view.SetStatus(ProgramBossTexts.CrashStatus);
             Say(profile.DefeatText, BossMood.Calm);
+            declaration.Dismiss();
             banner.SetOverload(0f, false);
             Field.RequestDismissEnemies(this);
             Field.SpawnExpBits(Center, Bounty);

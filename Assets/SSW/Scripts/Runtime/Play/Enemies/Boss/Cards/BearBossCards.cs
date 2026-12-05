@@ -52,6 +52,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.BearRegistryHeader,
                 BossCardTexts.BearRegistryCleared,
+                BossCardTexts.BearRegistryDeclaration,
                 0.75f,
                 0.18f,
                 16f,
@@ -180,6 +181,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.BearHoneyLeakHeader,
                 BossCardTexts.BearHoneyLeakCleared,
+                BossCardTexts.BearHoneyLeakDeclaration,
                 0.46f,
                 0.18f,
                 17f,
@@ -296,6 +298,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.BearKernelPanicHeader,
                 BossCardTexts.BearKernelPanicCleared,
+                BossCardTexts.BearKernelPanicDeclaration,
                 0.20f,
                 0.14f,
                 17f,

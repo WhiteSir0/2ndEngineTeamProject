@@ -4,7 +4,7 @@ namespace SSW.Play
 {
     public sealed class PlayerStats
     {
-        public const int BaseMaxHealth = 100;
+        public const int BaseMaxHealth = 50;
         public const int BaseAttack = 10;
         public const float BaseAttackSpeed = 1.2f;
         public const float BaseFireRate = 3.6f;
@@ -42,7 +42,7 @@ namespace SSW.Play
         public int AutoShieldTier { get; set; }
         public int SystemOverloadTier { get; set; }
         public float InfectionSpeedScale { get; set; } = 1f;
-        public float DeleteDamageScale { get; set; } = 1f;
+        public int DeleteCharges { get; set; }
 
         public float AttacksPerSecond => AttackSpeed + AttackSpeedBonus;
         public float AttackInterval => 1f / AttacksPerSecond;
@@ -74,7 +74,7 @@ namespace SSW.Play
             AutoShieldTier = 0;
             SystemOverloadTier = 0;
             InfectionSpeedScale = 1f;
-            DeleteDamageScale = 1f;
+            DeleteCharges = 0;
         }
 
         public int Reduce(int rawDamage)

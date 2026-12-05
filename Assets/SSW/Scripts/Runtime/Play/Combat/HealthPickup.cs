@@ -6,7 +6,7 @@ namespace SSW.Play
 {
     public sealed class HealthPickup : IPlayActor
     {
-        public const int HealAmount = 15;
+        public const int HealAmount = 8;
         public const float LifeSeconds = 10f;
         private const float BlinkSeconds = 3f;
         private const float BlinkRate = 8f;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SSW.Core.Audio;
+using SSW.PixelUI;
 using UnityEngine;
 
 namespace SSW.Play
@@ -42,7 +43,7 @@ namespace SSW.Play
         private const float RainSpeed = 74f;
         private const float CoreBlastRatio = 0.08f;
         private const float StampBounceRatio = 0.06f;
-        private const int CoreHeal = 18;
+        private const int CoreHeal = 9;
         private const float CoreHaste = 1.25f;
         private const float CoreHasteSeconds = 4f;
         private const float FinalRatio = 0.4f;
@@ -61,7 +62,7 @@ namespace SSW.Play
         private const float CardDamageScale = 0.6f;
         private const float CardWindupGlideScale = 2.2f;
         private const float RuleSafeHalfWidth = 34f;
-        private const int PatternCycle = 6;
+        private const int PatternCycle = 8;
         private const float LaserRestSeconds = 1.5f;
         private const float WindupGap = 0.16f;
         private const float MicPoseSeconds = 0.8f;
@@ -98,6 +99,31 @@ namespace SSW.Play
         private const float ScanGapMin = 80f;
         private const float ScanGapMax = 200f;
         private const float ScanBigInterval = 1.3f;
+        private const int RollCallSeats = 12;
+        private const int RollCallSeatsFinal = 16;
+        private const float RollCallPoseSeconds = 0.6f;
+        private const float RollCallInterval = 0.28f;
+        private const float RollCallTailSeconds = 1f;
+        private const float RollCallRow = 22f;
+        private const float RollCallLeft = 24f;
+        private const float RollCallRight = 200f;
+        private const float RollCallNumberDrop = 12f;
+        private const float RollCallSpeed = 90f;
+        private const float RollCallSpeedStep = 15f;
+        private const int RollCallLine = 3;
+        private const int RollCallRingEvery = 4;
+        private const int RollCallRing = 10;
+        private const float RollCallRingSpeed = 60f;
+        private const float RollCallMarkFrom = 26f;
+        private const float RollCallMarkTo = 4f;
+        private const float RollCallMarkSeconds = 0.3f;
+        private const float TimetableSeconds = 10f;
+        private const float TimetableRingInterval = 1.5f;
+        private const int TimetableRing = 16;
+        private const float TimetableRingSpeed = 50f;
+        private const float TimetableRingTurn = 9f;
+        private const int TimetablePaperEvery = 3;
+        private const float TimetableRestSeconds = 1.6f;
         private const string EntryText = "에~ 교장입니다.\n바이러스는 교칙 위반!";
         private const string CoreBrokenFormat = "아니, {0}가?!";
         private const string AbsorbText = "코어 폭파! 회복+가속";
@@ -129,6 +155,7 @@ namespace SSW.Play
         private static readonly Color MicColor = new Color32(0x70, 0xF0, 0xFF, 0xFF);
         private static readonly Color LockColor = new Color32(0xFF, 0x48, 0x48, 0xFF);
         private static readonly Color ScanColor = new Color32(0x55, 0xFF, 0xFF, 0xFF);
+        private static readonly Color RollCallColor = new Color32(0xFF, 0xE0, 0x60, 0xFF);
 
         private readonly Playfield field;
         private readonly EnemySpawner spawner;
@@ -141,6 +168,7 @@ namespace SSW.Play
         private readonly WindowBlackout blackout = new WindowBlackout();
         private readonly ApprovalStamp stamp;
         private readonly BossCardRunner cards;
+        private readonly PatternDeclaration declaration;
         private readonly BossLaserSet beams;
         private readonly LaserWindup windup;
         private readonly LockOnGrid grid;
@@ -166,6 +194,7 @@ namespace SSW.Play
         private float warnTime = -1f;
         private float overload;
         private WindowPlatform warnTarget;
+        private TimetableGrid timetable;
         private int health;
         private int pattern;
         private int ruleIndex;
@@ -181,6 +210,7 @@ namespace SSW.Play
         private int phase = 1;
         private int volleys;
         private bool finalPending;
+        private bool rollLeftward;
 
         public PrincipalBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth, IReadOnlyList<WaveSpawnKind> adds)
         {
@@ -194,7 +224,8 @@ namespace SSW.Play
             board = new RuleBoard(field);
             rules = new RuleWatch(field);
             stamp = new ApprovalStamp(field, blackout, OnStampBounced);
-            cards = new BossCardRunner(field, maxHealth, CardStripTop, CardDamageScale);
+            declaration = new PatternDeclaration(field, PixelIcons.Boss);
+            cards = new BossCardRunner(field, maxHealth, CardStripTop, CardDamageScale, declaration);
             cards.SetCards(PrincipalBossCards.Create());
             beams = new BossLaserSet(field.Lasers);
             windup = new LaserWindup(field);
@@ -225,6 +256,8 @@ namespace SSW.Play
             MicRing,
             LockOn,
             Scan,
+            RollCall,
+            Timetable,
             Dying
         }
 
@@ -278,6 +311,8 @@ namespace SSW.Play
             board.Hide();
             stamp.Cancel();
             StopLasers();
+            EndTimetable();
+            declaration.Dismiss();
             field.HitStop(0.1f);
             field.SlowMo(0.35f, 0.2f);
             field.Shake(4.5f, 0.35f);
@@ -297,6 +332,7 @@ namespace SSW.Play
 
             board.Follow(field.World.Area);
             blackout.Tick(deltaTime);
+            declaration.Tick(deltaTime);
             float glideDelta = deltaTime;
             if (IsDefeated)
             {
@@ -373,6 +409,8 @@ namespace SSW.Play
             stamp.Destroy();
             board.Destroy();
             guardTag.Destroy();
+            declaration.Destroy();
+            EndTimetable();
             view.Destroy();
         }
 
@@ -512,6 +550,12 @@ namespace SSW.Play
                 case PrincipalState.Scan:
                     TickScan(deltaTime);
                     break;
+                case PrincipalState.RollCall:
+                    TickRollCall(deltaTime);
+                    break;
+                case PrincipalState.Timetable:
+                    TickTimetable(deltaTime);
+                    break;
             }
         }
 
@@ -582,6 +626,7 @@ namespace SSW.Play
                 StopLasers();
                 Enter(PrincipalState.FinalRant, BossGuard.Normal);
                 view.Say(FinalText, BossMood.Danger);
+                declaration.Show(BossPatternTexts.PrincipalFinal);
                 goal = HighSpot(field.World.Area.center.x - PrincipalView.Width * 0.5f);
                 field.Play(UiSound.Alarm);
                 field.Shake(4f, 0.6f);
@@ -605,9 +650,16 @@ namespace SSW.Play
                 case 4:
                     BeginSpeech();
                     break;
+                case 5:
+                    BeginRollCall();
+                    break;
+                case 6:
+                    BeginTimetable();
+                    break;
                 default:
                     if (phase == 3)
                     {
+                        declaration.Show(BossPatternTexts.PrincipalScan);
                         BeginScan();
                     }
                     else
@@ -627,6 +679,7 @@ namespace SSW.Play
             board.Show(ruleNumber, currentRule);
             Enter(PrincipalState.Announce, BossGuard.Normal);
             view.Say(string.Format(AnnounceFormat, RuleWatch.Describe(currentRule)), BossMood.Danger);
+            declaration.Show(BossPatternTexts.PrincipalRule);
             field.Play(UiSound.Notify);
             goal = HighSpot(topLeft.x);
         }
@@ -808,6 +861,7 @@ namespace SSW.Play
             auxTimer = StampPulseInterval * 0.6f;
             Enter(PrincipalState.Stamp, BossGuard.Normal);
             view.Say(StampText, BossMood.Danger);
+            declaration.Show(BossPatternTexts.PrincipalStamp);
             goal = HighSpot(topLeft.x);
             stamp.Begin();
         }
@@ -834,6 +888,7 @@ namespace SSW.Play
             spiralStep = 0;
             Enter(PrincipalState.Speech, BossGuard.Normal);
             view.Say(SpeechText, BossMood.Danger);
+            declaration.Show(BossPatternTexts.PrincipalSpeech);
             Rect area = field.World.Area;
             goal = HighSpot(area.center.x - PrincipalView.Width * 0.5f);
             field.Play(UiSound.Notify);
@@ -894,6 +949,7 @@ namespace SSW.Play
             windup.Reset();
             Enter(PrincipalState.MicRing, BossGuard.Normal);
             view.Say(BossLaserTexts.PrincipalFeedback, BossMood.Danger);
+            declaration.Show(BossPatternTexts.PrincipalMic);
             goal = topLeft;
             field.Play(UiSound.Static);
         }
@@ -965,6 +1021,7 @@ namespace SSW.Play
             windup.Reset();
             Enter(PrincipalState.LockOn, BossGuard.Normal);
             view.Say(BossLaserTexts.PrincipalLockOn, BossMood.Danger);
+            declaration.Show(BossPatternTexts.PrincipalLockOn);
             goal = HighSpot(topLeft.x);
             field.Play(UiSound.Alarm);
         }
@@ -1085,6 +1142,126 @@ namespace SSW.Play
             danmaku.Ring(in big, danmaku.Scaled(8));
         }
 
+        private void BeginRollCall()
+        {
+            volleys = 0;
+            timer = RollCallPoseSeconds;
+            rollLeftward = !rollLeftward;
+            Enter(PrincipalState.RollCall, BossGuard.Normal);
+            view.Say(BossPatternTexts.PrincipalRollCallBanner, BossMood.Danger);
+            declaration.Show(BossPatternTexts.PrincipalRollCall);
+            goal = HighSpot(field.World.Area.center.x - PrincipalView.Width * 0.5f);
+            field.Play(UiSound.Notify);
+        }
+
+        private void TickRollCall(float deltaTime)
+        {
+            timer -= deltaTime;
+            if (timer > 0f)
+            {
+                return;
+            }
+
+            int seats = phase == 3 ? RollCallSeatsFinal : RollCallSeats;
+            if (volleys >= seats)
+            {
+                BeginGlide();
+                return;
+            }
+
+            CallSeat(seats);
+            timer = volleys >= seats ? RollCallTailSeconds : RollCallInterval * Pace;
+        }
+
+        private void CallSeat(int seats)
+        {
+            Rect area = field.World.Area;
+            float progress = volleys / (float)(seats - 1);
+            float x = Mathf.Lerp(area.xMin + RollCallLeft, area.xMax - RollCallRight, rollLeftward ? 1f - progress : progress);
+            Vector2 seat = new Vector2(x, area.yMin + RollCallRow);
+            field.Numbers.Show(seat + new Vector2(0f, RollCallNumberDrop), BossPatternTexts.RollCallNumbers[volleys], RollCallColor);
+            field.Rings.Burst(seat, RollCallColor, RollCallMarkFrom, RollCallMarkTo, RollCallMarkSeconds);
+            DanmakuField danmaku = field.Danmaku;
+            float aim = danmaku.AngleTo(seat);
+            for (int i = 0; i < RollCallLine; i++)
+            {
+                DanmakuShot shot = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Red, seat, aim, RollCallSpeed + i * RollCallSpeedStep);
+                danmaku.Fire(in shot);
+            }
+
+            volleys++;
+            if (volleys % RollCallRingEvery == 0)
+            {
+                spiralAngle = Mathf.Repeat(spiralAngle + 11f, 360f);
+                DanmakuShot rice = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Blue, CardOrigin, spiralAngle, RollCallRingSpeed).Hurting(5);
+                danmaku.Ring(in rice, danmaku.Scaled(RollCallRing));
+            }
+
+            field.Play(UiSound.Shoot);
+        }
+
+        private void BeginTimetable()
+        {
+            auxTimer = TimetableRingInterval * Pace;
+            volleys = 0;
+            Enter(PrincipalState.Timetable, BossGuard.Normal);
+            view.Say(BossPatternTexts.PrincipalTimetableBanner, BossMood.Danger);
+            declaration.Show(BossPatternTexts.PrincipalTimetable);
+            goal = HighSpot(field.World.Area.center.x - PrincipalView.Width * 0.5f);
+            timetable = new TimetableGrid(field, field.Player.Body.Center, 1f / Pace);
+            field.Spawn(timetable);
+        }
+
+        private void TickTimetable(float deltaTime)
+        {
+            if (!timetable.IsFlowing)
+            {
+                return;
+            }
+
+            if (stateTime >= TimetableSeconds)
+            {
+                EndTimetable();
+                staggerLength = TimetableRestSeconds;
+                Enter(PrincipalState.Stagger, BossGuard.Exposed);
+                view.Say(BossPatternTexts.PrincipalTimetableRest, BossMood.Exposed);
+                return;
+            }
+
+            auxTimer -= deltaTime;
+            if (auxTimer <= 0f)
+            {
+                auxTimer = TimetableRingInterval * Pace;
+                FireTimetableRing();
+            }
+        }
+
+        private void FireTimetableRing()
+        {
+            volleys++;
+            spiralAngle = Mathf.Repeat(spiralAngle + TimetableRingTurn, 360f);
+            DanmakuField danmaku = field.Danmaku;
+            DanmakuShot ring = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Red, CardOrigin, spiralAngle, TimetableRingSpeed).Hurting(5);
+            danmaku.Ring(in ring, danmaku.Scaled(TimetableRing));
+            if (volleys % TimetablePaperEvery == 0)
+            {
+                Fire(Mouth, Aim(Mouth) * PaperSpeed, true);
+            }
+
+            field.Play(UiSound.Shoot);
+        }
+
+        private void EndTimetable()
+        {
+            if (timetable == null)
+            {
+                return;
+            }
+
+            timetable.Stop();
+            timetable = null;
+        }
+
         private void RestAfterLasers(string line)
         {
             staggerLength = LaserRestSeconds;
@@ -1117,7 +1294,7 @@ namespace SSW.Play
 
         private void TickFinalHazards(float deltaTime)
         {
-            if (state == PrincipalState.Announce || state == PrincipalState.Rule || IsLaserState)
+            if (state == PrincipalState.Announce || state == PrincipalState.Rule || state == PrincipalState.Timetable || IsLaserState)
             {
                 return;
             }
@@ -1235,7 +1412,9 @@ namespace SSW.Play
             rules.End();
             board.Hide();
             stamp.Cancel();
+            EndTimetable();
             cards.Abort();
+            declaration.Dismiss();
             blackout.RestoreAll();
             warnTarget = null;
             warnTime = -1f;
@@ -1286,7 +1465,7 @@ namespace SSW.Play
                 return PrincipalPose.Glare;
             }
 
-            if (cards.IsActive || state == PrincipalState.Announce || state == PrincipalState.Rule || state == PrincipalState.Stamp)
+            if (cards.IsActive || state == PrincipalState.Announce || state == PrincipalState.Rule || state == PrincipalState.Stamp || state == PrincipalState.RollCall || state == PrincipalState.Timetable)
             {
                 return PrincipalPose.Knife;
             }
@@ -1351,6 +1530,7 @@ namespace SSW.Play
             rules.End();
             board.Hide();
             stamp.Cancel();
+            EndTimetable();
             warnTarget = null;
             warnTime = -1f;
             overload = 0f;

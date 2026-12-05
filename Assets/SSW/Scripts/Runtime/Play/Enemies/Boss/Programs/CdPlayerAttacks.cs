@@ -13,11 +13,13 @@ namespace SSW.Play
         {
             return new[]
             {
-                new ProgramMove(new SpiralAttack(field, tier), ProgramBossTexts.CdSpiralStatus, ProgramRelocation.Drag),
-                new ProgramMove(new PickupLaserAttack(field, host, discOffset, tier), ProgramBossTexts.CdPickupStatus, ProgramRelocation.Stay),
-                new ProgramMove(new NoteRingAttack(field, tier), ProgramBossTexts.CdNoteStatus, ProgramRelocation.Drag),
-                new ProgramMove(new TrackSeekAttack(field, host, deck, discOffset, tier), ProgramBossTexts.CdSeekStatus, ProgramRelocation.Stay),
-                new ProgramMove(new TrackSkipAttack(field, host, deck, tier), ProgramBossTexts.CdSkipStatus, ProgramRelocation.Stay)
+                new ProgramMove(new SpiralAttack(field, tier), ProgramBossTexts.CdSpiralPattern, ProgramBossTexts.CdSpiralStatus, ProgramRelocation.Drag),
+                new ProgramMove(new PickupLaserAttack(field, host, discOffset, tier), ProgramBossTexts.CdPickupPattern, ProgramBossTexts.CdPickupStatus, ProgramRelocation.Stay),
+                new ProgramMove(new RewindAttack(field, discOffset, tier), ProgramBossTexts.CdRewindPattern, ProgramBossTexts.CdRewindStatus, ProgramRelocation.Drag),
+                new ProgramMove(new NoteRingAttack(field, tier), ProgramBossTexts.CdNotePattern, ProgramBossTexts.CdNoteStatus, ProgramRelocation.Drag),
+                new ProgramMove(new TrackSeekAttack(field, host, deck, discOffset, tier), ProgramBossTexts.CdSeekPattern, ProgramBossTexts.CdSeekStatus, ProgramRelocation.Stay),
+                new ProgramMove(new EqualizerAttack(field, discOffset, tier), ProgramBossTexts.CdEqualizerPattern, ProgramBossTexts.CdEqualizerStatus, ProgramRelocation.Drag),
+                new ProgramMove(new TrackSkipAttack(field, host, deck, tier), ProgramBossTexts.CdSkipPattern, ProgramBossTexts.CdSkipStatus, ProgramRelocation.Stay)
             };
         }
 
@@ -579,6 +581,211 @@ namespace SSW.Play
                 DanmakuShot arc = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Yellow, disc, 90f, NoteSpeed).Hurting(5);
                 danmaku.Fan(in arc, danmaku.Scaled(noteCount), NoteSpread);
                 field.Play(UiSound.Shoot);
+            }
+        }
+
+        private sealed class RewindAttack : IBossAttack
+        {
+            private const float Interval = 1.35f;
+            private const int Volleys = 3;
+            private const int TierVolleys = 4;
+            private const int RingCount = 16;
+            private const int TierRingCount = 20;
+            private const float LaunchSpeed = 120f;
+            private const float StopSeconds = 0.6f;
+            private const float RewindAt = 1.05f;
+            private const float RewindStagger = 0.035f;
+            private const float RewindSpeed = 82f;
+            private const float TierRewindSpeed = 90f;
+            private const float FinalWait = 2.1f;
+
+            private readonly Playfield field;
+            private readonly Vector2 discOffset;
+            private readonly int volleys;
+            private readonly int ringCount;
+            private readonly float rewindSpeed;
+            private float timer;
+            private int fired;
+
+            public RewindAttack(Playfield field, Vector2 discOffset, int tier)
+            {
+                this.field = field;
+                this.discOffset = discOffset;
+                volleys = tier > 0 ? TierVolleys : Volleys;
+                ringCount = tier > 0 ? TierRingCount : RingCount;
+                rewindSpeed = tier > 0 ? TierRewindSpeed : RewindSpeed;
+            }
+
+            public string Message => ProgramBossTexts.CdRewindBanner;
+
+            public void Begin(Rect boss)
+            {
+                timer = 0f;
+                fired = 0;
+            }
+
+            public bool Tick(float deltaTime, Rect boss)
+            {
+                timer -= deltaTime;
+                if (timer > 0f)
+                {
+                    return false;
+                }
+
+                if (fired >= volleys)
+                {
+                    return true;
+                }
+
+                timer = fired == volleys - 1 ? FinalWait : Interval;
+                Rewind(boss.position + discOffset);
+                fired++;
+                return false;
+            }
+
+            public void Cancel()
+            {
+            }
+
+            public void Dispose()
+            {
+            }
+
+            private void Rewind(Vector2 disc)
+            {
+                DanmakuField danmaku = field.Danmaku;
+                int count = danmaku.Scaled(ringCount);
+                float step = 360f / count;
+                bool even = fired % 2 == 0;
+                float turn = even ? step : -step;
+                float start = danmaku.AngleTo(disc) + (even ? 0f : step * 0.5f);
+                DanmakuShot note = DanmakuShot.Of(DanmakuStyle.Note, even ? DanmakuTint.Pink : DanmakuTint.Cyan, disc, start, LaunchSpeed)
+                    .Accelerating(-LaunchSpeed / StopSeconds, 0f)
+                    .Hurting(5);
+                for (int i = 0; i < count; i++)
+                {
+                    danmaku.Fire(note.Toward(start + turn * i).Retargeting(RewindAt + RewindStagger * i, rewindSpeed));
+                }
+
+                field.Rings.Burst(disc, Accent, 10f, 76f, 0.3f);
+                field.Play(UiSound.DiskSeek);
+            }
+        }
+
+        private sealed class EqualizerAttack : IBossAttack
+        {
+            private const float BeatInterval = 0.6f;
+            private const int Beats = 7;
+            private const int TierBeats = 9;
+            private const float Pitch = 54f;
+            private const float FloorInset = 3f;
+            private const float MarkLift = 6f;
+            private const float MarkSize = 18f;
+            private const int MinBar = 2;
+            private const float BarPhase = 0.75f;
+            private const float BeatPhase = 1.1f;
+            private const float RiseSpeed = 62f;
+            private const float TierRiseSpeed = 68f;
+            private const float StackStep = 13f;
+            private const int NoteEvery = 2;
+            private const int NoteCount = 8;
+            private const float NoteSpeed = 48f;
+            private static readonly DanmakuTint[] Levels = { DanmakuTint.Green, DanmakuTint.Green, DanmakuTint.Yellow, DanmakuTint.Orange, DanmakuTint.Red };
+
+            private readonly Playfield field;
+            private readonly Vector2 discOffset;
+            private readonly int beats;
+            private readonly float riseSpeed;
+            private float timer;
+            private int beat;
+
+            public EqualizerAttack(Playfield field, Vector2 discOffset, int tier)
+            {
+                this.field = field;
+                this.discOffset = discOffset;
+                beats = tier > 0 ? TierBeats : Beats;
+                riseSpeed = tier > 0 ? TierRiseSpeed : RiseSpeed;
+            }
+
+            public string Message => ProgramBossTexts.CdEqualizerBanner;
+
+            public void Begin(Rect boss)
+            {
+                timer = BeatInterval;
+                beat = 0;
+                Mark(beat);
+            }
+
+            public bool Tick(float deltaTime, Rect boss)
+            {
+                timer -= deltaTime;
+                if (timer > 0f)
+                {
+                    return false;
+                }
+
+                if (beat >= beats)
+                {
+                    return true;
+                }
+
+                timer = BeatInterval;
+                Rect area = field.World.Area;
+                DanmakuField danmaku = field.Danmaku;
+                float pitch = Pitch / danmaku.Density;
+                float floor = area.yMax - FloorInset;
+                int column = 0;
+                for (float x = area.xMin + Offset(beat, pitch); x < area.xMax; x += pitch)
+                {
+                    int height = MinBar + Mathf.RoundToInt((Levels.Length - MinBar) * Mathf.Abs(Mathf.Sin(beat * BeatPhase + column * BarPhase)));
+                    for (int level = 0; level < height; level++)
+                    {
+                        DanmakuShot bar = DanmakuShot.Of(DanmakuStyle.Rice, Levels[level], new Vector2(x, floor), -90f, riseSpeed + level * StackStep).Hurting(5);
+                        danmaku.Fire(in bar);
+                    }
+
+                    column++;
+                }
+
+                if (beat % NoteEvery == 0)
+                {
+                    Vector2 disc = boss.position + discOffset;
+                    DanmakuShot note = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Purple, disc, beat * 11f, NoteSpeed).Hurting(5);
+                    danmaku.Ring(in note, danmaku.Scaled(NoteCount));
+                }
+
+                field.Play(UiSound.Shoot);
+                beat++;
+                if (beat < beats)
+                {
+                    Mark(beat);
+                }
+
+                return false;
+            }
+
+            public void Cancel()
+            {
+            }
+
+            public void Dispose()
+            {
+            }
+
+            private static float Offset(int index, float pitch)
+            {
+                return (index % 2 == 0 ? 0.25f : 0.75f) * pitch;
+            }
+
+            private void Mark(int index)
+            {
+                Rect area = field.World.Area;
+                float pitch = Pitch / field.Danmaku.Density;
+                float y = area.yMax - FloorInset - MarkLift;
+                for (float x = area.xMin + Offset(index, pitch); x < area.xMax; x += pitch)
+                {
+                    field.Rings.Burst(new Vector2(x, y), Accent, MarkSize, 4f, BeatInterval * 0.9f);
+                }
             }
         }
     }

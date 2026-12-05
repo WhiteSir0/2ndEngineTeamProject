@@ -11,7 +11,7 @@ namespace SSW.Tests.Play
         {
             PlayerStats stats = new PlayerStats();
 
-            Assert.That(stats.MaxHealth, Is.EqualTo(100));
+            Assert.That(stats.MaxHealth, Is.EqualTo(50));
             Assert.That(stats.Attack, Is.EqualTo(10));
             Assert.That(stats.AttackSpeed, Is.EqualTo(1.2f));
             Assert.That(stats.JumpHeight, Is.EqualTo(3f));
@@ -80,7 +80,7 @@ namespace SSW.Tests.Play
 
             Assert.That(loadout.SynergyTier(UpgradeCategory.Social), Is.EqualTo(1));
             Assert.That(stats.AttackSpeed, Is.EqualTo(1.2f + 0.12f + 0.04f + 0.15f).Within(0.001f));
-            Assert.That(stats.MaxHealth, Is.EqualTo(112));
+            Assert.That(stats.MaxHealth, Is.EqualTo(56));
             Assert.That(stats.ChainCount, Is.EqualTo(1));
             Assert.That(stats.PingShotTier, Is.EqualTo(1));
         }
@@ -108,7 +108,7 @@ namespace SSW.Tests.Play
 
             Assert.That(loadout.Permanent.Count, Is.EqualTo(1));
             Assert.That(stats.Defense, Is.EqualTo(4));
-            Assert.That(stats.MaxHealth, Is.EqualTo(100));
+            Assert.That(stats.MaxHealth, Is.EqualTo(50));
         }
 
         [Test]

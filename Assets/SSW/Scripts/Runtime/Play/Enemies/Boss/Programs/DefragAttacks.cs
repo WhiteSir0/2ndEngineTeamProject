@@ -13,11 +13,13 @@ namespace SSW.Play
         {
             return new[]
             {
-                new ProgramMove(new EjectAttack(field, grid, tier), ProgramBossTexts.DefragEjectStatus, ProgramRelocation.Drag),
-                new ProgramMove(new ReadHeadAttack(field, host, grid, tier), ProgramBossTexts.DefragReadHeadStatus, ProgramRelocation.Stay),
-                new ProgramMove(new RainAttack(field, tier), ProgramBossTexts.DefragRainStatus, ProgramRelocation.Drag),
-                new ProgramMove(new SectorScanAttack(field, host, grid, tier), ProgramBossTexts.DefragSectorStatus, ProgramRelocation.Drag),
-                new ProgramMove(new ShuffleAttack(field, grid, tier), ProgramBossTexts.DefragShuffleStatus, ProgramRelocation.Teleport)
+                new ProgramMove(new EjectAttack(field, grid, tier), ProgramBossTexts.DefragEjectPattern, ProgramBossTexts.DefragEjectStatus, ProgramRelocation.Drag),
+                new ProgramMove(new ReadHeadAttack(field, host, grid, tier), ProgramBossTexts.DefragReadHeadPattern, ProgramBossTexts.DefragReadHeadStatus, ProgramRelocation.Stay),
+                new ProgramMove(new FragmentAttack(field, grid, tier), ProgramBossTexts.DefragFragmentPattern, ProgramBossTexts.DefragFragmentStatus, ProgramRelocation.Drag),
+                new ProgramMove(new RainAttack(field, tier), ProgramBossTexts.DefragRainPattern, ProgramBossTexts.DefragRainStatus, ProgramRelocation.Drag),
+                new ProgramMove(new SectorScanAttack(field, host, grid, tier), ProgramBossTexts.DefragSectorPattern, ProgramBossTexts.DefragSectorStatus, ProgramRelocation.Drag),
+                new ProgramMove(new LatticeAttack(field, grid, tier), ProgramBossTexts.DefragLatticePattern, ProgramBossTexts.DefragLatticeStatus, ProgramRelocation.Drag),
+                new ProgramMove(new ShuffleAttack(field, grid, tier), ProgramBossTexts.DefragShufflePattern, ProgramBossTexts.DefragShuffleStatus, ProgramRelocation.Teleport)
             };
         }
 
@@ -590,6 +592,225 @@ namespace SSW.Play
                 danmaku.Ring(in ring, count);
                 grid.Eject(EjectedCells);
                 field.Play(UiSound.Warning);
+            }
+        }
+
+        private sealed class FragmentAttack : IBossAttack
+        {
+            private const float Interval = 0.85f;
+            private const int Volleys = 4;
+            private const int TierVolleys = 5;
+            private const int Blocks = 3;
+            private const int TierBlocks = 4;
+            private const float Spread = 56f;
+            private const float LaunchSpeed = 150f;
+            private const float StopSeconds = 0.8f;
+            private const float ShatterDelay = 1.15f;
+            private const float StrayRetarget = 2.4f;
+            private const float StraySpeed = 80f;
+            private const float ShatterRadius = 9f;
+            private const int BlockDamage = 7;
+            private const int Fragments = 8;
+            private const int TierFragments = 10;
+            private const float FragmentSpeed = 44f;
+            private const float FragmentAccel = 28f;
+            private const float FragmentLimit = 96f;
+            private const int EjectedCells = 2;
+
+            private readonly Playfield field;
+            private readonly DefragGrid grid;
+            private readonly DelayedBursts bursts = new DelayedBursts();
+            private readonly int volleys;
+            private readonly int blocks;
+            private readonly int fragments;
+            private float timer;
+            private int fired;
+            private int pending;
+
+            public FragmentAttack(Playfield field, DefragGrid grid, int tier)
+            {
+                this.field = field;
+                this.grid = grid;
+                volleys = tier > 0 ? TierVolleys : Volleys;
+                blocks = tier > 0 ? TierBlocks : Blocks;
+                fragments = tier > 0 ? TierFragments : Fragments;
+            }
+
+            public string Message => ProgramBossTexts.DefragFragmentBanner;
+
+            public void Begin(Rect boss)
+            {
+                bursts.Clear();
+                timer = 0f;
+                fired = 0;
+                pending = 0;
+            }
+
+            public bool Tick(float deltaTime, Rect boss)
+            {
+                bursts.Advance(deltaTime);
+                bool shattered = false;
+                while (bursts.TryTakeReady(out Vector2 point))
+                {
+                    pending--;
+                    shattered |= Shatter(point);
+                }
+
+                if (shattered)
+                {
+                    field.Play(UiSound.DiskSeek);
+                }
+
+                timer -= deltaTime;
+                if (fired < volleys && timer <= 0f)
+                {
+                    timer = Interval;
+                    Launch(Bottom(boss));
+                }
+
+                return fired >= volleys && pending == 0;
+            }
+
+            public void Cancel()
+            {
+                bursts.Clear();
+                pending = 0;
+            }
+
+            public void Dispose()
+            {
+            }
+
+            private void Launch(Vector2 origin)
+            {
+                DanmakuField danmaku = field.Danmaku;
+                float aim = danmaku.AngleTo(origin);
+                float step = Spread / (blocks - 1);
+                float start = aim - Spread * 0.5f;
+                float travel = LaunchSpeed * StopSeconds * 0.5f;
+                for (int i = 0; i < blocks; i++)
+                {
+                    float angle = start + step * i;
+                    DanmakuShot block = DanmakuShot.Of(DanmakuStyle.Big, Legend[(fired + i) % Legend.Length], origin, angle, LaunchSpeed)
+                        .Accelerating(-LaunchSpeed / StopSeconds, 0f)
+                        .Retargeting(StrayRetarget, StraySpeed)
+                        .Hurting(BlockDamage);
+                    danmaku.Fire(in block);
+                    float radians = angle * Mathf.Deg2Rad;
+                    if (bursts.Add(origin + new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * travel, ShatterDelay))
+                    {
+                        pending++;
+                    }
+                }
+
+                grid.Eject(EjectedCells);
+                field.Play(UiSound.Shoot);
+                fired++;
+            }
+
+            private bool Shatter(Vector2 point)
+            {
+                DanmakuField danmaku = field.Danmaku;
+                if (danmaku.Cancel(point, ShatterRadius) == 0)
+                {
+                    return false;
+                }
+
+                int count = danmaku.Scaled(fragments);
+                DanmakuShot shard = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, point, Random.Range(0f, 360f / count), FragmentSpeed)
+                    .Accelerating(FragmentAccel, FragmentLimit)
+                    .Hurting(5);
+                danmaku.Ring(in shard, count);
+                field.Rings.Burst(point, Accent, 4f, 20f, 0.2f);
+                return true;
+            }
+        }
+
+        private sealed class LatticeAttack : IBossAttack
+        {
+            private const float BeatInterval = 0.55f;
+            private const int Beats = 9;
+            private const int TierBeats = 11;
+            private const float Slant = 26f;
+            private const float Spacing = 42f;
+            private const float Speed = 56f;
+            private const float TierSpeed = 62f;
+            private const int AimEvery = 3;
+            private const int AimCount = 3;
+            private const float AimSpread = 22f;
+            private const float AimSpeed = 74f;
+
+            private readonly Playfield field;
+            private readonly DefragGrid grid;
+            private readonly int beats;
+            private readonly float speed;
+            private float timer;
+            private int beat;
+
+            public LatticeAttack(Playfield field, DefragGrid grid, int tier)
+            {
+                this.field = field;
+                this.grid = grid;
+                beats = tier > 0 ? TierBeats : Beats;
+                speed = tier > 0 ? TierSpeed : Speed;
+            }
+
+            public string Message => ProgramBossTexts.DefragLatticeBanner;
+
+            public void Begin(Rect boss)
+            {
+                timer = 0f;
+                beat = 0;
+            }
+
+            public bool Tick(float deltaTime, Rect boss)
+            {
+                timer -= deltaTime;
+                if (timer > 0f)
+                {
+                    return false;
+                }
+
+                if (beat >= beats)
+                {
+                    return true;
+                }
+
+                timer = BeatInterval;
+                DanmakuField danmaku = field.Danmaku;
+                Rect area = field.World.Area;
+                float angle = beat % 2 == 0 ? 90f - Slant : 90f + Slant;
+                float spacing = Spacing / danmaku.Density;
+                float offset = (beat / 2 % 2 == 0 ? 0.25f : 0.75f) * spacing;
+                DanmakuShot cell = DanmakuShot.Of(DanmakuStyle.Orb, Legend[beat % Legend.Length], new Vector2(area.xMin, area.yMin + 2f), angle, speed).Hurting(5);
+                for (float x = area.xMin + offset; x < area.xMax; x += spacing)
+                {
+                    danmaku.Fire(cell.At(new Vector2(x, cell.Position.y)));
+                }
+
+                if (beat % AimEvery == AimEvery - 1)
+                {
+                    Vector2 origin = Bottom(boss);
+                    DanmakuShot arrow = DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.White, origin, danmaku.AngleTo(origin), AimSpeed).Hurting(5);
+                    danmaku.Fan(in arrow, danmaku.Scaled(AimCount), AimSpread);
+                }
+
+                if (beat % 2 == 0)
+                {
+                    grid.Scramble();
+                }
+
+                field.Play(UiSound.Shoot);
+                beat++;
+                return false;
+            }
+
+            public void Cancel()
+            {
+            }
+
+            public void Dispose()
+            {
             }
         }
     }

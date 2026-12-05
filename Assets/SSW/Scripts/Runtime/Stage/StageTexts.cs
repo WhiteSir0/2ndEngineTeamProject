@@ -5,7 +5,7 @@ namespace SSW.Stage
         public const string ComputerFormat = "{0} PC";
         public const string NodeFormat = "{0} PC - {1}번 노드";
         public const string BossNodeFormat = "{0} PC - 최종전";
-        public const string IntrusionFormat = "{0} 접속 완료! 좌클릭 사격, F 반사, 우클릭 드래그 DEL";
+        public const string IntrusionFormat = "{0} 접속 완료! 좌클릭 사격, F 반사, Space 대시";
         public const string WaveFormat = "웨이브 {0}/{1} - {2}";
         public const string WormWave = "파일 벌레 떼 몰려온다!";
         public const string ShortcutWave = "바로 가기 편대 몰려온다! 탄막 사이를 뚫어";
@@ -31,7 +31,7 @@ namespace SSW.Stage
         public const string ScanTip = "실시간 감시 광선! 도는 빔 따라 같이 돌아";
         public const string QuarantineTip = "격리 드론! 떨어지는 우리에 갇히면 느려짐";
         public const string SaverTip = "화면 보호기! 튕겨 다니는 큰 로고 조심";
-        public const string CaptureWave ="기밀 문서.zip 안에 붙어서 복호화! 이번엔 창이 고정됨";
+        public const string CaptureWave ="기밀 문서.zip 안에 붙어서 복호화!";
         public const string BossGateWave = "보스 앞 보안 프로세스 정리!";
         public const string PrincipalBossWave = "교장쌤 훈화 방송! 코어 깨고 도장은 창으로 튕겨";
         public const string MorphBossWave = "메타몽 등장! 가짜 창 X 터뜨리고 반사해";
@@ -57,7 +57,7 @@ namespace SSW.Stage
         public const string CaptureStatusFormat = "복호화 {0}%";
         public const string PrincipalStatusFormat = "교장쌤 체력 {0}%";
         public const string CaptureWindowTitle = "기밀 문서.zip";
-        public const string CaptureWindowBody = "암호화됨 (창 안에서 해독)";
+        public const string CaptureWindowBody = "암호화됨 (안에서 해독)";
         public const string CaptureDoneBody = "복호화 끝!";
         public const string WaveClearFormat = "웨이브 {0} 클리어! 레벨 +{1}";
         public const string BreachFormat = "감염 확산! 화면이 {0}x{1}로 터졌다";
@@ -76,6 +76,7 @@ namespace SSW.Stage
         public const string WavesFormat = "클리어한 웨이브 {0}/{1}";
         public const string EarnedFormat = "이번 레벨 +{0} (보유 {1})";
         public const string HeldFormat = "보유 레벨 {0}";
+        public const string NextButton = "다음 노드(&N)";
         public const string MapButton = "지도로(&M)";
         public const string RetryButton = "다시 하기(&R)";
         public const string TitleButton = "타이틀(&T)";

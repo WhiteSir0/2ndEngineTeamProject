@@ -186,7 +186,7 @@ namespace SSW.Play
             PlayerShotSpec spec = new PlayerShotSpec
             {
                 Damage = damage,
-                Homing = 190f,
+                Homing = 110f,
                 Scale = 1.35f,
                 Overload = overload,
                 IsCounter = true,
@@ -224,6 +224,11 @@ namespace SSW.Play
         public void HitStop(float seconds)
         {
             hitStop = Mathf.Max(hitStop, seconds);
+        }
+
+        public void SetVisible(bool visible)
+        {
+            root.gameObject.SetActive(visible);
         }
 
         public void SlowMo(float scale, float seconds)

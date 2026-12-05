@@ -27,7 +27,6 @@ namespace SSW.Tutorial
         private readonly PlayerInput input;
         private readonly Sprite photo;
         private readonly FloorHint floorHint;
-        private readonly HealDrops healDrops;
         private readonly OsWindow pictureWindow;
         private readonly OsWindow musicWindow;
         private readonly InstalledAppsDesktop apps;
@@ -60,7 +59,6 @@ namespace SSW.Tutorial
             Weapons = new WeaponRuntime(Field, loadout);
             Programs = new AugmentDesktop(ui, Icons, Augments);
             apps = new InstalledAppsDesktop(ui, Icons, loadout, Weapons, Programs);
-            healDrops = new HealDrops(Field);
             Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart, Field);
             floorHint = new FloorHint(ui, Field.Player.Body, TutorialTexts.FloorHint);
             ui.Screen.MetricsChanged += OnMetricsChanged;
@@ -117,7 +115,6 @@ namespace SSW.Tutorial
         {
             ui.Screen.MetricsChanged -= OnMetricsChanged;
             floorHint.Destroy();
-            healDrops.Dispose();
             Hud.Dispose();
             apps.Dispose();
             Programs.Dispose();

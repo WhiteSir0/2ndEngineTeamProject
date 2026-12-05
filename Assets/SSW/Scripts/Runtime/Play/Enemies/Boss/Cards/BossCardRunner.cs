@@ -12,6 +12,7 @@ namespace SSW.Play
 
         private readonly Playfield field;
         private readonly BossCardStrip strip;
+        private readonly PatternDeclaration declaration;
         private readonly int maxHealth;
         private readonly float activeDamageScale;
         private IBossCard[] cards = Array.Empty<IBossCard>();
@@ -24,9 +25,10 @@ namespace SSW.Play
         private float resolvedTimer;
         private bool midWindupRing;
 
-        public BossCardRunner(Playfield field, int maxHealth, int stripTopOffset, float activeDamageScale)
+        public BossCardRunner(Playfield field, int maxHealth, int stripTopOffset, float activeDamageScale, PatternDeclaration declaration)
         {
             this.field = field;
+            this.declaration = declaration;
             this.maxHealth = maxHealth;
             this.activeDamageScale = activeDamageScale;
             strip = new BossCardStrip(field, stripTopOffset);
@@ -119,7 +121,6 @@ namespace SSW.Play
             chunkTotal = spec.IsSurvive ? 0 : Mathf.Max(1, Mathf.RoundToInt(maxHealth * spec.HealthChunkRatio));
             chunkRemaining = chunkTotal;
 
-            field.Danmaku.CancelAll();
             field.Lasers.CancelAll();
             field.Rings.Burst(bossCenter, spec.AccentColor, 112f, 16f, spec.WindupSeconds);
             field.Rings.Burst(bossCenter, Color.white, 14f, 88f, 0.36f);
@@ -131,6 +132,7 @@ namespace SSW.Play
 
             field.Play(UiSound.Error);
             strip.ShowWindup(spec.Header, spec.Duration, spec.IsSurvive, 0f);
+            declaration.Show(spec.Declaration);
             return true;
         }
 
@@ -242,7 +244,6 @@ namespace SSW.Play
             elapsed = 0f;
             resolvedTimer = ResolvedHoldSeconds;
 
-            field.Danmaku.CancelAll();
             field.Lasers.CancelAll();
             strip.ShowResolved(spec.ClearedHeader);
             bool survived = outcome == BossCardOutcome.Survived;

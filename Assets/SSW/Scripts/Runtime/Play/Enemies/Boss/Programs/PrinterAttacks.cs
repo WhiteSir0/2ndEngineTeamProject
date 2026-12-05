@@ -13,11 +13,13 @@ namespace SSW.Play
         {
             return new[]
             {
-                new ProgramMove(new FeedAttack(field, queue, tier), ProgramBossTexts.PrinterFeedStatus, ProgramRelocation.Drag),
-                new ProgramMove(new PrintHeadBeamAttack(field, host, queue, tier), ProgramBossTexts.PrinterHeadBeamStatus, ProgramRelocation.Stay),
-                new ProgramMove(new HeadSweepAttack(field, queue, tier), ProgramBossTexts.PrinterSweepStatus, ProgramRelocation.Drag),
-                new ProgramMove(new DocumentScanAttack(field, host, queue, tier), ProgramBossTexts.PrinterScanStatus, ProgramRelocation.Stay),
-                new ProgramMove(new JamAttack(field, queue, tier), ProgramBossTexts.PrinterJamStatus, ProgramRelocation.Teleport)
+                new ProgramMove(new FeedAttack(field, queue, tier), ProgramBossTexts.PrinterFeedPattern, ProgramBossTexts.PrinterFeedStatus, ProgramRelocation.Drag),
+                new ProgramMove(new PrintHeadBeamAttack(field, host, queue, tier), ProgramBossTexts.PrinterHeadBeamPattern, ProgramBossTexts.PrinterHeadBeamStatus, ProgramRelocation.Stay),
+                new ProgramMove(new MarginAttack(field, queue, tier), ProgramBossTexts.PrinterMarginPattern, ProgramBossTexts.PrinterMarginStatus, ProgramRelocation.Drag),
+                new ProgramMove(new HeadSweepAttack(field, queue, tier), ProgramBossTexts.PrinterSweepPattern, ProgramBossTexts.PrinterSweepStatus, ProgramRelocation.Drag),
+                new ProgramMove(new DocumentScanAttack(field, host, queue, tier), ProgramBossTexts.PrinterScanPattern, ProgramBossTexts.PrinterScanStatus, ProgramRelocation.Stay),
+                new ProgramMove(new FaxAttack(field, queue, tier), ProgramBossTexts.PrinterFaxPattern, ProgramBossTexts.PrinterFaxStatus, ProgramRelocation.Drag),
+                new ProgramMove(new JamAttack(field, queue, tier), ProgramBossTexts.PrinterJamPattern, ProgramBossTexts.PrinterJamStatus, ProgramRelocation.Teleport)
             };
         }
 
@@ -639,6 +641,193 @@ namespace SSW.Play
                 DanmakuShot sheet = DanmakuShot.Of(DanmakuStyle.Big, DanmakuTint.White, tray, 90f, SheetSpeed).Hurting(SheetDamage);
                 danmaku.Fan(in sheet, danmaku.Scaled(SheetCount), SheetSpread);
                 field.Play(UiSound.Shoot);
+            }
+        }
+
+        private sealed class FaxAttack : IBossAttack
+        {
+            private const float Interval = 0.8f;
+            private const int Waves = 7;
+            private const int TierWaves = 9;
+            private const float Spacing = 15f;
+            private const float Speed = 74f;
+            private const float TierSpeed = 80f;
+            private const float SafeHalf = 26f;
+            private const float SafeSwing = 0.3f;
+            private const float SafeRate = 1.1f;
+            private const float EdgeInset = 2f;
+            private const float MarkInset = 14f;
+            private const float SheetInterval = 1.6f;
+            private const float SheetSpeed = 48f;
+
+            private readonly Playfield field;
+            private readonly PrinterQueue queue;
+            private readonly int waves;
+            private readonly float speed;
+            private float elapsed;
+            private float timer;
+            private float sheetTimer;
+            private int fired;
+            private bool fromRight;
+
+            public FaxAttack(Playfield field, PrinterQueue queue, int tier)
+            {
+                this.field = field;
+                this.queue = queue;
+                waves = tier > 0 ? TierWaves : Waves;
+                speed = tier > 0 ? TierSpeed : Speed;
+            }
+
+            public string Message => ProgramBossTexts.PrinterFaxBanner;
+
+            public void Begin(Rect boss)
+            {
+                elapsed = 0f;
+                timer = 0f;
+                sheetTimer = SheetInterval * 0.5f;
+                fired = 0;
+                fromRight = field.Player.Body.Center.x < field.World.Area.center.x;
+            }
+
+            public bool Tick(float deltaTime, Rect boss)
+            {
+                elapsed += deltaTime;
+                DanmakuField danmaku = field.Danmaku;
+                sheetTimer -= deltaTime;
+                if (sheetTimer <= 0f)
+                {
+                    sheetTimer = SheetInterval;
+                    Vector2 tray = Tray(boss);
+                    DanmakuShot sheet = DanmakuShot.Of(DanmakuStyle.Big, DanmakuTint.White, tray, danmaku.AngleTo(tray), SheetSpeed).Hurting(SheetDamage);
+                    danmaku.Fire(in sheet);
+                }
+
+                timer -= deltaTime;
+                if (timer > 0f)
+                {
+                    return false;
+                }
+
+                if (fired >= waves)
+                {
+                    return true;
+                }
+
+                timer = Interval;
+                Rect area = field.World.Area;
+                float spacing = Spacing / danmaku.Density;
+                float safeY = area.center.y + Mathf.Sin(elapsed * SafeRate) * area.height * SafeSwing;
+                float x = fromRight ? area.xMax - EdgeInset : area.xMin + EdgeInset;
+                DanmakuShot line = DanmakuShot.Of(DanmakuStyle.Rice, fired % 2 == 0 ? DanmakuTint.White : DanmakuTint.Blue, new Vector2(x, area.yMin), fromRight ? 180f : 0f, speed).Hurting(5);
+                ProgramPatterns.Sweep(danmaku, in line, area, spacing, spacing * 0.5f, safeY, SafeHalf);
+                float markX = fromRight ? area.xMax - MarkInset : area.xMin + MarkInset;
+                field.Rings.Burst(new Vector2(markX, safeY), Accent, 8f, 30f, 0.3f);
+                queue.Print(1);
+                field.Play(UiSound.KeyPress);
+                fired++;
+                return false;
+            }
+
+            public void Cancel()
+            {
+            }
+
+            public void Dispose()
+            {
+            }
+        }
+
+        private sealed class MarginAttack : IBossAttack
+        {
+            private const float Interval = 0.7f;
+            private const int Volleys = 6;
+            private const int TierVolleys = 8;
+            private const int FanCount = 15;
+            private const float FanSpread = 150f;
+            private const float MarginHalf = 13f;
+            private const float FanSpeed = 66f;
+            private const float TierFanSpeed = 72f;
+            private const int TonerEvery = 2;
+            private const int TonerCount = 3;
+            private const float TonerSpread = 9f;
+            private const float TonerSpeed = 36f;
+            private const float TonerAccel = 90f;
+            private const float TonerLimit = 150f;
+
+            private readonly Playfield field;
+            private readonly PrinterQueue queue;
+            private readonly int volleys;
+            private readonly float fanSpeed;
+            private float timer;
+            private int fired;
+
+            public MarginAttack(Playfield field, PrinterQueue queue, int tier)
+            {
+                this.field = field;
+                this.queue = queue;
+                volleys = tier > 0 ? TierVolleys : Volleys;
+                fanSpeed = tier > 0 ? TierFanSpeed : FanSpeed;
+            }
+
+            public string Message => ProgramBossTexts.PrinterMarginBanner;
+
+            public void Begin(Rect boss)
+            {
+                timer = 0f;
+                fired = 0;
+            }
+
+            public bool Tick(float deltaTime, Rect boss)
+            {
+                timer -= deltaTime;
+                if (timer > 0f)
+                {
+                    return false;
+                }
+
+                if (fired >= volleys)
+                {
+                    return true;
+                }
+
+                timer = Interval;
+                DanmakuField danmaku = field.Danmaku;
+                Vector2 tray = Tray(boss);
+                float aim = danmaku.AngleTo(tray);
+                int count = Mathf.Max(2, danmaku.Scaled(FanCount));
+                float step = FanSpread / (count - 1);
+                float start = aim - FanSpread * 0.5f + (fired % 2 == 0 ? 0f : step * 0.5f);
+                DanmakuShot line = DanmakuShot.Of(DanmakuStyle.Rice, fired % 2 == 0 ? DanmakuTint.White : DanmakuTint.Orange, tray, aim, fanSpeed).Hurting(5);
+                for (int i = 0; i < count; i++)
+                {
+                    float angle = start + step * i;
+                    if (Mathf.Abs(Mathf.DeltaAngle(angle, aim)) >= MarginHalf)
+                    {
+                        danmaku.Fire(line.Toward(angle));
+                    }
+                }
+
+                if (fired % TonerEvery == TonerEvery - 1)
+                {
+                    DanmakuShot toner = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Blue, tray, aim, TonerSpeed)
+                        .Accelerating(TonerAccel, TonerLimit)
+                        .Hurting(5);
+                    danmaku.Fan(in toner, TonerCount, TonerSpread);
+                }
+
+                field.Rings.Burst(tray, Accent, 6f, 24f, 0.2f);
+                queue.Print(1);
+                field.Play(UiSound.KeyPress);
+                fired++;
+                return false;
+            }
+
+            public void Cancel()
+            {
+            }
+
+            public void Dispose()
+            {
             }
         }
     }

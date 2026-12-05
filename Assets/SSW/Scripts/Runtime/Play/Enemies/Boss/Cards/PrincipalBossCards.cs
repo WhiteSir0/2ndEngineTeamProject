@@ -59,6 +59,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.PrincipalLectureHeader,
                 BossCardTexts.PrincipalLectureCleared,
+                BossCardTexts.PrincipalLectureDeclaration,
                 0.75f,
                 0.17f,
                 16f,
@@ -181,6 +182,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.PrincipalRuleReviseHeader,
                 BossCardTexts.PrincipalRuleReviseCleared,
+                BossCardTexts.PrincipalRuleReviseDeclaration,
                 0.50f,
                 0.15f,
                 17f,
@@ -308,6 +310,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.PrincipalAssemblyHeader,
                 BossCardTexts.PrincipalAssemblyCleared,
+                BossCardTexts.PrincipalAssemblyDeclaration,
                 0.28f,
                 0.14f,
                 18f,
@@ -425,6 +428,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.PrincipalShutdownHeader,
                 BossCardTexts.PrincipalShutdownCleared,
+                BossCardTexts.PrincipalShutdownDeclaration,
                 0.10f,
                 0f,
                 18f,

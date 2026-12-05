@@ -10,15 +10,17 @@ using SSW.Play;
 using SSW.PixelUI;
 using SSW.Title.Settings;
 using SSW.Tutorial;
+using SSW.UserSelect;
 using UnityEngine;
 
 namespace SSW.Stage
 {
-    internal sealed class StageDirector : IDisposable
+    internal sealed class StageDirector : IStageMode
     {
         private const float FadeInSeconds = 0.55f;
         private const float ExitFadeSeconds = 0.5f;
-        private const float BannerSeconds = 1.45f;
+        private const float BannerSeconds = 2.2f;
+        private const float IntroBannerSeconds = 2.6f;
         private const float WaveSettleSeconds = 0.45f;
         private const float ToastSeconds = 0.55f;
         private const int UpgradeChoices = 3;
@@ -62,16 +64,16 @@ namespace SSW.Stage
         private bool skipWave;
         private bool boostedMusic;
 
-        public StageDirector(UiosContext context, PlaySprites sprites, MonoBehaviour host)
+        public StageDirector(UiosContext context, PlaySprites sprites, MonoBehaviour host, SaveData save)
         {
             this.context = context;
             this.host = host;
-            save = LoadSave(context.Saves);
+            this.save = save;
             stage = StageCatalog.Resolve(save.currentStageId);
             loadout = new UpgradeLoadout(save.cardIds);
             loadout.Apply(stats);
             experience = new Experience(save.exp, save.expLevels);
-            arena = new StageArena(context.Ui, sprites, stage, stats, loadout, Mathf.Min(StageProgress.StartingHealth(save), stats.MaxHealth));
+            arena = new StageArena(context.Ui, sprites, stage.ComputerIndex, stats, loadout, Mathf.Min(StageProgress.StartingHealth(save), stats.MaxHealth));
             arena.Field.Threat = StageProgress.ThreatFor(stage.ComputerIndex);
             arena.Field.Danmaku.Density = StageProgress.DanmakuDensityFor(stage.ComputerIndex);
             arena.Field.ExpCollected += GainExperience;
@@ -174,8 +176,11 @@ namespace SSW.Stage
                 yield return Ui.Transition.FadeInRoutine(FadeInSeconds);
                 arena.LockLayout();
                 arena.SetControls(true);
-                ShowBanner(string.Format(StageTexts.IntrusionFormat, stage.ComputerName), 1.6f);
-                yield return Wait(0.45f);
+                ShowBanner(string.Format(StageTexts.IntrusionFormat, stage.ComputerName), IntroBannerSeconds);
+                while (bannerFlow != null)
+                {
+                    yield return null;
+                }
             }
             else
             {
@@ -445,8 +450,20 @@ namespace SSW.Stage
             clear.ShowToast(StageTexts.ToastTitle, string.Format(StageTexts.ToastBodyFormat, stage.ComputerName));
             yield return Wait(ToastSeconds);
             StageResult result = new StageResult(true, stage.Title, wavesCleared, stage.Waves.Count, levelsEarned, save.levels, stageRecord, arena.Player.Health.Max);
-            OsWindow window = StageResultWindow.Open(Ui, result, () => Leave(SceneNames.UserSelect), () => Leave(SceneNames.Title), () => settingsDialog.Open());
+            Action next = CampaignRoute.TryNext(save, out CampaignStep step) ? () => GoTo(step) : null;
+            arena.Field.SetVisible(false);
+            OsWindow window = StageResultWindow.Open(Ui, result, () => Leave(SceneNames.UserSelect), () => Leave(SceneNames.Title), () => settingsDialog.Open(), next);
             clear.HighlightCloseButton(window);
+        }
+
+        private void GoTo(CampaignStep step)
+        {
+            save.mapComputerId = step.ComputerId;
+            save.currentStageId = step.Node.Id;
+            if (TrySave())
+            {
+                Leave(SceneNames.Stage);
+            }
         }
 
         private void Fail()
@@ -463,6 +480,7 @@ namespace SSW.Stage
             arena.SetControls(false);
             arena.Hud.SetStatus(string.Empty);
             StageResult result = new StageResult(false, stage.Title, wavesCleared, stage.Waves.Count, 0, save.levels, stageRecord, arena.Player.Health.Max);
+            arena.Field.SetVisible(false);
             StageResultWindow.Open(Ui, result, Retry, () => Leave(SceneNames.UserSelect), () => settingsDialog.Open());
         }
 
@@ -474,7 +492,8 @@ namespace SSW.Stage
             experience = new Experience(checkpointExp, checkpointExpLevels);
             arena.Field.Combo.Reset();
             stageRecord.Reset();
-            arena.Field.Selector.ResetCooldown();
+            arena.Field.Selector.Recharge();
+            arena.Field.SetVisible(true);
             arena.Expand(firstWave);
             arena.ResetForRetry();
             arena.Field.FloorDamagePerSecond = 0f;
@@ -502,14 +521,21 @@ namespace SSW.Stage
         private void SaveClear(int earned)
         {
             StageProgress.Clear(save, stage.Id, earned, arena.Player.Health.Current, arena.Player.Health.Max);
+            TrySave();
+        }
+
+        private bool TrySave()
+        {
             try
             {
                 context.Saves.Save(save);
+                return true;
             }
             catch (SaveStoreException exception)
             {
                 Debug.LogException(exception);
                 Ui.MessageBoxes.Show(StageTexts.ClearTitle, string.Format(StageTexts.SaveFailedFormat, exception.Message), MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                return false;
             }
         }
 
@@ -577,7 +603,7 @@ namespace SSW.Stage
         {
             Ui.Sound.Play(UiSound.Notify);
             guide = new GuideWindow(Ui, message, Array.Empty<string>());
-            guide.SlideIn();
+            guide.SlideIn(StatusHud.ReservedWidth);
             yield return Wait(seconds);
             if (guide == null)
             {
@@ -738,20 +764,6 @@ namespace SSW.Stage
             }
 
             context.Saves.Save(save);
-        }
-
-        private static SaveData LoadSave(SaveStore saves)
-        {
-            try
-            {
-                SaveLoadResult loaded = saves.Load();
-                return loaded.Status == SaveLoadStatus.Loaded ? loaded.Data : new SaveData();
-            }
-            catch (SaveStoreException exception)
-            {
-                Debug.LogException(exception);
-                return new SaveData();
-            }
         }
 
         private static IEnumerator Wait(float seconds)

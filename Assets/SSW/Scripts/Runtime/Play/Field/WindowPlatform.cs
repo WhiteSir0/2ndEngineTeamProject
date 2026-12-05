@@ -89,7 +89,7 @@ namespace SSW.Play
                 return false;
             }
 
-            Hang();
+            Hang(HangSeconds);
             return true;
         }
 
@@ -234,10 +234,10 @@ namespace SSW.Play
             return bar;
         }
 
-        private void Hang()
+        public void Hang(float seconds)
         {
             Strain = 0f;
-            hangTime = HangSeconds;
+            hangTime = Mathf.Max(hangTime, seconds);
             hangNotice = true;
             GlideVelocity = Vector2.zero;
             DragVelocity = Vector2.zero;

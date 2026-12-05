@@ -74,7 +74,7 @@ namespace SSW.Play
                 beamCount = tier > 0 ? MaxBeams : BaseBeams;
                 beamWidth = tier > 0 ? TierBeamWidth : BeamWidth;
                 beamSpin = tier > 0 ? TierBeamSpin : BeamSpin;
-                Spec = new BossCardSpec(BossCardTexts.CdRepeatHeader, BossCardTexts.CdRepeatCleared, trigger, HealthChunk, Duration, WindupSeconds, false, RepeatAccent);
+                Spec = new BossCardSpec(BossCardTexts.CdRepeatHeader, BossCardTexts.CdRepeatCleared, BossCardTexts.CdRepeatDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, RepeatAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -218,7 +218,7 @@ namespace SSW.Play
             {
                 this.owner = owner;
                 this.discOffset = discOffset;
-                Spec = new BossCardSpec(BossCardTexts.CdUnderrunHeader, BossCardTexts.CdUnderrunCleared, trigger, HealthChunk, Duration, WindupSeconds, false, UnderrunAccent);
+                Spec = new BossCardSpec(BossCardTexts.CdUnderrunHeader, BossCardTexts.CdUnderrunCleared, BossCardTexts.CdUnderrunDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, UnderrunAccent);
             }
 
             public BossCardSpec Spec { get; }

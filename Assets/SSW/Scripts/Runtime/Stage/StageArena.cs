@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SSW.Play;
 using SSW.PixelUI;
 using SSW.Tutorial;
+using SSW.UserSelect;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -30,10 +31,9 @@ namespace SSW.Stage
         private readonly RectTransform desktop;
         private readonly PlayerInput input;
         private readonly FloorHint floorHint;
-        private readonly HealDrops healDrops;
         private readonly List<WindowPlatform> wavePlatforms = new List<WindowPlatform>(4);
         private readonly List<OsWindow> waveWindows = new List<OsWindow>(4);
-        private readonly StageInfo stage;
+        private readonly int computerIndex;
         private readonly WindowPlatform basePlatform;
         private readonly InstalledAppsDesktop apps;
         private bool layoutLocked;
@@ -41,22 +41,22 @@ namespace SSW.Stage
         private PixelLabel targetLabel;
         private PixelLabel recycleLabel;
 
-        public StageArena(PixelUi ui, PlaySprites sprites, StageInfo stage, PlayerStats stats, UpgradeLoadout loadout, int health)
+        public StageArena(PixelUi ui, PlaySprites sprites, int computerIndex, PlayerStats stats, UpgradeLoadout loadout, int health)
         {
             this.ui = ui;
-            this.stage = stage;
+            this.computerIndex = computerIndex;
             desktop = PixelNode.Create("StageDesktop", ui.Layer(PixelLayer.Desktop));
             PixelNode.Stretch(desktop, 0, 0, 0, 0);
             RectTransform wallpaper = PixelNode.Create("Wallpaper", desktop);
             PixelNode.Stretch(wallpaper, 0, 0, 0, 0);
-            PixelNode.AddTiledImage(wallpaper, ui.Theme.Brand.WallpaperTile, WallpaperTints[stage.ComputerIndex % WallpaperTints.Length]).raycastTarget = true;
+            PixelNode.AddTiledImage(wallpaper, ui.Theme.Brand.WallpaperTile, WallpaperTints[computerIndex % WallpaperTints.Length]).raycastTarget = true;
             ui.Post.SetVignette(BattleVignette);
             RectTransform icons = PixelNode.Create("Programs", desktop);
             PixelNode.Stretch(icons, 0, 0, 0, 0);
 
             Field = new Playfield(ui, sprites);
             Field.Infection.Enabled = true;
-            BaseWindow = OpenWindow(string.Format(StageTexts.BaseWindowFormat, stage.Computer.Name), PixelIcons.FolderOpen, ArenaLayout.BaseClient, ArenaLayout.BasePosition(ui.Screen.VirtualSize), BuildBase, false);
+            BaseWindow = OpenWindow(string.Format(StageTexts.BaseWindowFormat, TeacherComputers.All[computerIndex].Name), PixelIcons.FolderOpen, ArenaLayout.BaseClient, ArenaLayout.BasePosition(ui.Screen.VirtualSize), BuildBase, false);
             basePlatform = new WindowPlatform(BaseWindow, WindowPlatform.Floor(ArenaLayout.BaseClient));
             Field.AddPlatform(basePlatform);
             Field.World.RefreshSurfaces();
@@ -67,7 +67,6 @@ namespace SSW.Stage
             Augments = new AugmentRuntime(Field);
             Weapons = new WeaponRuntime(Field, loadout);
             Spawner = new EnemySpawner(Field);
-            healDrops = new HealDrops(Field);
             Programs = new AugmentDesktop(ui, icons, Augments);
             apps = new InstalledAppsDesktop(ui, icons, loadout, Weapons, Programs);
             Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart, Field);
@@ -211,7 +210,6 @@ namespace SSW.Stage
             ui.Post.SetVignette(0f);
             CloseWaveWindows();
             floorHint.Destroy();
-            healDrops.Dispose();
             Hud.Dispose();
             apps.Dispose();
             Programs.Dispose();
@@ -260,7 +258,7 @@ namespace SSW.Stage
 
         private void OpenPart(StageWindowSpec spec, Vector2Int position, Vector2Int client, int order, bool movable)
         {
-            string title = StageLayouts.Title(spec, stage.ComputerIndex, order);
+            string title = StageLayouts.Title(spec, computerIndex, order);
             OsWindow window = OpenWindow(title, StageLayouts.Icon(spec.Kind), client, position, opened => BuildPart(opened, spec.Kind, client), movable);
             switch (spec.Kind)
             {

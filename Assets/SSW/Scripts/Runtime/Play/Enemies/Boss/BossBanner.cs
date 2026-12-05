@@ -26,6 +26,7 @@ namespace SSW.Play
         private static readonly Color OverloadFill = new Color32(0xFF, 0xA8, 0x20, 0xFF);
         private static readonly Color OverloadFull = new Color32(0x50, 0xF0, 0xFF, 0xFF);
 
+        private readonly RectTransform home;
         private readonly RectTransform root;
         private readonly PixelProgressBar bar;
         private readonly RectTransform overloadFill;
@@ -45,7 +46,8 @@ namespace SSW.Play
             PixelTheme theme = field.Ui.Theme;
             sunkenSprite = theme.Ui.PanelThinSunken;
             tooltipSprite = theme.Ui.TooltipFrame;
-            root = PixelNode.Create("BossBanner", field.ActorRoot);
+            home = field.ActorRoot;
+            root = PixelNode.Create("BossBanner", home);
             PixelNode.Place(root, 0, 0, Width, Height);
             Image frame = PixelNode.CreateImage("Frame", root, new RectInt(0, 0, Width, Height), theme.Ui.WindowFrame, Color.white);
             frame.type = Image.Type.Sliced;
@@ -126,6 +128,22 @@ namespace SSW.Play
                 statusFrame.sprite = mood == BossMood.Exposed ? tooltipSprite : sunkenSprite;
                 message.SetColor(mood == BossMood.Danger ? DangerText : mood == BossMood.Exposed ? ExposedText : calmText);
             }
+        }
+
+        public void RaiseAbove(RectTransform cover)
+        {
+            root.SetParent(cover.parent, false);
+            root.SetSiblingIndex(cover.GetSiblingIndex() + 1);
+        }
+
+        public void Lower()
+        {
+            if (root == null)
+            {
+                return;
+            }
+
+            root.SetParent(home, false);
         }
 
         public void Destroy()

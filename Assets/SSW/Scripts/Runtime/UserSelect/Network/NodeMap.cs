@@ -87,6 +87,21 @@ namespace SSW.UserSelect
             return computer.Id + ShopSuffix;
         }
 
+        public static bool TryFindShop(string id, out int computerIndex)
+        {
+            for (int i = 0; i < TeacherComputers.Count; i++)
+            {
+                if (ShopId(TeacherComputers.All[i]) == id)
+                {
+                    computerIndex = i;
+                    return true;
+                }
+            }
+
+            computerIndex = -1;
+            return false;
+        }
+
         private static MapNode ShopNode(TeacherComputer computer, SaveData data, bool reachable)
         {
             string id = ShopId(computer);

@@ -6,7 +6,6 @@ namespace SSW.Tutorial
         public const string Dash = "Space로 대시! Shift 꾹 누르면 느린 정밀 이동";
         public const string Attack = "좌클릭 꾹 사격! F나 우클릭 톡으로 베기 반사!";
         public const string DragWindow = "창 제목줄을 잡고 휙 던지거나 끌어 봐!";
-        public const string MarqueeDelete = "우클릭 드래그로 네모 긁어서 DEL 폭파!";
         public const string UseProgramFormat = "숫자 {1} 키나 {0} 더블클릭으로 실행!";
         public const string WaveWarning = "백신 경보! 실전 연습 시작!";
         public const string WormAnnouncement = "파일 벌레 출동! 쏘고, 대시하고, 창 던져 봐";
@@ -23,7 +22,6 @@ namespace SSW.Tutorial
         public const string KeyMouse = "드래그";
         public const string KeyF = "F";
         public const string KeyClick = "좌클릭";
-        public const string KeyRightDrag = "우클릭 드래그";
         public const string KeyDoubleClick = "더블클릭";
 
         public const string DeathTitle = "백신에 걸림!";
@@ -40,7 +38,7 @@ namespace SSW.Tutorial
         public const string NextMissing = "사용자 선택 화면이 아직 없어요.\n바탕 화면으로 돌아갑니다.";
 
         public const string StartWindowTitle = "연습장.txt - 메모장";
-        public const string StartWindowBody = "바이러스 사용법 3줄 요약\n1. WASD 이동 + 좌클릭 꾹 사격\n2. 창은 잡아서 방패/던지기!\n3. 우클릭 드래그 = DEL 폭파";
+        public const string StartWindowBody = "바이러스 사용법 3줄 요약\n1. WASD 이동 + 좌클릭 꾹 사격\n2. 창은 잡아서 방패/던지기!\n3. 숫자 키 = 설치한 프로그램 실행";
         public const string PictureWindowTitle = "복도.jpg";
         public const string MusicWindowTitle = "음악 - 재생 중";
         public const string MusicTrack = "♪ 바이러스의 노래.mid";

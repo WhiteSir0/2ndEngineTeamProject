@@ -39,7 +39,21 @@ namespace SSW.Play
         private const float GlideSeconds = 0.6f;
         private const float GlideHeight = 32f;
         private const float NoteFxInterval = 0.45f;
-        private const int PatternCycle = 4;
+        private const int PatternCycle = 6;
+        private const int CanonSlot = 4;
+        private const int StandbySlot = 5;
+        private const float CanonPoseSeconds = 0.6f;
+        private const float CanonSeconds = 4.6f;
+        private const float CanonPhrase = 0.275f;
+        private const int CanonNotes = 10;
+        private const float CanonSpeed = 58f;
+        private const float CanonTurn = 22f;
+        private const float CanonAccel = 30f;
+        private const float CanonLimit = 110f;
+        private const float CanonEchoGap = 140f;
+        private const float CanonEchoClear = 56f;
+        private const float CanonEdge = 40f;
+        private const int CanonSoloEvery = 8;
         private const float HighPerchTop = 128f;
         private const float HighGlideSeconds = 0.5f;
         private const float HighPoseSeconds = 0.95f;
@@ -65,8 +79,22 @@ namespace SSW.Play
         private const float ChordSustainSeconds = 0.8f;
         private const float ChordSpin = 20f;
         private const float WindupGap = 0.15f;
+        private const float StandbyDimSeconds = 1.2f;
+        private const float StandbySeconds = 7f;
+        private const float StandbyTailSeconds = 0.5f;
+        private const float StandbyPhrase = 0.95f;
+        private const int StandbyNotes = 14;
+        private const float StandbySpeed = 38f;
+        private const float StandbyCurve = 9f;
+        private const int StandbyAimEvery = 3;
+        private const int StandbyAimed = 3;
+        private const float StandbyAimSpread = 36f;
+        private const float StandbyAimSpeed = 44f;
+        private const float StandbySwayX = 16f;
+        private const float StandbySwayY = 10f;
         private static readonly Color HighColor = new Color32(0xFF, 0x8C, 0xD8, 0xFF);
         private static readonly Color ChordColor = new Color32(0xFF, 0xE4, 0x58, 0xFF);
+        private static readonly Color CanonColor = new Color32(0x60, 0xE8, 0xFF, 0xFF);
         private const string EntryText = "푸린 등장!";
         private const string ReadyText = "마이크 테스트...";
         private const string EncoreText = "앵콜! 친구들 불러!";
@@ -88,6 +116,8 @@ namespace SSW.Play
         private float spin;
         private int volley;
         private int beat;
+        private Vector2 echo;
+        private StandbyScreen standby;
 
         public SingerBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth, IReadOnlyList<WaveSpawnKind> adds)
             : base(field, spawner, "SingerBoss", title, maxHealth, new Vector2(44f, 40f))
@@ -109,7 +139,9 @@ namespace SSW.Play
             Lullaby,
             Pound,
             HighNote,
-            Chord
+            Chord,
+            Canon,
+            Standby
         }
 
         protected override IReadOnlyList<Sprite> DieFrames => Field.Sprites.SingerBossDie;
@@ -174,6 +206,12 @@ namespace SSW.Play
                 case SingerState.Chord:
                     TickChord(deltaTime);
                     break;
+                case SingerState.Canon:
+                    TickCanon(deltaTime);
+                    break;
+                case SingerState.Standby:
+                    TickStandby(deltaTime);
+                    break;
             }
         }
 
@@ -193,6 +231,8 @@ namespace SSW.Play
                 case SingerState.Encore:
                 case SingerState.HighNote:
                 case SingerState.Chord:
+                case SingerState.Canon:
+                case SingerState.Standby:
                     return idle[Mathf.FloorToInt(StateTime * 6f) % 2];
                 case SingerState.Rest:
                     return idle[Mathf.Min(3, idle.Count - 1)];
@@ -205,10 +245,11 @@ namespace SSW.Play
 
         protected override void OnHurt(int damage, bool isCounter)
         {
-            bool singing = state == SingerState.Song || (state == SingerState.HighNote && Beams.IsFiring);
+            bool singing = state == SingerState.Song || state == SingerState.Canon || state == SingerState.Standby || (state == SingerState.HighNote && Beams.IsFiring);
             if (singing && isCounter)
             {
                 Beams.CancelAll();
+                Wake();
                 Deflate();
                 Field.Play(UiSound.Error);
                 Field.Shake(3f, 0.25f);
@@ -218,6 +259,7 @@ namespace SSW.Play
 
         protected override void OnBreakStart()
         {
+            Wake();
             Deflate();
             Say(StunText, BossMood.Exposed);
         }
@@ -230,12 +272,22 @@ namespace SSW.Play
         protected override void OnCardStarted()
         {
             Body.Velocity = Vector2.zero;
+            Wake();
             Deflate();
         }
 
         protected override void OnDefeated()
         {
+            Wake();
             Deflate();
+        }
+
+        protected override void OnDispose()
+        {
+            if (standby != null)
+            {
+                standby.Release();
+            }
         }
 
         protected override void OnCardEnded()
@@ -295,6 +347,7 @@ namespace SSW.Play
             {
                 beat = 0;
                 Begin(SingerState.Lullaby, LullabyText, BossMood.Danger, BossGuard.Normal);
+                Declare(BossPatternTexts.SingerLullaby);
                 Field.Play(UiSound.Notify);
                 return;
             }
@@ -302,6 +355,18 @@ namespace SSW.Play
             if (slot == 3)
             {
                 BeginChord();
+                return;
+            }
+
+            if (slot == CanonSlot)
+            {
+                BeginCanon();
+                return;
+            }
+
+            if (slot == StandbySlot)
+            {
+                BeginStandby();
                 return;
             }
 
@@ -320,6 +385,7 @@ namespace SSW.Play
             noteFx = 0f;
             volley = 0;
             Begin(SingerState.Song, SongText, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.SingerSong);
             Field.Play(UiSound.Notify);
         }
 
@@ -439,6 +505,7 @@ namespace SSW.Play
             windup.Reset();
             Rect area = Field.World.Area;
             Begin(SingerState.HighNote, BossLaserTexts.SingerHighNote, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.SingerHighNote);
             GlideTo(new Vector2(area.center.x, area.yMin + HighPerchTop), HighGlideSeconds, 0f);
             Field.Play(UiSound.Notify);
         }
@@ -535,6 +602,7 @@ namespace SSW.Play
             sets = 0;
             windup.Reset();
             Begin(SingerState.Chord, BossLaserTexts.SingerChord, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.SingerChord);
             Field.Play(UiSound.Notify);
         }
 
@@ -582,9 +650,155 @@ namespace SSW.Play
             Field.Play(UiSound.Shoot);
         }
 
+        private void BeginCanon()
+        {
+            timer = CanonPoseSeconds;
+            volley = 0;
+            Body.Velocity = Vector2.zero;
+            echo = EchoPoint();
+            Begin(SingerState.Canon, BossPatternTexts.SingerCanonBanner, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.SingerCanon);
+            Field.Rings.Burst(echo, CanonColor, 44f, 6f, CanonPoseSeconds);
+            Field.Effects.Play(Field.Sprites.FxNote, echo, 6f);
+            Field.Play(UiSound.Notify);
+        }
+
+        private Vector2 EchoPoint()
+        {
+            Rect area = Field.World.Area;
+            Vector2 mouth = Muzzle;
+            float x = area.center.x * 2f - mouth.x;
+            if (Mathf.Abs(x - mouth.x) < CanonEchoGap)
+            {
+                x = mouth.x < area.center.x ? mouth.x + CanonEchoGap : mouth.x - CanonEchoGap;
+            }
+
+            Vector2 player = Player.Body.Center;
+            if (Mathf.Abs(x - player.x) < CanonEchoClear && Mathf.Abs(mouth.y - player.y) < CanonEchoClear)
+            {
+                x += x < player.x ? -CanonEchoClear : CanonEchoClear;
+            }
+
+            return new Vector2(Mathf.Clamp(x, area.xMin + CanonEdge, area.xMax - CanonEdge), mouth.y);
+        }
+
+        private void TickCanon(float deltaTime)
+        {
+            FacePlayer();
+            EmitFx(deltaTime);
+            timer -= deltaTime;
+            if (timer <= 0f)
+            {
+                timer = CanonPhrase;
+                SingPhrase();
+            }
+
+            if (StateTime >= CanonPoseSeconds + CanonSeconds)
+            {
+                Rest();
+            }
+        }
+
+        private void SingPhrase()
+        {
+            bool lead = volley % 2 == 0;
+            Vector2 origin = lead ? Muzzle : echo;
+            DanmakuField danmaku = Field.Danmaku;
+            int count = danmaku.Scaled(CanonNotes);
+            float offset = volley / 2 * 180f / count;
+            DanmakuShot note = DanmakuShot.Of(DanmakuStyle.Note, lead ? DanmakuTint.Pink : DanmakuTint.Cyan, origin, offset, CanonSpeed)
+                .Curving(lead ? CanonTurn : -CanonTurn)
+                .Accelerating(CanonAccel, CanonLimit)
+                .Hurting(5);
+            danmaku.Ring(in note, count);
+            if (!lead)
+            {
+                Field.Effects.Play(Field.Sprites.FxNote, echo, 6f);
+            }
+
+            if (volley % CanonSoloEvery == CanonSoloEvery - 1)
+            {
+                Vector2 mouth = Muzzle;
+                Fire(mouth, AimAtPlayer(mouth) * SongSpeed, NoteDamage, Field.Sprites.FxNote, true);
+            }
+
+            Field.Play(UiSound.Shoot);
+            volley++;
+        }
+
+        private void BeginStandby()
+        {
+            timer = StandbyDimSeconds;
+            volley = 0;
+            Body.Velocity = Vector2.zero;
+            standby = new StandbyScreen(Field, Banner);
+            standby.Mark(Body.Center);
+            Field.Spawn(standby);
+            Begin(SingerState.Standby, BossPatternTexts.SingerStandbyBanner, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.SingerStandby);
+            Field.Play(UiSound.CrtOff);
+        }
+
+        private void TickStandby(float deltaTime)
+        {
+            FacePlayer();
+            Body.Velocity = new Vector2(Mathf.Cos(StateTime * 0.9f) * StandbySwayX, Mathf.Sin(StateTime * 1.3f) * StandbySwayY);
+            standby.Mark(Body.Center);
+            timer -= deltaTime;
+            if (timer <= 0f && StateTime < StandbyDimSeconds + StandbySeconds)
+            {
+                timer = StandbyPhrase;
+                HumInTheDark();
+            }
+
+            if (StateTime < StandbyDimSeconds + StandbySeconds + StandbyTailSeconds)
+            {
+                return;
+            }
+
+            Wake();
+            Rest();
+            Say(BossPatternTexts.SingerStandbyWake, BossMood.Exposed);
+        }
+
+        private void HumInTheDark()
+        {
+            Vector2 mouth = Muzzle;
+            DanmakuField danmaku = Field.Danmaku;
+            int count = danmaku.Scaled(StandbyNotes);
+            bool odd = volley % 2 == 1;
+            float offset = volley * 90f / count;
+            DanmakuShot notes = DanmakuShot.Of(DanmakuStyle.Note, odd ? DanmakuTint.Cyan : DanmakuTint.Pink, mouth, offset, StandbySpeed)
+                .Curving(odd ? -StandbyCurve : StandbyCurve)
+                .Hurting(5);
+            danmaku.Ring(in notes, count);
+            if (volley % StandbyAimEvery == StandbyAimEvery - 1)
+            {
+                DanmakuShot aimed = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Yellow, mouth, danmaku.AngleTo(mouth), StandbyAimSpeed).Hurting(5);
+                danmaku.Fan(in aimed, StandbyAimed, StandbyAimSpread);
+            }
+
+            standby.Flash(mouth);
+            Field.Play(UiSound.Shoot);
+            volley++;
+        }
+
+        private void Wake()
+        {
+            if (standby == null)
+            {
+                return;
+            }
+
+            standby.Release();
+            standby = null;
+            Field.Play(UiSound.CrtOn);
+        }
+
         private void BeginPound()
         {
             Begin(SingerState.Pound, PoundText, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.SingerPound);
             GlideTo(Player.Body.Feet, PoundSeconds, PoundHeight);
             Field.Play(UiSound.Jump);
         }

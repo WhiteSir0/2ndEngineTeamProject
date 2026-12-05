@@ -13,10 +13,11 @@ namespace SSW.Play
 
     internal readonly struct BossCardSpec
     {
-        public BossCardSpec(string header, string clearedHeader, float triggerRatio, float healthChunkRatio, float duration, float windupSeconds, bool isSurvive, Color accentColor)
+        public BossCardSpec(string header, string clearedHeader, string declaration, float triggerRatio, float healthChunkRatio, float duration, float windupSeconds, bool isSurvive, Color accentColor)
         {
             Header = header;
             ClearedHeader = clearedHeader;
+            Declaration = declaration;
             TriggerRatio = triggerRatio;
             HealthChunkRatio = healthChunkRatio;
             Duration = duration;
@@ -27,6 +28,7 @@ namespace SSW.Play
 
         public string Header { get; }
         public string ClearedHeader { get; }
+        public string Declaration { get; }
         public float TriggerRatio { get; }
         public float HealthChunkRatio { get; }
         public float Duration { get; }

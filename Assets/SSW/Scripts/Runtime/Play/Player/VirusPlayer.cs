@@ -635,7 +635,7 @@ namespace SSW.Play
             if (grazeStreak >= 5)
             {
                 grazeStreak = 0;
-                Health.Heal(4);
+                Health.Heal(2);
             }
 
             field.Combo.Add(3);
@@ -688,7 +688,7 @@ namespace SSW.Play
                 PlayerShotSpec ping = new PlayerShotSpec
                 {
                     Damage = Stats.Scaled(1.35f + Stats.PingShotTier * 0.35f),
-                    Homing = 240f,
+                    Homing = 150f,
                     Chain = 1 + Stats.PingShotTier,
                     Scale = 1.4f,
                     Overload = 10f,
@@ -724,7 +724,7 @@ namespace SSW.Play
             {
                 Damage = damage,
                 Pierce = Stats.PierceCount + (overcharged ? 1 : 0),
-                Homing = Stats.HomingStrength + (overcharged ? 80f : 0f),
+                Homing = Stats.HomingStrength + (overcharged ? 45f : 0f),
                 Chain = Stats.ChainCount,
                 SplashRadius = Stats.SplashRadius,
                 Scale = Stats.ShotScale * (overcharged ? 1.3f : 1f),

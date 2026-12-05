@@ -49,6 +49,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.SingerLullabyHeader,
                 BossCardTexts.SingerLullabyCleared,
+                BossCardTexts.SingerLullabyDeclaration,
                 0.75f,
                 0.18f,
                 15f,
@@ -169,6 +170,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.SingerStackHeader,
                 BossCardTexts.SingerStackCleared,
+                BossCardTexts.SingerStackDeclaration,
                 0.46f,
                 0.18f,
                 16f,
@@ -291,6 +293,7 @@ namespace SSW.Play
             public BossCardSpec Spec { get; } = new BossCardSpec(
                 BossCardTexts.SingerFeedbackHeader,
                 BossCardTexts.SingerFeedbackCleared,
+                BossCardTexts.SingerFeedbackDeclaration,
                 0.20f,
                 0.14f,
                 16f,

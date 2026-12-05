@@ -10,15 +10,16 @@ namespace SSW.Play
         private const float InfectSeconds = 0.55f;
         private const int BaseMaxInfected = 2;
         private const float BeamDrainSeconds = 0.3f;
+        private const float LockoutSeconds = 10f;
+        private const float ReinfectSeconds = 1.5f;
         private const string InfectedText = "감염!";
-        private const string CuredText = "해제됨";
         private static readonly Color InfectedNumber = new Color32(0xE0, 0x24, 0x6C, 0xFF);
-        private static readonly Color CuredNumber = new Color32(0xFF, 0xFF, 0xE1, 0xFF);
 
         private readonly Playfield field;
         private readonly List<InfectionMark> marks = new List<InfectionMark>(4);
         private int order;
         private float clock;
+        private float reinfectWait;
 
         public WindowInfection(Playfield field)
         {
@@ -54,6 +55,7 @@ namespace SSW.Play
             }
 
             clock += deltaTime;
+            reinfectWait = Mathf.Max(0f, reinfectWait - deltaTime);
             WindowPlatform under = OverlappingWindow(field.Player.Body);
             for (int i = marks.Count - 1; i >= 0; i--)
             {
@@ -78,7 +80,7 @@ namespace SSW.Play
                 }
             }
 
-            if (under != null)
+            if (under != null && reinfectWait <= 0f)
             {
                 Grow(under, deltaTime);
             }
@@ -293,6 +295,7 @@ namespace SSW.Play
             }
 
             marks.Clear();
+            reinfectWait = 0f;
         }
 
         private WindowPlatform OverlappingWindow(PlatformBody body)
@@ -300,7 +303,7 @@ namespace SSW.Play
             if (body.Grounded)
             {
                 WindowPlatform carried = body.Carrier as WindowPlatform ?? (body.Carrier as IWindowPart)?.Platform;
-                if (carried != null && carried.Window != null && carried.Window.IsMovable && !carried.Window.IsClosing)
+                if (carried != null && carried.Window != null && carried.Window.IsMovable && !carried.Window.IsClosing && !carried.IsHung)
                 {
                     return carried;
                 }
@@ -311,7 +314,7 @@ namespace SSW.Play
             for (int i = platforms.Count - 1; i >= 0; i--)
             {
                 WindowPlatform platform = platforms[i];
-                if (platform.IsSolid && platform.Window.IsMovable && platform.WorldRect.Contains(center))
+                if (platform.IsSolid && platform.Window.IsMovable && !platform.IsHung && platform.WorldRect.Contains(center))
                 {
                     return platform;
                 }
@@ -405,6 +408,7 @@ namespace SSW.Play
             mark.Progress = 1f;
             mark.Charges = FullCharges;
             mark.Order = ++order;
+            reinfectWait = ReinfectSeconds;
             field.Play(UiSound.Install);
             field.Numbers.Show(Badge(mark), InfectedText, InfectedNumber);
             while (InfectedCount > MaxInfected)
@@ -447,8 +451,7 @@ namespace SSW.Play
             mark.Charges = 0;
             mark.Progress = 0f;
             mark.BeamTime = 0f;
-            field.Play(UiSound.Static);
-            field.Numbers.Show(Badge(mark), CuredText, CuredNumber);
+            mark.Platform.Hang(LockoutSeconds);
         }
 
         private static Vector2 Badge(InfectionMark mark)

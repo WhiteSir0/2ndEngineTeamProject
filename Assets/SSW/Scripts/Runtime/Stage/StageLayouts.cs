@@ -19,8 +19,6 @@ namespace SSW.Stage
         public static readonly IReadOnlyList<StageWindowSpec> ScanTower = new[] { Scanner(346, 232), Tiers(462, 132), Shelf(250, 110) };
         public static readonly IReadOnlyList<StageWindowSpec> Trash = new[] { Shelf(330, 248), Recycle(530, 282) };
         public static readonly IReadOnlyList<StageWindowSpec> TrashSteps = new[] { Shelf(330, 248), Tiers(462, 150), Recycle(350, 150) };
-        public static readonly IReadOnlyList<StageWindowSpec> Climb = new[] { Spring(320, 262), Lift(410, 100) };
-        public static readonly IReadOnlyList<StageWindowSpec> ClimbHard = new[] { Spring(320, 262), Lift(410, 100), Scanner(186, 150) };
         public static readonly IReadOnlyList<StageWindowSpec> Arena = new[] { Shelf(330, 248), Tiers(462, 170), Spring(190, 200) };
         public static readonly IReadOnlyList<StageWindowSpec> PrincipalHall = new[] { Shelf(90, 96), Tiers(462, 130), Spring(180, 186), Shelf(330, 248) };
 

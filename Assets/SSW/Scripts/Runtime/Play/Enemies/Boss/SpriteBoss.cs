@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SSW.Core.Audio;
+using SSW.PixelUI;
 using UnityEngine;
 
 namespace SSW.Play
@@ -39,6 +40,7 @@ namespace SSW.Play
 
         private readonly int maxHealth;
         private readonly BossBanner banner;
+        private readonly PatternDeclaration declaration;
         private readonly GuardTag guardTag;
         private readonly BossCardRunner cards;
         private int health;
@@ -68,8 +70,9 @@ namespace SSW.Play
             field.Track(Body);
             View = ActorView.Feet(field.ActorRoot, name);
             banner = new BossBanner(field, title);
+            declaration = new PatternDeclaration(field, PixelIcons.Boss);
             guardTag = new GuardTag(field);
-            cards = new BossCardRunner(field, maxHealth, CardStripTop, CardDamageScale);
+            cards = new BossCardRunner(field, maxHealth, CardStripTop, CardDamageScale, declaration);
             Beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;
             float side = field.Player.Body.Center.x < area.center.x ? 1f : -1f;
@@ -96,6 +99,7 @@ namespace SSW.Play
         protected PlatformBody Body { get; }
         protected ActorView View { get; }
         private protected BossLaserSet Beams { get; }
+        private protected BossBanner Banner => banner;
         protected VirusPlayer Player => Field.Player;
         protected int Facing { get; set; } = 1;
         protected float StateTime { get; private set; }
@@ -133,6 +137,7 @@ namespace SSW.Play
             hurtFlash -= deltaTime;
             invulnerableNotice -= deltaTime;
             banner.Follow(Field.World.Area);
+            declaration.Tick(deltaTime);
             if (IsDefeated)
             {
                 cards.Tick(deltaTime, Body.Center);
@@ -241,6 +246,7 @@ namespace SSW.Play
             Field.Untrack(Body);
             View.Destroy();
             banner.Destroy();
+            declaration.Destroy();
             guardTag.Destroy();
         }
 
@@ -294,6 +300,11 @@ namespace SSW.Play
         protected void Say(string text, BossMood mood)
         {
             banner.Say(text, mood);
+        }
+
+        protected void Declare(string pattern)
+        {
+            declaration.Show(pattern);
         }
 
         protected void FacePlayer()
@@ -399,6 +410,7 @@ namespace SSW.Play
             Body.Velocity = Vector2.zero;
             Guard = BossGuard.Exposed;
             Say(BreakBannerText, BossMood.Exposed);
+            declaration.Dismiss();
             banner.SetOverload(1f, true);
             Field.Numbers.Show(Body.Center + new Vector2(0f, -14f), BreakCallout, BreakColor);
             Field.HitStop(0.11f);
@@ -513,6 +525,7 @@ namespace SSW.Play
             Body.Velocity = Vector2.zero;
             Enter();
             cards.Abort();
+            declaration.Dismiss();
             OnDefeated();
             Field.RequestDismissEnemies(this);
             Field.SpawnExpBits(Body.Center, Bounty);

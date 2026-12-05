@@ -79,7 +79,7 @@ namespace SSW.Play
             {
                 this.owner = owner;
                 beamCount = tier > 0 ? MaxBeams : 1;
-                Spec = new BossCardSpec(BossCardTexts.ModemRunawayHeader, BossCardTexts.ModemRunawayCleared, trigger, HealthChunk, Duration, WindupSeconds, false, RunawayAccent);
+                Spec = new BossCardSpec(BossCardTexts.ModemRunawayHeader, BossCardTexts.ModemRunawayCleared, BossCardTexts.ModemRunawayDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, RunawayAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -263,7 +263,7 @@ namespace SSW.Play
             public LineOverloadCard(IHittable owner, float trigger)
             {
                 this.owner = owner;
-                Spec = new BossCardSpec(BossCardTexts.ModemOverloadHeader, BossCardTexts.ModemOverloadCleared, trigger, HealthChunk, Duration, WindupSeconds, false, OverloadAccent);
+                Spec = new BossCardSpec(BossCardTexts.ModemOverloadHeader, BossCardTexts.ModemOverloadCleared, BossCardTexts.ModemOverloadDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, OverloadAccent);
             }
 
             public BossCardSpec Spec { get; }

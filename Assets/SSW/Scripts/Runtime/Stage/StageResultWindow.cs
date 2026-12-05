@@ -21,9 +21,9 @@ namespace SSW.Stage
         private static readonly Color GradeB = new Color32(0x00, 0x80, 0x00, 0xFF);
         private static readonly Color GradeC = new Color32(0x80, 0x00, 0x00, 0xFF);
 
-        public static OsWindow Open(PixelUi ui, StageResult result, Action primary, Action secondary, Action settings)
+        public static OsWindow Open(PixelUi ui, StageResult result, Action primary, Action secondary, Action settings, Action next = null)
         {
-            bool choseSecondary = false;
+            Action chosen = primary;
             PixelTheme theme = ui.Theme;
             OsWindowSpec spec = new OsWindowSpec
             {
@@ -52,28 +52,32 @@ namespace SSW.Stage
 
                 builder.Separator(Margin, Client.y - ButtonHeight - 16, Client.x - Margin * 2);
                 int top = Client.y - ButtonHeight - Margin;
-                PixelButton main = builder.Button(new RectInt(Margin, top, ButtonWidth, ButtonHeight), result.Cleared ? StageTexts.MapButton : StageTexts.RetryButton, opened.Close);
-                builder.Button(new RectInt(Margin + ButtonWidth + ButtonGap, top, ButtonWidth, ButtonHeight), result.Cleared ? StageTexts.TitleButton : StageTexts.MapButton, () =>
+                Action Pick(Action action) => () =>
                 {
-                    choseSecondary = true;
+                    chosen = action;
                     opened.Close();
-                });
-                builder.Button(new RectInt(Margin + (ButtonWidth + ButtonGap) * 2, top, ButtonWidth, ButtonHeight), StageTexts.SettingsButton, settings);
-                opened.DefaultButton = main;
-                builder.Focus(main);
-            });
-            window.Closed += _ =>
-            {
-                if (choseSecondary)
+                };
+                PixelButton main = builder.Button(ButtonRect(0, top), result.Cleared ? StageTexts.MapButton : StageTexts.RetryButton, Pick(primary));
+                builder.Button(ButtonRect(1, top), result.Cleared ? StageTexts.TitleButton : StageTexts.MapButton, Pick(secondary));
+                if (next != null)
                 {
-                    secondary();
+                    opened.DefaultButton = builder.Button(ButtonRect(2, top), StageTexts.NextButton, Pick(next));
                 }
                 else
                 {
-                    primary();
+                    builder.Button(ButtonRect(2, top), StageTexts.SettingsButton, settings);
+                    opened.DefaultButton = main;
                 }
-            };
+
+                builder.Focus(opened.DefaultButton);
+            });
+            window.Closed += _ => chosen();
             return window;
+        }
+
+        private static RectInt ButtonRect(int slot, int top)
+        {
+            return new RectInt(Margin + slot * (ButtonWidth + ButtonGap), top, ButtonWidth, ButtonHeight);
         }
 
         private static void BuildReport(PixelBuilder builder, PixelTheme theme, StageResult result)

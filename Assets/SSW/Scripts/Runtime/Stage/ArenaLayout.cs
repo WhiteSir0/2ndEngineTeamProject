@@ -13,8 +13,6 @@ namespace SSW.Stage
         public static readonly Vector2Int TargetClient = new Vector2Int(118, 40);
         private const int BaseLeft = 12;
         private const int BaseBottomGap = 34;
-        private const int TargetRightGap = 20;
-        private const int TargetTop = 40;
         private const int LiftBottomGap = 4;
         private const float LiftSpeed = 34f;
         private const float LiftMaxSpeed = 120f;
@@ -47,7 +45,7 @@ namespace SSW.Stage
         public static Vector2Int TargetPosition(Vector2Int screen)
         {
             Vector2Int frame = OsWindowMetrics.FrameSize(TargetClient);
-            return new Vector2Int(Mathf.Min(screen.x, StageLayouts.ReferenceWidth) - frame.x - TargetRightGap, TargetTop);
+            return new Vector2Int((screen.x - frame.x) / 2, (screen.y - frame.y) / 2);
         }
 
         public static int LiftBottom(Vector2Int client)

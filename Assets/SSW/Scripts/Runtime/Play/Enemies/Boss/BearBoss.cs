@@ -33,7 +33,7 @@ namespace SSW.Play
         private const float SitePhase = 1.7f;
         private const float GlideSeconds = 0.55f;
         private const float GlideHeight = 30f;
-        private const int PatternCycle = 5;
+        private const int PatternCycle = 6;
         private const float EnragedRatio = 0.5f;
         private const float RainPoseSeconds = 0.6f;
         private const float RainWaveGap = 1.7f;
@@ -62,6 +62,23 @@ namespace SSW.Play
         private const int CrossHintSparks = 6;
         private const float CrossHintSpeed = 140f;
         private const float CrossFadeSeconds = 0.25f;
+        private const float CagePoseSeconds = 0.7f;
+        private const float CageHalfWidth = 74f;
+        private const float CageHalfHeight = 62f;
+        private const float CageEdge = 12f;
+        private const float CageWidth = 10f;
+        private const float CageWarnSeconds = 0.8f;
+        private const float CageChargeSeconds = 0.5f;
+        private const float CageSustainSeconds = 3.6f;
+        private const float CageFadeSeconds = 0.25f;
+        private const float CageArrowInterval = 0.6f;
+        private const float CageArrowIntervalEnraged = 0.45f;
+        private const int CageArrows = 3;
+        private const float CageArrowSpread = 20f;
+        private const float CageArrowSpeed = 84f;
+        private const float CageRingInterval = 1.2f;
+        private const int CageRing = 10;
+        private const float CageRingSpeed = 56f;
         private const string EntryText = "곰돌이 등장!";
         private const string ReadyText = "노려보는 중...";
         private const string ChargeText = "가슴 빔 충전 99% (창으로 막아!)";
@@ -114,7 +131,8 @@ namespace SSW.Play
             Chart,
             Call,
             Rain,
-            Cross
+            Cross,
+            Cage
         }
 
         protected override IReadOnlyList<Sprite> DieFrames => Field.Sprites.BearBossDie;
@@ -182,6 +200,9 @@ namespace SSW.Play
                 case BearState.Cross:
                     TickCross(deltaTime);
                     break;
+                case BearState.Cage:
+                    TickCage(deltaTime);
+                    break;
             }
         }
 
@@ -201,6 +222,8 @@ namespace SSW.Play
                     return FrameClock.AtProgress(sprites.BearBossPattern, StateTime / RainPoseSeconds);
                 case BearState.Cross:
                     return FrameClock.AtProgress(sprites.BearBossPattern, StateTime / CrossPoseSeconds);
+                case BearState.Cage:
+                    return FrameClock.AtProgress(sprites.BearBossPattern, StateTime / CagePoseSeconds);
                 case BearState.Fire:
                     return sprites.BearBossPattern[sprites.BearBossPattern.Count - 1];
                 case BearState.Call:
@@ -290,6 +313,7 @@ namespace SSW.Play
                     break;
                 case 1:
                     Begin(BearState.Chart, chart.Message, BossMood.Danger, BossGuard.Normal);
+                    Declare(BossPatternTexts.BearChart);
                     chart.Begin(Hurtbox);
                     break;
                 case 2:
@@ -297,6 +321,9 @@ namespace SSW.Play
                     break;
                 case 3:
                     BeginCross();
+                    break;
+                case 4:
+                    BeginCage();
                     break;
                 default:
                     Begin(BearState.Call, CallText, BossMood.Calm, BossGuard.Normal);
@@ -316,6 +343,7 @@ namespace SSW.Play
                 .Marked();
             laser.Charge(in shot, ChestLockLead);
             Begin(BearState.Charge, ChargeText, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.BearChest);
             Field.Play(UiSound.Alarm);
         }
 
@@ -373,6 +401,7 @@ namespace SSW.Play
             burstTimer = RainFanInterval;
             windup.Reset();
             Begin(BearState.Rain, BossLaserTexts.BearRain, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.BearRain);
             Field.Play(UiSound.Alarm);
         }
 
@@ -486,6 +515,7 @@ namespace SSW.Play
             crossTurn = Random.value < 0.5f ? 1f : -1f;
             windup.Reset();
             Begin(BearState.Cross, BossLaserTexts.BearCross, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.BearCross);
             Field.Play(UiSound.Alarm);
         }
 
@@ -532,6 +562,87 @@ namespace SSW.Play
             DanmakuShot rice = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Yellow, chest, first + 45f, 58f).Hurting(5);
             danmaku.Ring(in rice, danmaku.Scaled(8));
             Field.Play(UiSound.Warning);
+        }
+
+        private void BeginCage()
+        {
+            FacePlayer();
+            waves = 0;
+            windup.Reset();
+            Begin(BearState.Cage, BossPatternTexts.BearCageBanner, BossMood.Danger, BossGuard.Normal);
+            Declare(BossPatternTexts.BearCage);
+            Field.Play(UiSound.Alarm);
+        }
+
+        private void TickCage(float deltaTime)
+        {
+            FacePlayer();
+            if (waves == 0)
+            {
+                windup.Gather(Chest, ChestColor, 50f, WindupGap, deltaTime);
+                if (StateTime >= CagePoseSeconds)
+                {
+                    BuildCage();
+                }
+
+                return;
+            }
+
+            if (Beams.IsFiring)
+            {
+                EmitCageDanmaku(deltaTime);
+            }
+
+            if (!Beams.IsBusy)
+            {
+                puff = 0f;
+                Begin(BearState.Smoke, SmokeText, BossMood.Exposed, BossGuard.Exposed);
+            }
+        }
+
+        private void BuildCage()
+        {
+            waves = 1;
+            burstTimer = 0f;
+            ringTimer = CageRingInterval * 0.5f;
+            Rect area = Field.World.Area;
+            Vector2 player = Player.Body.Center;
+            float x = Mathf.Clamp(player.x, area.xMin + CageEdge + CageHalfWidth, area.xMax - CageEdge - CageHalfWidth);
+            float y = Mathf.Clamp(player.y, area.yMin + CageEdge + CageHalfHeight, area.yMax - CageEdge - CageHalfHeight);
+            LaserShot post = LaserShot.Of(DanmakuTint.Red, new Vector2(x - CageHalfWidth, area.yMin), 90f, CageWidth)
+                .Fixed()
+                .Timed(CageWarnSeconds, CageChargeSeconds, CageSustainSeconds, CageFadeSeconds);
+            LaserShot bar = post.At(new Vector2(area.xMin, y - CageHalfHeight)).Toward(0f);
+            Beams.Fire(in post);
+            Beams.Fire(post.At(new Vector2(x + CageHalfWidth, area.yMin)));
+            Beams.Fire(in bar);
+            Beams.Fire(bar.At(new Vector2(area.xMin, y + CageHalfHeight)));
+            windup.Pose(Chest, ChestColor, 64f);
+            Say(BossPatternTexts.BearCageFireBanner, BossMood.Danger);
+            Field.Play(UiSound.Warning);
+        }
+
+        private void EmitCageDanmaku(float deltaTime)
+        {
+            DanmakuField danmaku = Field.Danmaku;
+            Vector2 eyes = Eyes;
+            burstTimer -= deltaTime;
+            if (burstTimer <= 0f)
+            {
+                burstTimer = HealthRatio <= EnragedRatio ? CageArrowIntervalEnraged : CageArrowInterval;
+                DanmakuShot arrows = DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.Orange, eyes, danmaku.AngleTo(eyes), CageArrowSpeed);
+                danmaku.Fan(in arrows, danmaku.Scaled(CageArrows), CageArrowSpread);
+                Field.Play(UiSound.Shoot);
+            }
+
+            ringTimer -= deltaTime;
+            if (ringTimer <= 0f)
+            {
+                ringTimer = CageRingInterval;
+                burstSpin = Mathf.Repeat(burstSpin + 13f, 360f);
+                DanmakuShot rice = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Yellow, eyes, burstSpin, CageRingSpeed).Hurting(5);
+                danmaku.Ring(in rice, danmaku.Scaled(CageRing));
+            }
         }
 
         private void HintSweep(Vector2 chest, float angle, float turn)

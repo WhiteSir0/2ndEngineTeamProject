@@ -259,13 +259,13 @@ namespace SSW.Play
                     stats.SlashRadiusScale = Mathf.Min(1.8f, stats.SlashRadiusScale + 0.2f * scale);
                     break;
                 case "chrome":
-                    stats.HomingStrength = Mathf.Min(320f, stats.HomingStrength + 115f * scale);
+                    stats.HomingStrength = Mathf.Min(200f, stats.HomingStrength + 70f * scale);
                     break;
                 case "edge":
                     stats.DashCooldownScale = Mathf.Max(0.45f, stats.DashCooldownScale * 0.85f);
                     break;
                 case "explorer":
-                    stats.DeleteDamageScale += 0.35f * scale;
+                    stats.DeleteCharges = stats.DeleteCharges == 0 ? UpgradeCatalog.DeleteCharges : Mathf.Min(UpgradeCatalog.MaxDeleteCharges, stats.DeleteCharges + 1);
                     break;
                 case "settings":
                     stats.InfectionSpeedScale = Mathf.Min(3f, stats.InfectionSpeedScale + 0.6f * scale);

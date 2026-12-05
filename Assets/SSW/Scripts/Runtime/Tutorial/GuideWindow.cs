@@ -98,9 +98,10 @@ namespace SSW.Tutorial
             text = PixelLabel.Create(root, new RectInt(contentLeft, textTop, contentWidth, TextHeight), style, message, false);
         }
 
-        public void SlideIn()
+        public void SlideIn(int rightInset = 0)
         {
-            int targetX = (ui.Screen.VirtualSize.x - size.x) / 2;
+            int screenWidth = ui.Screen.VirtualSize.x;
+            int targetX = Mathf.Max(0, Mathf.Min((screenWidth - size.x) / 2, screenWidth - rightInset - size.x));
             ui.Sound.Play(UiSound.WindowOpen);
             motion = ui.Tweens.Move(root, new Vector2Int(ui.Screen.VirtualSize.x, Top), new Vector2Int(targetX, Top), new PixelTweenSettings(SlideInSeconds, PixelEase.OutCubic).WithSteps(14));
         }

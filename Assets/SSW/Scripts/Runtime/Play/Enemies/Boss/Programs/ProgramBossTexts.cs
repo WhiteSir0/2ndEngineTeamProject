@@ -12,6 +12,12 @@ namespace SSW.Play
         public const string SafeGapCallout = "안전!";
         public const string LockCallout = "고정!";
 
+        private const string DefragSign = "조각모음「";
+        private const string CdSign = "음반「";
+        private const string ModemSign = "통신「";
+        private const string PrinterSign = "인쇄「";
+        private const string SignClose = "」";
+
         public const string DefragTitle = "드라이브 C 조각 모음 중";
         public const string DefragEntry = "조각 모음 시작! 블록 정리 중";
         public const string DefragDefeat = "조각 모음이 취소되었습니다.";
@@ -29,6 +35,17 @@ namespace SSW.Play
         public const string DefragSectorBanner = "섹터 검사 빔! 고정되면 비켜";
         public const string DefragSectorStatus = "섹터 조준 중…";
         public const string DefragSectorFireStatus = "불량 섹터 레이저 검사 중";
+        public const string DefragFragmentBanner = "파일 조각화! 멈춘 블록이 터진다";
+        public const string DefragFragmentStatus = "파일을 조각내는 중";
+        public const string DefragLatticeBanner = "클러스터 격자! 마름모 틈에 숨어";
+        public const string DefragLatticeStatus = "클러스터 격자 정렬 중";
+        public const string DefragEjectPattern = DefragSign + "블록 방출" + SignClose;
+        public const string DefragReadHeadPattern = DefragSign + "판독 헤드" + SignClose;
+        public const string DefragRainPattern = DefragSign + "컬럼 강하" + SignClose;
+        public const string DefragSectorPattern = DefragSign + "섹터 검사" + SignClose;
+        public const string DefragShufflePattern = DefragSign + "클러스터 재배치" + SignClose;
+        public const string DefragFragmentPattern = DefragSign + "파일 조각화" + SignClose;
+        public const string DefragLatticePattern = DefragSign + "클러스터 격자" + SignClose;
 
         public const string CdTitle = "CD 플레이어";
         public const string CdEntry = "재생 버튼 눌렀다! 끝까지 듣고 가";
@@ -48,6 +65,17 @@ namespace SSW.Play
         public const string CdSeekBanner = "트랙 탐색 스윕! 양옆이나 위로 피해";
         public const string CdSeekStatus = "탐색 헤드 정렬 중…";
         public const string CdSeekFireStatus = "트랙 탐색 빔 조사 중";
+        public const string CdRewindBanner = "되감기! 멈췄다가 몰려온다";
+        public const string CdRewindStatus = "트랙 되감는 중";
+        public const string CdEqualizerBanner = "이퀄라이저! 바닥 표시 사이로";
+        public const string CdEqualizerStatus = "음장 효과 적용 중";
+        public const string CdSpiralPattern = CdSign + "회전 재생" + SignClose;
+        public const string CdPickupPattern = CdSign + "픽업 레이저" + SignClose;
+        public const string CdNotePattern = CdSign + "음표 링" + SignClose;
+        public const string CdSeekPattern = CdSign + "트랙 탐색" + SignClose;
+        public const string CdSkipPattern = CdSign + "트랙 건너뛰기" + SignClose;
+        public const string CdRewindPattern = CdSign + "되감기" + SignClose;
+        public const string CdEqualizerPattern = CdSign + "이퀄라이저" + SignClose;
 
         public const string ModemTitle = "학교망에 연결 중";
         public const string ModemEntry = "삐- 지지직- 연결 시도 중!";
@@ -67,6 +95,17 @@ namespace SSW.Play
         public const string ModemFanBanner = "패킷 빔 연사! 줄 사이로 피해";
         public const string ModemFanStatus = "패킷 버퍼 충전 중…";
         public const string ModemFanFireStatus = "분할 패킷 빔 송신 중";
+        public const string ModemCarrierBanner = "반송파! 파형 바깥으로 돌아";
+        public const string ModemCarrierStatus = "반송파 송출 중";
+        public const string ModemRouterBanner = "라우터 폭주! 초록 고리 피해";
+        public const string ModemRouterStatus = "경로 재설정 중";
+        public const string ModemNoisePattern = ModemSign + "핸드셰이크" + SignClose;
+        public const string ModemDialPattern = ModemSign + "회선 연결 빔" + SignClose;
+        public const string ModemPacketPattern = ModemSign + "패킷 스트림" + SignClose;
+        public const string ModemFanPattern = ModemSign + "패킷 빔 연사" + SignClose;
+        public const string ModemDropPattern = ModemSign + "연결 끊김" + SignClose;
+        public const string ModemCarrierPattern = ModemSign + "반송파" + SignClose;
+        public const string ModemRouterPattern = ModemSign + "라우터 폭주" + SignClose;
         public const string ModemDropped = "상태: 연결 끊김!";
         public const string LedTx = "TX";
         public const string LedRx = "RX";
@@ -89,6 +128,17 @@ namespace SSW.Play
         public const string PrinterScanBanner = "문서 스캔! 초록 틈으로 통과해";
         public const string PrinterScanStatus = "스캐너 램프 가열 중…";
         public const string PrinterScanFireStatus = "문서 상하 스캔 중";
+        public const string PrinterFaxBanner = "팩스 수신! 빈 줄로 통과해";
+        public const string PrinterFaxStatus = "팩스 수신 중";
+        public const string PrinterMarginBanner = "여백 맞춤! 틈 안에서 토너 피해";
+        public const string PrinterMarginStatus = "여백 맞추는 중";
+        public const string PrinterFeedPattern = PrinterSign + "용지 공급" + SignClose;
+        public const string PrinterHeadBeamPattern = PrinterSign + "헤드 빔" + SignClose;
+        public const string PrinterSweepPattern = PrinterSign + "헤드 스윕" + SignClose;
+        public const string PrinterScanPattern = PrinterSign + "문서 스캔" + SignClose;
+        public const string PrinterJamPattern = PrinterSign + "용지 걸림" + SignClose;
+        public const string PrinterFaxPattern = PrinterSign + "팩스 수신" + SignClose;
+        public const string PrinterMarginPattern = PrinterSign + "여백 맞춤" + SignClose;
         public const string PrinterColumnName = "문서 이름";
         public const string PrinterColumnState = "상태";
         public const string PrinterColumnPages = "진행률";

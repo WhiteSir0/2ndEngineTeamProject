@@ -13,7 +13,7 @@ namespace SSW.Stage
         [SerializeField] private PlaySprites playSprites;
 
         private UiosContext context;
-        private StageDirector director;
+        private IStageMode director;
 
         private void Awake()
         {
@@ -23,7 +23,7 @@ namespace SSW.Stage
         private void Start()
         {
             context.LoadSettings();
-            director = new StageDirector(context, playSprites, this);
+            director = StageModes.Create(context, playSprites, this);
             director.Begin();
             DebugTools.Attach(this, context, director.CreateDebugScene());
         }

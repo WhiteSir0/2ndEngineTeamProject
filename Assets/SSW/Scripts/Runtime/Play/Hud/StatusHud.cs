@@ -11,6 +11,7 @@ namespace SSW.Play
         private const int Width = 176;
         private const int Height = 50;
         private const int Margin = 4;
+        public const int ReservedWidth = Width + Margin * 2;
         private const int TitleInset = 3;
         private const int TitleHeight = 14;
         private const int BarLeft = 23;
@@ -29,8 +30,9 @@ namespace SSW.Play
         private const string LevelFormat = "Lv.{0}";
         private const string HealthFormat = "{0}/{1}";
         private const string ComboFormat = "{0} 콤보";
-        private const string DeleteReadyText = "우클릭 드래그: DEL 준비";
+        private const string DeleteReadyFormat = "우클릭 드래그: DEL {0}/{1}";
         private const string DeleteWaitFormat = "DEL {0:0.0}s";
+        private const string DeleteEmptyFormat = "DEL 다 씀 0/{0}";
         private static readonly Color HealthColor = new Color32(0xC0, 0x18, 0x20, 0xFF);
         private static readonly Color LagColor = new Color32(0xFF, 0xFF, 0xE1, 0xFF);
         private static readonly Color HealColor = new Color32(0x00, 0x80, 0x00, 0xFF);
@@ -190,9 +192,8 @@ namespace SSW.Play
 
             int combo = field.Combo.Count;
             string left = combo >= 2 ? string.Format(ComboFormat, combo) : string.Empty;
-            float cd = field.Selector.CooldownRemaining;
-            string right = cd <= 0f ? DeleteReadyText : string.Format(DeleteWaitFormat, cd);
-            string text = left.Length > 0 ? left + "  |  " + right : right;
+            string right = DeleteText(field.Selector);
+            string text = left.Length > 0 && right.Length > 0 ? left + "  |  " + right : left + right;
             if (text == shownAction)
             {
                 return;
@@ -201,6 +202,22 @@ namespace SSW.Play
             shownAction = text;
             actionLabel.SetText(text);
             actionLabel.SetColor(combo >= 10 ? ComboHot : ui.Theme.Palette.Text);
+        }
+
+        private static string DeleteText(DesktopSelector selector)
+        {
+            if (!selector.IsUnlocked)
+            {
+                return string.Empty;
+            }
+
+            if (selector.UsesLeft == 0)
+            {
+                return string.Format(DeleteEmptyFormat, selector.MaxUses);
+            }
+
+            float cd = selector.CooldownRemaining;
+            return cd > 0f ? string.Format(DeleteWaitFormat, cd) : string.Format(DeleteReadyFormat, selector.UsesLeft, selector.MaxUses);
         }
 
         private void OnDamaged(int amount)

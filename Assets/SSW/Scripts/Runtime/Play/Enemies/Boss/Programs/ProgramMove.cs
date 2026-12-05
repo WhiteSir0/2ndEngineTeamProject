@@ -11,14 +11,16 @@ namespace SSW.Play
 
     internal readonly struct ProgramMove
     {
-        public ProgramMove(IBossAttack attack, string status, ProgramRelocation relocation)
+        public ProgramMove(IBossAttack attack, string pattern, string status, ProgramRelocation relocation)
         {
             Attack = attack;
+            Pattern = pattern;
             Status = status;
             Relocation = relocation;
         }
 
         public IBossAttack Attack { get; }
+        public string Pattern { get; }
         public string Status { get; }
         public ProgramRelocation Relocation { get; }
     }
