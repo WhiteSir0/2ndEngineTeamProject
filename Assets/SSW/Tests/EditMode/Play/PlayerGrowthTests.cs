@@ -115,9 +115,10 @@ namespace SSW.Tests.Play
         public void Deck_OffersDistinctCardsAndNeverTemporaryInstantOnes()
         {
             UpgradeDeck deck = new UpgradeDeck(new System.Random(7));
+            UpgradeLoadout owned = new UpgradeLoadout(new List<string>());
             for (int round = 0; round < 50; round++)
             {
-                List<UpgradeOffer> offers = deck.Draw(3);
+                List<UpgradeOffer> offers = deck.Draw(3, owned);
 
                 Assert.That(offers.Count, Is.EqualTo(3));
                 Assert.That(offers[0].Card, Is.Not.SameAs(offers[1].Card));
@@ -153,7 +154,7 @@ namespace SSW.Tests.Play
                 categories.Add(card.Category);
             }
 
-            Assert.That(categories.Count, Is.EqualTo(5));
+            Assert.That(categories.Count, Is.EqualTo(System.Enum.GetValues(typeof(UpgradeCategory)).Length));
         }
 
         [Test]

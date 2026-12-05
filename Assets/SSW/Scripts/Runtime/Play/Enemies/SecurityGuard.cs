@@ -6,11 +6,11 @@ namespace SSW.Play
     public sealed class SecurityGuard : BodyEnemy
     {
         private const int MaxHealth = 24;
-        private const float OrbitSpeed = 42f;
-        private const float FireCooldown = 1.6f;
+        private const float OrbitSpeed = 52f;
+        private const float FireCooldown = 1.55f;
         private const float TelegraphSeconds = 0.35f;
-        private const float RecoverSeconds = 0.7f;
-        private const float BulletSpeed = 148f;
+        private const float RecoverSeconds = 0.65f;
+        private const float BulletSpeed = 165f;
         private const float HoverHeight = 3f;
 
         private GuardState state = GuardState.Watch;
@@ -77,8 +77,12 @@ namespace SSW.Play
         {
             Vector2 muzzle = Body.Center + new Vector2(Facing * 6f, -HoverHeight);
             Vector2 aim = (Player.Body.Center - muzzle).normalized;
-            Field.Spawn(new Bullet(Field, muzzle, Quaternion.Euler(0f, 0f, -7f) * aim * BulletSpeed));
-            Field.Spawn(new Bullet(Field, muzzle, Quaternion.Euler(0f, 0f, 7f) * aim * BulletSpeed));
+            for (int i = -2; i <= 2; i++)
+            {
+                Vector2 dir = Quaternion.Euler(0f, 0f, i * 11f) * aim;
+                Field.Spawn(new Bullet(Field, muzzle, dir * BulletSpeed));
+            }
+
             Field.Play(UiSound.Shoot);
             state = GuardState.Recover;
             Enter();

@@ -22,6 +22,10 @@ namespace SSW.Stage
         private const float WaveSettleSeconds = 0.45f;
         private const float ToastSeconds = 0.55f;
         private const int UpgradeChoices = 3;
+        private const float BreachBuildSeconds = 0.34f;
+        private const float BreachSettleSeconds = 0.24f;
+        private const float BreachPeak = 0.55f;
+        private const float BreachHoldSeconds = 1.1f;
         private static readonly Color LevelUpColor = new Color32(0x4F, 0xD8, 0xFF, 0xFF);
 
         private readonly UiosContext context;
@@ -35,12 +39,14 @@ namespace SSW.Stage
         private readonly UpgradeLoadout loadout;
         private readonly UpgradeDeck deck = new UpgradeDeck(new System.Random());
         private readonly SettingsDialog settingsDialog;
+        private readonly StageRecord stageRecord = new StageRecord();
         private Experience experience;
         private List<string> checkpointCards;
         private int checkpointExp;
         private int checkpointExpLevels;
         private Coroutine flow;
         private Coroutine bannerFlow;
+        private AnalogGlitch breachGlitch;
         private GuideWindow guide;
         private CaptureObjective capture;
         private SweepSchedule sweeps;
@@ -65,9 +71,11 @@ namespace SSW.Stage
             loadout = new UpgradeLoadout(save.cardIds);
             loadout.Apply(stats);
             experience = new Experience(save.exp, save.expLevels);
-            arena = new StageArena(context.Ui, sprites, stage, stats, Mathf.Min(StageProgress.StartingHealth(save), stats.MaxHealth));
+            arena = new StageArena(context.Ui, sprites, stage, stats, loadout, Mathf.Min(StageProgress.StartingHealth(save), stats.MaxHealth));
             arena.Field.Threat = StageProgress.ThreatFor(stage.ComputerIndex);
             arena.Field.ExpCollected += GainExperience;
+            arena.Field.EnemyDefeated += CountKill;
+            arena.Player.Health.Damaged += stageRecord.AddDamage;
             settingsDialog = new SettingsDialog(context.Ui, context.Settings);
             foreach (AugmentRecord record in save.augments)
             {
@@ -109,13 +117,14 @@ namespace SSW.Stage
 
         public void Tick(float deltaTime)
         {
-            arena.Field.Paused = finished || leaving || Ui.Windows.HasModal;
+            arena.Field.Paused = finished || leaving || breachGlitch != null || Ui.Windows.HasModal;
             arena.Tick(deltaTime);
             if (arena.Field.Paused)
             {
                 return;
             }
 
+            stageRecord.Tick(deltaTime, arena.Field.Combo.Count);
             foreach (WaveRunner runner in runners)
             {
                 runner.Tick(deltaTime);
@@ -150,6 +159,8 @@ namespace SSW.Stage
             Ui.Keys.Remove(keys);
             settingsDialog.Dispose();
             arena.Field.ExpCollected -= GainExperience;
+            arena.Field.EnemyDefeated -= CountKill;
+            arena.Player.Health.Damaged -= stageRecord.AddDamage;
             arena.Dispose();
         }
 
@@ -185,6 +196,7 @@ namespace SSW.Stage
                 {
                     ShowBanner(string.Format(StageTexts.WaveClearFormat, i + 1, stage.Waves[i].Reward), 1.1f);
                     yield return OfferUpgrade();
+                    yield return Breach(i + 1);
                 }
             }
 
@@ -206,6 +218,8 @@ namespace SSW.Stage
             {
                 arena.OpenWindows(wave.Layout);
             }
+
+            arena.ScatterProps();
 
             ShowBanner(string.Format(StageTexts.WaveFormat, index + 1, stage.Waves.Count, wave.Description), BannerSeconds);
             waveIndex = index;
@@ -243,6 +257,8 @@ namespace SSW.Stage
                         runners.Add(new WaveRunner(arena.Field, lane, arena.Spawner));
                     }
 
+                    runners[0].GroupStarted += AnnouncePhase;
+
                     while (!skipWave && !WaveComplete())
                     {
                         yield return null;
@@ -251,6 +267,40 @@ namespace SSW.Stage
                     sweeps = null;
                     arena.Field.RequestDismissEnemies(null);
                     break;
+            }
+        }
+
+        private IEnumerator Breach(int nextWave)
+        {
+            Vector2Int widened = Ui.Screen.VirtualSizeAt(nextWave);
+            if (widened == Ui.Screen.VirtualSize)
+            {
+                yield break;
+            }
+
+            StopBanner();
+            yield return AnalogGlitch.Freeze(Ui, created => breachGlitch = created);
+            Ui.Sound.Play(UiSound.Static);
+            yield return Glitching(BreachBuildSeconds, 0f, BreachPeak);
+            arena.Expand(nextWave);
+            arena.Field.Play(UiSound.Shockwave);
+            yield return Glitching(BreachSettleSeconds, BreachPeak, BreachPeak * 0.4f);
+            breachGlitch.Dispose();
+            breachGlitch = null;
+            arena.Field.Shake(5f, 0.35f);
+            ShowBanner(string.Format(StageTexts.BreachFormat, widened.x, widened.y), BreachHoldSeconds);
+            yield return Wait(BreachHoldSeconds);
+        }
+
+        private IEnumerator Glitching(float seconds, float from, float to)
+        {
+            float elapsed = 0f;
+            while (elapsed < seconds)
+            {
+                float delta = Time.unscaledDeltaTime;
+                elapsed += delta;
+                breachGlitch.Advance(delta, Mathf.Lerp(from, to, elapsed / seconds));
+                yield return null;
             }
         }
 
@@ -268,7 +318,7 @@ namespace SSW.Stage
         private IEnumerator OfferUpgrade()
         {
             bool decided = false;
-            new UpgradeCardWindow(Ui, deck.Draw(UpgradeChoices), loadout, stats, offer =>
+            new UpgradeCardWindow(Ui, deck.Draw(UpgradeChoices, loadout), loadout, stats, offer =>
             {
                 ApplyUpgrade(offer);
                 decided = true;
@@ -297,6 +347,11 @@ namespace SSW.Stage
             }
 
             ShowLevel();
+        }
+
+        private void CountKill(IEnemy enemy)
+        {
+            stageRecord.AddKill();
         }
 
         private void GainExperience(int amount)
@@ -346,6 +401,14 @@ namespace SSW.Stage
             }
         }
 
+        private void AnnouncePhase(WaveGroup group)
+        {
+            if (group.Announcement.Length > 0)
+            {
+                ShowBanner(group.Announcement, BannerSeconds);
+            }
+        }
+
         private bool WaveComplete()
         {
             foreach (WaveRunner runner in runners)
@@ -372,7 +435,7 @@ namespace SSW.Stage
             SaveClear(levelsEarned);
             clear.ShowToast(StageTexts.ToastTitle, string.Format(StageTexts.ToastBodyFormat, stage.ComputerName));
             yield return Wait(ToastSeconds);
-            StageResult result = new StageResult(true, stage.Title, wavesCleared, stage.Waves.Count, levelsEarned, save.levels);
+            StageResult result = new StageResult(true, stage.Title, wavesCleared, stage.Waves.Count, levelsEarned, save.levels, stageRecord, arena.Player.Health.Max);
             OsWindow window = StageResultWindow.Open(Ui, result, () => Leave(SceneNames.UserSelect), () => Leave(SceneNames.Title), () => settingsDialog.Open());
             clear.HighlightCloseButton(window);
         }
@@ -390,7 +453,7 @@ namespace SSW.Stage
             waveIndex = -1;
             arena.SetControls(false);
             arena.Hud.SetStatus(string.Empty);
-            StageResult result = new StageResult(false, stage.Title, wavesCleared, stage.Waves.Count, 0, save.levels);
+            StageResult result = new StageResult(false, stage.Title, wavesCleared, stage.Waves.Count, 0, save.levels, stageRecord, arena.Player.Health.Max);
             StageResultWindow.Open(Ui, result, Retry, () => Leave(SceneNames.UserSelect), () => settingsDialog.Open());
         }
 
@@ -401,7 +464,9 @@ namespace SSW.Stage
             loadout.Apply(stats);
             experience = new Experience(checkpointExp, checkpointExpLevels);
             arena.Field.Combo.Reset();
+            stageRecord.Reset();
             arena.Field.Selector.ResetCooldown();
+            arena.Expand(firstWave);
             arena.ResetForRetry();
             arena.Field.FloorDamagePerSecond = 0f;
             wavesCleared = firstWave;
@@ -581,6 +646,9 @@ namespace SSW.Stage
                 host.StopCoroutine(flow);
                 flow = null;
             }
+
+            breachGlitch?.Dispose();
+            breachGlitch = null;
         }
 
         private void SaveDebugEdit()

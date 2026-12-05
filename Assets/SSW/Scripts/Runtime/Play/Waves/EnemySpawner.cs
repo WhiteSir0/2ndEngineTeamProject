@@ -8,6 +8,13 @@ namespace SSW.Play
         private const float PopupLift = 14f;
         private const float PopupSpread = 150f;
         private const float CubeTop = 46f;
+        private const float TurretInset = 40f;
+        private const float TurretTop = 44f;
+        private const float TurretRowPitch = 46f;
+        private const float SaverInset = 44f;
+        private const float SaverTop = 34f;
+        private const int SpamFlockSize = 5;
+        private const int ZipTier = 3;
 
         private readonly Playfield field;
 
@@ -41,6 +48,33 @@ namespace SSW.Play
                 case WaveSpawnKind.ClubSite:
                     float siteLeft = Mathf.Lerp(area.xMin + 16f, area.xMax - ClubSite.Width - 16f, (order + 1f) / (count + 1f));
                     field.Spawn(new ClubSite(field, new Vector2(siteLeft, 36f + (order % 2) * 32f), order * 1.7f));
+                    break;
+                case WaveSpawnKind.TaskKiller:
+                    field.Spawn(new TaskKiller(field, edge, order * 0.9f));
+                    break;
+                case WaveSpawnKind.RealtimeScan:
+                    field.Spawn(new RealtimeScan(field, TurretPost(area, order, count), order * 1.1f));
+                    break;
+                case WaveSpawnKind.Firewall:
+                    field.Spawn(new Firewall(field, GuardPost(order, area), order * 1.2f));
+                    break;
+                case WaveSpawnKind.SpamSwarm:
+                    SpamMail.SpawnFlock(field, edge, facing, SpamFlockSize);
+                    break;
+                case WaveSpawnKind.ScreenSaver:
+                    field.Spawn(new ScreenSaver(field, SaverStart(area, order), new Vector2(order % 2 == 0 ? 1f : -1f, 1f).normalized));
+                    break;
+                case WaveSpawnKind.ZipArchive:
+                    field.Spawn(new ZipArchive(field, edge, facing, ZipTier));
+                    break;
+                case WaveSpawnKind.ForkBomb:
+                    field.Spawn(new ForkBomb(field, edge, facing));
+                    break;
+                case WaveSpawnKind.Vaccine:
+                    field.Spawn(new Vaccine(field, edge, facing));
+                    break;
+                case WaveSpawnKind.Quarantine:
+                    field.Spawn(new Quarantine(field, edge, order * 0.8f));
                     break;
                 default:
                     field.Spawn(CreateWalker(kind, edge, facing));
@@ -87,6 +121,19 @@ namespace SSW.Play
                     facing = -1;
                     return new Vector2(Random.Range(area.xMin + 36f, area.xMax - 36f), area.yMax - 14f);
             }
+        }
+
+        private static Vector2 TurretPost(Rect area, int order, int count)
+        {
+            float slot = (order + 1f) / (count + 1f);
+            float x = Mathf.Lerp(area.xMin + TurretInset, area.xMax - TurretInset, slot);
+            float y = Mathf.Min(area.yMin + TurretTop + (order % 2) * TurretRowPitch, area.yMax - TurretInset);
+            return new Vector2(x, y);
+        }
+
+        private static Vector2 SaverStart(Rect area, int order)
+        {
+            return new Vector2(order % 2 == 0 ? area.xMin + SaverInset : area.xMax - SaverInset, area.yMin + SaverTop);
         }
 
         private IPlayActor CreateWalker(WaveSpawnKind kind, Vector2 feet, int facing)

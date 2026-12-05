@@ -247,7 +247,8 @@ namespace SSW.Play
             flashRoot.SetAsLastSibling();
             field.Combo.Add(Mathf.Min(6, hitCount + 1));
             field.HitStop(0.06f);
-            field.Shake(3.2f, 0.18f);
+            field.Shake(3.4f, 0.18f);
+            field.Sparks.Burst(rect.center, Vector2.right, 14, 220f, Color.white, DeleteCallout, 180f, 0.28f, 3);
             field.Play(UiSound.Shockwave);
             field.Numbers.Show(rect.center, DeleteText, DeleteCallout);
             Deleted?.Invoke();

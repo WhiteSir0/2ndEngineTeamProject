@@ -1,3 +1,4 @@
+using SSW.PixelUI;
 using UnityEngine;
 
 namespace SSW.Play
@@ -7,6 +8,10 @@ namespace SSW.Play
         private const float LifeSeconds = 5.5f;
         private const float BlinkSeconds = 1.5f;
         private const int Damage = 5;
+        private const float HaloWidth = 38f;
+        private const float HaloHeight = 24f;
+        private static readonly Color HaloColor = new Color32(0xFF, 0x60, 0x30, 0xB3);
+        private static readonly Color HaloBlinkColor = new Color32(0xFF, 0x60, 0x30, 0x40);
 
         private readonly Playfield field;
         private readonly PlatformBody body = new PlatformBody(new Vector2(14f, 8f))
@@ -15,6 +20,7 @@ namespace SSW.Play
             GravityScale = 0f
         };
         private readonly ActorView view;
+        private readonly FxView halo;
         private FrameClock clock;
 
         public CodeSpill(Playfield field, Vector2 center)
@@ -22,6 +28,8 @@ namespace SSW.Play
             this.field = field;
             body.PlaceCenter(center);
             view = ActorView.Centered(field.ActorRoot, "CodeSpill");
+            halo = field.Fx.Create(PixelFxShape.Halo, "CodeSpillHalo");
+            halo.SetSize(HaloWidth, HaloHeight);
             field.Track(body);
             Refresh();
         }
@@ -50,6 +58,7 @@ namespace SSW.Play
         public void Dispose()
         {
             field.Untrack(body);
+            halo.Destroy();
             view.Destroy();
         }
 
@@ -60,6 +69,8 @@ namespace SSW.Play
             view.SetColor(hidden ? new Color(1f, 1f, 1f, 0.35f) : Color.white);
             view.Show(clock.Loop(field.Sprites.FxSpill, 4f));
             view.Place(body.Center);
+            halo.SetColor(hidden ? HaloBlinkColor : HaloColor);
+            halo.Place(body.Center);
         }
     }
 }

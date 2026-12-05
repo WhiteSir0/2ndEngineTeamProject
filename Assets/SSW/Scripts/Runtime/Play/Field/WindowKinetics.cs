@@ -6,15 +6,21 @@ namespace SSW.Play
 {
     public sealed class WindowKinetics
     {
-        private const float SlamCooldown = 0.55f;
-        private const float SlamStunSeconds = 0.75f;
-        private const float SlamPower = 1.6f;
-        private const float SlamOverload = 22f;
-        private const float PushSpeed = 240f;
+        private const float SlamCooldown = 0.8f;
+        private const float SlamStunSeconds = 0.35f;
+        private const float SlamPower = 0.9f;
+        private const float SlamOverload = 12f;
+        private const float SlamStrain = 0.25f;
+        private const float SlamBrake = 0.35f;
+        private const float PushSpeed = 200f;
+        private const float BlockStrain = 0.1f;
+        private const float BeamStrainPerSecond = 0.2f;
         private const string SlamText = "창 강타!";
         private const string ShieldText = "방화벽!";
+        private const string HungText = "응답 없음";
         private static readonly Color SlamColor = new Color32(0xFF, 0xD8, 0x48, 0xFF);
         private static readonly Color ShieldColor = new Color32(0x50, 0xF0, 0xFF, 0xFF);
+        private static readonly Color HungColor = new Color32(0xDF, 0xDF, 0xDF, 0xFF);
 
         private readonly Playfield field;
 
@@ -29,13 +35,18 @@ namespace SSW.Play
             for (int i = 0; i < platforms.Count; i++)
             {
                 WindowPlatform platform = platforms[i];
+                if (platform.TakeHangNotice())
+                {
+                    ShowHang(platform);
+                }
+
                 if (!platform.IsActiveShield)
                 {
                     continue;
                 }
 
                 Rect box = platform.WorldRect;
-                DeflectBullets(box);
+                BlockBullets(platform, box);
                 if (platform.IsSlamming && platform.SlamCooldown <= 0f)
                 {
                     SlamEnemies(platform, box);
@@ -43,40 +54,57 @@ namespace SSW.Play
             }
         }
 
-        private void DeflectBullets(Rect box)
+        public void Absorb(WindowPlatform platform, Vector2 point)
+        {
+            Block(platform, point);
+            AnnounceBlock(platform);
+        }
+
+        public void HoldBeam(WindowPlatform platform, float deltaTime)
+        {
+            platform.AddStrain(BeamStrainPerSecond * deltaTime);
+        }
+
+        private void BlockBullets(WindowPlatform platform, Rect box)
         {
             IReadOnlyList<IPlayActor> actors = field.Actors;
-            bool deflected = false;
+            bool blocked = false;
             for (int i = 0; i < actors.Count; i++)
             {
-                if (!(actors[i] is IParryable bullet) || !bullet.CanParry || !box.Overlaps(bullet.Bounds))
+                if (actors[i] is IParryable bullet && bullet.CanParry && box.Overlaps(bullet.Bounds))
                 {
-                    continue;
+                    Vector2 point = bullet.Center;
+                    bullet.Consume();
+                    Block(platform, point);
+                    blocked = true;
                 }
-
-                Vector2 point = bullet.Center;
-                Vector2 velocity = bullet.Velocity;
-                bullet.Consume();
-                field.ReflectShot(point, velocity, 2.2f, 18f, ShieldColor, field.Player.Stats.SystemOverloadTier > 0);
-                field.Combo.Add(2);
-                deflected = true;
             }
 
-            if (deflected)
+            if (blocked)
             {
-                field.Play(UiSound.Install);
-                field.HitStop(0.035f);
-                field.Numbers.Show(new Vector2(box.center.x, box.yMin), ShieldText, ShieldColor);
+                AnnounceBlock(platform);
             }
+        }
+
+        private void Block(WindowPlatform platform, Vector2 point)
+        {
+            platform.AddStrain(BlockStrain);
+            field.Rings.Burst(point, ShieldColor, 3f, 12f, 0.14f);
+        }
+
+        private void AnnounceBlock(WindowPlatform platform)
+        {
+            RectInt bounds = platform.Window.Bounds;
+            field.Play(UiSound.Install);
+            field.Numbers.Show(new Vector2(bounds.center.x, bounds.yMin), ShieldText, ShieldColor);
         }
 
         private void SlamEnemies(WindowPlatform platform, Rect box)
         {
-            Vector2 velocity = platform.KineticVelocity;
-            Vector2 dir = velocity.sqrMagnitude > 0.01f ? velocity.normalized : Vector2.right;
-            float speedScale = Mathf.Clamp(velocity.magnitude / 260f, 0.85f, 1.75f);
-            float systemBonus = 1f + field.Player.Stats.SystemOverloadTier * 0.25f;
-            int damage = field.Player.Stats.Scaled(SlamPower * speedScale * systemBonus);
+            Vector2 velocity = platform.GlideVelocity;
+            Vector2 dir = velocity.normalized;
+            float speedScale = Mathf.Clamp(velocity.magnitude / 300f, 0.8f, 1.3f);
+            int damage = field.Player.Stats.Scaled(SlamPower * speedScale);
             IReadOnlyList<IHittable> targets = field.Targets;
             bool struck = false;
             for (int i = 0; i < targets.Count; i++)
@@ -103,13 +131,24 @@ namespace SSW.Play
             }
 
             platform.SlamCooldown = SlamCooldown;
-            platform.GlideVelocity *= 0.6f;
+            platform.GlideVelocity *= SlamBrake;
             platform.Window.Shake();
-            field.Combo.Add(3);
-            field.HitStop(0.055f);
-            field.Shake(3f, 0.16f);
+            field.Combo.Add(2);
+            field.HitStop(0.05f);
+            field.Shake(3.2f, 0.16f);
+            field.Kick(dir * 3.5f);
+            field.Sparks.Burst(box.center, dir, 12, 210f, Color.white, SlamColor, 140f, 0.26f, 3);
             field.Play(UiSound.Shockwave);
             field.Numbers.Show(new Vector2(box.center.x, box.yMin), SlamText, SlamColor);
+            platform.AddStrain(SlamStrain);
+        }
+
+        private void ShowHang(WindowPlatform platform)
+        {
+            RectInt bounds = platform.Window.Bounds;
+            field.Play(UiSound.Error);
+            field.Numbers.Show(new Vector2(bounds.center.x, bounds.yMin), HungText, HungColor);
+            field.Sparks.Burst(bounds.center, Vector2.up, 8, 120f, Color.white, HungColor, 180f, 0.22f, 2);
         }
     }
 }

@@ -37,14 +37,26 @@ namespace SSW.Play
         }
 
         public event Action<AugmentInfo> Launched;
+        public event Action Added;
 
         public int Count => slots.Count;
+        public RectInt Area => AreaOf(slots.Count);
+
+        public static Vector2Int SlotPosition(int index)
+        {
+            return new Vector2Int(Left + index / RowsPerColumn * (ShellIconView.Width + ColumnGap), Top + index % RowsPerColumn * Row);
+        }
+
+        public static RectInt AreaOf(int count)
+        {
+            return new RectInt(0, 0, Left + (count + RowsPerColumn - 1) / RowsPerColumn * (ShellIconView.Width + ColumnGap), Top + Mathf.Min(count, RowsPerColumn) * Row);
+        }
 
         public void Add(AugmentInfo info)
         {
             int index = slots.Count;
             ShellIconView view = new ShellIconView(ui, sprites, root, ui.Theme.Icon(info.IconName, PixelIconSize.Large), info.ExeName, Color.white);
-            Vector2Int home = new Vector2Int(Left + index / RowsPerColumn * (ShellIconView.Width + ColumnGap), Top + index % RowsPerColumn * Row);
+            Vector2Int home = SlotPosition(index);
             view.MoveTo(home);
             RectInt picture = ShellIconView.PictureRect;
             RectTransform shadeRect = PixelNode.Create("Cooldown", view.Root);
@@ -62,6 +74,7 @@ namespace SSW.Play
             view.Relay.Down += _ => Select(slot);
             view.Relay.Clicked += eventData => OnClicked(slot, eventData);
             ui.Tweens.Move(view.Root, home + new Vector2Int(0, -10), home, new PixelTweenSettings(0.35f, PixelEase.OutBounce).WithSteps(7));
+            Added?.Invoke();
         }
 
         public void Launch(int index)

@@ -65,6 +65,22 @@
       "sheet": true
     },
     {
+      "file": "firewall.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "fork_bomb.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
       "file": "hud_heart.png",
       "ppu": 16,
       "filter": "point",
@@ -187,7 +203,31 @@
       "readable": false
     },
     {
+      "file": "quarantine.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "realtime_scan.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
       "file": "rider.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "screen_saver.png",
       "ppu": 16,
       "filter": "point",
       "wrap": "clamp",
@@ -211,7 +251,23 @@
       "sheet": true
     },
     {
+      "file": "spam_mail.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
       "file": "studio.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "task_manager.png",
       "ppu": 16,
       "filter": "point",
       "wrap": "clamp",
@@ -227,7 +283,31 @@
       "sheet": true
     },
     {
+      "file": "vaccine.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
       "file": "virus.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "weapon_fx.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "zip_archive.png",
       "ppu": 16,
       "filter": "point",
       "wrap": "clamp",

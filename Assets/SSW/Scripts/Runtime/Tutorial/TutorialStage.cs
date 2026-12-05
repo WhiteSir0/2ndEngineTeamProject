@@ -30,6 +30,7 @@ namespace SSW.Tutorial
         private readonly HealDrops healDrops;
         private readonly OsWindow pictureWindow;
         private readonly OsWindow musicWindow;
+        private readonly InstalledAppsDesktop apps;
         private bool layoutLocked;
         private WindowPlatform startPlatform;
 
@@ -54,8 +55,11 @@ namespace SSW.Tutorial
 
             input = new PlayerInput(ui.Windows.IsControlUnder);
             Field.Player = new VirusPlayer(Field, input, SpawnPoint);
+            UpgradeLoadout loadout = new UpgradeLoadout(Array.Empty<string>());
             Augments = new AugmentRuntime(Field);
+            Weapons = new WeaponRuntime(Field, loadout);
             Programs = new AugmentDesktop(ui, Icons, Augments);
+            apps = new InstalledAppsDesktop(ui, Icons, loadout, Weapons, Programs);
             healDrops = new HealDrops(Field);
             Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart, Field);
             floorHint = new FloorHint(ui, Field.Player.Body, TutorialTexts.FloorHint);
@@ -66,6 +70,7 @@ namespace SSW.Tutorial
         public OsWindow StartWindow { get; }
         public RectTransform Icons { get; }
         public AugmentRuntime Augments { get; }
+        public WeaponRuntime Weapons { get; }
         public AugmentDesktop Programs { get; }
         public StatusHud Hud { get; }
         public VirusPlayer Player => Field.Player;
@@ -91,7 +96,9 @@ namespace SSW.Tutorial
             }
 
             Augments.Tick(deltaTime);
+            Weapons.Tick(deltaTime);
             Programs.Tick();
+            apps.Tick();
             Hud.Tick(deltaTime);
         }
 
@@ -112,7 +119,9 @@ namespace SSW.Tutorial
             floorHint.Destroy();
             healDrops.Dispose();
             Hud.Dispose();
+            apps.Dispose();
             Programs.Dispose();
+            Weapons.Dispose();
             Augments.Dispose();
             Field.Dispose();
             input.Dispose();

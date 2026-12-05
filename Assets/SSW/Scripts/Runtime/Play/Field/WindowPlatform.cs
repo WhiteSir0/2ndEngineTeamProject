@@ -19,6 +19,10 @@ namespace SSW.Play
         private const float GlideFriction = 3.2f;
         private const float BounceRetention = 0.55f;
         private const float ActiveShieldSeconds = 0.45f;
+        private const float SlamGlideSpeed = 140f;
+        private const float FlingStrain = 0.34f;
+        private const float StrainDecayPerSecond = 0.3f;
+        private const float HangSeconds = 3.2f;
         private static readonly Color LedgeLight = new Color32(0xDF, 0xDF, 0xDF, 0xFF);
         private static readonly Color LedgeFace = new Color32(0x80, 0x80, 0x80, 0xFF);
         private static readonly Color LedgeShadow = new Color32(0x00, 0x00, 0x00, 0xFF);
@@ -29,6 +33,8 @@ namespace SSW.Play
         private Vector2 flingVelocity;
         private float flingMemory;
         private bool wasDragging;
+        private float hangTime;
+        private bool hangNotice;
 
         public WindowPlatform(OsWindow window, IReadOnlyList<RectInt> ledges)
         {
@@ -51,8 +57,10 @@ namespace SSW.Play
         public float SlamCooldown { get; set; }
         public int FlingCount { get; private set; }
         public bool IsSolid => Window != null && !Window.IsClosing && Window.IsShown && !Window.IsMinimized && Window.gameObject.activeInHierarchy;
-        public bool IsActiveShield => IsSolid && Window.IsMovable && (Window.IsDragging || RecentlyMoved > 0f);
-        public bool IsSlamming => IsSolid && Window.IsMovable && (DragVelocity.magnitude >= 150f || GlideVelocity.magnitude >= 110f);
+        public float Strain { get; private set; }
+        public bool IsHung => hangTime > 0f;
+        public bool IsActiveShield => IsSolid && Window.IsMovable && !IsHung && (Window.IsDragging || RecentlyMoved > 0f);
+        public bool IsSlamming => IsSolid && Window.IsMovable && !IsHung && !Window.IsDragging && GlideVelocity.magnitude >= SlamGlideSpeed;
         public Vector2 KineticVelocity => Window != null && Window.IsDragging ? DragVelocity : GlideVelocity;
         public Vector2Int ClientOrigin => Window.Bounds.position + new Vector2Int(OsWindowMetrics.ClientInset, OsWindowMetrics.ClientTop);
         public RectInt ClientRect => new RectInt(ClientOrigin, OsWindowMetrics.ClientSize(Window.Bounds.size));
@@ -66,6 +74,30 @@ namespace SSW.Play
         public static IReadOnlyList<RectInt> Floor(Vector2Int clientSize)
         {
             return Shelf(clientSize, clientSize.y - LedgeThickness);
+        }
+
+        public bool AddStrain(float amount)
+        {
+            if (IsHung)
+            {
+                return false;
+            }
+
+            Strain += amount;
+            if (Strain < 1f)
+            {
+                return false;
+            }
+
+            Hang();
+            return true;
+        }
+
+        public bool TakeHangNotice()
+        {
+            bool notice = hangNotice;
+            hangNotice = false;
+            return notice;
         }
 
         public Vector2 LedgePoint(int index, float along)
@@ -91,6 +123,16 @@ namespace SSW.Play
             }
 
             SlamCooldown = Mathf.Max(0f, SlamCooldown - deltaTime);
+            Strain = Mathf.Max(0f, Strain - StrainDecayPerSecond * deltaTime);
+            if (hangTime > 0f)
+            {
+                hangTime -= deltaTime;
+                if (hangTime <= 0f)
+                {
+                    Window.SetResponding(true);
+                }
+            }
+
             if (!IsSolid)
             {
                 wasDragging = false;
@@ -138,11 +180,12 @@ namespace SSW.Play
             {
                 wasDragging = false;
                 Vector2 launch = flingMemory > 0f && flingVelocity.sqrMagnitude > DragVelocity.sqrMagnitude ? flingVelocity : DragVelocity;
-                if (Window.IsMovable && launch.magnitude >= FlingThreshold)
+                if (Window.IsMovable && !IsHung && launch.magnitude >= FlingThreshold)
                 {
                     GlideVelocity = Vector2.ClampMagnitude(launch * 1.15f, MaxGlideSpeed);
                     RecentlyMoved = ActiveShieldSeconds + 0.1f;
                     FlingCount++;
+                    AddStrain(FlingStrain);
                 }
 
                 DragVelocity = Vector2.zero;
@@ -189,6 +232,17 @@ namespace SSW.Play
             PixelNode.CreateImage("Light", bar, new RectInt(0, 0, ledge.width, 1), null, LedgeLight);
             PixelNode.CreateImage("Shadow", bar, new RectInt(0, LedgeThickness - 1, ledge.width, 1), null, LedgeShadow);
             return bar;
+        }
+
+        private void Hang()
+        {
+            Strain = 0f;
+            hangTime = HangSeconds;
+            hangNotice = true;
+            GlideVelocity = Vector2.zero;
+            DragVelocity = Vector2.zero;
+            RecentlyMoved = 0f;
+            Window.SetResponding(false);
         }
 
         private void StepGlide(float deltaTime, Rect area)

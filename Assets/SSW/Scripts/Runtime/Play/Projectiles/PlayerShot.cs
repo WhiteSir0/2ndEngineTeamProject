@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SSW.Core.Audio;
+using SSW.PixelUI;
 using UnityEngine;
 
 namespace SSW.Play
@@ -29,14 +30,23 @@ namespace SSW.Play
 
     public sealed class PlayerShot : IPlayActor
     {
-        private const float LifeSeconds = 1.6f;
-        private const float ChainRadius = 72f;
+        private const float LifeSeconds = 2f;
+        private const float ChainRadius = 88f;
         private const float BaseSize = 7f;
+        private const float BoltWidth = 16f;
+        private const float BoltHeight = 6f;
+        private const float HitRingFrom = 4f;
+        private const float HitRingTo = 18f;
+        private const float CounterRingTo = 26f;
+        private const float HitRingSeconds = 0.15f;
+        private static readonly Color DefaultColor = new Color32(0xFF, 0xD8, 0x6A, 0xFF);
         private static readonly Color ChainColor = new Color32(0x70, 0xD8, 0xFF, 0xFF);
         private static readonly Color SplashColor = new Color32(0xFF, 0xA8, 0x40, 0xFF);
+        private static readonly Color ImpactColor = new Color32(0xFF, 0xEE, 0x80, 0xFF);
 
         private readonly Playfield field;
-        private readonly ActorView view;
+        private readonly FxView view;
+        private readonly Color color;
         private readonly PlayerShotSpec spec;
         private readonly HashSet<IHittable> hitSet = new HashSet<IHittable>();
         private Vector2 center;
@@ -56,10 +66,11 @@ namespace SSW.Play
             this.velocity = velocity;
             this.spec = spec;
             pierceLeft = spec.Pierce;
-            view = ActorView.Centered(field.ActorRoot, "PlayerShot");
+            color = ResolveColor(spec);
+            view = field.Fx.Create(PixelFxShape.Bolt, "PlayerShot");
             float visualScale = Mathf.Clamp(spec.Scale, 0.8f, 2.2f);
-            view.SetStretch(visualScale, visualScale);
-            view.SetColor(spec.Tint.a > 0f ? spec.Tint : Color.white);
+            view.SetSize(BoltWidth * visualScale, BoltHeight * visualScale);
+            view.SetColor(color);
             Refresh();
         }
 
@@ -89,8 +100,11 @@ namespace SSW.Play
                 Vector2 dir = velocity.sqrMagnitude > 0.001f ? velocity.normalized : Vector2.right;
                 target.TakeHit(new Hit(spec.Damage, center - dir * 6f, dir * 110f, spec.Overload, spec.IsCounter));
                 field.Combo.Add(1);
-                field.Shake(spec.IsCounter ? 1.8f : 0.9f, 0.06f);
+                field.Shake(spec.IsCounter ? 2f : 0.85f, 0.06f);
+                field.Kick(dir * (spec.IsCounter ? 2.2f : 1.1f));
                 field.Effects.Play(field.Sprites.FxHit, center, 24f);
+                field.Sparks.Burst(center, dir, spec.IsCounter ? 6 : 4, 155f, Color.white, spec.IsCounter ? ChainColor : ImpactColor, 55f, 0.16f, 2);
+                field.Rings.Burst(center, color, HitRingFrom, spec.IsCounter ? CounterRingTo : HitRingTo, HitRingSeconds);
                 if (spec.Chain > 0)
                 {
                     ChainFrom(target);
@@ -151,7 +165,7 @@ namespace SSW.Play
             for (int i = 0; i < targets.Count; i++)
             {
                 IHittable target = targets[i];
-                if (!target.CanBeHit || hitSet.Contains(target) || (target is IBoss boss && boss.IsGuarded))
+                if (!(target is IEnemy) || !target.CanBeHit || hitSet.Contains(target) || (target is IBoss boss && boss.IsGuarded))
                 {
                     continue;
                 }
@@ -176,7 +190,7 @@ namespace SSW.Play
             for (int i = 0; i < targets.Count && remaining > 0; i++)
             {
                 IHittable next = targets[i];
-                if (next == origin || !next.CanBeHit || hitSet.Contains(next))
+                if (next == origin || !(next is IEnemy) || !next.CanBeHit || hitSet.Contains(next))
                 {
                     continue;
                 }
@@ -229,12 +243,21 @@ namespace SSW.Play
 
         private void Refresh()
         {
-            view.Show(clock.Loop(field.Sprites.FxShot, 14f));
             view.Place(center);
             if (velocity.sqrMagnitude > 0.01f)
             {
-                view.SetRotation(Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg);
+                view.Point(velocity);
             }
+        }
+
+        private static Color ResolveColor(PlayerShotSpec spec)
+        {
+            if (spec.Tint.a > 0f && (spec.Tint.r < 0.99f || spec.Tint.g < 0.99f || spec.Tint.b < 0.99f))
+            {
+                return spec.Tint;
+            }
+
+            return spec.IsCounter ? ChainColor : DefaultColor;
         }
     }
 }

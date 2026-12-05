@@ -12,7 +12,7 @@ namespace SSW.App
         [SerializeField] private AudioMixer mixer;
         [SerializeField] private AudioMixerGroup sfxGroup;
         [SerializeField] private AudioMixerGroup musicGroup;
-        [SerializeField] private PixelScreenMode screenMode = PixelScreenMode.UpscaleCamera;
+        [SerializeField] private PixelScreenMode screenMode = PixelScreenMode.CameraCanvas;
 
         public PixelTheme Theme => theme;
         public AudioMixer Mixer => mixer;

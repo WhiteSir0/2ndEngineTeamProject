@@ -14,7 +14,11 @@ namespace SSW.Play
             Restore(permanentIds);
         }
 
+        public event Action Changed;
+
         public IReadOnlyList<UpgradeCard> Permanent => permanent;
+        public IReadOnlyList<UpgradeOffer> Temporary => temporary;
+        public float WeaponCooldownScale => 1f - UpgradeCatalog.SynergyAmount(UpgradeCategory.Tool) * SynergyTier(UpgradeCategory.Tool);
 
         public void Restore(IEnumerable<string> permanentIds)
         {
@@ -28,6 +32,8 @@ namespace SSW.Play
                     permanent.Add(card);
                 }
             }
+
+            Changed?.Invoke();
         }
 
         public void Add(UpgradeOffer offer)
@@ -40,6 +46,8 @@ namespace SSW.Play
             {
                 permanent.Add(offer.Card);
             }
+
+            Changed?.Invoke();
         }
 
         public int Picks(UpgradeCard card)
@@ -54,6 +62,51 @@ namespace SSW.Play
             }
 
             return count;
+        }
+
+        public int TrialPicks(UpgradeCard card)
+        {
+            int count = 0;
+            foreach (UpgradeOffer offer in temporary)
+            {
+                if (offer.Card == card)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        public int Installs(UpgradeCard card)
+        {
+            return Picks(card) + TrialPicks(card);
+        }
+
+        public int WeaponLevel(UpgradeCard card)
+        {
+            float levels = Picks(card) * card.Amount;
+            foreach (UpgradeOffer offer in temporary)
+            {
+                if (offer.Card == card)
+                {
+                    levels += offer.Amount;
+                }
+            }
+
+            return Math.Min(UpgradeCatalog.MaxWeaponLevel, (int)Math.Round(levels));
+        }
+
+        public bool IsMaxed(UpgradeCard card)
+        {
+            return card.IsWeapon && Picks(card) >= UpgradeCatalog.MaxWeaponLevel;
+        }
+
+        public void CollectApps(List<UpgradeCard> apps)
+        {
+            apps.Clear();
+            AppendApps(apps, true);
+            AppendApps(apps, false);
         }
 
         public int CategoryPicks(UpgradeCategory category)
@@ -130,6 +183,27 @@ namespace SSW.Play
                     return stats.Defense;
                 default:
                     return 0f;
+            }
+        }
+
+        private void AppendApps(List<UpgradeCard> apps, bool weapons)
+        {
+            foreach (UpgradeCard card in permanent)
+            {
+                AddApp(apps, card, weapons);
+            }
+
+            foreach (UpgradeOffer offer in temporary)
+            {
+                AddApp(apps, offer.Card, weapons);
+            }
+        }
+
+        private static void AddApp(List<UpgradeCard> apps, UpgradeCard card, bool weapons)
+        {
+            if (card.IsWeapon == weapons && !card.IsInstant && !apps.Contains(card))
+            {
+                apps.Add(card);
             }
         }
 

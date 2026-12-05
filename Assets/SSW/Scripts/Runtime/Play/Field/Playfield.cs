@@ -11,6 +11,10 @@ namespace SSW.Play
     {
         private const float ReflectedShotSpeed = 300f;
         private const int MinReflectedDamage = 6;
+        private const float CalmShake = 2.8f;
+        private const float ShakeKickRange = 4f;
+        private static readonly Color DeathRingColor = new Color32(0xFF, 0x7A, 0x5C, 0xFF);
+        private static readonly Color DeathSparkColor = new Color32(0xFF, 0xB0, 0x4A, 0xFF);
 
         private readonly List<WindowPlatform> platforms = new List<WindowPlatform>(8);
         private readonly List<PlatformBody> bodies = new List<PlatformBody>(16);
@@ -30,6 +34,7 @@ namespace SSW.Play
         private float shakeTime;
         private float shakeSeconds;
         private float shakeAmplitude;
+        private Vector2 kickOffset;
         private bool dismissRequested;
 
         public Playfield(PixelUi ui, PlaySprites sprites)
@@ -40,10 +45,13 @@ namespace SSW.Play
             PixelNode.Stretch(root, 0, 0, 0, 0);
             ActorRoot = PixelNode.Create("Actors", root);
             PixelNode.Stretch(ActorRoot, 0, 0, 0, 0);
+            Fx = new FxLayer(root, ui.Post);
             RectTransform effectRoot = PixelNode.Create("Effects", root);
             PixelNode.Stretch(effectRoot, 0, 0, 0, 0);
             Effects = new EffectPlayer(effectRoot);
             Numbers = new FloatingNumbers(ui, effectRoot);
+            Sparks = new SparkBursts(Fx);
+            Rings = new FxRings(Fx);
             Vector2Int size = ui.Screen.VirtualSize;
             World = new PlatformWorld(new Rect(0f, 0f, size.x, size.y));
             Infection = new WindowInfection(this);
@@ -60,10 +68,13 @@ namespace SSW.Play
         public PlatformWorld World { get; }
         public RectTransform ActorRoot { get; }
         public EffectPlayer Effects { get; }
+        public FxLayer Fx { get; }
         public VirusPlayer Player { get; set; }
         public IReadOnlyList<IHittable> Targets => targets;
         public IReadOnlyList<WindowPlatform> Platforms => platforms;
         public FloatingNumbers Numbers { get; }
+        public SparkBursts Sparks { get; }
+        public FxRings Rings { get; }
         public WindowInfection Infection { get; }
         public WindowKinetics Kinetics { get; }
         public DesktopSelector Selector { get; }
@@ -284,6 +295,8 @@ namespace SSW.Play
             {
                 hitStop -= deltaTime;
                 Effects.Tick(deltaTime);
+                Sparks.Tick(deltaTime);
+                Rings.Tick(deltaTime);
                 Numbers.Tick(deltaTime);
                 return;
             }
@@ -334,6 +347,8 @@ namespace SSW.Play
             }
 
             Effects.Tick(deltaTime);
+            Sparks.Tick(deltaTime);
+            Rings.Tick(deltaTime);
             Numbers.Tick(deltaTime);
         }
 
@@ -347,6 +362,12 @@ namespace SSW.Play
             shakeAmplitude = amplitude;
             shakeSeconds = seconds;
             shakeTime = seconds;
+            Ui.Post.Kick((amplitude - CalmShake) / ShakeKickRange);
+        }
+
+        public void Kick(Vector2 impulse)
+        {
+            kickOffset = Vector2.ClampMagnitude(kickOffset + impulse, 6f);
         }
 
         public void ClearActors()
@@ -369,6 +390,8 @@ namespace SSW.Play
             Infection.Clear();
             Selector.Cancel();
             Effects.Clear();
+            Sparks.Clear();
+            Rings.Clear();
             Numbers.Clear();
             attackLock = 0f;
             enemyHaste = 1f;
@@ -505,20 +528,30 @@ namespace SSW.Play
 
         private void TickShake(float deltaTime)
         {
-            if (shakeTime <= 0f)
+            Vector2 offset = Vector2.zero;
+            if (shakeTime > 0f)
             {
-                return;
+                shakeTime -= deltaTime;
+                if (shakeTime > 0f)
+                {
+                    float strength = shakeAmplitude * shakeTime / shakeSeconds;
+                    offset += new Vector2(UnityEngine.Random.Range(-strength, strength), UnityEngine.Random.Range(-strength, strength));
+                }
             }
 
-            shakeTime -= deltaTime;
-            if (shakeTime <= 0f)
+            if (kickOffset.sqrMagnitude > 0.01f)
             {
-                root.anchoredPosition = Vector2.zero;
-                return;
+                offset += new Vector2(kickOffset.x, -kickOffset.y);
+                kickOffset = Vector2.MoveTowards(kickOffset, Vector2.zero, 28f * deltaTime);
+            }
+            else
+            {
+                kickOffset = Vector2.zero;
             }
 
-            float strength = shakeAmplitude * shakeTime / shakeSeconds;
-            root.anchoredPosition = new Vector2(Mathf.Round(UnityEngine.Random.Range(-strength, strength)), Mathf.Round(UnityEngine.Random.Range(-strength, strength)));
+            root.anchoredPosition = offset.sqrMagnitude > 0.01f
+                ? new Vector2(Mathf.Round(offset.x), Mathf.Round(offset.y))
+                : Vector2.zero;
         }
 
         private void TickStuns(float deltaTime)
@@ -611,6 +644,10 @@ namespace SSW.Play
 
                 if (actor is IEnemy enemy && enemy.IsDefeated)
                 {
+                    Vector2 center = enemy.Hurtbox.center;
+                    Rings.Burst(center, DeathRingColor, 8f, 72f, 0.42f);
+                    Rings.Burst(center, Color.white, 4f, 34f, 0.2f);
+                    Sparks.Burst(center, Vector2.up, 18, 230f, Color.white, DeathSparkColor, 180f, 0.42f, 3);
                     if (Player != null && Player.Stats.DashBombTier > 0)
                     {
                         Player.ReduceDashCooldown(0.45f);

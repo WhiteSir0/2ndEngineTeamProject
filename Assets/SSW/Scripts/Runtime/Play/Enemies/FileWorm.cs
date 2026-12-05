@@ -7,10 +7,10 @@ namespace SSW.Play
     {
         private const int MaxHealth = 22;
         private const float SpawnSeconds = 0.25f;
-        private const float ChaseSpeed = 68f;
-        private const float TriggerRange = 84f;
+        private const float ChaseSpeed = 86f;
+        private const float TriggerRange = 98f;
         private const float WindupSeconds = 0.3f;
-        private const float LungeSpeed = 260f;
+        private const float LungeSpeed = 290f;
         private const float LungeSeconds = 0.28f;
         private const float RestSeconds = 0.55f;
         private const float LungeCooldown = 1.4f;
@@ -98,6 +98,9 @@ namespace SSW.Play
                 IsDefeated = true;
                 IsFinished = true;
                 field.Effects.Play(field.Sprites.FxPoof, body.Center, 16f);
+                field.Sparks.Burst(body.Center, Vector2.right, 9, 165f, Color.white, BodyEnemy.DamageNumberColor, 180f, 0.24f, 2);
+                field.HitStop(0.024f);
+                field.Shake(1.5f, 0.08f);
                 field.Play(UiSound.EnemyDie);
                 field.SpawnExpBits(body.Center, Bounty);
                 return;

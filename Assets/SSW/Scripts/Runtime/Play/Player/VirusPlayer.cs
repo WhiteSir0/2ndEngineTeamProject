@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using SSW.Core.Audio;
+using SSW.PixelUI;
 using UnityEngine;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace SSW.Play
 {
@@ -14,23 +17,38 @@ namespace SSW.Play
         private const float DashBombRadius = 56f;
         private const float ShieldBaseCooldown = 12f;
         private const float SnoreInterval = 0.5f;
+        private const float SpitSeconds = 0.11f;
+        private const float SpitRecoil = 2f;
+        private const float SpitReach = 10f;
+        private const int SpitFrame = 2;
+        private const float DangerRadius = 56f;
+        private const float DangerHold = 0.4f;
         private const string SnoreText = "Z";
         private const string GrazeText = "아슬아슬!";
+        private const string OverchargeText = "과충전!";
         private const string ParryText = "반사!";
         private const string ShieldText = "읽기 전용!";
+        private const int PassiveGrazesPerOvercharge = 5;
         private static readonly Color SlowColor = new Color(0.6f, 0.75f, 1f, 1f);
         private static readonly Color SleepColor = new Color(0.82f, 0.7f, 1f, 1f);
         private static readonly Color OverchargeColor = new Color32(0x70, 0xF8, 0xFF, 0xFF);
+        private static readonly Color FeverColor = new Color32(0xFF, 0xE8, 0x78, 0xFF);
         private static readonly Color ShieldTint = new Color32(0xC8, 0xFF, 0xE0, 0xFF);
         private static readonly Color GhostColor = new Color(0.35f, 0.92f, 1f, 0.65f);
         private static readonly Color HurtNumberColor = new Color(1f, 0.35f, 0.35f, 1f);
         private static readonly Color GrazeColor = new Color32(0x60, 0xFF, 0xD0, 0xFF);
         private static readonly Color ParryColor = new Color32(0xFF, 0xE4, 0x55, 0xFF);
         private static readonly Color PingColor = new Color32(0x98, 0xB8, 0xFF, 0xFF);
+        private static readonly Color CoreRimColor = new Color32(0x18, 0xE8, 0xFF, 0xD0);
+        private static readonly Color CoreDotColor = new Color32(0xFF, 0xFF, 0xFF, 0xF0);
+        private static readonly Color SpitColor = new Color32(0xFF, 0xD3, 0xEA, 0xFF);
 
         private readonly Playfield field;
         private readonly PlayerInput input;
         private readonly ActorView view;
+        private readonly RectTransform coreRoot;
+        private readonly Image coreRim;
+        private readonly Image coreDot;
         private readonly AimReticle reticle;
         private readonly HashSet<IHittable> struck = new HashSet<IHittable>();
         private FrameClock clock;
@@ -42,7 +60,9 @@ namespace SSW.Play
         private float ghostTimer;
         private float grazeGrace;
         private float grazeCooldown;
+        private float grazeFlash;
         private int grazeStreak;
+        private int passiveGrazes;
         private float overchargeTime;
         private int overchargeShots;
         private float fireCooldown;
@@ -65,6 +85,9 @@ namespace SSW.Play
         private bool shieldReady;
         private bool cloneStream;
         private float stretchTime;
+        private float spitTime;
+        private Vector2 spitDir = Vector2.right;
+        private float dangerTime;
         private Vector2 targetStretch = Vector2.one;
 
         public VirusPlayer(Playfield field, PlayerInput input, Vector2 feet, PlayerStats stats = null)
@@ -80,6 +103,10 @@ namespace SSW.Play
             Body.PlaceFeet(feet);
             Health = new Health(Stats.MaxHealth);
             view = ActorView.Centered(field.ActorRoot, "Player");
+            coreRoot = PixelNode.Create("HitboxCore", field.ActorRoot);
+            PixelNode.Place(coreRoot, 0, 0, 6, 6);
+            coreRim = PixelNode.AddImage(coreRoot, null, CoreRimColor);
+            coreDot = PixelNode.CreateImage("Dot", coreRoot, new RectInt(1, 1, 4, 4), null, CoreDotColor);
             reticle = new AimReticle(field.ActorRoot);
             field.Track(Body);
             aimPoint = Body.Center + new Vector2(40f, 0f);
@@ -174,6 +201,45 @@ namespace SSW.Play
             }
 
             TriggerJustDodge();
+            return true;
+        }
+
+        public void SenseHazard(Vector2 point)
+        {
+            if ((point - Body.Center).sqrMagnitude <= DangerRadius * DangerRadius)
+            {
+                dangerTime = DangerHold;
+            }
+        }
+
+        public bool TryPassiveGraze(Rect hazard, Vector2 source)
+        {
+            if (Health.IsDead || dashTime > 0f || !GrazeBox.Overlaps(hazard))
+            {
+                return false;
+            }
+
+            Vector2 sparkPos = Vector2.Lerp(Body.Center, source, 0.45f);
+            Vector2 away = Body.Center - source;
+            field.Sparks.Burst(sparkPos, away, 4, 115f, Color.white, GrazeColor, 55f, 0.16f, 2);
+            field.Combo.Add(1);
+            ReduceDashCooldown(0.12f);
+            grazeFlash = 0.22f;
+            passiveGrazes++;
+            if (passiveGrazes >= PassiveGrazesPerOvercharge)
+            {
+                passiveGrazes = 0;
+                overchargeShots = Mathf.Max(overchargeShots, 3);
+                overchargeTime = PlayerTuning.OverchargeSeconds;
+                field.Play(UiSound.PowerUp);
+                field.Numbers.Show(Body.Center + new Vector2(0f, -14f), OverchargeText, OverchargeColor);
+                field.Sparks.Burst(Body.Center, Vector2.right, 10, 150f, Color.white, OverchargeColor, 180f, 0.24f, 2);
+            }
+            else
+            {
+                field.Play(UiSound.Hover);
+            }
+
             return true;
         }
 
@@ -289,6 +355,7 @@ namespace SSW.Play
         {
             field.Untrack(Body);
             reticle.Destroy();
+            Object.Destroy(coreRoot.gameObject);
             view.Destroy();
         }
 
@@ -346,6 +413,8 @@ namespace SSW.Play
             slowTime = Mathf.Max(0f, slowTime - deltaTime);
             grazeGrace = Mathf.Max(0f, grazeGrace - deltaTime);
             grazeCooldown = Mathf.Max(0f, grazeCooldown - deltaTime);
+            grazeFlash = Mathf.Max(0f, grazeFlash - deltaTime);
+            dangerTime = Mathf.Max(0f, dangerTime - deltaTime);
             if (overchargeTime > 0f)
             {
                 overchargeTime -= deltaTime;
@@ -359,6 +428,8 @@ namespace SSW.Play
             {
                 stretchTime = Mathf.Max(0f, stretchTime - deltaTime);
             }
+
+            spitTime = Mathf.Max(0f, spitTime - deltaTime);
 
             Snore(deltaTime);
             if (slashTime > 0f)
@@ -406,6 +477,7 @@ namespace SSW.Play
             }
 
             SpawnShot(echoDir, false, 0.75f, new Color32(0xA0, 0xFF, 0xB8, 0xFF));
+            Spit(echoDir, PingColor);
         }
 
         private void Snore(float deltaTime)
@@ -527,9 +599,12 @@ namespace SSW.Play
 
             field.Combo.Add(3);
             field.HitStop(0.045f);
-            field.Shake(1.6f, 0.08f);
+            field.Shake(1.8f, 0.09f);
             field.Play(UiSound.PowerUp);
+            field.Effects.Play(field.Sprites.FxShockwave, Body.Center, 26f);
+            field.Sparks.Burst(Body.Center, -dashDir, 12, 185f, Color.white, GrazeColor, 180f, 0.25f, 2);
             field.Numbers.Show(Body.Center + new Vector2(0f, -14f), GrazeText, GrazeColor);
+            grazeFlash = 0.35f;
             JustDodged?.Invoke();
         }
 
@@ -556,11 +631,16 @@ namespace SSW.Play
             int total = 1 + Stats.BonusShots + (cloneStream ? 1 : 0);
             float step = total > 1 ? 11f : 0f;
             float start = -(total - 1) * 0.5f * step;
+            Color shotTint = overcharged ? OverchargeColor : field.Combo.Count >= 12 ? FeverColor : Color.white;
             for (int i = 0; i < total; i++)
             {
                 Vector2 dir = Quaternion.Euler(0f, 0f, start + i * step) * aimDir;
-                SpawnShot(dir, overcharged, 1f, overcharged ? OverchargeColor : Color.white);
+                SpawnShot(dir, overcharged, 1f, shotTint);
             }
+
+            Spit(aimDir, overcharged ? OverchargeColor : FeverColor);
+            TriggerStretch(0.9f, 1.1f);
+            field.Kick(-aimDir * (overcharged ? 1.5f : 0.85f));
 
             if (Stats.PingShotTier > 0 && shotCounter % 4 == 0)
             {
@@ -585,6 +665,14 @@ namespace SSW.Play
 
             field.Play(UiSound.Shoot);
             Attacked?.Invoke();
+        }
+
+        private void Spit(Vector2 direction, Color accent)
+        {
+            spitTime = SpitSeconds;
+            spitDir = direction;
+            field.Sparks.Burst(Body.Center + direction * SpitReach, direction, 4, 135f, SpitColor, accent, 28f, 0.12f, 2);
+            field.Rings.Burst(Body.Center + direction * SpitReach, SpitColor, 3f, 14f, 0.12f);
         }
 
         private void SpawnShot(Vector2 dir, bool overcharged, float damageMultiplier, Color tint)
@@ -663,7 +751,9 @@ namespace SSW.Play
             slashCooldown = 0.14f;
             field.Combo.Add(3);
             field.HitStop(0.06f);
-            field.Shake(2.4f, 0.12f);
+            field.Shake(2.6f, 0.12f);
+            field.Kick(-slashDir * 2.5f);
+            field.Sparks.Burst(Body.Center + slashDir * 14f, slashDir, 12, 200f, Color.white, ParryColor, 90f, 0.24f, 2);
             field.Play(UiSound.Install);
             field.Numbers.Show(Body.Center + new Vector2(0f, -14f), ParryText, ParryColor);
             Parried?.Invoke();
@@ -731,7 +821,7 @@ namespace SSW.Play
             clock.Advance(deltaTime);
             view.Show(CurrentFrame());
             view.Face(Facing);
-            view.Place(Body.Center);
+            view.Place(Body.Center - spitDir * (SpitRecoil * spitTime / SpitSeconds));
             view.SetRotation(dashTime > 0f ? 0f : Mathf.Clamp(Body.Velocity.x * 0.06f, -11f, 11f));
             if (stretchTime > 0f)
             {
@@ -746,6 +836,21 @@ namespace SSW.Play
             bool blinkOff = invulnerable > 0f && dashTime <= 0f && Mathf.FloorToInt(invulnerable / BlinkInterval) % 2 == 1;
             Color tone = IsAsleep ? SleepColor : slowTime > 0f ? SlowColor : IsOvercharged ? OverchargeColor : shieldReady ? ShieldTint : Color.white;
             view.SetColor(blinkOff ? new Color(tone.r, tone.g, tone.b, 0.45f) : tone);
+
+            bool hot = IsOvercharged || grazeFlash > 0f || dashTime > 0f;
+            bool showCore = !Health.IsDead && (hot || dangerTime > 0f);
+            if (coreRoot.gameObject.activeSelf != showCore)
+            {
+                coreRoot.gameObject.SetActive(showCore);
+            }
+
+            if (showCore)
+            {
+                Vector2 center = Body.Center;
+                PixelNode.Move(coreRoot, new Vector2Int(Mathf.RoundToInt(center.x - 3f), Mathf.RoundToInt(center.y - 3f)));
+                coreRim.color = hot ? GrazeColor : CoreRimColor;
+                coreDot.color = hot ? Color.white : CoreDotColor;
+            }
         }
 
         private Sprite CurrentFrame()
@@ -769,6 +874,11 @@ namespace SSW.Play
             if (slashTime > 0f)
             {
                 return FrameClock.AtProgress(sprites.PlayerAttack, 1f - slashTime / PlayerTuning.SlashSeconds);
+            }
+
+            if (spitTime > 0f)
+            {
+                return sprites.PlayerAttack[SpitFrame];
             }
 
             return Body.Velocity.sqrMagnitude > 64f ? clock.Loop(sprites.PlayerRun, 14f) : clock.Loop(sprites.PlayerIdle, 6f);

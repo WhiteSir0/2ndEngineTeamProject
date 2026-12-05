@@ -7,14 +7,15 @@ namespace SSW.Play
     {
         private const int MaxHealth = 32;
         private const float CastSeconds = 0.45f;
-        private const float LingerSeconds = 1.6f;
-        private const float HiddenSeconds = 1.6f;
-        private const float OrbSpeed = 128f;
-        private const float SpreadDegrees = 18f;
-        private const float EdgeInset = 28f;
+        private const float LingerSeconds = 1.5f;
+        private const float HiddenSeconds = 1.35f;
+        private const float OrbSpeed = 136f;
+        private const int RingCount = 8;
+        private const float EdgeInset = 32f;
         private const int OrbDamage = 8;
 
         private CubeState state = CubeState.Cast;
+        private int volleyIndex;
 
         public UnityCube(Playfield field, Vector2 feet)
             : base(field, "UnityCube", new Vector2(18f, 18f), feet, MaxHealth, -1, false)
@@ -69,10 +70,11 @@ namespace SSW.Play
 
         private void Fire()
         {
-            Vector2 aim = (Player.Body.Center - Body.Center).normalized;
-            for (int i = -1; i <= 1; i++)
+            float offset = (volleyIndex++ % 2) * (180f / RingCount);
+            for (int i = 0; i < RingCount; i++)
             {
-                Vector2 direction = Quaternion.Euler(0f, 0f, i * SpreadDegrees) * aim;
+                float angle = (offset + 360f * i / RingCount) * Mathf.Deg2Rad;
+                Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                 Field.Spawn(new Bullet(Field, Body.Center, direction * OrbSpeed, null, OrbDamage, Field.Sprites.FxOrb));
             }
 

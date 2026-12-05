@@ -6,7 +6,7 @@ namespace SSW.PixelUI
     public sealed class PixelUi
     {
         private PixelUi(PixelScreen screen, PixelKit kit, PixelKeyboard keys, WindowManager windows, PixelMenus menus,
-            MessageBoxes messageBoxes, PixelBalloons balloons, ScreenTransition transition, CrtOverlay crt)
+            MessageBoxes messageBoxes, PixelBalloons balloons, ScreenTransition transition, CrtOverlay crt, PixelPost post)
         {
             Screen = screen;
             Kit = kit;
@@ -17,6 +17,7 @@ namespace SSW.PixelUI
             Balloons = balloons;
             Transition = transition;
             Crt = crt;
+            Post = post;
         }
 
         public PixelScreen Screen { get; }
@@ -28,6 +29,7 @@ namespace SSW.PixelUI
         public PixelBalloons Balloons { get; }
         public ScreenTransition Transition { get; }
         public CrtOverlay Crt { get; }
+        public PixelPost Post { get; }
         public PixelTheme Theme => Kit.Theme;
         public IUiSoundPlayer Sound => Kit.Sound;
         public PixelTweenRunner Tweens => Kit.Tweens;
@@ -48,7 +50,8 @@ namespace SSW.PixelUI
             PixelBalloons balloons = new PixelBalloons(screen, kit);
             ScreenTransition transition = ScreenTransition.Create(screen, theme, tweens);
             CrtOverlay crt = CrtOverlay.Create(screen, theme);
-            return new PixelUi(screen, kit, keys, windows, menus, messageBoxes, balloons, transition, crt);
+            PixelPost post = PixelPost.Create(screen, theme);
+            return new PixelUi(screen, kit, keys, windows, menus, messageBoxes, balloons, transition, crt, post);
         }
 
         public RectTransform Layer(PixelLayer layer)

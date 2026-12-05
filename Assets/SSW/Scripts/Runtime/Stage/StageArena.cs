@@ -4,7 +4,6 @@ using SSW.Play;
 using SSW.PixelUI;
 using SSW.Tutorial;
 using UnityEngine;
-using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace SSW.Stage
@@ -15,12 +14,16 @@ namespace SSW.Stage
         private const int TierLedgeTop = 40;
         private const int TierLedgeLeft = 78;
         private const int RecycleCapacity = 3;
+        private const int HudReserveWidth = 190;
+        private const int HudReserveHeight = 112;
+        private const float BattleVignette = 0.34f;
+        private static readonly Color WindowDim = new Color32(0x05, 0x08, 0x18, 0xA8);
         private static readonly Color[] WallpaperTints =
         {
-            Color.white,
-            new Color(0.86f, 0.8f, 1f, 1f),
-            new Color(0.8f, 1f, 0.82f, 1f),
-            new Color(1f, 0.74f, 0.74f, 1f)
+            new Color(0.5f, 0.5f, 0.5f, 1f),
+            new Color(0.43f, 0.4f, 0.5f, 1f),
+            new Color(0.4f, 0.5f, 0.41f, 1f),
+            new Color(0.5f, 0.37f, 0.37f, 1f)
         };
 
         private readonly PixelUi ui;
@@ -32,12 +35,13 @@ namespace SSW.Stage
         private readonly List<OsWindow> waveWindows = new List<OsWindow>(4);
         private readonly StageInfo stage;
         private readonly WindowPlatform basePlatform;
+        private readonly InstalledAppsDesktop apps;
         private bool layoutLocked;
         private PixelProgressBar targetBar;
         private PixelLabel targetLabel;
         private PixelLabel recycleLabel;
 
-        public StageArena(PixelUi ui, PlaySprites sprites, StageInfo stage, PlayerStats stats, int health)
+        public StageArena(PixelUi ui, PlaySprites sprites, StageInfo stage, PlayerStats stats, UpgradeLoadout loadout, int health)
         {
             this.ui = ui;
             this.stage = stage;
@@ -45,8 +49,8 @@ namespace SSW.Stage
             PixelNode.Stretch(desktop, 0, 0, 0, 0);
             RectTransform wallpaper = PixelNode.Create("Wallpaper", desktop);
             PixelNode.Stretch(wallpaper, 0, 0, 0, 0);
-            Image wallpaperImage = PixelNode.AddTiledImage(wallpaper, ui.Theme.Brand.WallpaperTile, WallpaperTints[stage.ComputerIndex % WallpaperTints.Length]);
-            wallpaperImage.raycastTarget = true;
+            PixelNode.AddTiledImage(wallpaper, ui.Theme.Brand.WallpaperTile, WallpaperTints[stage.ComputerIndex % WallpaperTints.Length]).raycastTarget = true;
+            ui.Post.SetVignette(BattleVignette);
             RectTransform icons = PixelNode.Create("Programs", desktop);
             PixelNode.Stretch(icons, 0, 0, 0, 0);
 
@@ -61,9 +65,11 @@ namespace SSW.Stage
             Field.Player = new VirusPlayer(Field, input, SpawnPoint, stats);
             Field.Player.Health.Set(health, stats.MaxHealth);
             Augments = new AugmentRuntime(Field);
+            Weapons = new WeaponRuntime(Field, loadout);
             Spawner = new EnemySpawner(Field);
             healDrops = new HealDrops(Field);
             Programs = new AugmentDesktop(ui, icons, Augments);
+            apps = new InstalledAppsDesktop(ui, icons, loadout, Weapons, Programs);
             Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart, Field);
             floorHint = new FloorHint(ui, Field.Player.Body, StageTexts.FloorHint);
             ui.Screen.MetricsChanged += OnMetricsChanged;
@@ -72,6 +78,7 @@ namespace SSW.Stage
         public Playfield Field { get; }
         public OsWindow BaseWindow { get; }
         public AugmentRuntime Augments { get; }
+        public WeaponRuntime Weapons { get; }
         public AugmentDesktop Programs { get; }
         public EnemySpawner Spawner { get; }
         public WindowPlatform Target { get; private set; }
@@ -94,13 +101,24 @@ namespace SSW.Stage
             }
 
             Augments.Tick(deltaTime);
+            Weapons.Tick(deltaTime);
             Programs.Tick();
+            apps.Tick();
             Hud.Tick(deltaTime);
         }
 
         public void LockLayout()
         {
             layoutLocked = true;
+        }
+
+        public void Expand(int zoomOut)
+        {
+            Vector2Int before = ui.Screen.VirtualSize;
+            ui.Screen.SetZoomOut(zoomOut);
+            Vector2Int after = ui.Screen.VirtualSize;
+            BaseWindow.MoveTo(ArenaLayout.BasePosition(after));
+            Player.Body.Position += (Vector2)(after - before) * 0.5f;
         }
 
         public void SetControls(bool enabled)
@@ -125,12 +143,29 @@ namespace SSW.Stage
             for (int i = 0; i < layout.Count; i++)
             {
                 StageWindowSpec spec = layout[i];
-                OpenPart(spec, ArenaLayout.Scaled(spec, screen), spec.ClientSize, i, true);
+                OpenPart(spec, ArenaLayout.Scaled(spec, screen), spec.ClientSize, i, false);
             }
 
             Vector2Int client = ArenaLayout.TargetClient;
             OsWindow window = OpenWindow(StageTexts.CaptureWindowTitle, PixelIcons.Encrypt, client, ArenaLayout.TargetPosition(screen), BuildTarget, false);
             Target = AddPlatform(window, WindowPlatform.Floor(client));
+        }
+
+        public void ScatterProps()
+        {
+            Vector2Int screen = ui.Screen.VirtualSize;
+            List<RectInt> blocked = new List<RectInt>(waveWindows.Count + 3)
+            {
+                BaseWindow.Bounds,
+                apps.Area,
+                new RectInt(screen.x - HudReserveWidth, 0, HudReserveWidth, HudReserveHeight)
+            };
+            foreach (OsWindow window in waveWindows)
+            {
+                blocked.Add(window.Bounds);
+            }
+
+            DesktopClutter.Scatter(Field, screen, blocked);
         }
 
         public void ShowCapture(float ratio)
@@ -167,16 +202,20 @@ namespace SSW.Stage
             Player.Health.Set(Player.Stats.MaxHealth, Player.Stats.MaxHealth);
             Player.Respawn(SpawnPoint);
             Augments.Reset();
+            Weapons.Reset();
         }
 
         public void Dispose()
         {
             ui.Screen.MetricsChanged -= OnMetricsChanged;
+            ui.Post.SetVignette(0f);
             CloseWaveWindows();
             floorHint.Destroy();
             healDrops.Dispose();
             Hud.Dispose();
+            apps.Dispose();
             Programs.Dispose();
+            Weapons.Dispose();
             Augments.Dispose();
             Field.Dispose();
             input.Dispose();
@@ -214,7 +253,9 @@ namespace SSW.Stage
                 Movable = movable,
                 OpenSound = null
             };
-            return ui.Windows.Open(spec, build);
+            OsWindow window = ui.Windows.Open(spec, build);
+            PixelNode.CreateStretchedImage("NightDim", window.Rect, ui.Theme.Ui.White, WindowDim);
+            return window;
         }
 
         private void OpenPart(StageWindowSpec spec, Vector2Int position, Vector2Int client, int order, bool movable)

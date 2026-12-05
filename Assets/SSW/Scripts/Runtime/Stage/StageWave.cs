@@ -107,7 +107,7 @@ namespace SSW.Stage
             {
                 foreach (WaveGroup group in lane.Groups)
                 {
-                    if (EnemySpawner.CanMorphInto(group.Kind))
+                    if (group.Count > 0 && EnemySpawner.CanMorphInto(group.Kind))
                     {
                         kind = group.Kind;
                         return true;

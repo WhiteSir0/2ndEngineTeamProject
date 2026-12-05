@@ -12,10 +12,8 @@ namespace SSW.Play
         private const float BeamDrainSeconds = 0.3f;
         private const string InfectedText = "감염!";
         private const string CuredText = "해제됨";
-        private const string ShieldText = "방화벽!";
         private static readonly Color InfectedNumber = new Color32(0xE0, 0x24, 0x6C, 0xFF);
         private static readonly Color CuredNumber = new Color32(0xFF, 0xFF, 0xE1, 0xFF);
-        private static readonly Color ShieldColor = new Color32(0x50, 0xF0, 0xFF, 0xFF);
 
         private readonly Playfield field;
         private readonly List<InfectionMark> marks = new List<InfectionMark>(4);
@@ -109,11 +107,7 @@ namespace SSW.Play
                     continue;
                 }
 
-                bool split = field.Player != null && field.Player.Stats.SystemOverloadTier > 0;
-                field.ReflectShot(point, velocity, 2.2f, 18f, ShieldColor, split);
-                field.Combo.Add(2);
-                field.Play(UiSound.Install);
-                field.Numbers.Show(new Vector2(platform.Window.Bounds.center.x, platform.Window.Bounds.yMin), ShieldText, ShieldColor);
+                field.Kinetics.Absorb(platform, point);
                 return true;
             }
 
@@ -237,6 +231,11 @@ namespace SSW.Play
             }
 
             hitPoint = from + direction * clipped;
+            if (shieldBlocker != null)
+            {
+                field.Kinetics.HoldBeam(shieldBlocker, deltaTime);
+            }
+
             if (blockerMark != null)
             {
                 blockerMark.BeamTime += deltaTime;

@@ -10,9 +10,12 @@ namespace SSW.Play
         private const int Damage = 7;
         private const int Width = 20;
         private const int Height = 12;
+        private const float HaloScale = 2.7f;
+        private static readonly Color HaloColor = new Color32(0xFF, 0x6A, 0x38, 0xB3);
 
         private readonly Playfield field;
         private readonly RectTransform root;
+        private readonly FxView halo;
         private readonly Vector2 velocity;
         private Vector2 center;
         private float age;
@@ -28,6 +31,9 @@ namespace SSW.Play
             Image back = PixelNode.AddImage(root, null, theme.Palette.Navy);
             back.raycastTarget = false;
             PixelLabel.Create(root, new RectInt(0, 0, Width, Height), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Highlight, PixelTextAlign.Center, PixelTextVertical.Middle), number.ToString(), false);
+            halo = field.Fx.Create(PixelFxShape.Halo, "NumberShotHalo");
+            halo.SetSize(Width * HaloScale, Height * HaloScale);
+            halo.SetColor(HaloColor);
             Refresh();
         }
 
@@ -74,6 +80,7 @@ namespace SSW.Play
 
         public void Dispose()
         {
+            halo.Destroy();
             Object.Destroy(root.gameObject);
         }
 
@@ -86,6 +93,7 @@ namespace SSW.Play
         private void Refresh()
         {
             PixelNode.Move(root, new Vector2Int(Mathf.RoundToInt(center.x - Width * 0.5f), Mathf.RoundToInt(center.y - Height * 0.5f)));
+            halo.Place(center);
         }
     }
 }

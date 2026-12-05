@@ -195,6 +195,7 @@ namespace SSW.Play
             field.Effects.Play(field.Sprites.FxPoof, center, 14f);
             field.Effects.Play(field.Sprites.FxPoof, center + new Vector2(-26f, 6f), 16f);
             field.Effects.Play(field.Sprites.FxPoof, center + new Vector2(26f, -4f), 16f);
+            field.Sparks.Burst(center, Vector2.right, 12, 195f, Color.white, KillColor, 180f, 0.28f, 3);
             field.Play(shockBlast ? UiSound.WindowClose : UiSound.EnemyDie);
             field.SpawnExpBits(center, Bounty);
             if (!shockBlast)

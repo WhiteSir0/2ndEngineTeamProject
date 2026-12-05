@@ -247,6 +247,62 @@ MonoBehaviour:
   principalShield:
   - {fileID: 21300000, guid: d2dcbf415031f4a3a9722573729a995f, type: 3}
   - {fileID: 21300000, guid: aa15aaace6a174a31872ba8e10364d6e, type: 3}
+  taskIdle:
+  - {fileID: 2847174788891458395, guid: a0d61759e246a1e93e30c5799247193d, type: 3}
+  - {fileID: -1785255040618260657, guid: a0d61759e246a1e93e30c5799247193d, type: 3}
+  taskAim:
+  - {fileID: -7490435707438715252, guid: a0d61759e246a1e93e30c5799247193d, type: 3}
+  - {fileID: 1597535039469493421, guid: a0d61759e246a1e93e30c5799247193d, type: 3}
+  scanIdle:
+  - {fileID: 4531695490204731714, guid: 30e59cc411eb5148f40df8e832721516, type: 3}
+  - {fileID: 5294342718507395584, guid: 30e59cc411eb5148f40df8e832721516, type: 3}
+  scanFire:
+  - {fileID: -125504462915546218, guid: 30e59cc411eb5148f40df8e832721516, type: 3}
+  - {fileID: 609656949748185120, guid: 30e59cc411eb5148f40df8e832721516, type: 3}
+  wallIdle:
+  - {fileID: -7977101093228700827, guid: f557a1583681d3ba18c1260092973b28, type: 3}
+  - {fileID: -177775753932948345, guid: f557a1583681d3ba18c1260092973b28, type: 3}
+  wallFire:
+  - {fileID: 9149415570681933616, guid: f557a1583681d3ba18c1260092973b28, type: 3}
+  - {fileID: 8672075029983777279, guid: f557a1583681d3ba18c1260092973b28, type: 3}
+  spamFly:
+  - {fileID: 1039241873739196106, guid: a61e768d5b6901a0c2c81427b9743e29, type: 3}
+  - {fileID: 1450554275761548195, guid: a61e768d5b6901a0c2c81427b9743e29, type: 3}
+  saverLogo:
+  - {fileID: -4550870280003789633, guid: 6dede5c6ac8c4236d1d448a7a1325acd, type: 3}
+  - {fileID: -9212642897927383338, guid: 6dede5c6ac8c4236d1d448a7a1325acd, type: 3}
+  zipWalk:
+  - {fileID: 3014034507283378541, guid: 08643f23fe84b8274b4709bc7211527a, type: 3}
+  - {fileID: 7934564777539748438, guid: 08643f23fe84b8274b4709bc7211527a, type: 3}
+  zipHurt:
+  - {fileID: 6411180219481198915, guid: 08643f23fe84b8274b4709bc7211527a, type: 3}
+  forkIdle:
+  - {fileID: -5390353720516287959, guid: c1845b68847d6a2dfa55323233839aec, type: 3}
+  - {fileID: 3462724059952694554, guid: c1845b68847d6a2dfa55323233839aec, type: 3}
+  forkSplit:
+  - {fileID: -2293935318320280451, guid: c1845b68847d6a2dfa55323233839aec, type: 3}
+  - {fileID: -8043628022051512572, guid: c1845b68847d6a2dfa55323233839aec, type: 3}
+  vaccineWalk:
+  - {fileID: -5577791648246606765, guid: 9228ae3f0bfc698dfdeccf5917200098, type: 3}
+  - {fileID: -929159660652548584, guid: 9228ae3f0bfc698dfdeccf5917200098, type: 3}
+  vaccineDash:
+  - {fileID: -5193574585390410024, guid: 9228ae3f0bfc698dfdeccf5917200098, type: 3}
+  - {fileID: 3793176100185949218, guid: 9228ae3f0bfc698dfdeccf5917200098, type: 3}
+  quarantineIdle:
+  - {fileID: 5333836450165826660, guid: b67cb2f803e4dfe6545efce1ab2ef052, type: 3}
+  - {fileID: 3459424511848490843, guid: b67cb2f803e4dfe6545efce1ab2ef052, type: 3}
+  quarantineThrow:
+  - {fileID: -3275571929123332983, guid: b67cb2f803e4dfe6545efce1ab2ef052, type: 3}
+  - {fileID: -8543839281453293478, guid: b67cb2f803e4dfe6545efce1ab2ef052, type: 3}
+  fxCage:
+  - {fileID: 1283361129814698350, guid: 4f3d4b2c94fd66003239c3e07717d471, type: 3}
+  - {fileID: 2032134462380652373, guid: 4f3d4b2c94fd66003239c3e07717d471, type: 3}
+  fxFloppy:
+  - {fileID: 8308281626886037882, guid: 4f3d4b2c94fd66003239c3e07717d471, type: 3}
+  - {fileID: -2534268047968796332, guid: 4f3d4b2c94fd66003239c3e07717d471, type: 3}
+  fxMail:
+  - {fileID: -2079956419386210301, guid: 4f3d4b2c94fd66003239c3e07717d471, type: 3}
+  - {fileID: -342403511379859961, guid: 4f3d4b2c94fd66003239c3e07717d471, type: 3}
   titlebarError: {fileID: 2794203109419908521, guid: fe6e5e444c510221a5e2f3248d6ba5a6, type: 3}
   hudHeart: {fileID: 21300000, guid: f5c936b2cf0c54792aec23b90c3d6fde, type: 3}
   photoHallway: {fileID: 21300000, guid: ff3cef3e87b944ff59bdf5a9b67762e2, type: 3}

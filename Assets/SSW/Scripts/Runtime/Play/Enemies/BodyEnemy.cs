@@ -92,13 +92,14 @@ namespace SSW.Play
 
         public void TakeHit(Hit hit)
         {
-            if (!CanBeHit)
+            if (!CanBeHit || TryBlock(hit))
             {
                 return;
             }
 
-            health -= hit.Damage;
-            Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), hit.Damage, DamageNumberColor);
+            int damage = DamageTaken(hit);
+            health -= damage;
+            Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), damage, DamageNumberColor);
             if (health <= 0)
             {
                 Defeat();
@@ -121,6 +122,16 @@ namespace SSW.Play
         protected abstract Sprite Frame();
 
         protected virtual Vector2 ViewAnchor => Body.Feet;
+
+        protected virtual bool TryBlock(Hit hit)
+        {
+            return false;
+        }
+
+        protected virtual int DamageTaken(Hit hit)
+        {
+            return hit.Damage;
+        }
 
         protected virtual void OnSpawned()
         {
@@ -155,6 +166,9 @@ namespace SSW.Play
             IsDefeated = true;
             IsFinished = true;
             Field.Effects.Play(Field.Sprites.FxPoof, Body.Center, 16f);
+            Field.Sparks.Burst(Body.Center, Vector2.right, 10, 175f, Color.white, DamageNumberColor, 180f, 0.26f, 2);
+            Field.HitStop(0.025f);
+            Field.Shake(1.7f, 0.09f);
             Field.Play(UiSound.EnemyDie);
             Field.SpawnExpBits(Body.Center, Bounty);
             OnDefeated();

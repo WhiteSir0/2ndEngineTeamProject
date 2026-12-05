@@ -78,7 +78,7 @@ namespace SSW.Play
             : base(field, spawner, "MorphBoss", title, maxHealth, new Vector2(40f, 32f))
         {
             this.adds = adds;
-            chain = new BeamView(field.ActorRoot, "MorphChain");
+            chain = new BeamView(field.Fx, "MorphChain");
             laser = new TrackingLaser(field, "MorphLaser");
             cubeRain = new CubeRainAttack(field);
             errorSweep = new ErrorSweepAttack(field);

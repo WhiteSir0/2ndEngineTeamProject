@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SSW.Core.Audio;
+using SSW.PixelUI;
 using UnityEngine;
 
 namespace SSW.Play
@@ -13,6 +14,8 @@ namespace SSW.Play
         private const float PeckInterval = 0.35f;
         private const int MaxPecks = 4;
         private const float PeckPower = 0.7f;
+        private const float HaloDiameter = 28f;
+        private static readonly Color HaloColor = new Color32(0xFF, 0xD8, 0x48, 0xB3);
 
         private readonly Playfield field;
         private readonly PlatformBody body = new PlatformBody(new Vector2(10f, 10f))
@@ -21,6 +24,7 @@ namespace SSW.Play
             GravityScale = 0f
         };
         private readonly ActorView view;
+        private readonly FxView halo;
         private FrameClock clock;
         private float age;
         private float peckTimer;
@@ -34,6 +38,9 @@ namespace SSW.Play
             this.field = field;
             body.PlaceFeet(feet);
             view = ActorView.Feet(field.ActorRoot, "Hatchling");
+            halo = field.Fx.Create(PixelFxShape.Halo, "HatchlingHalo");
+            halo.SetSize(HaloDiameter);
+            halo.SetColor(HaloColor);
             field.Track(body);
             Refresh();
         }
@@ -75,6 +82,7 @@ namespace SSW.Play
         public void Dispose()
         {
             field.Untrack(body);
+            halo.Destroy();
             view.Destroy();
         }
 
@@ -123,7 +131,7 @@ namespace SSW.Play
             for (int i = 0; i < targets.Count; i++)
             {
                 IHittable target = targets[i];
-                if (!target.CanBeHit || (target is IBoss boss && boss.IsGuarded))
+                if (!(target is IEnemy) || !target.CanBeHit || (target is IBoss boss && boss.IsGuarded))
                 {
                     continue;
                 }
@@ -159,6 +167,7 @@ namespace SSW.Play
             view.Show(frame);
             view.Face(facing);
             view.Place(body.Feet);
+            halo.Place(body.Center);
         }
     }
 }

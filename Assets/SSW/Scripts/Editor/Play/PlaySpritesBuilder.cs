@@ -70,7 +70,26 @@ namespace SSW.EditorTools.Play
             ("fxFreeze", "fx_freeze"),
             ("fxShot", "fx_shot"),
             ("principalFace", "principal_face"),
-            ("principalShield", "principal_shield")
+            ("principalShield", "principal_shield"),
+            ("taskIdle", "task_idle"),
+            ("taskAim", "task_aim"),
+            ("scanIdle", "scan_idle"),
+            ("scanFire", "scan_fire"),
+            ("wallIdle", "wall_idle"),
+            ("wallFire", "wall_fire"),
+            ("spamFly", "spam_fly"),
+            ("saverLogo", "saver_logo"),
+            ("zipWalk", "zip_walk"),
+            ("zipHurt", "zip_hurt"),
+            ("forkIdle", "fork_idle"),
+            ("forkSplit", "fork_split"),
+            ("vaccineWalk", "vaccine_walk"),
+            ("vaccineDash", "vaccine_dash"),
+            ("quarantineIdle", "quarantine_idle"),
+            ("quarantineThrow", "quarantine_throw"),
+            ("fxCage", "fx_cage"),
+            ("fxFloppy", "fx_floppy"),
+            ("fxMail", "fx_mail")
         };
 
         private static readonly (string Field, string File)[] Singles =

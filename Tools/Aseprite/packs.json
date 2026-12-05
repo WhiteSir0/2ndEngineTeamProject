@@ -217,6 +217,104 @@
       ]
     },
     {
+      "output": "Assets/SSW/Art/Play/task_manager.png",
+      "sources": [
+        {
+          "file": "Play/task.aseprite",
+          "name": "task"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/realtime_scan.png",
+      "sources": [
+        {
+          "file": "Play/scan.aseprite",
+          "name": "scan"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/firewall.png",
+      "sources": [
+        {
+          "file": "Play/wall.aseprite",
+          "name": "wall"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/spam_mail.png",
+      "sources": [
+        {
+          "file": "Play/spam.aseprite",
+          "name": "spam"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/screen_saver.png",
+      "sources": [
+        {
+          "file": "Play/saver.aseprite",
+          "name": "saver"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/zip_archive.png",
+      "sources": [
+        {
+          "file": "Play/zip.aseprite",
+          "name": "zip"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/fork_bomb.png",
+      "sources": [
+        {
+          "file": "Play/fork.aseprite",
+          "name": "fork"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/vaccine.png",
+      "sources": [
+        {
+          "file": "Play/vaccine.aseprite",
+          "name": "vaccine"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/quarantine.png",
+      "sources": [
+        {
+          "file": "Play/quarantine.aseprite",
+          "name": "quarantine"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/weapon_fx.png",
+      "sources": [
+        {
+          "file": "Play/Effects/cage.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/floppy.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/mail.aseprite",
+          "name": "fx"
+        }
+      ]
+    },
+    {
       "output": "Assets/SSW/Art/Cursors/cursors.png",
       "sources": [
         {

@@ -5,7 +5,7 @@ namespace SSW.PixelUI
 {
     public enum PixelScreenMode
     {
-        UpscaleCamera,
+        CameraCanvas,
         OverlayFallback
     }
 
@@ -25,7 +25,23 @@ namespace SSW.PixelUI
 
         public static PixelScreenMetrics Compute(int screenWidth, int screenHeight, int referenceWidth, int referenceHeight)
         {
-            int scale = Math.Max(1, Math.Min(screenWidth / referenceWidth, screenHeight / referenceHeight));
+            return AtScale(screenWidth, screenHeight, FitScale(screenWidth, screenHeight, referenceWidth, referenceHeight));
+        }
+
+        public static PixelScreenMetrics ZoomedOut(int screenWidth, int screenHeight, int referenceWidth, int referenceHeight, int steps, int maxHeight)
+        {
+            int fit = FitScale(screenWidth, screenHeight, referenceWidth, referenceHeight);
+            int tallest = Math.Min(fit, Math.Max(1, (screenHeight + maxHeight - 1) / maxHeight));
+            return AtScale(screenWidth, screenHeight, Math.Max(tallest, fit - steps));
+        }
+
+        private static int FitScale(int screenWidth, int screenHeight, int referenceWidth, int referenceHeight)
+        {
+            return Math.Max(1, Math.Min(screenWidth / referenceWidth, screenHeight / referenceHeight));
+        }
+
+        private static PixelScreenMetrics AtScale(int screenWidth, int screenHeight, int scale)
+        {
             int width = scale > 1 ? screenWidth / scale / 2 * 2 : screenWidth;
             int height = scale > 1 ? screenHeight / scale / 2 * 2 : screenHeight;
             Vector2Int offset = new Vector2Int((screenWidth - width * scale) / 2, (screenHeight - height * scale) / 2);

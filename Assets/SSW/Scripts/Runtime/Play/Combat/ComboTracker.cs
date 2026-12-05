@@ -5,8 +5,8 @@ namespace SSW.Play
 {
     public sealed class ComboTracker
     {
-        private const float DecaySeconds = 3.8f;
-        private const float MaxFireBonus = 0.35f;
+        private const float DecaySeconds = 4.2f;
+        private const float MaxFireBonus = 0.45f;
         private const int MaxBonusCombo = 35;
 
         private float decayTimer;

@@ -9,7 +9,7 @@ namespace SSW.Stage
     {
         private static readonly float[] HealthScales = { 1.1f, 1.35f, 1.6f, 1.9f };
         private static readonly float[] DamageScales = { 1.15f, 1.35f, 1.55f, 1.8f };
-        private static readonly float[] Tempos = { 1.05f, 1.1f, 1.15f, 1.2f };
+        private static readonly float[] Tempos = { 1.1f, 1.18f, 1.26f, 1.34f };
 
         public static SaveData Clear(SaveData data, string stageId, int levelsEarned, int currentHealth, int maxHealth)
         {

@@ -14,6 +14,9 @@ namespace SSW.PixelUI
         private const int FlashCount = 4;
         private const float FlashInterval = 0.07f;
         private const int DragOutlineThickness = 1;
+        private const string NotRespondingSuffix = " (응답 없음)";
+        private const string TitleEllipsis = "...";
+        private static readonly Color NotRespondingWash = new Color(1f, 1f, 1f, 0.42f);
 
         private WindowManager manager;
         private PixelKit kit;
@@ -29,6 +32,8 @@ namespace SSW.PixelUI
         private PixelTweenHandle shake;
         private PixelTweenHandle flash;
         private RectTransform dragOutline;
+        private Image notRespondingWash;
+        private string respondingTitle;
         private RectInt bounds;
         private RectInt restoreBounds;
         private Vector2Int dragGrab;
@@ -58,6 +63,7 @@ namespace SSW.PixelUI
         public bool IsShown { get; private set; }
         public bool IsDragging => dragging;
         public bool IsMovable => spec.Movable;
+        public bool IsResponding { get; private set; } = true;
 
         public PixelButton DefaultButton
         {
@@ -125,6 +131,39 @@ namespace SSW.PixelUI
         public void SetTitle(string title)
         {
             titleLabel.SetText(title);
+        }
+
+        public void SetResponding(bool responding)
+        {
+            if (IsResponding == responding)
+            {
+                return;
+            }
+
+            IsResponding = responding;
+            if (!responding)
+            {
+                SetDragging(false);
+                respondingTitle = Title;
+                ShowNotRespondingTitle();
+                notRespondingWash ??= PixelNode.CreateStretchedImage("NotResponding", rect, kit.Sprites.White, NotRespondingWash);
+                notRespondingWash.transform.SetAsLastSibling();
+                notRespondingWash.gameObject.SetActive(true);
+                return;
+            }
+
+            titleLabel.SetText(respondingTitle);
+            notRespondingWash.gameObject.SetActive(false);
+        }
+
+        private void ShowNotRespondingTitle()
+        {
+            int room = Mathf.RoundToInt(titleLabel.Box.rect.width);
+            titleLabel.SetText(respondingTitle + NotRespondingSuffix);
+            for (int length = respondingTitle.Length - 1; length >= 0 && titleLabel.TextWidth > room; length--)
+            {
+                titleLabel.SetText(respondingTitle.Substring(0, length).TrimEnd() + TitleEllipsis + NotRespondingSuffix);
+            }
         }
 
         public void Activate()
@@ -366,6 +405,12 @@ namespace SSW.PixelUI
             {
                 kit.Sound.Play(UiSound.Deny);
                 Shake();
+                return;
+            }
+
+            if (!IsResponding)
+            {
+                kit.Sound.Play(UiSound.Deny);
                 return;
             }
 

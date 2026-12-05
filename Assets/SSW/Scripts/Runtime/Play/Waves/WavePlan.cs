@@ -13,7 +13,16 @@ namespace SSW.Play
         Studio,
         Singer,
         Bear,
-        ClubSite
+        ClubSite,
+        TaskKiller,
+        RealtimeScan,
+        Firewall,
+        SpamSwarm,
+        ScreenSaver,
+        ZipArchive,
+        ForkBomb,
+        Vaccine,
+        Quarantine
     }
 
     public readonly struct WaveGroup

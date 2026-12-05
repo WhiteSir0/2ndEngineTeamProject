@@ -4,10 +4,10 @@ namespace SSW.Play
 {
     internal sealed class TrackingLaser
     {
-        private const float Length = 820f;
+        private const float Length = 1200f;
         private const float CoreThickness = 2f;
         private const float SparkInterval = 0.08f;
-        private static readonly Color AimColor = new Color(1f, 0.25f, 0.25f, 0.6f);
+        private static readonly Color AimColor = new Color(1f, 0.25f, 0.25f, 0.45f);
         private static readonly Color BeamColor = new Color(1f, 0.2f, 0.2f, 1f);
         private static readonly Color CoreColor = new Color(1f, 0.92f, 0.8f, 1f);
         private static readonly Color ReflectColor = new Color32(0x40, 0xF0, 0xFF, 0xFF);
@@ -22,9 +22,9 @@ namespace SSW.Play
         public TrackingLaser(Playfield field, string name)
         {
             this.field = field;
-            beam = new BeamView(field.ActorRoot, name);
-            core = new BeamView(field.ActorRoot, name + "Core");
-            reflectBeam = new BeamView(field.ActorRoot, name + "Reflect");
+            beam = new BeamView(field.Fx, name);
+            core = new BeamView(field.Fx, name + "Core");
+            reflectBeam = new BeamView(field.Fx, name + "Reflect");
         }
 
         public void Telegraph(Vector2 from, float time)

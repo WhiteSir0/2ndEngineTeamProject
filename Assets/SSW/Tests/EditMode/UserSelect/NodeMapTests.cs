@@ -86,11 +86,11 @@ namespace SSW.Tests.UserSelect
         [Test]
         public void Install_SpendsLevelsOnceAndRecordsTheProgram()
         {
-            SaveData data = new SaveData { levels = 5 };
+            SaveData data = new SaveData { levels = 7 };
             ShopLedger ledger = new ShopLedger(data, new List<string>());
 
             Assert.That(ledger.TryInstall(AugmentCatalog.Freeze), Is.True);
-            Assert.That(data.levels, Is.EqualTo(5 - AugmentCatalog.Freeze.Cost));
+            Assert.That(data.levels, Is.EqualTo(7 - AugmentCatalog.Freeze.Cost));
             Assert.That(ledger.Owns(AugmentCatalog.Freeze), Is.True);
             Assert.That(ledger.TryInstall(AugmentCatalog.Freeze), Is.False);
             Assert.That(ledger.TryInstall(AugmentCatalog.Doom), Is.False);

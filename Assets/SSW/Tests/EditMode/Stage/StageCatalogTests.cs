@@ -39,14 +39,40 @@ namespace SSW.Tests.Stage
         }
 
         [Test]
-        public void FirstBattle_GoesWormsThenPopupsThenBoth()
+        public void FirstBattle_OpensWithWormsAndIntroducesANewThreatEachWave()
         {
             IReadOnlyList<StageWave> waves = StageCatalog.WavesFor(0, 0);
+            WaveSpawnKind[] introduced = { WaveSpawnKind.SpamSwarm, WaveSpawnKind.ZipArchive, WaveSpawnKind.ForkBomb };
 
             Assert.That(waves.Count, Is.EqualTo(3));
-            Assert.That(Kinds(waves[0]), Is.EqualTo(new[] { WaveSpawnKind.FileWorm }));
-            Assert.That(Kinds(waves[1]), Is.EqualTo(new[] { WaveSpawnKind.ErrorPopup }));
-            Assert.That(Kinds(waves[2]), Is.EqualTo(new[] { WaveSpawnKind.FileWorm, WaveSpawnKind.ErrorPopup }));
+            Assert.That(waves[0].Lanes[0].Groups[0].Kind, Is.EqualTo(WaveSpawnKind.FileWorm));
+            for (int i = 0; i < waves.Count; i++)
+            {
+                Assert.That(System.Array.IndexOf(Kinds(waves[i]), introduced[i]), Is.GreaterThanOrEqualTo(0), introduced[i].ToString());
+            }
+        }
+
+        [Test]
+        public void BattleWaves_RunInSeveralPhasesThatAnnounceThemselves()
+        {
+            for (int computer = 0; computer < TeacherComputers.Count; computer++)
+            {
+                for (int index = 0; index < 2; index++)
+                {
+                    foreach (StageWave wave in StageCatalog.WavesFor(computer, index))
+                    {
+                        IReadOnlyList<WaveGroup> phases = wave.Lanes[0].Groups;
+
+                        Assert.That(phases.Count, Is.GreaterThanOrEqualTo(2));
+                        Assert.That(phases[0].Announcement, Is.Empty);
+                        Assert.That(phases[phases.Count - 1].Announcement, Is.Not.Empty);
+                        foreach (WavePlan lane in wave.Lanes)
+                        {
+                            Assert.That(lane.Groups.Count, Is.EqualTo(phases.Count));
+                        }
+                    }
+                }
+            }
         }
 
         [Test]
@@ -254,7 +280,10 @@ namespace SSW.Tests.Stage
             {
                 foreach (WaveGroup group in lane.Groups)
                 {
-                    kinds.Add(group.Kind);
+                    if (group.Count > 0)
+                    {
+                        kinds.Add(group.Kind);
+                    }
                 }
             }
 

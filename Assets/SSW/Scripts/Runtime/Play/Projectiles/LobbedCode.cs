@@ -1,3 +1,4 @@
+using SSW.PixelUI;
 using UnityEngine;
 
 namespace SSW.Play
@@ -9,10 +10,13 @@ namespace SSW.Play
         private const int Damage = 6;
         private const float SlowScale = 0.65f;
         private const float SlowSeconds = 1.8f;
+        private const float HaloDiameter = 26f;
         private static readonly Vector2 Size = new Vector2(9f, 9f);
+        private static readonly Color HaloColor = new Color32(0xFF, 0x48, 0x60, 0xB3);
 
         private readonly Playfield field;
         private readonly ActorView view;
+        private readonly FxView halo;
         private Vector2 center;
         private Vector2 velocity;
         private FrameClock clock;
@@ -23,6 +27,9 @@ namespace SSW.Play
             this.center = center;
             this.velocity = velocity;
             view = ActorView.Centered(field.ActorRoot, "LobbedCode");
+            halo = field.Fx.Create(PixelFxShape.Halo, "LobbedCodeHalo");
+            halo.SetSize(HaloDiameter);
+            halo.SetColor(HaloColor);
             Refresh();
         }
 
@@ -70,6 +77,7 @@ namespace SSW.Play
 
         public void Dispose()
         {
+            halo.Destroy();
             view.Destroy();
         }
 
@@ -83,6 +91,7 @@ namespace SSW.Play
         {
             view.Show(clock.Loop(field.Sprites.FxCode, 10f));
             view.Place(center);
+            halo.Place(center);
         }
     }
 }

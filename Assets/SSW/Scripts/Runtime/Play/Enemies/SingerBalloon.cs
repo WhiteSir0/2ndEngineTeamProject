@@ -14,11 +14,13 @@ namespace SSW.Play
         private const float HasteScale = 1.25f;
         private const float HasteRefresh = 0.25f;
         private const float ScreamSeconds = 1f;
-        private const float NoteInterval = 0.75f;
-        private const float NoteSpeed = 88f;
+        private const float NoteInterval = 0.72f;
+        private const float NoteSpeed = 104f;
+        private const int NoteRing = 6;
 
         private SingerState state = SingerState.Rest;
         private float noteTimer;
+        private float spiralAngle;
 
         public SingerBalloon(Playfield field, Vector2 feet, int facing)
             : base(field, "Singer", new Vector2(16f, 16f), feet, MaxHealth, facing)
@@ -54,8 +56,14 @@ namespace SSW.Play
                     if (noteTimer <= 0f)
                     {
                         noteTimer = NoteInterval;
-                        Vector2 aim = (Player.Body.Center - Body.Center).normalized;
-                        Field.Spawn(new Bullet(Field, Body.Center, aim * NoteSpeed, null, 6, Field.Sprites.FxNote));
+                        spiralAngle += 22f;
+                        for (int i = 0; i < NoteRing; i++)
+                        {
+                            float angle = (spiralAngle + 360f * i / NoteRing) * Mathf.Deg2Rad;
+                            Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                            Field.Spawn(new Bullet(Field, Body.Center, dir * NoteSpeed, null, 6, Field.Sprites.FxNote));
+                        }
+
                         Field.Effects.Play(Field.Sprites.FxNote, Body.Center + new Vector2(Facing * 8f, -14f), 6f);
                     }
 

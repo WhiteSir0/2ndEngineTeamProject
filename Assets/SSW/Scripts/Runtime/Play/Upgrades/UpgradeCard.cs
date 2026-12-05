@@ -12,7 +12,8 @@ namespace SSW.Play
         DamageReduction,
         Defense,
         Heal,
-        Levels
+        Levels,
+        Weapon
     }
 
     public enum UpgradeCategory
@@ -21,7 +22,8 @@ namespace SSW.Play
         Media,
         Document,
         Browser,
-        System
+        System,
+        Tool
     }
 
     public sealed class UpgradeCard
@@ -47,6 +49,7 @@ namespace SSW.Play
         public string Perk { get; }
         public bool IsRare { get; }
         public bool IsInstant => Stat == UpgradeStat.Heal || Stat == UpgradeStat.Levels;
+        public bool IsWeapon => Stat == UpgradeStat.Weapon;
     }
 
     public readonly struct UpgradeOffer
@@ -68,6 +71,16 @@ namespace SSW.Play
     {
         public const int SynergyStep = 2;
         public const int MaxSynergyTier = 2;
+        public const int MaxWeaponLevel = 5;
+        public const string PointerId = "pointer";
+        public const string FloppyId = "floppy";
+        public const string PingId = "ping";
+        public const string MailId = "mail";
+
+        public static readonly UpgradeCard Pointer = new UpgradeCard(PointerId, "레이저 포인터", PixelIcons.Laser, UpgradeCategory.Tool, UpgradeStat.Weapon, 1f, "가까운 적 자동 관통 레이저");
+        public static readonly UpgradeCard Floppy = new UpgradeCard(FloppyId, "플로피 궤도", PixelIcons.DriveFloppy, UpgradeCategory.Tool, UpgradeStat.Weapon, 1f, "주위를 도는 디스크 타격");
+        public static readonly UpgradeCard Ping = new UpgradeCard(PingId, "핑 응답", PixelIcons.Network, UpgradeCategory.Tool, UpgradeStat.Weapon, 1f, "주기적 충격 링 넉백");
+        public static readonly UpgradeCard Mail = new UpgradeCard(MailId, "메일 폭탄", PixelIcons.Page, UpgradeCategory.Tool, UpgradeStat.Weapon, 1f, "유도 메일 자동 발사");
 
         public static readonly IReadOnlyList<UpgradeCard> All = new[]
         {
@@ -84,7 +97,11 @@ namespace SSW.Play
             new UpgradeCard("explorer", "파일 관리자", PixelIcons.FolderOpen, UpgradeCategory.System, UpgradeStat.Attack, 5f, "DEL 폭파 강화", true),
             new UpgradeCard("settings", "설정", PixelIcons.Settings, UpgradeCategory.System, UpgradeStat.DamageReduction, 8f, "창 감염 속도 업"),
             new UpgradeCard("weather", "날씨", PixelIcons.Weather, UpgradeCategory.System, UpgradeStat.Heal, 35f, "바로 체력 회복"),
-            new UpgradeCard("store", "스토어", PixelIcons.Shop, UpgradeCategory.System, UpgradeStat.Levels, 2f, "레벨 즉시 +2")
+            new UpgradeCard("store", "스토어", PixelIcons.Shop, UpgradeCategory.System, UpgradeStat.Levels, 2f, "레벨 즉시 +2"),
+            Pointer,
+            Floppy,
+            Ping,
+            Mail
         };
 
         public static UpgradeCard Find(string id)
@@ -112,6 +129,8 @@ namespace SSW.Play
                     return UpgradeStat.Defense;
                 case UpgradeCategory.Browser:
                     return UpgradeStat.JumpHeight;
+                case UpgradeCategory.Tool:
+                    return UpgradeStat.Weapon;
                 default:
                     return UpgradeStat.MaxHealth;
             }
@@ -129,6 +148,8 @@ namespace SSW.Play
                     return 2f;
                 case UpgradeCategory.Browser:
                     return 0.3f;
+                case UpgradeCategory.Tool:
+                    return 0.2f;
                 default:
                     return 20f;
             }
@@ -146,6 +167,8 @@ namespace SSW.Play
                     return "자동 읽기전용 보호막";
                 case UpgradeCategory.Browser:
                     return "대시 폭탄 + 킬 쿨감";
+                case UpgradeCategory.Tool:
+                    return "자동 무기 쿨타임 -20%";
                 default:
                     return "감염 창+1, 반사 2분열";
             }

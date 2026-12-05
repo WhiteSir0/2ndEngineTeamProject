@@ -1,3 +1,4 @@
+using SSW.PixelUI;
 using UnityEngine;
 
 namespace SSW.Play
@@ -9,11 +10,14 @@ namespace SSW.Play
         private const float TurnDegreesPerSecond = 55f;
         private const float FramesPerSecond = 6f;
         private const int Scale = 2;
+        private const float HaloDiameter = 32f;
         private static readonly Vector2 Size = new Vector2(10f, 10f);
         private static readonly Color Tint = new Color(1f, 0.55f, 0.85f, 1f);
+        private static readonly Color HaloColor = new Color32(0xFF, 0x6E, 0xCC, 0xB3);
 
         private readonly Playfield field;
         private readonly ActorView view;
+        private readonly FxView halo;
         private readonly float speed;
         private readonly float sleepSeconds;
         private Vector2 center;
@@ -30,6 +34,9 @@ namespace SSW.Play
             view = ActorView.Centered(field.ActorRoot, "SleepNote");
             view.SetScale(Scale);
             view.SetColor(Tint);
+            halo = field.Fx.Create(PixelFxShape.Halo, "SleepNoteHalo");
+            halo.SetSize(HaloDiameter);
+            halo.SetColor(HaloColor);
             Refresh();
         }
 
@@ -80,6 +87,7 @@ namespace SSW.Play
 
         public void Dispose()
         {
+            halo.Destroy();
             view.Destroy();
         }
 
@@ -93,6 +101,7 @@ namespace SSW.Play
         {
             view.Show(clock.Loop(field.Sprites.FxNote, FramesPerSecond));
             view.Place(center);
+            halo.Place(center);
         }
     }
 }

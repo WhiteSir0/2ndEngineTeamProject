@@ -20,7 +20,6 @@ namespace SSW.Play
         private const string WindowTitle = "프로그램 설치 마법사";
         private const string ComponentsTitle = "설치 구성 요소";
         private const string DestinationText = "대상 폴더: C:\\UIOS\\SYSTEM";
-        private const string BrandStamp = "UIOS 98";
 
         private readonly PixelUi ui;
         private readonly IReadOnlyList<AugmentInfo> choices;
@@ -58,7 +57,7 @@ namespace SSW.Play
             PixelBuilder builder = ui.Build(target);
             int separatorTop = clientHeight - FooterHeight;
             int bannerHeight = separatorTop - BannerMargin * 2;
-            BuildSidebar(builder, theme, bannerHeight);
+            InstallerBanner.Build(builder, theme, new RectInt(BannerMargin, BannerMargin, BannerWidth, bannerHeight));
 
             int contentLeft = BannerMargin + BannerWidth + 8;
             int contentWidth = ClientWidth - contentLeft - 8;
@@ -90,29 +89,6 @@ namespace SSW.Play
             PixelButton install = builder.Button(new RectInt(ClientWidth - 88, separatorTop + 6, 80, 22), "설치(&I)", Install);
             target.DefaultButton = install;
             builder.Focus(install);
-        }
-
-        private static void BuildSidebar(PixelBuilder builder, PixelTheme theme, int bannerHeight)
-        {
-            builder.Panel(new RectInt(BannerMargin, BannerMargin, BannerWidth, bannerHeight), PixelPanel.SunkenFace);
-            int innerLeft = BannerMargin + 2;
-            int innerTop = BannerMargin + 2;
-            int innerWidth = BannerWidth - 4;
-            int innerHeight = bannerHeight - 4;
-            int upperHeight = 52;
-            builder.Fill(new RectInt(innerLeft, innerTop, innerWidth, innerHeight), theme.Palette.Navy);
-            builder.Fill(new RectInt(innerLeft, innerTop, innerWidth, upperHeight), theme.Palette.TitleBlue);
-            builder.Fill(new RectInt(innerLeft, innerTop + upperHeight, innerWidth, 1), theme.Palette.Highlight);
-            builder.Fill(new RectInt(innerLeft, innerTop + upperHeight + 1, innerWidth, 1), theme.Palette.Black);
-            int shadeHeight = Mathf.Max(0, innerHeight - upperHeight - 24);
-            if (shadeHeight > 0)
-            {
-                builder.Tiled(new RectInt(innerLeft, innerTop + innerHeight - shadeHeight, innerWidth, shadeHeight), theme.Ui.Dither50, Color.white);
-            }
-
-            builder.Icon(innerLeft + (innerWidth - 32) / 2, innerTop + 10, PixelIcons.Virus);
-            PixelLabelStyle stampStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Highlight, PixelTextAlign.Center, PixelTextVertical.Middle);
-            builder.Label(new RectInt(innerLeft, innerTop + innerHeight - 18, innerWidth, 14), BrandStamp, stampStyle, false);
         }
 
         private void Install()

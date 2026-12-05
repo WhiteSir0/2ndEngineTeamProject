@@ -11,8 +11,9 @@ namespace SSW.DevTools
         private const int FreezeWidth = 96;
         private const int CountX = 216;
         private const int GroupTop = 30;
-        private const int KindRows = 5;
-        private const int KindPitch = 16;
+        private const int KindRows = 7;
+        private const int KindColumns = 3;
+        private const int KindPitch = 14;
         private const int SpawnGap = 6;
         private const int SpawnOneWidth = 80;
         private const int SpawnFiveWidth = 108;
@@ -29,7 +30,16 @@ namespace SSW.DevTools
             WaveSpawnKind.Studio,
             WaveSpawnKind.Singer,
             WaveSpawnKind.Bear,
-            WaveSpawnKind.ClubSite
+            WaveSpawnKind.ClubSite,
+            WaveSpawnKind.TaskKiller,
+            WaveSpawnKind.RealtimeScan,
+            WaveSpawnKind.Firewall,
+            WaveSpawnKind.SpamSwarm,
+            WaveSpawnKind.ScreenSaver,
+            WaveSpawnKind.ZipArchive,
+            WaveSpawnKind.ForkBomb,
+            WaveSpawnKind.Vaccine,
+            WaveSpawnKind.Quarantine
         };
 
         private readonly DebugTools tools;
@@ -53,7 +63,7 @@ namespace SSW.DevTools
 
             int kindsHeight = KindRows * KindPitch;
             int contentWidth = DebugControls.ContentWidth(size.x);
-            int column = contentWidth / 2;
+            int column = contentWidth / KindColumns;
             PixelGroupBox group = page.GroupBox(new RectInt(0, GroupTop, size.x, DebugControls.GroupChrome + kindsHeight + SpawnGap + DebugControls.ButtonHeight), DebugTexts.SpawnGroup);
             PixelBuilder rows = page.In(group.Content);
             PixelRadioGroup kinds = rows.RadioGroup(index => selected = index);

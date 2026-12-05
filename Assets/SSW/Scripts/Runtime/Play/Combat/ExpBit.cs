@@ -12,12 +12,15 @@ namespace SSW.Play
         private const float CollectDistance = 12f;
         private const float LifeSeconds = 8f;
         private const int Size = 5;
+        private const float HaloDiameter = 18f;
+        private const float HaloAlpha = 0.55f;
         private static readonly Color ZeroColor = new Color32(0x48, 0xF0, 0xA0, 0xFF);
         private static readonly Color OneColor = new Color32(0x50, 0xD8, 0xFF, 0xFF);
 
         private readonly Playfield field;
         private readonly RectTransform root;
         private readonly Image fill;
+        private readonly FxView halo;
         private readonly Color bitColor;
         private readonly int value;
         private Vector2 position;
@@ -36,6 +39,9 @@ namespace SSW.Play
             PixelNode.Place(root, 0, 0, Size, Size);
             PixelNode.CreateImage("Border", root, new RectInt(0, 0, Size, Size), null, Color.black);
             fill = PixelNode.CreateImage("Core", root, new RectInt(1, 1, Size - 2, Size - 2), null, bitColor);
+            halo = field.Fx.Create(PixelFxShape.Halo, "ExpGlow");
+            halo.SetSize(HaloDiameter);
+            halo.SetColor(new Color(bitColor.r, bitColor.g, bitColor.b, HaloAlpha));
             Place();
         }
 
@@ -84,6 +90,7 @@ namespace SSW.Play
         public void Dispose()
         {
             Object.Destroy(root.gameObject);
+            halo.Destroy();
         }
 
         private void Collect()
@@ -102,6 +109,7 @@ namespace SSW.Play
         private void Place()
         {
             PixelNode.Move(root, new Vector2Int(Mathf.RoundToInt(position.x - Size * 0.5f), Mathf.RoundToInt(position.y - Size * 0.5f)));
+            halo.Place(position);
         }
     }
 }

@@ -43,8 +43,8 @@ namespace SSW.Play
             this.field = field;
             aura = ActorView.Centered(field.ActorRoot, "OverclockAura");
             aura.SetVisible(false);
-            laser = new BeamView(field.ActorRoot, "PlayerLaser");
-            laserCore = new BeamView(field.ActorRoot, "PlayerLaserCore");
+            laser = new BeamView(field.Fx, "PlayerLaser");
+            laserCore = new BeamView(field.Fx, "PlayerLaserCore");
         }
 
         public event Action<AugmentInfo> Activated;

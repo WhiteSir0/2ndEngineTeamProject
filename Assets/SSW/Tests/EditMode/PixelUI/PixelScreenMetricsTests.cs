@@ -46,6 +46,45 @@ namespace SSW.Tests.PixelUI
         }
 
         [Test]
+        public void ZoomOutWithoutStepsMatchesReferenceFit()
+        {
+            PixelScreenMetrics fit = PixelScreenMetrics.Compute(2560, 1080, 640, 360);
+            PixelScreenMetrics zoomed = PixelScreenMetrics.ZoomedOut(2560, 1080, 640, 360, 0, 600);
+
+            Assert.That(zoomed, Is.EqualTo(fit));
+        }
+
+        [Test]
+        public void ZoomOutDropsOneScalePerStep()
+        {
+            PixelScreenMetrics first = PixelScreenMetrics.ZoomedOut(3840, 2160, 640, 360, 1, 600);
+            PixelScreenMetrics second = PixelScreenMetrics.ZoomedOut(3840, 2160, 640, 360, 2, 600);
+
+            Assert.That(first.Scale, Is.EqualTo(5));
+            Assert.That(first.VirtualSize, Is.EqualTo(new Vector2Int(768, 432)));
+            Assert.That(second.Scale, Is.EqualTo(4));
+            Assert.That(second.VirtualSize, Is.EqualTo(new Vector2Int(960, 540)));
+        }
+
+        [Test]
+        public void ZoomOutStopsBeforeVirtualHeightPassesLimit()
+        {
+            PixelScreenMetrics metrics = PixelScreenMetrics.ZoomedOut(1920, 1080, 640, 360, 4, 600);
+
+            Assert.That(metrics.Scale, Is.EqualTo(2));
+            Assert.That(metrics.VirtualSize, Is.EqualTo(new Vector2Int(960, 540)));
+        }
+
+        [Test]
+        public void ZoomOutKeepsFitScaleWhenNextScaleWouldBeTooTall()
+        {
+            PixelScreenMetrics metrics = PixelScreenMetrics.ZoomedOut(1500, 850, 640, 360, 2, 600);
+
+            Assert.That(metrics.Scale, Is.EqualTo(2));
+            Assert.That(metrics.VirtualSize, Is.EqualTo(new Vector2Int(750, 424)));
+        }
+
+        [Test]
         public void ScreenToVirtualUsesTopLeftOrigin()
         {
             PixelScreenMetrics metrics = PixelScreenMetrics.Compute(1920, 1080, 640, 360);
