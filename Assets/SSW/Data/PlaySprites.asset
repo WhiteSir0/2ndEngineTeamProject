@@ -236,14 +236,28 @@ MonoBehaviour:
   fxShot:
   - {fileID: 3158306802467008923, guid: c65fdcd19e5c64f2ce7c8e33fd202915, type: 3}
   - {fileID: 3781756857053737518, guid: c65fdcd19e5c64f2ce7c8e33fd202915, type: 3}
-  principalFace:
-  - {fileID: 21300000, guid: d82d4aaec0283469099dbe5e85856bc1, type: 3}
-  - {fileID: 21300000, guid: 6aa860cb335704fecaec29e72dd7ca5c, type: 3}
-  - {fileID: 21300000, guid: caa6c7f282e9a473aa10a1c667a1b5b6, type: 3}
-  - {fileID: 21300000, guid: ecd34898411194c0fba8642013d23d8d, type: 3}
-  - {fileID: 21300000, guid: af8ab77bdd569413abf3afed3c9ef3d4, type: 3}
-  - {fileID: 21300000, guid: 98a2a86672a0b446cac5c10648ee0dc3, type: 3}
-  - {fileID: 21300000, guid: 62131d8bb7f724b10b3274be922d6193, type: 3}
+  principalIdle:
+  - {fileID: 7329667461669837525, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: 5889234653376830730, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: -1588599710982606024, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: 3397388596360052934, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  principalGlare:
+  - {fileID: 6509528712471524605, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: -8485914859294481104, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: -167516822367850592, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: 7857463971163671902, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: 7797784147276197975, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  principalKnife:
+  - {fileID: 4756843183013416123, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: -3105445393814634924, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: 324664869000485196, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: -8711701118244793137, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: 4147157875426971136, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  principalDeath:
+  - {fileID: 208775509948831461, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: -2018350521253201528, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: 5071316160557219090, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
+  - {fileID: -2585713048684588601, guid: 7bbef194a6163da2af65bd7637fa2039, type: 3}
   principalShield:
   - {fileID: 21300000, guid: d2dcbf415031f4a3a9722573729a995f, type: 3}
   - {fileID: 21300000, guid: aa15aaace6a174a31872ba8e10364d6e, type: 3}

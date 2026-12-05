@@ -7,77 +7,95 @@ namespace SSW.Play
 {
     internal sealed class PrincipalView
     {
-        public const int Width = 184;
-        public const int Height = 96;
+        public const int Width = 144;
+        public const int Height = 208;
         private const int ShieldOverhang = 4;
-        private const int PortraitLeft = 6;
-        private const int PortraitTop = 22;
-        private const int PortraitWidth = 44;
-        private const int PortraitHeight = 52;
-        private const int PortraitBevel = 2;
-        private const int SpeechLeft = 53;
-        private const int SpeechPadX = 4;
-        private const int SpeechPadY = 2;
-        private const float MouthSeconds = 0.12f;
-        private const int FaceIdle = 0;
-        private const int FaceTalk = 1;
-        private const int FaceAngry = 2;
-        private const int FaceAngryTalk = 3;
-        private const int FaceExposed = 4;
-        private const int FaceExposedTalk = 5;
-        private const int FaceHurt = 6;
+        private const int TitleInset = 3;
+        private const int TitleHeight = 14;
+        private const int ScreenLeft = 6;
+        private const int ScreenTop = 21;
+        private const int ScreenBevel = 2;
+        private const int ScreenSize = 128;
+        private const int PanelWidth = ScreenSize + ScreenBevel * 2;
+        private const int CaptionTop = ScreenTop + PanelWidth + 3;
+        private const int CaptionHeight = 30;
+        private const int CaptionPadX = 4;
+        private const int CaptionPadY = 2;
+        private const int BarTop = CaptionTop + CaptionHeight + 3;
+        private const int BarHeight = 14;
+        private const float IdleFrameSeconds = 0.15f;
+        private const float ActFrameSeconds = 0.1f;
+        private const string NotRespondingTitle = "응답 없음";
+        public static readonly Vector2 EyeOffset = new Vector2(ScreenLeft + ScreenBevel + 70.5f, ScreenTop + ScreenBevel + 48f);
+        public static readonly Vector2 MouthOffset = new Vector2(ScreenLeft + ScreenBevel + 70f, ScreenTop + ScreenBevel + 66f);
         private static readonly Color HurtColor = new Color(1f, 0.6f, 0.6f, 1f);
+        private static readonly Color PortraitHurt = new Color(1f, 0.72f, 0.72f, 1f);
         private static readonly Color DangerText = new Color32(0xC0, 0x10, 0x10, 0xFF);
         private static readonly Color ExposedText = new Color32(0x00, 0x78, 0x00, 0xFF);
+        private static readonly Color ScreenColor = new Color32(0x10, 0x14, 0x1C, 0xFF);
 
+        private readonly Playfield field;
         private readonly RectTransform root;
+        private readonly RectTransform screen;
         private readonly Image frame;
-        private readonly Image portrait;
+        private readonly Image titleBar;
+        private readonly PixelLabel titleLabel;
         private readonly Image titleLock;
         private readonly Image titleClose;
+        private readonly Image portrait;
         private readonly Image shield;
-        private readonly IReadOnlyList<Sprite> faces;
         private readonly IReadOnlyList<Sprite> shields;
+        private readonly IReadOnlyList<Sprite> idle;
+        private readonly IReadOnlyList<Sprite> glare;
+        private readonly IReadOnlyList<Sprite> knife;
+        private readonly IReadOnlyList<Sprite> death;
         private readonly PixelLabel speech;
         private readonly PixelProgressBar bar;
         private readonly Color calmText;
         private Vector2Int placed = new Vector2Int(int.MinValue, int.MinValue);
-        private BossMood mood = BossMood.Calm;
-        private int faceIndex = -1;
-        private bool mouthOpen;
+        private PrincipalPose pose = PrincipalPose.Idle;
+        private float poseStart;
+        private Sprite shown;
         private bool shieldOn = true;
         private bool shieldPhase;
         private bool hurt;
+        private BroadcastShutdown shutdown;
 
         public PrincipalView(Playfield field, string title)
         {
+            this.field = field;
             PixelTheme theme = field.Ui.Theme;
-            faces = field.Sprites.PrincipalFace;
-            shields = field.Sprites.PrincipalShield;
+            PlaySprites sprites = field.Sprites;
+            shields = sprites.PrincipalShield;
+            idle = sprites.PrincipalIdle;
+            glare = sprites.PrincipalGlare;
+            knife = sprites.PrincipalKnife;
+            death = sprites.PrincipalDeath;
             root = PixelNode.Create("PrincipalBoss", field.ActorRoot);
             PixelNode.Place(root, 0, 0, Width, Height);
             frame = PixelNode.CreateImage("Frame", root, new RectInt(0, 0, Width, Height), theme.Ui.WindowFrame, Color.white);
             frame.type = Image.Type.Sliced;
-            PixelNode.CreateImage("Title", root, new RectInt(3, 3, Width - 6, 14), field.Sprites.TitlebarError, Color.white);
+            titleBar = PixelNode.CreateImage("Title", root, new RectInt(TitleInset, TitleInset, Width - TitleInset * 2, TitleHeight), sprites.TitlebarError, Color.white);
             PixelNode.CreateImage("Icon", root, new RectInt(4, 2, 16, 16), theme.Icon(PixelIcons.Boss, PixelIconSize.Small), Color.white);
-            PixelLabel.Create(root, new RectInt(22, 3, Width - 42, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), title, false);
+            titleLabel = PixelLabel.Create(root, new RectInt(22, TitleInset, Width - 42, TitleHeight), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), title, false);
             titleLock = PixelNode.CreateImage("TitleLock", root, new RectInt(Width - 19, 2, 16, 16), theme.Icon(PixelIcons.Lock, PixelIconSize.Small), Color.white);
-            titleClose = PixelNode.CreateImage("TitleClose", root, new RectInt(Width - 19, 3, 16, 14), theme.Ui.TitleClose, Color.white);
+            titleClose = PixelNode.CreateImage("TitleClose", root, new RectInt(Width - 19, TitleInset, 16, TitleHeight), theme.Ui.TitleClose, Color.white);
             titleClose.gameObject.SetActive(false);
-            Image portraitFrame = PixelNode.CreateImage("PortraitFrame", root, new RectInt(PortraitLeft, PortraitTop, PortraitWidth, PortraitHeight), theme.Ui.PanelSunkenFace, Color.white);
-            portraitFrame.type = Image.Type.Sliced;
-            portrait = PixelNode.CreateImage("Portrait", root, new RectInt(PortraitLeft + PortraitBevel, PortraitTop + PortraitBevel, PortraitWidth - PortraitBevel * 2, PortraitHeight - PortraitBevel * 2), faces[FaceIdle], Color.white);
+            Image screenFrame = PixelNode.CreateImage("ScreenFrame", root, new RectInt(ScreenLeft, ScreenTop, PanelWidth, PanelWidth), theme.Ui.PanelSunkenFace, Color.white);
+            screenFrame.type = Image.Type.Sliced;
+            screen = PixelNode.Create("Screen", root);
+            PixelNode.Place(screen, ScreenLeft + ScreenBevel, ScreenTop + ScreenBevel, ScreenSize, ScreenSize);
+            PixelNode.AddImage(screen, null, ScreenColor);
+            portrait = PixelNode.CreateImage("Portrait", screen, new RectInt(0, 0, ScreenSize, ScreenSize), idle[0], Color.white);
             portrait.type = Image.Type.Simple;
-            int speechWidth = Width - SpeechLeft - PortraitLeft;
-            Image speechWell = PixelNode.CreateImage("SpeechWell", root, new RectInt(SpeechLeft, PortraitTop, speechWidth, PortraitHeight), theme.Ui.PanelSunken, Color.white);
-            speechWell.type = Image.Type.Sliced;
+            Image captionWell = PixelNode.CreateImage("Caption", root, new RectInt(ScreenLeft, CaptionTop, PanelWidth, CaptionHeight), theme.Ui.PanelSunken, Color.white);
+            captionWell.type = Image.Type.Sliced;
             calmText = theme.Palette.Text;
-            speech = PixelLabel.Create(root, new RectInt(SpeechLeft + SpeechPadX, PortraitTop + SpeechPadY, speechWidth - SpeechPadX * 2, PortraitHeight - SpeechPadY * 2), PixelLabelStyle.Of(theme, PixelFontStyle.Small, calmText, PixelTextAlign.Left, PixelTextVertical.Middle), string.Empty, false);
-            bar = field.Ui.Build(root).ProgressBar(new RectInt(6, Height - 19, Width - 12, 14));
+            speech = PixelLabel.Create(root, new RectInt(ScreenLeft + CaptionPadX, CaptionTop + CaptionPadY, PanelWidth - CaptionPadX * 2, CaptionHeight - CaptionPadY * 2), PixelLabelStyle.Of(theme, PixelFontStyle.Small, calmText, PixelTextAlign.Center, PixelTextVertical.Middle), string.Empty, false);
+            bar = field.Ui.Build(root).ProgressBar(new RectInt(ScreenLeft, BarTop, PanelWidth, BarHeight));
             bar.SetValue(1f);
             shield = PixelNode.CreateImage("Shield", root, new RectInt(-ShieldOverhang, -ShieldOverhang, Width + ShieldOverhang * 2, Height + ShieldOverhang * 2), shields[0], Color.white);
-            shield.type = Image.Type.Simple;
-            UpdatePortrait();
+            shield.type = Image.Type.Tiled;
         }
 
         public Vector2Int TopLeft => placed;
@@ -99,24 +117,28 @@ namespace SSW.Play
             bar.SetValue(ratio);
         }
 
-        public void Say(string text, BossMood nextMood)
+        public void Say(string text, BossMood mood)
         {
-            mood = nextMood;
             speech.SetText(text);
-            speech.SetColor(nextMood == BossMood.Danger ? DangerText : nextMood == BossMood.Exposed ? ExposedText : calmText);
-            UpdatePortrait();
+            speech.SetColor(mood == BossMood.Danger ? DangerText : mood == BossMood.Exposed ? ExposedText : calmText);
         }
 
-        public void Talk(bool talking, float time)
+        public void Pose(PrincipalPose next, float time)
         {
-            bool open = talking && Mathf.FloorToInt(time / MouthSeconds) % 2 == 0;
-            if (open == mouthOpen)
+            if (next != pose)
+            {
+                pose = next;
+                poseStart = time;
+            }
+
+            Sprite sprite = FrameFor(time - poseStart);
+            if (sprite == shown)
             {
                 return;
             }
 
-            mouthOpen = open;
-            UpdatePortrait();
+            shown = sprite;
+            portrait.sprite = sprite;
         }
 
         public void SetShield(bool on, float time)
@@ -144,7 +166,7 @@ namespace SSW.Play
 
             hurt = value;
             frame.color = value ? HurtColor : Color.white;
-            UpdatePortrait();
+            portrait.color = value ? PortraitHurt : Color.white;
         }
 
         public void SetCollapse(float ratio)
@@ -152,41 +174,42 @@ namespace SSW.Play
             root.localScale = new Vector3(1f, Mathf.Clamp01(1f - ratio), 1f);
         }
 
+        public void Shutdown(float elapsed, float deltaTime)
+        {
+            if (shutdown == null)
+            {
+                titleBar.sprite = field.Ui.Theme.Ui.TitlebarInactive;
+                titleLabel.SetText(NotRespondingTitle);
+                shutdown = new BroadcastShutdown(field, root, screen, portrait, death[death.Count - 1]);
+            }
+
+            shutdown.Tick(elapsed, deltaTime, new RectInt(placed.x, placed.y, Width, Height), new RectInt(placed.x + Width - 19, placed.y + TitleInset, 16, TitleHeight));
+        }
+
         public void Destroy()
         {
+            shutdown?.Destroy();
             Object.Destroy(root.gameObject);
         }
 
-        private void UpdatePortrait()
+        private Sprite FrameFor(float elapsed)
         {
-            int next = PortraitIndex();
-            if (next == faceIndex)
+            switch (pose)
             {
-                return;
+                case PrincipalPose.Glare:
+                    return Hold(glare, elapsed);
+                case PrincipalPose.Knife:
+                    return Hold(knife, elapsed);
+                case PrincipalPose.Death:
+                    return Hold(death, elapsed);
+                default:
+                    return idle[Mathf.FloorToInt(elapsed / IdleFrameSeconds) % idle.Count];
             }
-
-            faceIndex = next;
-            portrait.sprite = faces[next];
         }
 
-        private int PortraitIndex()
+        private static Sprite Hold(IReadOnlyList<Sprite> frames, float elapsed)
         {
-            if (hurt)
-            {
-                return FaceHurt;
-            }
-
-            if (mood == BossMood.Exposed)
-            {
-                return mouthOpen ? FaceExposedTalk : FaceExposed;
-            }
-
-            if (mood == BossMood.Danger)
-            {
-                return mouthOpen ? FaceAngryTalk : FaceAngry;
-            }
-
-            return mouthOpen ? FaceTalk : FaceIdle;
+            return frames[Mathf.Min(frames.Count - 1, Mathf.FloorToInt(elapsed / ActFrameSeconds))];
         }
     }
 }

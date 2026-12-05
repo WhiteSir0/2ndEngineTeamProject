@@ -59,7 +59,10 @@ namespace SSW.Play
         [SerializeField] private Sprite[] fxNote;
         [SerializeField] private Sprite[] fxFreeze;
         [SerializeField] private Sprite[] fxShot;
-        [SerializeField] private Sprite[] principalFace;
+        [SerializeField] private Sprite[] principalIdle;
+        [SerializeField] private Sprite[] principalGlare;
+        [SerializeField] private Sprite[] principalKnife;
+        [SerializeField] private Sprite[] principalDeath;
         [SerializeField] private Sprite[] principalShield;
         [SerializeField] private Sprite[] taskIdle;
         [SerializeField] private Sprite[] taskAim;
@@ -158,7 +161,10 @@ namespace SSW.Play
         public IReadOnlyList<Sprite> FxNote => fxNote;
         public IReadOnlyList<Sprite> FxFreeze => fxFreeze;
         public IReadOnlyList<Sprite> FxShot => fxShot;
-        public IReadOnlyList<Sprite> PrincipalFace => principalFace;
+        public IReadOnlyList<Sprite> PrincipalIdle => principalIdle;
+        public IReadOnlyList<Sprite> PrincipalGlare => principalGlare;
+        public IReadOnlyList<Sprite> PrincipalKnife => principalKnife;
+        public IReadOnlyList<Sprite> PrincipalDeath => principalDeath;
         public IReadOnlyList<Sprite> PrincipalShield => principalShield;
         public IReadOnlyList<Sprite> TaskIdle => taskIdle;
         public IReadOnlyList<Sprite> TaskAim => taskAim;

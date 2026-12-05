@@ -116,6 +116,15 @@
       ]
     },
     {
+      "output": "Assets/SSW/Art/Play/principal.png",
+      "sources": [
+        {
+          "file": "Play/principal.aseprite",
+          "name": "principal"
+        }
+      ]
+    },
+    {
       "output": "Assets/SSW/Art/Play/boss_morph.png",
       "sources": [
         {

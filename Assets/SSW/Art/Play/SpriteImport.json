@@ -128,67 +128,38 @@
       "sheet": true
     },
     {
-      "file": "principal_face_00.png",
+      "file": "principal.png",
       "ppu": 16,
       "filter": "point",
       "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "principal_face_01.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "principal_face_02.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "principal_face_03.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "principal_face_04.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "principal_face_05.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
-    },
-    {
-      "file": "principal_face_06.png",
-      "ppu": 16,
-      "filter": "point",
-      "wrap": "clamp",
-      "readable": false
+      "readable": false,
+      "sheet": true
     },
     {
       "file": "principal_shield_00.png",
       "ppu": 16,
       "filter": "point",
       "wrap": "clamp",
-      "readable": false
+      "readable": false,
+      "border": [
+        9,
+        15,
+        13,
+        9
+      ]
     },
     {
       "file": "principal_shield_01.png",
       "ppu": 16,
       "filter": "point",
       "wrap": "clamp",
-      "readable": false
+      "readable": false,
+      "border": [
+        9,
+        15,
+        13,
+        9
+      ]
     },
     {
       "file": "principal_stamp.png",

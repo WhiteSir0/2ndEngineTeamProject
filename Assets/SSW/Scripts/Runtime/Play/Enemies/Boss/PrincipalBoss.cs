@@ -52,8 +52,8 @@ namespace SSW.Play
         private const float BlackoutWarn = 1.1f;
         private const float BlackoutSeconds = 3.2f;
         private const float SweepInterval = 11f;
-        private const float DyingSeconds = 1.8f;
-        private const float CollapseDelay = 1f;
+        private const float DyingSeconds = BroadcastShutdown.ClosedAt + 0.1f;
+        private const float PoofSeconds = 1.5f;
         private const float PoofInterval = 0.15f;
         private const float OverloadLimit = 160f;
         private const float OverloadScale = 0.6f;
@@ -238,8 +238,8 @@ namespace SSW.Play
         public int Phase => phase;
         private bool ShieldUp => CoresAlive > 0;
         private float Pace => phase == 3 ? FinalPace : 1f;
-        private Vector2 Mouth => new Vector2(topLeft.x + 31f, topLeft.y + PrincipalView.Height);
-        private Vector2 CardOrigin => new Vector2(topLeft.x + PrincipalView.Width * 0.5f, topLeft.y + PrincipalView.Height - 4f);
+        private Vector2 Mouth => topLeft + PrincipalView.MouthOffset;
+        private Vector2 CardOrigin => topLeft + PrincipalView.EyeOffset;
 
         private bool IsLaserState => state == PrincipalState.MicRing || state == PrincipalState.LockOn || state == PrincipalState.Scan;
 
@@ -1252,7 +1252,7 @@ namespace SSW.Play
         private void Die(float deltaTime)
         {
             timer -= deltaTime;
-            if (timer <= 0f)
+            if (timer <= 0f && stateTime < PoofSeconds)
             {
                 timer = PoofInterval;
                 Rect box = Hurtbox;
@@ -1260,7 +1260,7 @@ namespace SSW.Play
                 field.Play(UiSound.EnemyDie);
             }
 
-            view.SetCollapse(Mathf.Clamp01((stateTime - CollapseDelay) / (DyingSeconds - CollapseDelay)));
+            view.Shutdown(stateTime, deltaTime);
             if (stateTime >= DyingSeconds)
             {
                 IsFinished = true;
@@ -1272,6 +1272,26 @@ namespace SSW.Play
             state = next;
             guard = nextGuard;
             stateTime = 0f;
+        }
+
+        private PrincipalPose Pose()
+        {
+            if (IsDefeated)
+            {
+                return PrincipalPose.Death;
+            }
+
+            if (IsLaserState || state == PrincipalState.FinalRant || cards.IsWindup)
+            {
+                return PrincipalPose.Glare;
+            }
+
+            if (cards.IsActive || state == PrincipalState.Announce || state == PrincipalState.Rule || state == PrincipalState.Stamp)
+            {
+                return PrincipalPose.Knife;
+            }
+
+            return PrincipalPose.Idle;
         }
 
         private Vector2 HighSpot(float x)
@@ -1398,7 +1418,7 @@ namespace SSW.Play
             view.Place(topLeft);
             view.SetHurt(hurtFlash > 0f);
             view.SetShield(ShieldUp || cards.IsSurviveActive, age);
-            view.Talk(cards.IsActive || state == PrincipalState.Speech || state == PrincipalState.Announce || state == PrincipalState.FinalRant || state == PrincipalState.MicRing, age);
+            view.Pose(Pose(), age);
             guardTag.Show(IsDefeated || state == PrincipalState.Appearing || cards.IsActive ? BossGuard.Normal : guard, new Vector2(Hurtbox.center.x, topLeft.y), stateTime);
         }
     }
