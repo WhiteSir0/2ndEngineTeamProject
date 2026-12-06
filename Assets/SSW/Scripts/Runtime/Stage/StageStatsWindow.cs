@@ -18,15 +18,13 @@ namespace SSW.Stage
         private const int RightWidth = 184;
         private const int RowHeight = 13;
         private const int ListHeaderHeight = 16;
-        private const string StatsGroupTitle = "능력치";
-        private const string UpgradesHeader = "설치된 증강";
 
         public static OsWindow Open(PixelUi ui, PlayerStats stats, UpgradeLoadout loadout, int levels)
         {
             PixelTheme theme = ui.Theme;
             OsWindowSpec spec = new OsWindowSpec
             {
-                Title = StageTexts.StatsTitle,
+                Title = Mal.virusinfo,
                 Icon = theme.Icon(PixelIcons.Computer, PixelIconSize.Small),
                 ClientSize = Client,
                 Buttons = TitleBarButtons.Close,
@@ -38,11 +36,11 @@ namespace SSW.Stage
                 PixelBuilder builder = ui.Build(opened);
                 builder.Panel(new RectInt(Margin, Margin, 40, 40), PixelPanel.SunkenFace);
                 builder.Icon(Margin + 4, Margin + 4, PixelIcons.Virus);
-                builder.Label(new RectInt(56, Margin, LeftWidth - 48, 16), StageTexts.StatsHeader, PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Navy, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+                builder.Label(new RectInt(56, Margin, LeftWidth - 48, 16), Mal.mystats, PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Navy, PixelTextAlign.Left, PixelTextVertical.Middle), false);
                 builder.Panel(new RectInt(56, 28, LeftWidth - 48, 18), PixelPanel.ThinSunken);
-                builder.Label(new RectInt(62, 28, LeftWidth - 60, 18), string.Format(StageTexts.HeldFormat, levels), PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+                builder.Label(new RectInt(62, 28, LeftWidth - 60, 18), string.Format(Mal.held, levels), PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
 
-                PixelGroupBox statsGroup = builder.GroupBox(new RectInt(Margin, 52, LeftWidth, 108), StatsGroupTitle);
+                PixelGroupBox statsGroup = builder.GroupBox(new RectInt(Margin, 52, LeftWidth, 108), Mal.statsgroup);
                 PixelBuilder statBuilder = builder.In(statsGroup.Content);
                 int statInnerWidth = LeftWidth - PixelGroupBox.ContentInset * 2;
                 PixelLabelStyle nameStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle);
@@ -57,11 +55,11 @@ namespace SSW.Stage
 
                 builder.Panel(new RectInt(RightLeft, Margin, RightWidth, 152), PixelPanel.Sunken);
                 builder.Panel(new RectInt(RightLeft + 2, Margin + 2, RightWidth - 4, ListHeaderHeight), PixelPanel.Raised);
-                builder.Label(new RectInt(RightLeft + 7, Margin + 2, RightWidth - 14, ListHeaderHeight), UpgradesHeader, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+                builder.Label(new RectInt(RightLeft + 7, Margin + 2, RightWidth - 14, ListHeaderHeight), Mal.installedaug, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
                 builder.Label(new RectInt(RightLeft + 6, Margin + ListHeaderHeight + 5, RightWidth - 12, 128), CardLines(loadout), PixelFontStyle.Small);
 
                 builder.Separator(Margin, Client.y - 32, Client.x - Margin * 2);
-                PixelButton close = builder.Button(new RectInt(Client.x - 88, Client.y - 26, 80, 22), MessageBoxes.OkText, opened.Close);
+                PixelButton close = builder.Button(new RectInt(Client.x - 88, Client.y - 26, 80, 22), Mal.okbtn, opened.Close);
                 opened.DefaultButton = close;
                 opened.CancelButton = close;
                 builder.Focus(close);
@@ -85,7 +83,7 @@ namespace SSW.Stage
         {
             if (loadout.Permanent.Count == 0)
             {
-                return StageTexts.StatsNoCards;
+                return Mal.noapps;
             }
 
             StringBuilder text = new StringBuilder();
@@ -97,7 +95,7 @@ namespace SSW.Stage
                     continue;
                 }
 
-                text.Append(string.Format(StageTexts.StatsCategoryFormat, UpgradeTexts.CategoryName(category), picks, loadout.SynergyTier(category)));
+                text.Append(string.Format(Mal.synergyline, UpgradeTexts.CategoryName(category), picks, loadout.SynergyTier(category)));
                 text.Append('\n');
                 text.Append("  ");
                 text.Append(Names(loadout, category));

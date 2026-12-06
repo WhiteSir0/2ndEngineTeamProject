@@ -1,45 +1,34 @@
+using SSW.PixelUI;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace SSW.Play
 {
     public sealed class BeamView
     {
-        private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
-        private readonly RectTransform rect;
-        private readonly Image image;
+        private const float ThicknessScale = 2.4f;
+        private readonly FxView view;
 
-        public BeamView(Transform parent, string name)
+        public BeamView(FxLayer fx, string name)
         {
-            GameObject node = new GameObject(name, typeof(RectTransform));
-            rect = (RectTransform)node.transform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = TopLeft;
-            rect.anchorMax = TopLeft;
-            rect.pivot = new Vector2(0f, 0.5f);
-            image = node.AddComponent<Image>();
-            image.raycastTarget = false;
-            node.SetActive(false);
+            view = fx.Create(PixelFxShape.Beam, name);
+            view.SetVisible(false);
         }
 
         public void Show(Vector2 from, Vector2 to, float thickness, Color color)
         {
-            Vector2 delta = to - from;
-            rect.anchoredPosition = new Vector2(Mathf.Round(from.x), -Mathf.Round(from.y));
-            rect.sizeDelta = new Vector2(delta.magnitude, thickness);
-            rect.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
-            image.color = color;
-            rect.gameObject.SetActive(true);
+            view.Span(from, to, thickness * ThicknessScale);
+            view.SetColor(color);
+            view.SetVisible(true);
         }
 
         public void Hide()
         {
-            rect.gameObject.SetActive(false);
+            view.SetVisible(false);
         }
 
         public void Destroy()
         {
-            Object.Destroy(rect.gameObject);
+            view.Destroy();
         }
     }
 

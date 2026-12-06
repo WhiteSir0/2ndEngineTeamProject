@@ -6,16 +6,19 @@ namespace SSW.Play
     public sealed class RiderThrower : BodyEnemy
     {
         private const int MaxHealth = 30;
-        private const float WalkSpeed = 30f;
-        private const float SightRange = 190f;
-        private const float KeepDistance = 70f;
-        private const float WindupSeconds = 0.45f;
-        private const float RestSeconds = 3f;
-        private const float ThrowCooldown = 5f;
-        private const float ThrowClearance = 34f;
+        private const float MoveSpeed = 48f;
+        private const float MinRange = 85f;
+        private const float MaxRange = 175f;
+        private const float WindupSeconds = 0.4f;
+        private const float RestSeconds = 1.2f;
+        private const float ThrowCooldown = 2.4f;
+        private const float ThrowSpeed = 165f;
+        private const int FanCount = 3;
+        private const float FanSpread = 32f;
+        private const float FanSpeed = 88f;
 
-        private RiderState state = RiderState.Walk;
-        private float cooldown = 1.2f;
+        private RiderState state = RiderState.Orbit;
+        private float cooldown = 0.8f;
 
         public RiderThrower(Playfield field, Vector2 feet, int facing)
             : base(field, "Rider", new Vector2(14f, 18f), feet, MaxHealth, facing)
@@ -24,7 +27,7 @@ namespace SSW.Play
 
         private enum RiderState
         {
-            Walk,
+            Orbit,
             Windup,
             Rest
         }
@@ -34,8 +37,14 @@ namespace SSW.Play
             cooldown -= deltaTime;
             switch (state)
             {
-                case RiderState.Walk:
-                    Walk();
+                case RiderState.Orbit:
+                    KeepRangeFromPlayer(MinRange, MaxRange, MoveSpeed);
+                    if (cooldown <= 0f && ToPlayer.magnitude <= MaxRange + 40f)
+                    {
+                        state = RiderState.Windup;
+                        Enter();
+                    }
+
                     break;
                 case RiderState.Windup:
                     Stop();
@@ -50,7 +59,7 @@ namespace SSW.Play
                     Stop();
                     if (StateTime >= RestSeconds)
                     {
-                        state = RiderState.Walk;
+                        state = RiderState.Orbit;
                         Enter();
                     }
 
@@ -68,40 +77,18 @@ namespace SSW.Play
                 case RiderState.Rest:
                     return sprites.RiderWalk[0];
                 default:
-                    return Mathf.Abs(Body.Velocity.x) > 1f ? Clock.Loop(sprites.RiderWalk, 8f) : sprites.RiderWalk[0];
-            }
-        }
-
-        protected override void OnHurt(Hit hit)
-        {
-            Knock(hit, 90f, -100f);
-        }
-
-        private void Walk()
-        {
-            float distance = Mathf.Abs(ToPlayer.x);
-            if (distance > KeepDistance)
-            {
-                WalkToward(Player.Body.Feet.x, WalkSpeed);
-            }
-            else
-            {
-                Stop();
-                FacePlayer();
-            }
-
-            if (cooldown <= 0f && Body.Grounded && distance <= SightRange)
-            {
-                state = RiderState.Windup;
-                Enter();
+                    return Body.Velocity.sqrMagnitude > 4f ? Clock.Loop(sprites.RiderWalk, 8f) : sprites.RiderWalk[0];
             }
         }
 
         private void Throw()
         {
-            Vector2 from = Body.Center + new Vector2(Facing * 4f, -8f);
-            Vector2 velocity = LeapPlanner.LaunchVelocity(from, Player.Body.Center, LobbedCode.Gravity, ThrowClearance);
-            Field.Spawn(new LobbedCode(Field, from, velocity));
+            Vector2 from = Body.Center + new Vector2(Facing * 4f, -4f);
+            Vector2 aim = (Player.Body.Center - from).normalized;
+            Field.Spawn(new LobbedCode(Field, from, aim * ThrowSpeed));
+            DanmakuField danmaku = Field.Danmaku;
+            float angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
+            danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Blue, from, angle, FanSpeed), danmaku.Scaled(FanCount), FanSpread);
             Field.Play(UiSound.Dash);
             cooldown = ThrowCooldown;
             state = RiderState.Rest;

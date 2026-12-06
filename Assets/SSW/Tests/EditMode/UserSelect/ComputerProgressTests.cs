@@ -13,11 +13,11 @@ namespace SSW.Tests.UserSelect
         {
             Assert.That(TeacherComputers.Count, Is.EqualTo(4));
             Assert.That(TeacherComputers.All[0].Id, Is.EqualTo("myeonghui"));
-            Assert.That(TeacherComputers.All[0].Name, Is.EqualTo("명희쌤"));
-            Assert.That(TeacherComputers.All[1].Name, Is.EqualTo("다율쌤"));
-            Assert.That(TeacherComputers.All[2].Name, Is.EqualTo("선한쌤"));
+            Assert.That(TeacherComputers.All[0].Name, Is.EqualTo(Mal.myeongssam));
+            Assert.That(TeacherComputers.All[1].Name, Is.EqualTo(Mal.dayulssam));
+            Assert.That(TeacherComputers.All[2].Name, Is.EqualTo(Mal.seonhanssam));
             Assert.That(TeacherComputers.All[3].Id, Is.EqualTo("principal"));
-            Assert.That(TeacherComputers.All[3].Name, Is.EqualTo("교장쌤"));
+            Assert.That(TeacherComputers.All[3].Name, Is.EqualTo(Mal.gyojangssam));
             Assert.That(TeacherComputers.All[1].StageIds, Is.EqualTo(new[] { "dayul-1", "dayul-2", "dayul-3", "dayul-boss" }));
         }
 
@@ -113,9 +113,9 @@ namespace SSW.Tests.UserSelect
         [Test]
         public void Status_DescribesLockedProgressAndCapture()
         {
-            Assert.That(UserSelectTexts.Status(false, false, 0), Is.EqualTo("잠김"));
-            Assert.That(UserSelectTexts.Status(true, false, 2), Is.EqualTo("스테이지 2/4"));
-            Assert.That(UserSelectTexts.Status(true, true, 4), Is.EqualTo("점령 완료"));
+            Assert.That(UserSelectTexts.Status(false, false, 0), Is.EqualTo(Mal.locked));
+            Assert.That(UserSelectTexts.Status(true, false, 2), Is.EqualTo(string.Format(Mal.nodeprog, 2, 4)));
+            Assert.That(UserSelectTexts.Status(true, true, 4), Is.EqualTo(Mal.captured));
         }
 
         [Test]
@@ -123,8 +123,8 @@ namespace SSW.Tests.UserSelect
         {
             ComputerProgress progress = new ComputerProgress(new SaveData());
 
-            Assert.That(UserSelectTexts.LockedHint(progress, 2), Is.EqualTo("먼저 다율쌤 컴퓨터를 점령하십시오."));
-            Assert.That(UserSelectTexts.LockedHint(progress, 0), Is.EqualTo("먼저 튜토리얼을 완료하십시오."));
+            Assert.That(UserSelectTexts.LockedHint(progress, 2), Is.EqualTo(string.Format(Mal.needfirst, Mal.dayulssam)));
+            Assert.That(UserSelectTexts.LockedHint(progress, 0), Is.EqualTo(Mal.tutofirst));
         }
 
         [Test]

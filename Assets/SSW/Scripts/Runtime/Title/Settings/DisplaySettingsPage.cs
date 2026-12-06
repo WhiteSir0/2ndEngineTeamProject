@@ -25,11 +25,11 @@ namespace SSW.Title.Settings
             this.changed = changed;
             monitor = new MonitorPreview(ui, page, new Vector2Int((size.x - MonitorPreview.Width) / 2, MonitorTop));
             int rowWidth = size.x - PixelGroupBox.ContentInset * 2;
-            PixelGroupBox group = page.GroupBox(new RectInt(0, GroupTop, size.x, GroupChrome + RowHeight * RowCount), SettingsTexts.DisplayGroup);
+            PixelGroupBox group = page.GroupBox(new RectInt(0, GroupTop, size.x, GroupChrome + RowHeight * RowCount), Mal.showhow);
             PixelBuilder rows = page.In(group.Content);
-            fullscreen = rows.WithTooltip(rows.Checkbox(Row(0, rowWidth), SettingsTexts.Fullscreen, draft.Fullscreen, OnFullscreenChanged), SettingsTexts.FullscreenTip);
-            crtFilter = rows.WithTooltip(rows.Checkbox(Row(1, rowWidth), SettingsTexts.CrtFilter, draft.CrtFilter, OnCrtFilterChanged), SettingsTexts.CrtFilterTip);
-            screenShake = rows.WithTooltip(rows.Checkbox(Row(2, rowWidth), SettingsTexts.ScreenShake, draft.ScreenShake, OnScreenShakeChanged), SettingsTexts.ScreenShakeTip);
+            fullscreen = rows.WithTooltip(rows.Checkbox(Row(0, rowWidth), Mal.fullscreen, draft.Fullscreen, OnFullscreenChanged), Mal.fullscreentip);
+            crtFilter = rows.WithTooltip(rows.Checkbox(Row(1, rowWidth), Mal.crtfilter, draft.CrtFilter, OnCrtFilterChanged), Mal.crttip);
+            screenShake = rows.WithTooltip(rows.Checkbox(Row(2, rowWidth), Mal.shakeit, draft.ScreenShake, OnScreenShakeChanged), Mal.shaketip);
             monitor.Show(draft.Fullscreen, draft.CrtFilter);
         }
 

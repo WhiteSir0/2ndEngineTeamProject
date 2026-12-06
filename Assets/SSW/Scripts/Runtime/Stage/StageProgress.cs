@@ -9,7 +9,8 @@ namespace SSW.Stage
     {
         private static readonly float[] HealthScales = { 1.1f, 1.35f, 1.6f, 1.9f };
         private static readonly float[] DamageScales = { 1.15f, 1.35f, 1.55f, 1.8f };
-        private static readonly float[] Tempos = { 1.05f, 1.1f, 1.15f, 1.2f };
+        private static readonly float[] Tempos = { 1.1f, 1.18f, 1.26f, 1.34f };
+        private static readonly float[] DanmakuDensities = { 1f, 1.2f, 1.45f, 1.7f };
 
         public static SaveData Clear(SaveData data, string stageId, int levelsEarned, int currentHealth, int maxHealth)
         {
@@ -35,6 +36,11 @@ namespace SSW.Stage
             data.cardIds = new List<string>(cardIds);
             data.exp = exp;
             data.expLevels = expLevels;
+        }
+
+        public static float DanmakuDensityFor(int computerIndex)
+        {
+            return DanmakuDensities[Math.Clamp(computerIndex, 0, DanmakuDensities.Length - 1)];
         }
 
         public static EnemyThreat ThreatFor(int computerIndex)

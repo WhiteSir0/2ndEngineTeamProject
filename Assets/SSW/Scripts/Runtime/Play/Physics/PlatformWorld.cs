@@ -48,6 +48,12 @@ namespace SSW.Play
         public void Step(PlatformBody body, float deltaTime)
         {
             body.BeginStep(deltaTime);
+            if (body.FreeFlight)
+            {
+                StepFree(body, deltaTime);
+                return;
+            }
+
             Vector2 velocity = body.Velocity;
             float startFall = velocity.y;
             if (!body.Grounded)
@@ -70,11 +76,47 @@ namespace SSW.Play
 
         public void Fit(PlatformBody body)
         {
-            body.Position = new Vector2(Mathf.Clamp(body.Position.x, Area.xMin, Area.xMax - body.Size.x), body.Position.y);
+            float x = Mathf.Clamp(body.Position.x, Area.xMin, Area.xMax - body.Size.x);
+            if (body.FreeFlight)
+            {
+                float y = Mathf.Clamp(body.Position.y, Area.yMin, Area.yMax - body.Size.y);
+                body.Position = new Vector2(x, y);
+                return;
+            }
+
+            body.Position = new Vector2(x, body.Position.y);
             if (body.OnFloor || body.Bottom > FloorY)
             {
                 body.Land(FloorY, null, true);
             }
+        }
+
+        private void StepFree(PlatformBody body, float deltaTime)
+        {
+            body.Detach();
+            Vector2 velocity = body.Velocity;
+            float x = body.Position.x + velocity.x * deltaTime;
+            float y = body.Position.y + velocity.y * deltaTime;
+            float minX = Area.xMin;
+            float maxX = Area.xMax - body.Size.x;
+            float minY = Area.yMin;
+            float maxY = Area.yMax - body.Size.y;
+            if (x < minX || x > maxX)
+            {
+                x = Mathf.Clamp(x, minX, maxX);
+                velocity.x = 0f;
+                body.MarkWall();
+            }
+
+            if (y < minY || y > maxY)
+            {
+                y = Mathf.Clamp(y, minY, maxY);
+                velocity.y = 0f;
+                body.MarkWall();
+            }
+
+            body.Position = new Vector2(x, y);
+            body.Velocity = velocity;
         }
 
         public bool TryFindSupport(float left, float right, float bottom, out Surface support)

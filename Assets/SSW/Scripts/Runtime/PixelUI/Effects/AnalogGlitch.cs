@@ -23,25 +23,29 @@ namespace SSW.PixelUI
 
         private readonly RectTransform root;
         private readonly Material material;
-        private readonly Texture2D frame;
+        private readonly Texture frame;
         private readonly System.Random random = new System.Random(1998);
         private float stepTimer;
         private float roll;
 
-        private AnalogGlitch(PixelUi ui, Texture2D frame)
+        private AnalogGlitch(Shader shader, RectTransform parent, Texture frame, Vector2Int size)
         {
             this.frame = frame;
             frame.filterMode = FilterMode.Point;
             frame.wrapMode = TextureWrapMode.Clamp;
-            material = new Material(ui.Theme.Effects.AnalogGlitch);
-            Vector2Int size = ui.Screen.VirtualSize;
+            material = new Material(shader);
             material.SetVector(VirtualSizeId, new Vector4(size.x, size.y, 0f, 0f));
-            root = PixelNode.Create("AnalogGlitch", ui.Layer(PixelLayer.Overlay));
+            root = PixelNode.Create("AnalogGlitch", parent);
             PixelNode.Stretch(root, 0, 0, 0, 0);
             RawImage image = root.gameObject.AddComponent<RawImage>();
             image.texture = frame;
             image.material = material;
             Advance(StepSeconds, 0f);
+        }
+
+        public static AnalogGlitch Cover(PixelUi ui, RectTransform parent, Texture frame)
+        {
+            return new AnalogGlitch(ui.Theme.Effects.AnalogGlitch, parent, frame, new Vector2Int(frame.width, frame.height));
         }
 
         public static IEnumerator Freeze(PixelUi ui, Action<AnalogGlitch> created)
@@ -55,7 +59,7 @@ namespace SSW.PixelUI
             frame.SetPixels32(captured.GetPixels32());
             frame.Apply(false, true);
             Object.Destroy(captured);
-            created(new AnalogGlitch(ui, frame));
+            created(new AnalogGlitch(ui.Theme.Effects.AnalogGlitch, ui.Layer(PixelLayer.Overlay), frame, ui.Screen.VirtualSize));
         }
 
         public void Advance(float deltaTime, float progress)

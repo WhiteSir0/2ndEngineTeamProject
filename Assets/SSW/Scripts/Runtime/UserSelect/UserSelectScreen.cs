@@ -45,7 +45,7 @@ namespace SSW.UserSelect
         private bool interactive;
         private int selected = -1;
 
-        public UserSelectScreen(PixelUi ui, SettingsService settings, ComputerProgress progress, IReadOnlyList<Sprite> avatars, Sprite lockedAvatar)
+        public UserSelectScreen(PixelUi ui, SettingsService settings, ComputerProgress progress, IReadOnlyList<Sprite> avatars, IReadOnlyList<Sprite> lockedAvatars)
         {
             this.ui = ui;
             this.progress = progress;
@@ -59,16 +59,16 @@ namespace SSW.UserSelect
             tiles = new AccountTile[progress.Count];
             for (int i = 0; i < tiles.Length; i++)
             {
-                tiles[i] = CreateTile(i, avatars, lockedAvatar);
+                tiles[i] = CreateTile(i, avatars, lockedAvatars);
             }
 
             outline = new SelectionOutline(ui, root, sprites);
             PixelBuilder builder = ui.Build(root);
             Sprite virus = ui.Theme.Icon(PixelIcons.Virus, PixelIconSize.Small);
-            startButton = builder.Button(new RectInt(0, 0, UserSelectLayout.StartWidth, UserSelectLayout.StartHeight), UserSelectTexts.Start, RequestStart, PixelButtonOptions.Push(ui.Theme, virus, PixelFontStyle.Bold));
+            startButton = builder.Button(new RectInt(0, 0, UserSelectLayout.StartWidth, UserSelectLayout.StartHeight), Mal.gobtn, RequestStart, PixelButtonOptions.Push(ui.Theme, virus, PixelFontStyle.Bold));
             startButton.IsDefault = true;
             startButton.interactable = false;
-            footer = builder.Label(new RectInt(0, 0, 0, 0), UserSelectTexts.Hint, ui.Kit.Text(FooterColor, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+            footer = builder.Label(new RectInt(0, 0, 0, 0), Mal.arrowspick, ui.Kit.Text(FooterColor, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle), false);
             power = new PowerMenu(ui, settings, builder, () => LogoffRequested?.Invoke(), () => ShutdownRequested?.Invoke());
             keys = new UserSelectKeys(ui.Windows, MoveHorizontal, MoveVertical, RequestStart, power.Toggle);
 
@@ -164,10 +164,10 @@ namespace SSW.UserSelect
             sprites.Dispose();
         }
 
-        private AccountTile CreateTile(int index, IReadOnlyList<Sprite> avatars, Sprite lockedAvatar)
+        private AccountTile CreateTile(int index, IReadOnlyList<Sprite> avatars, IReadOnlyList<Sprite> lockedAvatars)
         {
             bool unlocked = progress.IsUnlocked(index);
-            AccountTileState state = new AccountTileState(progress.Computer(index).Name, unlocked ? avatars[index] : lockedAvatar, unlocked, progress.IsCaptured(index), progress.ClearedCount(index));
+            AccountTileState state = new AccountTileState(progress.Computer(index).Name, unlocked ? avatars[index] : lockedAvatars[index], unlocked, progress.IsCaptured(index), progress.ClearedCount(index));
             AccountTile tile = new AccountTile(ui, root, state);
             tile.Relay.Down += eventData => OnTileDown(index, eventData);
             tile.Relay.Clicked += eventData => OnTileClicked(eventData);

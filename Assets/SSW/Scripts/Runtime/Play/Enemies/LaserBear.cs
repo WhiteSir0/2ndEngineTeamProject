@@ -1,41 +1,43 @@
-using SSW.Core.Audio;
 using UnityEngine;
 
 namespace SSW.Play
 {
     public sealed class LaserBear : BodyEnemy
     {
-        private const int MaxHealth = 40;
-        private const float WalkSpeed = 22f;
-        private const float StopRange = 150f;
-        private const float ChargeSeconds = 1f;
-        private const float FireSeconds = 0.9f;
-        private const float SmokeSeconds = 2f;
-        private const float Cooldown = 3f;
-        private const float TrackDegreesPerSecond = 55f;
-        private const float BeamLength = 760f;
-        private const float BeamThickness = 4f;
-        private const int BeamDamage = 12;
-        private static readonly Color AimColor = new Color(1f, 0.25f, 0.25f, 0.55f);
-        private static readonly Color BeamColor = new Color(1f, 0.2f, 0.2f, 1f);
-        private static readonly Color BeamCore = new Color(1f, 0.9f, 0.8f, 1f);
+        private const int MaxHealth = 42;
+        private const float MoveSpeed = 38f;
+        private const float MinRange = 110f;
+        private const float MaxRange = 190f;
+        private const float WarningSeconds = 0.38f;
+        private const float ChargeSeconds = 0.62f;
+        private const float LockLead = 0.22f;
+        private const float SustainSeconds = 1.1f;
+        private const float FadeSeconds = 0.2f;
+        private const float SmokeSeconds = 1.3f;
+        private const float Cooldown = 2.2f;
+        private const float RetrySeconds = 0.45f;
+        private const float TrackDegreesPerSecond = 52f;
+        private const float BeamWidth = 10f;
+        private const int BeamDamage = 11;
+        private const int BurstRingCount = 8;
+        private const float BurstStarSpeed = 62f;
+        private const float MidFirePulseAt = 0.55f;
+        private const float FlankPelletSpeed = 74f;
 
-        private readonly BeamView beam;
-        private readonly BeamView core;
-        private BearState state = BearState.Walk;
-        private Vector2 aim = Vector2.left;
-        private float cooldown = 1f;
+        private BearState state = BearState.Orbit;
+        private int laserHandle = LaserField.InvalidHandle;
+        private float cooldown = 0.7f;
+        private float beamAngle;
+        private bool midPulsed;
 
         public LaserBear(Playfield field, Vector2 feet, int facing)
             : base(field, "LaserBear", new Vector2(16f, 18f), feet, MaxHealth, facing)
         {
-            beam = new BeamView(field.ActorRoot, "BearBeam");
-            core = new BeamView(field.ActorRoot, "BearBeamCore");
         }
 
         private enum BearState
         {
-            Walk,
+            Orbit,
             Charge,
             Fire,
             Smoke
@@ -48,35 +50,17 @@ namespace SSW.Play
             cooldown -= deltaTime;
             switch (state)
             {
-                case BearState.Walk:
-                    Walk();
+                case BearState.Orbit:
+                    ThinkOrbit();
                     break;
                 case BearState.Charge:
-                    Stop();
-                    FacePlayer();
-                    aim = (Player.Body.Center - Eyes).normalized;
-                    beam.Show(Eyes, Eyes + aim * BeamLength, 1f, Mathf.FloorToInt(StateTime * 14f) % 2 == 0 ? AimColor : Color.clear);
-                    if (StateTime >= ChargeSeconds)
-                    {
-                        state = BearState.Fire;
-                        Enter();
-                        Field.Play(UiSound.Shockwave);
-                    }
-
+                    ThinkCharge();
                     break;
                 case BearState.Fire:
-                    Stop();
-                    Fire(deltaTime);
+                    ThinkFire(deltaTime);
                     break;
                 case BearState.Smoke:
-                    Stop();
-                    if (StateTime >= SmokeSeconds)
-                    {
-                        cooldown = Cooldown;
-                        state = BearState.Walk;
-                        Enter();
-                    }
-
+                    ThinkSmoke();
                     break;
             }
         }
@@ -92,65 +76,134 @@ namespace SSW.Play
                 case BearState.Smoke:
                     return Clock.Loop(sprites.BearSmoke, 5f);
                 default:
-                    return Mathf.Abs(Body.Velocity.x) > 1f ? Clock.Loop(sprites.BearIdle, 5f) : sprites.BearIdle[0];
+                    return Body.Velocity.sqrMagnitude > 4f ? Clock.Loop(sprites.BearIdle, 5f) : sprites.BearIdle[0];
             }
         }
 
         protected override void OnDefeated()
         {
-            HideBeams();
+            CancelLaser();
         }
 
         protected override void OnDispose()
         {
-            beam.Destroy();
-            core.Destroy();
+            CancelLaser();
         }
 
-        private void Walk()
+        private void ThinkOrbit()
         {
-            if (Mathf.Abs(ToPlayer.x) > StopRange)
+            KeepRangeFromPlayer(MinRange, MaxRange, MoveSpeed);
+            if (cooldown > 0f)
             {
-                WalkToward(Player.Body.Feet.x, WalkSpeed);
+                return;
             }
-            else
+
+            if (!EnemyLaserCap.TryClaim(Field, 1, EnemyLaserCap.PrimaryLimit, EnemyLaserCap.PrimaryStagger))
             {
-                Stop();
+                cooldown = RetrySeconds;
+                return;
+            }
+
+            BeginCharge();
+        }
+
+        private void BeginCharge()
+        {
+            Stop();
+            FacePlayer();
+            beamAngle = Field.Danmaku.AngleTo(Eyes);
+            LaserShot shot = LaserShot.Of(DanmakuTint.Red, Eyes, beamAngle, BeamWidth)
+                .Fixed()
+                .Timed(WarningSeconds, ChargeSeconds, SustainSeconds, FadeSeconds)
+                .Hurting(BeamDamage)
+                .Marked()
+                .From(this);
+            laserHandle = Field.Lasers.Charge(shot);
+            if (laserHandle == LaserField.InvalidHandle)
+            {
+                cooldown = RetrySeconds;
+                return;
+            }
+
+            state = BearState.Charge;
+            Enter();
+        }
+
+        private void ThinkCharge()
+        {
+            Stop();
+            if (!Field.Lasers.IsAlive(laserHandle))
+            {
+                EnterSmoke();
+                return;
+            }
+
+            if (Field.Lasers.IsFiring(laserHandle))
+            {
+                BeginFire();
+                return;
+            }
+
+            if (StateTime < WarningSeconds + ChargeSeconds - LockLead)
+            {
                 FacePlayer();
+                beamAngle = Field.Danmaku.AngleTo(Eyes);
             }
 
-            if (cooldown <= 0f && Body.Grounded)
+            Field.Lasers.Move(laserHandle, Eyes, beamAngle);
+        }
+
+        private void BeginFire()
+        {
+            Field.Lasers.Move(laserHandle, Eyes, beamAngle);
+            midPulsed = false;
+            DanmakuField danmaku = Field.Danmaku;
+            danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Yellow, Eyes, danmaku.AngleTo(Eyes), BurstStarSpeed), danmaku.Scaled(BurstRingCount));
+            state = BearState.Fire;
+            Enter();
+        }
+
+        private void ThinkFire(float deltaTime)
+        {
+            Stop();
+            if (!Field.Lasers.IsFiring(laserHandle))
             {
-                state = BearState.Charge;
-                Enter();
-                Field.Play(UiSound.Alarm);
+                EnterSmoke();
+                return;
+            }
+
+            beamAngle = Mathf.MoveTowardsAngle(beamAngle, Field.Danmaku.AngleTo(Eyes), TrackDegreesPerSecond * deltaTime);
+            Field.Lasers.Move(laserHandle, Eyes, beamAngle);
+            if (!midPulsed && StateTime >= MidFirePulseAt)
+            {
+                midPulsed = true;
+                DanmakuField danmaku = Field.Danmaku;
+                float aim = danmaku.AngleTo(Eyes);
+                danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Orange, Eyes, aim, FlankPelletSpeed), danmaku.Scaled(4), 54f);
             }
         }
 
-        private void Fire(float deltaTime)
+        private void ThinkSmoke()
         {
-            aim = BeamMath.Rotate(aim, Player.Body.Center - Eyes, TrackDegreesPerSecond * deltaTime);
-            Vector2 from = Eyes;
-            Vector2 to = from + aim * Field.Infection.ClipBeam(from, aim, BeamLength, deltaTime);
-            beam.Show(from, to, BeamThickness, BeamColor);
-            core.Show(from, to, 2f, BeamCore);
-            if (!Player.IsInvulnerable && BeamMath.SegmentHitsRect(from, to, Player.Hurtbox, BeamThickness * 0.5f))
+            Stop();
+            if (StateTime >= SmokeSeconds)
             {
-                Player.TakeDamage(BeamDamage, from);
-            }
-
-            if (StateTime >= FireSeconds)
-            {
-                HideBeams();
-                state = BearState.Smoke;
+                cooldown = Cooldown;
+                state = BearState.Orbit;
                 Enter();
             }
         }
 
-        private void HideBeams()
+        private void EnterSmoke()
         {
-            beam.Hide();
-            core.Hide();
+            state = BearState.Smoke;
+            Enter();
+        }
+
+        private void CancelLaser()
+        {
+            Field.Lasers.Cancel(laserHandle);
+            laserHandle = LaserField.InvalidHandle;
         }
     }
 }

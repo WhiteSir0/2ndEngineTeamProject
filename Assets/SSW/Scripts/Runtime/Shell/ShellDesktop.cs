@@ -49,12 +49,12 @@ namespace SSW.Shell
             PixelNode.Stretch(iconLayer, 0, 0, 0, 0);
             taskbar = new Taskbar(ui, options.Settings, OpenStartMenu, options.Shortcut, host);
             icons = new DesktopIcons(ui, sprites, iconLayer, ui.Windows.WorkArea);
-            icons.Add(new DesktopItem(PixelIcons.Computer, ShellTexts.MyComputer, apps.OpenMyComputer, ShellTexts.DeleteSystem));
-            icons.Add(new DesktopItem(PixelIcons.Folder, ShellTexts.MyDocuments, apps.OpenDocuments, ShellTexts.DeleteSystem));
-            icons.Add(new DesktopItem(PixelIcons.RecycleEmpty, ShellTexts.RecycleBin, apps.OpenRecycleBin, ShellTexts.DeleteRecycleBin, true));
-            icons.Add(new DesktopItem(PixelIcons.Network, ShellTexts.Network, apps.OpenNetwork, ShellTexts.DeleteSystem));
-            icons.Add(new DesktopItem(PixelIcons.Notepad, ShellTexts.Readme, apps.OpenReadme, ShellTexts.DeleteSystem));
-            icons.Add(new DesktopItem(PixelIcons.Virus, ShellTexts.Virus, _ => options.VirusLaunched(), ShellTexts.DeleteVirus, false, VirusHome));
+            icons.Add(new DesktopItem(PixelIcons.Computer, Mal.mypc, apps.OpenMyComputer, Mal.sysguard));
+            icons.Add(new DesktopItem(PixelIcons.Folder, Mal.mydocs, apps.OpenDocuments, Mal.sysguard));
+            icons.Add(new DesktopItem(PixelIcons.RecycleEmpty, Mal.trashcan, apps.OpenRecycleBin, Mal.trashception, true));
+            icons.Add(new DesktopItem(PixelIcons.Network, Mal.nethood, apps.OpenNetwork, Mal.sysguard));
+            icons.Add(new DesktopItem(PixelIcons.Notepad, Mal.readmetxt, apps.OpenReadme, Mal.sysguard));
+            icons.Add(new DesktopItem(PixelIcons.Virus, Mal.virusexe, _ => options.VirusLaunched(), Mal.itsyou, false, VirusHome));
 
             keys = new ShellKeys(ui, icons, OpenStartMenu, options.ShutdownRequested);
             ui.Windows.ActiveWindowChanged += OnActiveWindowChanged;
@@ -71,8 +71,8 @@ namespace SSW.Shell
             taskbar.StartClock();
             ui.Keys.Push(keys);
             yield return new WaitForSecondsRealtime(BalloonDelay);
-            string title = string.IsNullOrEmpty(options.UserName) ? ShellTexts.WelcomeTitle : string.Format(ShellTexts.WelcomeTitleForUserFormat, options.UserName);
-            balloon = ui.Balloons.Show(BalloonTip(), title, ShellTexts.WelcomeBody);
+            string title = string.IsNullOrEmpty(options.UserName) ? Mal.welcome : string.Format(Mal.welcomeyou, options.UserName);
+            balloon = ui.Balloons.Show(BalloonTip(), title, Mal.clickhere);
             balloon.Clicked += OpenStartMenu;
             balloon.Closed += () => balloon = null;
             ui.Sound.Play(UiSound.Notify);
@@ -174,26 +174,26 @@ namespace SSW.Shell
             Vector2Int point = ui.Screen.ScreenToVirtual(eventData.position);
             PopupMenuItem[] newItems =
             {
-                PopupMenuItem.Command(ShellTexts.MenuNewFolder, RefuseNewItem, ui.Theme.Icon(PixelIcons.Folder, PixelIconSize.Small)),
-                PopupMenuItem.Command(ShellTexts.MenuNewText, RefuseNewItem, ui.Theme.Icon(PixelIcons.Notepad, PixelIconSize.Small))
+                PopupMenuItem.Command(Mal.menufolder, RefuseNewItem, ui.Theme.Icon(PixelIcons.Folder, PixelIconSize.Small)),
+                PopupMenuItem.Command(Mal.menutext, RefuseNewItem, ui.Theme.Icon(PixelIcons.Notepad, PixelIconSize.Small))
             };
             PopupMenuItem[] items =
             {
-                PopupMenuItem.Command(ShellTexts.MenuArrange, icons.Arrange),
-                PopupMenuItem.Command(ShellTexts.MenuRefresh, icons.Refresh),
+                PopupMenuItem.Command(Mal.tidyicons, icons.Arrange),
+                PopupMenuItem.Command(Mal.refresh, icons.Refresh),
                 PopupMenuItem.Separator(),
-                PopupMenuItem.Command(ShellTexts.MenuPaste, null, null, false),
+                PopupMenuItem.Command(Mal.pastaa, null, null, false),
                 PopupMenuItem.Separator(),
-                PopupMenuItem.Submenu(ShellTexts.MenuNewItem, newItems),
+                PopupMenuItem.Submenu(Mal.menunewitem, newItems),
                 PopupMenuItem.Separator(),
-                PopupMenuItem.Command(ShellTexts.MenuProperties, () => options.SettingsRequested(new RectInt(point.x, point.y, 1, 1)))
+                PopupMenuItem.Command(Mal.menuprops, () => options.SettingsRequested(new RectInt(point.x, point.y, 1, 1)))
             };
             ui.Menus.OpenAt(items, point);
         }
 
         private void RefuseNewItem()
         {
-            ui.MessageBoxes.Show(ShellTexts.NewItemTitle, ShellTexts.NewItemFailed, MessageBoxIcon.Error, MessageBoxButtons.Ok);
+            ui.MessageBoxes.Show(Mal.newtitle, Mal.nospace, MessageBoxIcon.Error, MessageBoxButtons.Ok);
         }
     }
 }

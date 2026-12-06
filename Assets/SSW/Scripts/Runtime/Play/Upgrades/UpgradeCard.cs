@@ -12,7 +12,8 @@ namespace SSW.Play
         DamageReduction,
         Defense,
         Heal,
-        Levels
+        Levels,
+        Weapon
     }
 
     public enum UpgradeCategory
@@ -21,12 +22,13 @@ namespace SSW.Play
         Media,
         Document,
         Browser,
-        System
+        System,
+        Tool
     }
 
     public sealed class UpgradeCard
     {
-        public UpgradeCard(string id, string appName, string iconName, UpgradeCategory category, UpgradeStat stat, float amount, bool rare = false)
+        public UpgradeCard(string id, string appName, string iconName, UpgradeCategory category, UpgradeStat stat, float amount, string perk = "", bool rare = false)
         {
             Id = id;
             AppName = appName;
@@ -34,6 +36,7 @@ namespace SSW.Play
             Category = category;
             Stat = stat;
             Amount = amount;
+            Perk = perk;
             IsRare = rare;
         }
 
@@ -43,8 +46,10 @@ namespace SSW.Play
         public UpgradeCategory Category { get; }
         public UpgradeStat Stat { get; }
         public float Amount { get; }
+        public string Perk { get; }
         public bool IsRare { get; }
         public bool IsInstant => Stat == UpgradeStat.Heal || Stat == UpgradeStat.Levels;
+        public bool IsWeapon => Stat == UpgradeStat.Weapon;
     }
 
     public readonly struct UpgradeOffer
@@ -66,23 +71,39 @@ namespace SSW.Play
     {
         public const int SynergyStep = 2;
         public const int MaxSynergyTier = 2;
+        public const int MaxWeaponLevel = 5;
+        public const string PointerId = "pointer";
+        public const string FloppyId = "floppy";
+        public const string PingId = "ping";
+        public const string MailId = "mail";
+        public const int DeleteCharges = 3;
+        public const int MaxDeleteCharges = 6;
+
+        public static readonly UpgradeCard Pointer = new UpgradeCard(PointerId, Mal.laserpen, PixelIcons.Laser, UpgradeCategory.Tool, UpgradeStat.Weapon, 1f, Mal.laserpendesc);
+        public static readonly UpgradeCard Floppy = new UpgradeCard(FloppyId, Mal.floppyspin, PixelIcons.DriveFloppy, UpgradeCategory.Tool, UpgradeStat.Weapon, 1f, Mal.floppyspindesc);
+        public static readonly UpgradeCard Ping = new UpgradeCard(PingId, Mal.pingpong, PixelIcons.Network, UpgradeCategory.Tool, UpgradeStat.Weapon, 1f, Mal.pingpongdesc);
+        public static readonly UpgradeCard Mail = new UpgradeCard(MailId, Mal.mailbomb, PixelIcons.Page, UpgradeCategory.Tool, UpgradeStat.Weapon, 1f, Mal.mailbombdesc);
 
         public static readonly IReadOnlyList<UpgradeCard> All = new[]
         {
-            new UpgradeCard("discord", "디스코드", PixelIcons.Chat, UpgradeCategory.Social, UpgradeStat.AttackSpeed, 0.12f),
-            new UpgradeCard("kakaotalk", "카카오톡", PixelIcons.Talk, UpgradeCategory.Social, UpgradeStat.MaxHealth, 12f),
-            new UpgradeCard("spotify", "스포티파이", PixelIcons.Sound, UpgradeCategory.Media, UpgradeStat.JumpHeight, 0.3f),
-            new UpgradeCard("paint", "그림판", PixelIcons.Paint, UpgradeCategory.Media, UpgradeStat.Attack, 2f),
-            new UpgradeCard("blender", "블렌더", PixelIcons.Cube, UpgradeCategory.Media, UpgradeStat.DamageReduction, 6f),
-            new UpgradeCard("steam", "스팀", PixelIcons.Joystick, UpgradeCategory.Media, UpgradeStat.AttackSpeed, 0.1f),
-            new UpgradeCard("notepad", "메모장", PixelIcons.Notepad, UpgradeCategory.Document, UpgradeStat.Defense, 1f),
-            new UpgradeCard("notion", "노션", PixelIcons.Page, UpgradeCategory.Document, UpgradeStat.MaxHealth, 15f),
-            new UpgradeCard("chrome", "크롬", PixelIcons.Globe, UpgradeCategory.Browser, UpgradeStat.AttackSpeed, 0.15f),
-            new UpgradeCard("edge", "엣지", PixelIcons.Swirl, UpgradeCategory.Browser, UpgradeStat.JumpHeight, 0.25f),
-            new UpgradeCard("explorer", "파일 관리자", PixelIcons.FolderOpen, UpgradeCategory.System, UpgradeStat.Attack, 5f, true),
-            new UpgradeCard("settings", "설정", PixelIcons.Settings, UpgradeCategory.System, UpgradeStat.DamageReduction, 8f),
-            new UpgradeCard("weather", "날씨", PixelIcons.Weather, UpgradeCategory.System, UpgradeStat.Heal, 30f),
-            new UpgradeCard("store", "마이크로소프트 스토어", PixelIcons.Shop, UpgradeCategory.System, UpgradeStat.Levels, 2f)
+            new UpgradeCard("discord", Mal.discord, PixelIcons.Chat, UpgradeCategory.Social, UpgradeStat.AttackSpeed, 0.12f, Mal.discorddesc),
+            new UpgradeCard("kakaotalk", Mal.kakao, PixelIcons.Talk, UpgradeCategory.Social, UpgradeStat.MaxHealth, 6f, Mal.kakaodesc),
+            new UpgradeCard("spotify", Mal.spotify, PixelIcons.Sound, UpgradeCategory.Media, UpgradeStat.JumpHeight, 0.3f, Mal.spotifydesc),
+            new UpgradeCard("paint", Mal.paint, PixelIcons.Paint, UpgradeCategory.Media, UpgradeStat.Attack, 2f, Mal.paintdesc),
+            new UpgradeCard("blender", Mal.blender, PixelIcons.Cube, UpgradeCategory.Media, UpgradeStat.DamageReduction, 6f, Mal.blenderdesc),
+            new UpgradeCard("steam", Mal.steam, PixelIcons.Joystick, UpgradeCategory.Media, UpgradeStat.AttackSpeed, 0.14f, Mal.steamdesc),
+            new UpgradeCard("notepad", Mal.notepad, PixelIcons.Notepad, UpgradeCategory.Document, UpgradeStat.Defense, 1f, Mal.notepaddesc),
+            new UpgradeCard("notion", Mal.notion, PixelIcons.Page, UpgradeCategory.Document, UpgradeStat.MaxHealth, 8f, Mal.notiondesc),
+            new UpgradeCard("chrome", Mal.chrome, PixelIcons.Globe, UpgradeCategory.Browser, UpgradeStat.AttackSpeed, 0.15f, Mal.chromedesc),
+            new UpgradeCard("edge", Mal.edge, PixelIcons.Swirl, UpgradeCategory.Browser, UpgradeStat.JumpHeight, 0.25f, Mal.edgedesc),
+            new UpgradeCard("explorer", Mal.explorer, PixelIcons.FolderOpen, UpgradeCategory.System, UpgradeStat.Attack, 5f, Mal.explorerdesc, true),
+            new UpgradeCard("settings", Mal.settings, PixelIcons.Settings, UpgradeCategory.System, UpgradeStat.DamageReduction, 8f, Mal.settingsdesc),
+            new UpgradeCard("weather", Mal.weather, PixelIcons.Weather, UpgradeCategory.System, UpgradeStat.Heal, 18f, Mal.weatherdesc),
+            new UpgradeCard("store", Mal.store, PixelIcons.Shop, UpgradeCategory.System, UpgradeStat.Levels, 2f, Mal.storedesc),
+            Pointer,
+            Floppy,
+            Ping,
+            Mail
         };
 
         public static UpgradeCard Find(string id)
@@ -110,6 +131,8 @@ namespace SSW.Play
                     return UpgradeStat.Defense;
                 case UpgradeCategory.Browser:
                     return UpgradeStat.JumpHeight;
+                case UpgradeCategory.Tool:
+                    return UpgradeStat.Weapon;
                 default:
                     return UpgradeStat.MaxHealth;
             }
@@ -127,8 +150,29 @@ namespace SSW.Play
                     return 2f;
                 case UpgradeCategory.Browser:
                     return 0.3f;
+                case UpgradeCategory.Tool:
+                    return 0.2f;
                 default:
-                    return 20f;
+                    return 10f;
+            }
+        }
+
+        public static string SynergyEffect(UpgradeCategory category)
+        {
+            switch (category)
+            {
+                case UpgradeCategory.Social:
+                    return Mal.synsocial;
+                case UpgradeCategory.Media:
+                    return Mal.synmedia;
+                case UpgradeCategory.Document:
+                    return Mal.syndoc;
+                case UpgradeCategory.Browser:
+                    return Mal.synbrowser;
+                case UpgradeCategory.Tool:
+                    return Mal.syntool;
+                default:
+                    return Mal.synsystem;
             }
         }
     }

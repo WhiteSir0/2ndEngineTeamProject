@@ -29,11 +29,11 @@ namespace SSW.Title.Settings
             this.draft = draft;
             this.changed = changed;
             page.Icon(IntroIconX, IntroTop, PixelIcons.Sound);
-            page.Label(new RectInt(IntroTextX, IntroTop, size.x - IntroTextX, IntroHeight), SettingsTexts.SoundIntro);
+            page.Label(new RectInt(IntroTextX, IntroTop, size.x - IntroTextX, IntroHeight), Mal.soundintro);
 
             int rowWidth = size.x - PixelGroupBox.ContentInset * 2;
             int muteTop = RowPitch * Channels.Length + MuteGap;
-            PixelGroupBox group = page.GroupBox(new RectInt(0, GroupTop, size.x, GroupChrome + muteTop + MuteHeight), SettingsTexts.VolumeGroup);
+            PixelGroupBox group = page.GroupBox(new RectInt(0, GroupTop, size.x, GroupChrome + muteTop + MuteHeight), Mal.volgroup);
             PixelBuilder rows = page.In(group.Content);
             VolumeRowLayout layout = MeasureLayout(ui.Kit, rowWidth);
             foreach (VolumeChannel channel in Channels)
@@ -41,7 +41,7 @@ namespace SSW.Title.Settings
                 sliders[(int)channel] = BuildRow(rows, layout, channel, ui.Sound);
             }
 
-            mute = rows.Checkbox(new RectInt(0, muteTop, rowWidth, MuteHeight), SettingsTexts.Mute, draft.IsMuted, OnMuteChanged);
+            mute = rows.Checkbox(new RectInt(0, muteTop, rowWidth, MuteHeight), Mal.shhh, draft.IsMuted, OnMuteChanged);
         }
 
         public void Refresh()
@@ -59,9 +59,9 @@ namespace SSW.Title.Settings
             int top = (int)channel * RowPitch;
             int height = VolumeRowLayout.SliderBodyHeight;
             rows.Label(new RectInt(0, top, layout.LabelWidth, height), SettingsTexts.VolumeLabel(channel), PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
-            rows.Label(new RectInt(layout.LowX, top, layout.LowWidth, height), SettingsTexts.Low, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            rows.Label(new RectInt(layout.LowX, top, layout.LowWidth, height), Mal.quiet, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
             PixelSlider slider = rows.Slider(new RectInt(layout.SliderX, top, layout.SliderWidth, PixelSlider.PreferredHeight), 0, VolumeScale.Steps, draft.VolumeStep(channel), step => OnVolumeChanged(channel, step));
-            rows.Label(new RectInt(layout.HighX, top, layout.HighWidth, height), SettingsTexts.High, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            rows.Label(new RectInt(layout.HighX, top, layout.HighWidth, height), Mal.loud, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
             if (channel != VolumeChannel.Music)
             {
                 SliderReleaseRelay.Attach(slider, () => sound.Play(UiSound.Notify));
@@ -98,7 +98,7 @@ namespace SSW.Title.Settings
                 labelWidth = Mathf.Max(labelWidth, Measure(regular, SettingsTexts.VolumeLabel(channel)));
             }
 
-            return new VolumeRowLayout(labelWidth, Measure(small, SettingsTexts.Low), Measure(small, SettingsTexts.High), rowWidth);
+            return new VolumeRowLayout(labelWidth, Measure(small, Mal.quiet), Measure(small, Mal.loud), rowWidth);
         }
 
         private static int Measure(PixelLabelStyle style, string text)

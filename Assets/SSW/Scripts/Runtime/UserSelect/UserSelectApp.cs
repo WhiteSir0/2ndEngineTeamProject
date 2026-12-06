@@ -12,7 +12,7 @@ namespace SSW.UserSelect
         [SerializeField] private UiosAssets assets;
         [SerializeField] private SynthUiSoundPlayer soundPlayer;
         [SerializeField] private Sprite[] avatars;
-        [SerializeField] private Sprite lockedAvatar;
+        [SerializeField] private Sprite[] lockedAvatars;
 
         private UiosContext context;
         private UserSelectScreen screen;
@@ -30,7 +30,7 @@ namespace SSW.UserSelect
             context.LoadSettings();
             UserSelectEntry entry = UserSelectEntry.Load(context.Saves);
             ComputerProgress progress = new ComputerProgress(entry.Data);
-            screen = new UserSelectScreen(context.Ui, context.Settings, progress, avatars, lockedAvatar);
+            screen = new UserSelectScreen(context.Ui, context.Settings, progress, avatars, lockedAvatars);
             flow = new UserSelectFlow(context.Ui, context.Saves, context.Scenes, screen, entry, progress, this, RequestShutdown);
             DebugTools.Attach(this, context, new DebugScene(DebugTexts.NetworkScene, () => entry.Data, _ => context.Saves.Save(entry.Data), reloadOnProgress: true));
             StartCoroutine(RunScreen());
@@ -47,6 +47,7 @@ namespace SSW.UserSelect
         private IEnumerator RunScreen()
         {
             yield return screen.PlayIntro();
+            context.Sound.PlayMusic(BgmTrack.Desktop);
             flow.Begin();
         }
 
@@ -62,6 +63,7 @@ namespace SSW.UserSelect
 
         private IEnumerator RunShutdown()
         {
+            context.Sound.StopMusic();
             shutdown = new ShutdownSequence(context.Ui, soundPlayer, this);
             yield return shutdown.Run();
             SceneTransitions.QuitApplication();

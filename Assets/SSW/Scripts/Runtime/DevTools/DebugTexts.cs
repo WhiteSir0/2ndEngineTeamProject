@@ -45,7 +45,7 @@ namespace SSW.DevTools
         public const string SpawnGroup = "적 소환";
         public const string SpawnOne = "소환(&S)";
         public const string SpawnFive = "5마리 소환(&5)";
-        public static readonly string[] EnemyNames = { "파일 벌레", "오류 팝업", "보안 프로그램", "유니티 큐브", "라이더", "변신 젤리", "비주얼 스튜디오", "노래 풍선", "레이저 곰돌이", "동아리 사이트" };
+        public static readonly string[] EnemyNames = { "파일 벌레", "오류 팝업", "보안 프로그램", "유니티 큐브", "라이더", "변신 젤리", "비주얼 스튜디오", "노래 풍선", "레이저 곰돌이", "동아리 사이트", "작업 관리자", "실시간 감시", "방화벽", "스팸 메일", "화면 보호기", "압축 파일", "fork 폭탄", "백신", "격리 드론" };
 
         public const string LevelsFormat = "저장된 레벨 {0}";
         public const string SceneGroup = "이 화면";

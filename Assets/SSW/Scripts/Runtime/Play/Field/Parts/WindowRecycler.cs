@@ -7,10 +7,9 @@ namespace SSW.Play
 {
     public sealed class WindowRecycler : IPlayActor, IWindowPart
     {
-        private const float CooldownSeconds = 1.2f;
+        private const float CooldownSeconds = 0.55f;
         private const int DeleteDamage = 9999;
-        private const string CapacityFormat = "남은 용량 {0}";
-        private const string FullText = "휴지통이 가득 찼습니다.";
+        private static readonly Color DeletedColor = new Color32(0x60, 0xFF, 0xA0, 0xFF);
 
         private readonly Playfield field;
         private readonly PixelLabel label;
@@ -31,14 +30,14 @@ namespace SSW.Play
 
         public void Tick(float deltaTime)
         {
+            Platform.Sync(deltaTime, field.World.Area);
             cooldown -= deltaTime;
-            if (capacity <= 0 || cooldown > 0f)
+            if (capacity <= 0 || cooldown > 0f || !Platform.IsSolid)
             {
                 return;
             }
 
-            RectInt client = Platform.ClientRect;
-            Rect area = new Rect(client.x, client.y, client.width, client.height);
+            Rect area = Platform.WorldRect;
             IReadOnlyList<IHittable> targets = field.Targets;
             for (int i = 0; i < targets.Count; i++)
             {
@@ -48,9 +47,15 @@ namespace SSW.Play
                     continue;
                 }
 
-                target.TakeHit(new Hit(DeleteDamage, target.Hurtbox.center, Vector2.zero));
+                Vector2 point = target.Hurtbox.center;
+                target.TakeHit(new Hit(DeleteDamage, point, Vector2.zero, 0f, true));
                 capacity--;
                 cooldown = CooldownSeconds;
+                Platform.Window.Shake();
+                field.Combo.Add(3);
+                field.Shake(2.4f, 0.14f);
+                field.HitStop(0.05f);
+                field.Numbers.Show(point + new Vector2(0f, -8f), Mal.binned, DeletedColor);
                 field.Play(UiSound.Drop);
                 ShowCapacity();
                 return;
@@ -63,7 +68,7 @@ namespace SSW.Play
 
         private void ShowCapacity()
         {
-            label.SetText(capacity > 0 ? string.Format(CapacityFormat, capacity) : FullText);
+            label.SetText(capacity > 0 ? string.Format(Mal.bincap, capacity) : Mal.binfull);
         }
     }
 }

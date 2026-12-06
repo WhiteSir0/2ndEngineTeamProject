@@ -176,20 +176,20 @@ namespace SSW.Shell
             DesktopItem item = entries[index].Item;
             PopupMenuItem[] items =
             {
-                PopupMenuItem.Command(ShellTexts.MenuOpen, () => Launch(index)),
+                PopupMenuItem.Command(Mal.menuopen, () => Launch(index)),
                 PopupMenuItem.Separator(),
-                PopupMenuItem.Command(ShellTexts.MenuCut, null, null, false),
-                PopupMenuItem.Command(ShellTexts.MenuCopy, null, null, false),
+                PopupMenuItem.Command(Mal.snip, null, null, false),
+                PopupMenuItem.Command(Mal.copycat, null, null, false),
                 PopupMenuItem.Separator(),
-                PopupMenuItem.Command(ShellTexts.MenuDelete, () => RefuseDelete(item)),
-                PopupMenuItem.Command(ShellTexts.MenuRename, null, null, false)
+                PopupMenuItem.Command(Mal.menudel, () => RefuseDelete(item)),
+                PopupMenuItem.Command(Mal.menurename, null, null, false)
             };
             ui.Menus.OpenAt(items, point);
         }
 
         private void RefuseDelete(DesktopItem item)
         {
-            ui.MessageBoxes.Show(ShellTexts.DeleteTitle, string.Format(ShellTexts.DeleteFormat, item.Label, item.DeleteRefusal), MessageBoxIcon.Error, MessageBoxButtons.Ok);
+            ui.MessageBoxes.Show(Mal.delerr, string.Format(Mal.delfail, item.Label, item.DeleteRefusal), MessageBoxIcon.Error, MessageBoxButtons.Ok);
         }
 
         private void OnDragStarted(int index, PointerEventData eventData)

@@ -38,7 +38,7 @@ namespace SSW.Title.Settings
             draft = new SettingsDraft(settings.Committed, settings.Current);
             window = ui.Windows.Create(new OsWindowSpec
             {
-                Title = SettingsTexts.Title,
+                Title = Mal.propstitle,
                 Icon = ui.Theme.Icon(PixelIcons.Settings, PixelIconSize.Small),
                 ClientSize = new Vector2Int(ClientWidth, ClientHeight),
                 Buttons = TitleBarButtons.HelpClose,
@@ -57,9 +57,9 @@ namespace SSW.Title.Settings
             int applyX = ClientWidth - Margin - ButtonWidth;
             int cancelX = applyX - ButtonGap - ButtonWidth;
             int okX = cancelX - ButtonGap - ButtonWidth;
-            okButton = builder.Button(new RectInt(okX, buttonTop, ButtonWidth, ButtonHeight), SettingsTexts.Ok, Confirm);
-            PixelButton cancelButton = builder.Button(new RectInt(cancelX, buttonTop, ButtonWidth, ButtonHeight), SettingsTexts.Cancel, Cancel);
-            applyButton = builder.Button(new RectInt(applyX, buttonTop, ButtonWidth, ButtonHeight), SettingsTexts.Apply, Apply);
+            okButton = builder.Button(new RectInt(okX, buttonTop, ButtonWidth, ButtonHeight), Mal.propsok, Confirm);
+            PixelButton cancelButton = builder.Button(new RectInt(cancelX, buttonTop, ButtonWidth, ButtonHeight), Mal.propsnope, Cancel);
+            applyButton = builder.Button(new RectInt(applyX, buttonTop, ButtonWidth, ButtonHeight), Mal.applyit, Apply);
             window.DefaultButton = okButton;
             window.CancelButton = cancelButton;
             builder.Focus(tabs);
@@ -169,7 +169,7 @@ namespace SSW.Title.Settings
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
                 Debug.LogException(exception);
-                ui.MessageBoxes.Show(SettingsTexts.Title, SettingsTexts.SaveFailed, MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                ui.MessageBoxes.Show(Mal.propstitle, Mal.settingsfail, MessageBoxIcon.Error, MessageBoxButtons.Ok);
                 return false;
             }
 
@@ -188,7 +188,7 @@ namespace SSW.Title.Settings
             CloseHelp();
             RectInt bounds = window.Bounds;
             Vector2Int tip = new Vector2Int(bounds.xMax - HelpButtonCenterFromRight, bounds.y + OsWindowMetrics.TitleInset + OsWindowMetrics.TitleButtonTop);
-            help = ui.Balloons.Show(tip, SettingsTexts.HelpTitle, SettingsTexts.HelpFor(tabs.SelectedIndex), ui.Theme.Icon(PixelIcons.Help, PixelIconSize.Small));
+            help = ui.Balloons.Show(tip, Mal.helptitle, SettingsTexts.HelpFor(tabs.SelectedIndex), ui.Theme.Icon(PixelIcons.Help, PixelIconSize.Small));
             help.Closed += OnHelpClosed;
         }
 

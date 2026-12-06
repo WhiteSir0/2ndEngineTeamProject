@@ -116,6 +116,15 @@
       ]
     },
     {
+      "output": "Assets/SSW/Art/Play/principal.png",
+      "sources": [
+        {
+          "file": "Play/principal.aseprite",
+          "name": "principal"
+        }
+      ]
+    },
+    {
       "output": "Assets/SSW/Art/Play/boss_morph.png",
       "sources": [
         {
@@ -212,6 +221,104 @@
         },
         {
           "file": "Play/Effects/freeze.aseprite",
+          "name": "fx"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/task_manager.png",
+      "sources": [
+        {
+          "file": "Play/task.aseprite",
+          "name": "task"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/realtime_scan.png",
+      "sources": [
+        {
+          "file": "Play/scan.aseprite",
+          "name": "scan"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/firewall.png",
+      "sources": [
+        {
+          "file": "Play/wall.aseprite",
+          "name": "wall"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/spam_mail.png",
+      "sources": [
+        {
+          "file": "Play/spam.aseprite",
+          "name": "spam"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/screen_saver.png",
+      "sources": [
+        {
+          "file": "Play/saver.aseprite",
+          "name": "saver"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/zip_archive.png",
+      "sources": [
+        {
+          "file": "Play/zip.aseprite",
+          "name": "zip"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/fork_bomb.png",
+      "sources": [
+        {
+          "file": "Play/fork.aseprite",
+          "name": "fork"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/vaccine.png",
+      "sources": [
+        {
+          "file": "Play/vaccine.aseprite",
+          "name": "vaccine"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/quarantine.png",
+      "sources": [
+        {
+          "file": "Play/quarantine.aseprite",
+          "name": "quarantine"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/weapon_fx.png",
+      "sources": [
+        {
+          "file": "Play/Effects/cage.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/floppy.aseprite",
+          "name": "fx"
+        },
+        {
+          "file": "Play/Effects/mail.aseprite",
           "name": "fx"
         }
       ]
@@ -337,6 +444,60 @@
         {
           "file": "UI/dialog_icons.aseprite",
           "slices": true
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/danmaku.png",
+      "sources": [
+        {
+          "file": "Play/Danmaku/bullet8.aseprite",
+          "name": "dm8"
+        },
+        {
+          "file": "Play/Danmaku/bullet12.aseprite",
+          "name": "dm12"
+        },
+        {
+          "file": "Play/Danmaku/bullet16.aseprite",
+          "name": "dm16"
+        },
+        {
+          "file": "Play/Danmaku/hitbox.aseprite",
+          "name": "danmaku_hitbox"
+        },
+        {
+          "file": "Play/Danmaku/shortcut_badge.aseprite",
+          "name": "shortcut_badge"
+        }
+      ]
+    },
+    {
+      "output": "Assets/SSW/Art/Play/laser.png",
+      "sources": [
+        {
+          "file": "Play/Lasers/beam.aseprite",
+          "name": "laser_beam"
+        },
+        {
+          "file": "Play/Lasers/dash.aseprite",
+          "name": "laser_dash"
+        },
+        {
+          "file": "Play/Lasers/orb.aseprite",
+          "name": "laser_orb"
+        },
+        {
+          "file": "Play/Lasers/spark.aseprite",
+          "name": "laser_spark"
+        },
+        {
+          "file": "Play/Lasers/impact.aseprite",
+          "name": "laser_impact"
+        },
+        {
+          "file": "Play/Lasers/flash.aseprite",
+          "name": "laser_flash"
         }
       ]
     }

@@ -42,8 +42,8 @@ namespace SSW.Tests.Core
             Assert.That(data.clearedStageIds, Is.Empty);
             Assert.That(data.augments, Is.Empty);
             Assert.That(data.currentStageId, Is.Empty);
-            Assert.That(data.maxHealth, Is.EqualTo(100));
-            Assert.That(data.currentHealth, Is.EqualTo(100));
+            Assert.That(data.maxHealth, Is.EqualTo(50));
+            Assert.That(data.currentHealth, Is.EqualTo(50));
         }
 
         [Test]

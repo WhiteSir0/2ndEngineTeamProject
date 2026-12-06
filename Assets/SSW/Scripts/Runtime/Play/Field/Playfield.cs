@@ -9,15 +9,24 @@ namespace SSW.Play
 {
     public sealed class Playfield : IDisposable
     {
+        private const float ReflectedShotSpeed = 300f;
+        private const int MinReflectedDamage = 6;
+        private const float CalmShake = 2.8f;
+        private const float ShakeKickRange = 4f;
+        private static readonly Color DeathRingColor = new Color32(0xFF, 0x7A, 0x5C, 0xFF);
+        private static readonly Color DeathSparkColor = new Color32(0xFF, 0xB0, 0x4A, 0xFF);
+
         private readonly List<WindowPlatform> platforms = new List<WindowPlatform>(8);
         private readonly List<PlatformBody> bodies = new List<PlatformBody>(16);
-        private readonly List<IPlayActor> actors = new List<IPlayActor>(16);
-        private readonly List<IPlayActor> pending = new List<IPlayActor>(8);
-        private readonly List<IHittable> targets = new List<IHittable>(16);
+        private readonly List<IPlayActor> actors = new List<IPlayActor>(32);
+        private readonly List<IPlayActor> pending = new List<IPlayActor>(16);
+        private readonly List<IHittable> targets = new List<IHittable>(24);
         private readonly Dictionary<IPlayActor, float> stuns = new Dictionary<IPlayActor, float>(8);
         private readonly List<IPlayActor> stunBuffer = new List<IPlayActor>(8);
         private readonly RectTransform root;
         private float hitStop;
+        private float slowMoTime;
+        private float slowMoScale = 1f;
         private float attackLock;
         private float enemyHaste = 1f;
         private float enemyHasteTime;
@@ -25,6 +34,7 @@ namespace SSW.Play
         private float shakeTime;
         private float shakeSeconds;
         private float shakeAmplitude;
+        private Vector2 kickOffset;
         private bool dismissRequested;
 
         public Playfield(PixelUi ui, PlaySprites sprites)
@@ -35,33 +45,55 @@ namespace SSW.Play
             PixelNode.Stretch(root, 0, 0, 0, 0);
             ActorRoot = PixelNode.Create("Actors", root);
             PixelNode.Stretch(ActorRoot, 0, 0, 0, 0);
+            Fx = new FxLayer(root, ui.Post);
             RectTransform effectRoot = PixelNode.Create("Effects", root);
             PixelNode.Stretch(effectRoot, 0, 0, 0, 0);
             Effects = new EffectPlayer(effectRoot);
+            Lasers = new LaserField(this, root);
+            Danmaku = new DanmakuField(this, root);
             Numbers = new FloatingNumbers(ui, effectRoot);
+            Sparks = new SparkBursts(Fx);
+            Rings = new FxRings(Fx);
             Vector2Int size = ui.Screen.VirtualSize;
             World = new PlatformWorld(new Rect(0f, 0f, size.x, size.y));
             Infection = new WindowInfection(this);
+            Kinetics = new WindowKinetics(this);
+            Selector = new DesktopSelector(this);
             ui.Screen.MetricsChanged += OnMetricsChanged;
         }
 
         public event Action<IEnemy> EnemyDefeated;
+        public event Action<int> ExpCollected;
 
         public PixelUi Ui { get; }
         public PlaySprites Sprites { get; }
         public PlatformWorld World { get; }
         public RectTransform ActorRoot { get; }
         public EffectPlayer Effects { get; }
+        public FxLayer Fx { get; }
+        public DanmakuField Danmaku { get; }
+        public LaserField Lasers { get; }
         public VirusPlayer Player { get; set; }
         public IReadOnlyList<IHittable> Targets => targets;
         public IReadOnlyList<WindowPlatform> Platforms => platforms;
         public FloatingNumbers Numbers { get; }
+        public SparkBursts Sparks { get; }
+        public FxRings Rings { get; }
         public WindowInfection Infection { get; }
+        public WindowKinetics Kinetics { get; }
+        public DesktopSelector Selector { get; }
+        public ComboTracker Combo { get; } = new ComboTracker();
         public EnemyThreat Threat { get; set; } = EnemyThreat.Normal;
         public bool Paused { get; set; }
         public float FloorDamagePerSecond { get; set; }
         public PlayCheats Cheats { get; set; } = new PlayCheats();
         public IReadOnlyList<IPlayActor> Actors => actors;
+
+        public Vector2 PointerToField(Vector2 screenPoint)
+        {
+            Vector2Int pixel = PixelNode.LocalTopLeft(ActorRoot, screenPoint, Ui.Screen.EventCamera);
+            return new Vector2(pixel.x, pixel.y);
+        }
 
         public void Resize(Vector2Int virtualSize)
         {
@@ -113,6 +145,77 @@ namespace SSW.Play
             }
         }
 
+        public void GrantExp(int amount)
+        {
+            if (amount > 0)
+            {
+                ExpCollected?.Invoke(amount);
+            }
+        }
+
+        public void SpawnExpBits(Vector2 origin, int totalBounty)
+        {
+            if (totalBounty <= 0)
+            {
+                return;
+            }
+
+            int count = Mathf.Clamp(totalBounty, 2, 6);
+            int remaining = totalBounty;
+            for (int i = 0; i < count; i++)
+            {
+                int share = i == count - 1 ? remaining : Mathf.Max(1, remaining / (count - i));
+                if (share <= 0)
+                {
+                    break;
+                }
+
+                remaining -= share;
+                float angle = (360f * i / count + UnityEngine.Random.Range(-25f, 25f)) * Mathf.Deg2Rad;
+                float speed = UnityEngine.Random.Range(65f, 130f);
+                Vector2 burst = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
+                Spawn(new ExpBit(this, origin, burst, share, i % 2 == 1));
+            }
+        }
+
+        public void ReflectShot(Vector2 point, Vector2 incomingVelocity, float damageScale, float overload, Color tint, bool split)
+        {
+            IHittable target = NearestTarget(point);
+            Vector2 direction = target != null ? (target.Hurtbox.center - point).normalized : incomingVelocity.sqrMagnitude > 0.01f ? -incomingVelocity.normalized : Vector2.right;
+            int damage = Mathf.Max(MinReflectedDamage, Player != null ? Player.Stats.Scaled(damageScale) : 10);
+            PlayerShotSpec spec = new PlayerShotSpec
+            {
+                Damage = damage,
+                Homing = 110f,
+                Scale = 1.35f,
+                Overload = overload,
+                IsCounter = true,
+                Tint = tint
+            };
+            if (split)
+            {
+                Spawn(new PlayerShot(this, point, Quaternion.Euler(0f, 0f, -10f) * direction * ReflectedShotSpeed, spec));
+                Spawn(new PlayerShot(this, point, Quaternion.Euler(0f, 0f, 10f) * direction * ReflectedShotSpeed, spec));
+            }
+            else
+            {
+                Spawn(new PlayerShot(this, point, direction * ReflectedShotSpeed, spec));
+            }
+
+            Effects.Play(Sprites.FxHit, point, 24f);
+        }
+
+        public void AddBossOverload(float amount)
+        {
+            for (int i = 0; i < actors.Count; i++)
+            {
+                if (actors[i] is IBoss boss && !boss.IsDefeated)
+                {
+                    boss.AddOverload(amount);
+                }
+            }
+        }
+
         public void Play(UiSound sound)
         {
             Ui.Sound.Play(sound);
@@ -121,6 +224,17 @@ namespace SSW.Play
         public void HitStop(float seconds)
         {
             hitStop = Mathf.Max(hitStop, seconds);
+        }
+
+        public void SetVisible(bool visible)
+        {
+            root.gameObject.SetActive(visible);
+        }
+
+        public void SlowMo(float scale, float seconds)
+        {
+            slowMoScale = Mathf.Clamp(scale, 0.1f, 1f);
+            slowMoTime = Mathf.Max(slowMoTime, seconds);
         }
 
         public bool TryReserveAttack(float seconds)
@@ -190,17 +304,31 @@ namespace SSW.Play
             {
                 hitStop -= deltaTime;
                 Effects.Tick(deltaTime);
+                Sparks.Tick(deltaTime);
+                Rings.Tick(deltaTime);
                 Numbers.Tick(deltaTime);
                 return;
             }
 
+            if (slowMoTime > 0f)
+            {
+                slowMoTime -= deltaTime;
+                deltaTime *= slowMoScale;
+                if (slowMoTime <= 0f)
+                {
+                    slowMoScale = 1f;
+                }
+            }
+
             attackLock -= deltaTime;
-            CarryBodies();
+            Combo.Tick(deltaTime);
+            CarryBodies(deltaTime);
             World.RefreshSurfaces();
             actors.AddRange(pending);
             pending.Clear();
             Player?.Tick(deltaTime);
             Infection.Tick(deltaTime);
+            Kinetics.Tick();
             TickStuns(deltaTime);
             float enemyDelta = deltaTime * EnemyTimeScale(deltaTime) * Threat.Tempo;
             for (int i = 0; i < actors.Count; i++)
@@ -221,6 +349,12 @@ namespace SSW.Play
                 actor.Tick(actor is IEnemy ? enemyDelta : deltaTime);
             }
 
+            if (Player != null)
+            {
+                Danmaku.Tick(deltaTime);
+                Lasers.Tick(deltaTime);
+            }
+
             RemoveFinished();
             if (dismissRequested)
             {
@@ -228,6 +362,8 @@ namespace SSW.Play
             }
 
             Effects.Tick(deltaTime);
+            Sparks.Tick(deltaTime);
+            Rings.Tick(deltaTime);
             Numbers.Tick(deltaTime);
         }
 
@@ -241,6 +377,12 @@ namespace SSW.Play
             shakeAmplitude = amplitude;
             shakeSeconds = seconds;
             shakeTime = seconds;
+            Ui.Post.Kick((amplitude - CalmShake) / ShakeKickRange);
+        }
+
+        public void Kick(Vector2 impulse)
+        {
+            kickOffset = Vector2.ClampMagnitude(kickOffset + impulse, 6f);
         }
 
         public void ClearActors()
@@ -249,18 +391,30 @@ namespace SSW.Play
             pending.Clear();
             foreach (IPlayActor actor in actors)
             {
+                if (actor is ExpBit bit)
+                {
+                    bit.CollectNow();
+                }
+
                 actor.Dispose();
             }
 
             actors.Clear();
             targets.Clear();
             stuns.Clear();
+            Danmaku.Clear();
+            Lasers.Clear();
             Infection.Clear();
+            Selector.Cancel();
             Effects.Clear();
+            Sparks.Clear();
+            Rings.Clear();
             Numbers.Clear();
             attackLock = 0f;
             enemyHaste = 1f;
             enemyHasteTime = 0f;
+            slowMoTime = 0f;
+            slowMoScale = 1f;
             dismissRequested = false;
             dismissKeeper = null;
         }
@@ -269,6 +423,7 @@ namespace SSW.Play
         {
             Ui.Screen.MetricsChanged -= OnMetricsChanged;
             ClearActors();
+            Selector.Dispose();
             Player?.Dispose();
             Object.Destroy(root.gameObject);
         }
@@ -277,6 +432,16 @@ namespace SSW.Play
         {
             enemyHaste = Mathf.Max(enemyHaste, scale);
             enemyHasteTime = Mathf.Max(enemyHasteTime, seconds);
+        }
+
+        public void StunActor(IPlayActor actor, float seconds)
+        {
+            if (actor == null || !(actor is IHoldable) || actor is IStunImmune)
+            {
+                return;
+            }
+
+            stuns[actor] = Mathf.Max(seconds, stuns.TryGetValue(actor, out float left) ? left : 0f);
         }
 
         public int StunEnemies(Vector2 center, float radius, float seconds)
@@ -328,6 +493,29 @@ namespace SSW.Play
             return body.Grounded && (body.Carrier is WindowPlatform || body.Carrier is IWindowPart);
         }
 
+        private IHittable NearestTarget(Vector2 point)
+        {
+            IHittable nearest = null;
+            float best = float.MaxValue;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                IHittable target = targets[i];
+                if (!(target is IEnemy) || !target.CanBeHit || (target is IBoss boss && boss.IsGuarded))
+                {
+                    continue;
+                }
+
+                float distance = (target.Hurtbox.center - point).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    nearest = target;
+                }
+            }
+
+            return nearest;
+        }
+
         private void DismissEnemies()
         {
             dismissRequested = false;
@@ -336,7 +524,7 @@ namespace SSW.Play
             for (int i = actors.Count - 1; i >= 0; i--)
             {
                 IPlayActor actor = actors[i];
-                if (actor == dismissKeeper || !(actor is IEnemy || actor is IWaveHazard))
+                if (actor == dismissKeeper || !(actor is IEnemy || actor is IWaveHazard || actor is IParryable))
                 {
                     continue;
                 }
@@ -353,24 +541,36 @@ namespace SSW.Play
             }
 
             dismissKeeper = null;
+            Danmaku.CancelAll();
+            Lasers.CancelAll();
         }
 
         private void TickShake(float deltaTime)
         {
-            if (shakeTime <= 0f)
+            Vector2 offset = Vector2.zero;
+            if (shakeTime > 0f)
             {
-                return;
+                shakeTime -= deltaTime;
+                if (shakeTime > 0f)
+                {
+                    float strength = shakeAmplitude * shakeTime / shakeSeconds;
+                    offset += new Vector2(UnityEngine.Random.Range(-strength, strength), UnityEngine.Random.Range(-strength, strength));
+                }
             }
 
-            shakeTime -= deltaTime;
-            if (shakeTime <= 0f)
+            if (kickOffset.sqrMagnitude > 0.01f)
             {
-                root.anchoredPosition = Vector2.zero;
-                return;
+                offset += new Vector2(kickOffset.x, -kickOffset.y);
+                kickOffset = Vector2.MoveTowards(kickOffset, Vector2.zero, 28f * deltaTime);
+            }
+            else
+            {
+                kickOffset = Vector2.zero;
             }
 
-            float strength = shakeAmplitude * shakeTime / shakeSeconds;
-            root.anchoredPosition = new Vector2(Mathf.Round(UnityEngine.Random.Range(-strength, strength)), Mathf.Round(UnityEngine.Random.Range(-strength, strength)));
+            root.anchoredPosition = offset.sqrMagnitude > 0.01f
+                ? new Vector2(Mathf.Round(offset.x), Mathf.Round(offset.y))
+                : Vector2.zero;
         }
 
         private void TickStuns(float deltaTime)
@@ -418,11 +618,11 @@ namespace SSW.Play
             Resize(metrics.VirtualSize);
         }
 
-        private void CarryBodies()
+        private void CarryBodies(float deltaTime)
         {
             foreach (WindowPlatform platform in platforms)
             {
-                platform.Sync();
+                platform.Sync(deltaTime, World.Area);
                 if (platform.Delta == Vector2Int.zero)
                 {
                     continue;
@@ -436,7 +636,7 @@ namespace SSW.Play
         {
             foreach (PlatformBody body in bodies)
             {
-                if (body.Grounded && body.Carrier == carrier)
+                if (!body.FreeFlight && body.Grounded && body.Carrier == carrier)
                 {
                     body.Position += delta;
                 }
@@ -463,6 +663,15 @@ namespace SSW.Play
 
                 if (actor is IEnemy enemy && enemy.IsDefeated)
                 {
+                    Vector2 center = enemy.Hurtbox.center;
+                    Rings.Burst(center, DeathRingColor, 8f, 72f, 0.42f);
+                    Rings.Burst(center, Color.white, 4f, 34f, 0.2f);
+                    Sparks.Burst(center, Vector2.up, 18, 230f, Color.white, DeathSparkColor, 180f, 0.42f, 3);
+                    if (Player != null && Player.Stats.DashBombTier > 0)
+                    {
+                        Player.ReduceDashCooldown(0.45f);
+                    }
+
                     EnemyDefeated?.Invoke(enemy);
                 }
             }

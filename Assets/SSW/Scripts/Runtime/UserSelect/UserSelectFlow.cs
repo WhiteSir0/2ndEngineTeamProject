@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using SSW.App;
 using SSW.Core.Audio;
@@ -26,9 +25,8 @@ namespace SSW.UserSelect
         private readonly Action shutdownRequested;
         private OsWindow messageBox;
         private NetworkMapWindow mapWindow;
-        private ShopWindow shopWindow;
         private int mapIndex = -1;
-        private bool reopeningMap;
+        private bool disposed;
         private Coroutine loading;
         private PixelCursorRequest busyCursor;
 
@@ -52,10 +50,10 @@ namespace SSW.UserSelect
             switch (entry.Problem)
             {
                 case SaveProblem.Corrupted:
-                    ShowBox(UserSelectTexts.ProgramTitle, string.Format(UserSelectTexts.CorruptedFormat, entry.ProblemFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => ReturnForTutorial());
+                    ShowBox(Mal.pickusertitle, string.Format(Mal.brokensave2, entry.ProblemFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => ReturnForTutorial());
                     break;
                 case SaveProblem.ReadFailed:
-                    ShowBox(UserSelectTexts.ProgramTitle, string.Format(UserSelectTexts.ReadFailedFormat, entry.ProblemFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => ReturnForTutorial());
+                    ShowBox(Mal.pickusertitle, string.Format(Mal.cantread2, entry.ProblemFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => ReturnForTutorial());
                     break;
                 default:
                     if (entry.RequiresTutorial)
@@ -84,15 +82,14 @@ namespace SSW.UserSelect
             loading = null;
             busyCursor.Release();
             CloseMessageBox();
-            reopeningMap = true;
-            shopWindow = null;
+            disposed = true;
             mapWindow = null;
         }
 
         private void ReturnForTutorial()
         {
             screen.Lock();
-            ShowBox(UserSelectTexts.ProgramTitle, UserSelectTexts.TutorialRequired, MessageBoxIcon.Info, MessageBoxButtons.Ok, _ => LoadScene(SceneNames.Title));
+            ShowBox(Mal.pickusertitle, Mal.tutoplz, MessageBoxIcon.Info, MessageBoxButtons.Ok, _ => LoadScene(SceneNames.Title));
         }
 
         private void OnStartRequested(int index)
@@ -113,14 +110,29 @@ namespace SSW.UserSelect
 
         private void ReopenLastMap()
         {
+            string computerId = MapToReopen();
             for (int i = 0; i < progress.Count; i++)
             {
-                if (progress.Computer(i).Id == entry.Data.mapComputerId && progress.IsUnlocked(i))
+                if (progress.Computer(i).Id == computerId && progress.IsUnlocked(i))
                 {
                     OpenMap(i, screen.TileRect(i));
                     return;
                 }
             }
+        }
+
+        private string MapToReopen()
+        {
+            string last = entry.Data.mapComputerId;
+            for (int i = 0; i < progress.Count; i++)
+            {
+                if (progress.Computer(i).Id == last && progress.IsCaptured(i) && CampaignRoute.TryNext(entry.Data, out CampaignStep step))
+                {
+                    return step.ComputerId;
+                }
+            }
+
+            return last;
         }
 
         private void OpenMap(int index, RectInt? zoomFrom)
@@ -136,7 +148,7 @@ namespace SSW.UserSelect
         {
             closed.Closed -= OnMapClosed;
             mapWindow = null;
-            if (reopeningMap || loading != null)
+            if (disposed || loading != null)
             {
                 return;
             }
@@ -148,14 +160,6 @@ namespace SSW.UserSelect
             }
         }
 
-        private void CloseMapWindow()
-        {
-            if (mapWindow != null && !mapWindow.Window.IsClosing)
-            {
-                mapWindow.Window.Close();
-            }
-        }
-
         private void OnNodeChosen(MapNode node)
         {
             if (loading != null)
@@ -163,46 +167,7 @@ namespace SSW.UserSelect
                 return;
             }
 
-            if (node.Kind == MapNodeKind.Shop)
-            {
-                OpenShop(node);
-                return;
-            }
-
             EnterStage(node.Id);
-        }
-
-        private void OpenShop(MapNode node)
-        {
-            TeacherComputer computer = progress.Computer(mapIndex);
-            List<string> captured = new List<string>(progress.Count);
-            for (int i = 0; i < progress.Count; i++)
-            {
-                if (progress.IsCaptured(i))
-                {
-                    captured.Add(progress.Computer(i).Id);
-                }
-            }
-
-            ShopLedger ledger = new ShopLedger(entry.Data, captured);
-            shopWindow = new ShopWindow(ui, string.Format(NetworkTexts.ShopWindowTitleFormat, computer.Name), ledger, () => TrySave(), () => OnShopLeft(ledger, node.Id));
-            shopWindow.Open();
-        }
-
-        private void OnShopLeft(ShopLedger ledger, string shopId)
-        {
-            shopWindow = null;
-            if (reopeningMap)
-            {
-                return;
-            }
-
-            ledger.MarkVisited(shopId);
-            TrySave();
-            reopeningMap = true;
-            CloseMapWindow();
-            reopeningMap = false;
-            OpenMap(mapIndex, null);
         }
 
         private void EnterStage(string stageId)
@@ -216,7 +181,7 @@ namespace SSW.UserSelect
             if (!scenes.IsAvailable(SceneNames.Stage))
             {
                 string name = progress.Computer(mapIndex).Name;
-                ShowBox(string.Format(UserSelectTexts.ComputerTitleFormat, name), string.Format(UserSelectTexts.NotInstalledFormat, name), MessageBoxIcon.Info, MessageBoxButtons.Ok);
+                ShowBox(string.Format(Mal.pcname, name), string.Format(Mal.notool, name), MessageBoxIcon.Info, MessageBoxButtons.Ok);
                 return;
             }
 
@@ -240,7 +205,7 @@ namespace SSW.UserSelect
             catch (SaveStoreException exception)
             {
                 Debug.LogException(exception);
-                ShowBox(UserSelectTexts.ProgramTitle, string.Format(UserSelectTexts.WriteFailedFormat, Path.GetFileName(exception.FilePath)), MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                ShowBox(Mal.pickusertitle, string.Format(Mal.cantwrite2, Path.GetFileName(exception.FilePath)), MessageBoxIcon.Error, MessageBoxButtons.Ok);
                 return false;
             }
         }
@@ -257,7 +222,7 @@ namespace SSW.UserSelect
         {
             if (loading == null)
             {
-                ShowBox(UserSelectTexts.ShutdownTitle, UserSelectTexts.ShutdownQuestion, MessageBoxIcon.Question, MessageBoxButtons.YesNo, OnShutdownAnswered, 0, screen.PowerRect);
+                ShowBox(Mal.shuttitle2, Mal.shutq2, MessageBoxIcon.Question, MessageBoxButtons.YesNo, OnShutdownAnswered, 0, screen.PowerRect);
             }
         }
 
@@ -311,7 +276,7 @@ namespace SSW.UserSelect
             busyCursor.Release();
             ui.Transition.FadeIn(RecoverFadeSeconds);
             screen.Unlock();
-            ShowBox(UserSelectTexts.ProgramTitle, UserSelectTexts.LaunchFailed, MessageBoxIcon.Error, MessageBoxButtons.Ok);
+            ShowBox(Mal.pickusertitle, Mal.launchfail2, MessageBoxIcon.Error, MessageBoxButtons.Ok);
         }
 
         private void ShowBox(string title, string text, MessageBoxIcon icon, MessageBoxButtons buttons, Action<MessageBoxResult> onResult = null, int defaultButton = 0, RectInt? zoomFrom = null)

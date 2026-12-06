@@ -7,7 +7,7 @@ namespace SSW.Core.Save
     public sealed class SaveData
     {
         public const int CurrentVersion = 1;
-        public const int DefaultMaxHealth = 100;
+        public const int DefaultMaxHealth = 50;
 
         public int version = CurrentVersion;
         public bool tutorialCleared;
@@ -18,6 +18,7 @@ namespace SSW.Core.Save
         public int maxHealth = DefaultMaxHealth;
         public int currentHealth = DefaultMaxHealth;
         public List<string> visitedShopIds = new List<string>();
+        public List<string> healedShopIds = new List<string>();
         public string mapComputerId = string.Empty;
         public List<string> cardIds = new List<string>();
         public int exp;
@@ -30,6 +31,7 @@ namespace SSW.Core.Save
             augments ??= new List<AugmentRecord>();
             augments.RemoveAll(augment => augment == null);
             visitedShopIds ??= new List<string>();
+            healedShopIds ??= new List<string>();
             mapComputerId ??= string.Empty;
             cardIds ??= new List<string>();
         }

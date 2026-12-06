@@ -22,10 +22,15 @@ namespace SSW.Play
             effects.Add(new Effect(view, frames, framesPerSecond, null));
         }
 
-        public void Follow(IReadOnlyList<Sprite> frames, System.Func<Vector2> anchor, float framesPerSecond, int facing = 1)
+        public void Follow(IReadOnlyList<Sprite> frames, System.Func<Vector2> anchor, float framesPerSecond, int facing = 1, float rotationDegrees = 0f)
         {
             ActorView view = ActorView.Centered(root, "Effect");
             view.Face(facing);
+            if (!Mathf.Approximately(rotationDegrees, 0f))
+            {
+                view.SetRotation(rotationDegrees);
+            }
+
             view.Place(anchor());
             view.Show(frames[0]);
             effects.Add(new Effect(view, frames, framesPerSecond, anchor));

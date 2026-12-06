@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
-using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace SSW.PixelUI
@@ -13,11 +12,12 @@ namespace SSW.PixelUI
         public const int ReferenceWidth = 640;
         public const int ReferenceHeight = 360;
         public const int PixelsPerUnit = 16;
+        public const int MaxZoomOutHeight = 600;
 
         private const string UiLayerName = "UI";
         private const float CameraDistance = 10f;
 
-        [SerializeField] private PixelScreenMode mode = PixelScreenMode.UpscaleCamera;
+        [SerializeField] private PixelScreenMode mode = PixelScreenMode.CameraCanvas;
         [SerializeField] private Color clearColor = Color.black;
 
         private Camera uiCamera;
@@ -31,6 +31,7 @@ namespace SSW.PixelUI
         private PixelScreenMetrics metrics;
         private int observedWidth;
         private int observedHeight;
+        private int zoomOutSteps;
 
         public event Action<PixelScreenMetrics> MetricsChanged;
 
@@ -39,8 +40,9 @@ namespace SSW.PixelUI
         public Vector2Int VirtualSize => metrics.VirtualSize;
         public RectInt Bounds => metrics.Bounds;
         public int PixelScale => metrics.Scale;
+        public int ZoomOutSteps => zoomOutSteps;
         public Camera UiCamera => uiCamera;
-        public Camera EventCamera => mode == PixelScreenMode.UpscaleCamera ? uiCamera : null;
+        public Camera EventCamera => mode == PixelScreenMode.CameraCanvas ? uiCamera : null;
         public Canvas Canvas => canvas;
         public RectTransform Root => root;
         public EventSystem EventSystem => eventSystem;
@@ -63,6 +65,17 @@ namespace SSW.PixelUI
         public RectTransform GetLayer(PixelLayer layer)
         {
             return layers[(int)layer];
+        }
+
+        public void SetZoomOut(int steps)
+        {
+            zoomOutSteps = Mathf.Max(0, steps);
+            ApplyMetrics();
+        }
+
+        public Vector2Int VirtualSizeAt(int zoomOut)
+        {
+            return PixelScreenMetrics.ZoomedOut(observedWidth, observedHeight, ReferenceWidth, ReferenceHeight, zoomOut, MaxZoomOutHeight).VirtualSize;
         }
 
         public Vector2Int ScreenToVirtual(Vector2 screenPosition)
@@ -110,20 +123,7 @@ namespace SSW.PixelUI
             uiCamera.nearClipPlane = 0.1f;
             uiCamera.farClipPlane = CameraDistance * 4f;
             uiCamera.allowMSAA = false;
-            uiCamera.allowHDR = false;
             cameraObject.AddComponent<AudioListener>();
-
-            if (mode != PixelScreenMode.UpscaleCamera)
-            {
-                return;
-            }
-
-            PixelPerfectCamera pixelPerfect = cameraObject.AddComponent<PixelPerfectCamera>();
-            pixelPerfect.assetsPPU = PixelsPerUnit;
-            pixelPerfect.refResolutionX = ReferenceWidth;
-            pixelPerfect.refResolutionY = ReferenceHeight;
-            pixelPerfect.cropFrame = PixelPerfectCamera.CropFrame.None;
-            pixelPerfect.gridSnapping = PixelPerfectCamera.GridSnapping.UpscaleRenderTexture;
         }
 
         private void BuildCanvas(int uiLayer)
@@ -133,7 +133,7 @@ namespace SSW.PixelUI
             canvasObject.transform.SetParent(transform, false);
             canvas = canvasObject.AddComponent<Canvas>();
 
-            if (mode == PixelScreenMode.UpscaleCamera)
+            if (mode == PixelScreenMode.CameraCanvas)
             {
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = uiCamera;
@@ -153,10 +153,6 @@ namespace SSW.PixelUI
             canvasObject.AddComponent<GraphicRaycaster>();
 
             root = PixelNode.Create("Root", canvas.transform);
-            if (mode == PixelScreenMode.UpscaleCamera)
-            {
-                PixelNode.Stretch(root, 0, 0, 0, 0);
-            }
         }
 
         private void BuildLayers()
@@ -192,15 +188,11 @@ namespace SSW.PixelUI
         {
             observedWidth = Screen.width;
             observedHeight = Screen.height;
-            PixelScreenMetrics next = PixelScreenMetrics.Compute(observedWidth, observedHeight, ReferenceWidth, ReferenceHeight);
+            PixelScreenMetrics next = PixelScreenMetrics.ZoomedOut(observedWidth, observedHeight, ReferenceWidth, ReferenceHeight, zoomOutSteps, MaxZoomOutHeight);
             scaler.scaleFactor = next.Scale;
             canvas.scaleFactor = next.Scale;
-
-            if (mode == PixelScreenMode.OverlayFallback)
-            {
-                PixelNode.PlaceBottomLeft(root, 0, 0, next.VirtualSize.x, next.VirtualSize.y);
-                root.anchoredPosition = new Vector2((float)next.Offset.x / next.Scale, (float)next.Offset.y / next.Scale);
-            }
+            PixelNode.PlaceBottomLeft(root, 0, 0, next.VirtualSize.x, next.VirtualSize.y);
+            root.anchoredPosition = new Vector2((float)next.Offset.x / next.Scale, (float)next.Offset.y / next.Scale);
 
             if (next.Equals(metrics))
             {

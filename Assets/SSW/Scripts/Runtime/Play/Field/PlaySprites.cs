@@ -59,8 +59,44 @@ namespace SSW.Play
         [SerializeField] private Sprite[] fxNote;
         [SerializeField] private Sprite[] fxFreeze;
         [SerializeField] private Sprite[] fxShot;
-        [SerializeField] private Sprite[] principalFace;
+        [SerializeField] private Sprite[] principalIdle;
+        [SerializeField] private Sprite[] principalGlare;
+        [SerializeField] private Sprite[] principalKnife;
+        [SerializeField] private Sprite[] principalDeath;
         [SerializeField] private Sprite[] principalShield;
+        [SerializeField] private Sprite[] taskIdle;
+        [SerializeField] private Sprite[] taskAim;
+        [SerializeField] private Sprite[] scanIdle;
+        [SerializeField] private Sprite[] scanFire;
+        [SerializeField] private Sprite[] wallIdle;
+        [SerializeField] private Sprite[] wallFire;
+        [SerializeField] private Sprite[] spamFly;
+        [SerializeField] private Sprite[] saverLogo;
+        [SerializeField] private Sprite[] zipWalk;
+        [SerializeField] private Sprite[] zipHurt;
+        [SerializeField] private Sprite[] forkIdle;
+        [SerializeField] private Sprite[] forkSplit;
+        [SerializeField] private Sprite[] vaccineWalk;
+        [SerializeField] private Sprite[] vaccineDash;
+        [SerializeField] private Sprite[] quarantineIdle;
+        [SerializeField] private Sprite[] quarantineThrow;
+        [SerializeField] private Sprite[] danmakuPellet;
+        [SerializeField] private Sprite[] danmakuOrb;
+        [SerializeField] private Sprite[] danmakuStar;
+        [SerializeField] private Sprite[] danmakuRice;
+        [SerializeField] private Sprite[] danmakuArrow;
+        [SerializeField] private Sprite[] danmakuNote;
+        [SerializeField] private Sprite[] danmakuBubble;
+        [SerializeField] private Sprite[] danmakuBig;
+        [SerializeField] private Sprite[] fxCage;
+        [SerializeField] private Sprite[] fxFloppy;
+        [SerializeField] private Sprite[] fxMail;
+        [SerializeField] private Sprite[] laserBeam;
+        [SerializeField] private Sprite[] laserDash;
+        [SerializeField] private Sprite[] laserOrb;
+        [SerializeField] private Sprite[] laserSpark;
+        [SerializeField] private Sprite[] laserImpact;
+        [SerializeField] private Sprite[] laserFlash;
         [SerializeField] private Sprite titlebarError;
         [SerializeField] private Sprite hudHeart;
         [SerializeField] private Sprite photoHallway;
@@ -68,6 +104,8 @@ namespace SSW.Play
         [SerializeField] private Sprite principalStampTarget;
         [SerializeField] private Sprite principalWarn;
         [SerializeField] private Sprite principalWordTail;
+        [SerializeField] private Sprite danmakuHitbox;
+        [SerializeField] private Sprite shortcutBadge;
 
         public IReadOnlyList<Sprite> PlayerIdle => playerIdle;
         public IReadOnlyList<Sprite> PlayerRun => playerRun;
@@ -123,8 +161,36 @@ namespace SSW.Play
         public IReadOnlyList<Sprite> FxNote => fxNote;
         public IReadOnlyList<Sprite> FxFreeze => fxFreeze;
         public IReadOnlyList<Sprite> FxShot => fxShot;
-        public IReadOnlyList<Sprite> PrincipalFace => principalFace;
+        public IReadOnlyList<Sprite> PrincipalIdle => principalIdle;
+        public IReadOnlyList<Sprite> PrincipalGlare => principalGlare;
+        public IReadOnlyList<Sprite> PrincipalKnife => principalKnife;
+        public IReadOnlyList<Sprite> PrincipalDeath => principalDeath;
         public IReadOnlyList<Sprite> PrincipalShield => principalShield;
+        public IReadOnlyList<Sprite> TaskIdle => taskIdle;
+        public IReadOnlyList<Sprite> TaskAim => taskAim;
+        public IReadOnlyList<Sprite> ScanIdle => scanIdle;
+        public IReadOnlyList<Sprite> ScanFire => scanFire;
+        public IReadOnlyList<Sprite> WallIdle => wallIdle;
+        public IReadOnlyList<Sprite> WallFire => wallFire;
+        public IReadOnlyList<Sprite> SpamFly => spamFly;
+        public IReadOnlyList<Sprite> SaverLogo => saverLogo;
+        public IReadOnlyList<Sprite> ZipWalk => zipWalk;
+        public IReadOnlyList<Sprite> ZipHurt => zipHurt;
+        public IReadOnlyList<Sprite> ForkIdle => forkIdle;
+        public IReadOnlyList<Sprite> ForkSplit => forkSplit;
+        public IReadOnlyList<Sprite> VaccineWalk => vaccineWalk;
+        public IReadOnlyList<Sprite> VaccineDash => vaccineDash;
+        public IReadOnlyList<Sprite> QuarantineIdle => quarantineIdle;
+        public IReadOnlyList<Sprite> QuarantineThrow => quarantineThrow;
+        public IReadOnlyList<Sprite> FxCage => fxCage;
+        public IReadOnlyList<Sprite> FxFloppy => fxFloppy;
+        public IReadOnlyList<Sprite> FxMail => fxMail;
+        public IReadOnlyList<Sprite> LaserBeam => laserBeam;
+        public IReadOnlyList<Sprite> LaserDash => laserDash;
+        public IReadOnlyList<Sprite> LaserOrb => laserOrb;
+        public IReadOnlyList<Sprite> LaserSpark => laserSpark;
+        public IReadOnlyList<Sprite> LaserImpact => laserImpact;
+        public IReadOnlyList<Sprite> LaserFlash => laserFlash;
         public Sprite TitlebarError => titlebarError;
         public Sprite HudHeart => hudHeart;
         public Sprite PhotoHallway => photoHallway;
@@ -132,5 +198,30 @@ namespace SSW.Play
         public Sprite PrincipalStampTarget => principalStampTarget;
         public Sprite PrincipalWarn => principalWarn;
         public Sprite PrincipalWordTail => principalWordTail;
+        public Sprite DanmakuHitbox => danmakuHitbox;
+        public Sprite ShortcutBadge => shortcutBadge;
+
+        public IReadOnlyList<Sprite> Danmaku(DanmakuStyle style)
+        {
+            switch (style)
+            {
+                case DanmakuStyle.Pellet:
+                    return danmakuPellet;
+                case DanmakuStyle.Orb:
+                    return danmakuOrb;
+                case DanmakuStyle.Star:
+                    return danmakuStar;
+                case DanmakuStyle.Rice:
+                    return danmakuRice;
+                case DanmakuStyle.Arrow:
+                    return danmakuArrow;
+                case DanmakuStyle.Note:
+                    return danmakuNote;
+                case DanmakuStyle.Bubble:
+                    return danmakuBubble;
+                default:
+                    return danmakuBig;
+            }
+        }
     }
 }

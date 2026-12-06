@@ -41,7 +41,7 @@ namespace SSW.UserSelect
         {
             OsWindowSpec spec = new OsWindowSpec
             {
-                Title = string.Format(NetworkTexts.MapTitleFormat, map.Computer.Name),
+                Title = string.Format(Mal.netmap, map.Computer.Name),
                 Icon = ui.Theme.Icon(PixelIcons.Network, PixelIconSize.Small),
                 ClientSize = new Vector2Int(ClientWidth, ClientHeight),
                 Buttons = TitleBarButtons.Close,
@@ -66,10 +66,10 @@ namespace SSW.UserSelect
             title = builder.Label(new RectInt(14, 79, ClientWidth - 28, 16), string.Empty, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
             body = builder.Label(new RectInt(14, 95, ClientWidth - 28, 14), string.Empty, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
             meta = builder.Label(new RectInt(14, 110, ClientWidth - 28, 14), string.Empty, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
-            builder.Label(new RectInt(10, ClientHeight - ButtonHeight - 6, 220, ButtonHeight), string.Format(NetworkTexts.WalletFormat, data.levels, data.currentHealth, data.maxHealth), PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(10, ClientHeight - ButtonHeight - 6, 220, ButtonHeight), string.Format(Mal.wallet, data.levels, data.currentHealth, data.maxHealth), PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
             int top = ClientHeight - ButtonHeight - 6;
-            enter = builder.Button(new RectInt(ClientWidth - ButtonWidth * 2 - 14, top, ButtonWidth, ButtonHeight), NetworkTexts.EnterButton, Enter);
-            PixelButton close = builder.Button(new RectInt(ClientWidth - ButtonWidth - 8, top, ButtonWidth, ButtonHeight), NetworkTexts.CloseButton, window.Close);
+            enter = builder.Button(new RectInt(ClientWidth - ButtonWidth * 2 - 14, top, ButtonWidth, ButtonHeight), Mal.hackin, Enter);
+            PixelButton close = builder.Button(new RectInt(ClientWidth - ButtonWidth - 8, top, ButtonWidth, ButtonHeight), Mal.closebtn, window.Close);
             window.DefaultButton = enter;
             window.CancelButton = close;
             group.Select(map.DefaultIndex, false);
@@ -99,15 +99,16 @@ namespace SSW.UserSelect
         private void ShowSelected()
         {
             MapNode node = Selected;
-            title.SetText(KindTitle(node.Kind) + "  ·  " + StateText(node.State));
+            title.SetText(KindTitle(node.Kind) + "  |  " + StateText(node.State));
             body.SetText(KindBody(node.Kind));
-            meta.SetText(node.Kind == MapNodeKind.Shop ? NetworkTexts.ShopReward : NetworkTexts.Danger(node.Danger) + "  ·  " + Reward(node.Kind));
-            enter.SetText(node.Kind == MapNodeKind.Shop ? NetworkTexts.OpenShopButton : NetworkTexts.EnterButton);
+            meta.SetText(node.Kind == MapNodeKind.Shop ? Mal.onceonly : NetworkTexts.Danger(node.Danger) + "  |  " + Reward(node.Kind));
+            enter.SetText(node.Kind == MapNodeKind.Shop ? Mal.openshop : Mal.hackin);
         }
 
         private void Enter()
         {
-            MapNode node = Selected;
+            int index = Mathf.Clamp(group.SelectedIndex, 0, map.Nodes.Count - 1);
+            MapNode node = map.Nodes[index];
             if (node.State == MapNodeState.Open)
             {
                 chosen(node);
@@ -116,7 +117,11 @@ namespace SSW.UserSelect
 
             ui.Sound.Play(UiSound.Deny);
             Window.Shake();
-            meta.SetText(node.State == MapNodeState.Locked ? NetworkTexts.LockedMessage : NetworkTexts.DoneMessage);
+            bool waitingShop = node.State == MapNodeState.Locked
+                && index > 0
+                && map.Nodes[index - 1].Kind == MapNodeKind.Shop
+                && map.Nodes[index - 1].State == MapNodeState.Open;
+            meta.SetText(waitingShop ? Mal.shopfirst : node.State == MapNodeState.Locked ? Mal.prevfirst : Mal.alreadydone);
         }
 
         private static string Label(MapNode node)
@@ -124,11 +129,11 @@ namespace SSW.UserSelect
             switch (node.Kind)
             {
                 case MapNodeKind.Shop:
-                    return NetworkTexts.ShopLabel;
+                    return Mal.shopbtn;
                 case MapNodeKind.Boss:
-                    return NetworkTexts.BossLabel;
+                    return Mal.bossbtn;
                 default:
-                    return string.Format(NetworkTexts.NodeLabelFormat, node.Danger);
+                    return string.Format(Mal.nodebtn, node.Danger);
             }
         }
 
@@ -137,11 +142,11 @@ namespace SSW.UserSelect
             switch (state)
             {
                 case MapNodeState.Done:
-                    return NetworkTexts.StateDone;
+                    return Mal.nodeclear;
                 case MapNodeState.Open:
-                    return NetworkTexts.StateOpen;
+                    return Mal.nodeopen;
                 default:
-                    return NetworkTexts.StateLocked;
+                    return Mal.nodelocked;
             }
         }
 
@@ -165,13 +170,13 @@ namespace SSW.UserSelect
             switch (kind)
             {
                 case MapNodeKind.Capture:
-                    return NetworkTexts.CaptureTitle;
+                    return Mal.decryptnode;
                 case MapNodeKind.Shop:
-                    return NetworkTexts.ShopTitle;
+                    return Mal.shopnode;
                 case MapNodeKind.Boss:
-                    return NetworkTexts.BossTitle;
+                    return Mal.bossnode;
                 default:
-                    return NetworkTexts.BattleTitle;
+                    return Mal.fightnode;
             }
         }
 
@@ -180,13 +185,13 @@ namespace SSW.UserSelect
             switch (kind)
             {
                 case MapNodeKind.Capture:
-                    return NetworkTexts.CaptureBody;
+                    return Mal.decryptdesc;
                 case MapNodeKind.Shop:
-                    return NetworkTexts.ShopBody;
+                    return Mal.shopdesc;
                 case MapNodeKind.Boss:
-                    return NetworkTexts.BossBody;
+                    return Mal.bossdesc;
                 default:
-                    return NetworkTexts.BattleBody;
+                    return Mal.fightdesc;
             }
         }
 
@@ -195,11 +200,11 @@ namespace SSW.UserSelect
             switch (kind)
             {
                 case MapNodeKind.Capture:
-                    return NetworkTexts.CaptureReward;
+                    return Mal.decryptloot;
                 case MapNodeKind.Boss:
-                    return NetworkTexts.BossReward;
+                    return Mal.bossloot;
                 default:
-                    return NetworkTexts.BattleReward;
+                    return Mal.fightloot;
             }
         }
     }

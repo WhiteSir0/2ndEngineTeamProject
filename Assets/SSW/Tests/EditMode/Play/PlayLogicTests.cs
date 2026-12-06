@@ -263,6 +263,45 @@ namespace SSW.Tests.Play
             Assert.That(data.augments[1].id, Is.EqualTo("overclock"));
         }
 
+        [Test]
+        public void FreeFlight_MovesInAllDirectionsAndClampsToDesktopBounds()
+        {
+            PlatformWorld world = WorldWith();
+            PlatformBody body = new PlatformBody(new Vector2(12f, 16f))
+            {
+                FreeFlight = true,
+                GravityScale = 0f
+            };
+            body.PlaceCenter(new Vector2(320f, 180f));
+            body.Velocity = new Vector2(-100f, -200f);
+
+            world.Step(body, 0.5f);
+
+            Assert.That(body.Grounded, Is.False);
+            Assert.That(body.Center.x, Is.EqualTo(270f).Within(0.01f));
+            Assert.That(body.Center.y, Is.EqualTo(80f).Within(0.01f));
+
+            body.Velocity = new Vector2(0f, -500f);
+            world.Step(body, 1f);
+
+            Assert.That(body.Top, Is.EqualTo(0f).Within(0.01f));
+            Assert.That(body.HitWall, Is.True);
+        }
+
+        [Test]
+        public void ComboTracker_BuildsFireBonusAndDecaysAfterIdle()
+        {
+            ComboTracker combo = new ComboTracker();
+
+            combo.Add(10);
+            Assert.That(combo.Count, Is.EqualTo(10));
+            Assert.That(combo.FireRateBonus, Is.GreaterThan(0f));
+
+            combo.Tick(5f);
+            Assert.That(combo.Count, Is.Zero);
+            Assert.That(combo.Best, Is.EqualTo(10));
+        }
+
         private static PlatformWorld WorldWith(params Surface[] surfaces)
         {
             PlatformWorld world = new PlatformWorld(new Rect(0f, 0f, 640f, 360f));

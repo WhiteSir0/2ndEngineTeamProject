@@ -29,7 +29,7 @@ namespace SSW.Shell
             this.run = run;
             window = ui.Windows.Create(new OsWindowSpec
             {
-                Title = RunTexts.Title,
+                Title = Mal.runtitle,
                 Icon = ui.Theme.Icon(PixelIcons.Computer, PixelIconSize.Small),
                 ClientSize = Client,
                 Buttons = TitleBarButtons.Close
@@ -37,15 +37,15 @@ namespace SSW.Shell
 
             PixelBuilder builder = ui.Build(window);
             builder.Icon(Margin + 2, Margin + 2, PixelIcons.Computer);
-            builder.Label(new RectInt(TextX, Margin + 2, Client.x - TextX - Margin, 32), RunTexts.Prompt);
-            builder.Label(new RectInt(Margin + 2, FieldTop, TextX - Margin - 2, PixelTextField.PreferredHeight), RunTexts.OpenLabel, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(TextX, Margin + 2, Client.x - TextX - Margin, 32), Mal.runprompt);
+            builder.Label(new RectInt(Margin + 2, FieldTop, TextX - Margin - 2, PixelTextField.PreferredHeight), Mal.runopen, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
             command = builder.TextField(new RectInt(TextX, FieldTop, Client.x - TextX - Margin, PixelTextField.PreferredHeight), string.Empty, new PixelTextFieldOptions { CharacterLimit = CharacterLimit }, _ => Confirm());
             int browseX = Client.x - Margin - BrowseWidth;
             int cancelX = browseX - ButtonGap - ButtonWidth;
             int okX = cancelX - ButtonGap - ButtonWidth;
-            PixelButton ok = builder.Button(new RectInt(okX, ButtonTop, ButtonWidth, ButtonHeight), RunTexts.Ok, Confirm);
-            PixelButton cancel = builder.Button(new RectInt(cancelX, ButtonTop, ButtonWidth, ButtonHeight), RunTexts.Cancel, window.Close);
-            PixelButton browse = builder.Button(new RectInt(browseX, ButtonTop, BrowseWidth, ButtonHeight), RunTexts.Browse, null);
+            PixelButton ok = builder.Button(new RectInt(okX, ButtonTop, ButtonWidth, ButtonHeight), Mal.runok, Confirm);
+            PixelButton cancel = builder.Button(new RectInt(cancelX, ButtonTop, ButtonWidth, ButtonHeight), Mal.runcancel, window.Close);
+            PixelButton browse = builder.Button(new RectInt(browseX, ButtonTop, BrowseWidth, ButtonHeight), Mal.browse, null);
             browse.interactable = false;
             window.DefaultButton = ok;
             window.CancelButton = cancel;
@@ -85,7 +85,7 @@ namespace SSW.Shell
             window.Close();
             if (!run(text))
             {
-                ui.MessageBoxes.Show(text, string.Format(RunTexts.NotFoundFormat, text), MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                ui.MessageBoxes.Show(text, string.Format(Mal.cantfind, text), MessageBoxIcon.Error, MessageBoxButtons.Ok);
             }
         }
     }

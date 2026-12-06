@@ -51,7 +51,7 @@ namespace SSW.Shell
             PixelNode.AddImage(root, ui.Theme.Ui.Taskbar, Color.white, true);
 
             PixelBuilder bar = ui.Build(root);
-            StartButton = bar.Button(new RectInt(StartLeft, ButtonTop, StartWidth, ButtonHeight), ShellTexts.Start, startRequested, PixelButtonOptions.Push(ui.Theme, ui.Theme.Brand.StartLogo, PixelFontStyle.Bold));
+            StartButton = bar.Button(new RectInt(StartLeft, ButtonTop, StartWidth, ButtonHeight), Mal.startbtn, startRequested, PixelButtonOptions.Push(ui.Theme, ui.Theme.Brand.StartLogo, PixelFontStyle.Bold));
             bar.Separator(FirstTaskLeft - SeparatorGap, ButtonTop, ButtonHeight, true);
             tasksLeft = FirstTaskLeft;
             if (shortcut != null)
@@ -70,9 +70,9 @@ namespace SSW.Shell
             PixelBuilder trayBuilder = ui.Build(tray);
             trayBuilder.Panel(new RectInt(0, 0, TrayWidth, ButtonHeight), PixelPanel.ThinSunken);
             Image network = trayBuilder.Image(new RectInt(4, 3, 16, 16), ui.Theme.Icon(PixelIcons.TrayNetwork, PixelIconSize.Small), true);
-            ui.Tooltips.Attach(network.gameObject, ShellTexts.NetworkTrayTip);
+            ui.Tooltips.Attach(network.gameObject, Mal.netoff);
             speaker = trayBuilder.Image(new RectInt(22, 3, 16, 16), ui.Theme.Icon(PixelIcons.TraySpeaker, PixelIconSize.Small), true);
-            ui.Tooltips.Attach(speaker.gameObject, ShellTexts.VolumeTrayTip);
+            ui.Tooltips.Attach(speaker.gameObject, Mal.voltip);
             PixelPointerRelay.Attach(speaker.gameObject).Clicked += OnSpeakerClicked;
             DateTime now = DateTime.Now;
             clock = trayBuilder.Label(new RectInt(40, 0, TrayWidth - 46, ButtonHeight), ShellClockText.Time(now), PixelFontStyle.Regular, PixelTextAlign.Right, PixelTextVertical.Middle);

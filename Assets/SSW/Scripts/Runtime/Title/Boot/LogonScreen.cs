@@ -16,12 +16,6 @@ namespace SSW.Title.Boot
 
     internal sealed class LogonScreen : IDisposable
     {
-        public const string DefaultUserName = "VIRUS";
-
-        private const string Message = "UIOS에 로그온하려면 암호를 입력하십시오.";
-        private const string TakeoverMessage = "바이러스가 대신 로그온합니다.";
-        private const string UserLabel = "사용자 이름(&U):";
-        private const string PasswordLabel = "암호(&P):";
         private const string DefaultPassword = "98";
         private const int TextX = 52;
         private const int UserRow = 40;
@@ -77,7 +71,7 @@ namespace SSW.Title.Boot
         public string ResolveUserName()
         {
             string typed = user.Text.Trim();
-            return typed.Length > 0 ? typed : DefaultUserName;
+            return typed.Length > 0 ? typed : Mal.whoami;
         }
 
         public IEnumerator LogOn()
@@ -105,15 +99,15 @@ namespace SSW.Title.Boot
         private void OpenWindow()
         {
             PixelFonts fonts = ui.Theme.Fonts;
-            int messageWidth = PixelText.MeasureWidth(fonts.Regular, PixelFonts.RegularSize, Message);
-            int labelWidth = Mathf.Max(Measure(UserLabel), Measure(PasswordLabel));
+            int messageWidth = PixelText.MeasureWidth(fonts.Regular, PixelFonts.RegularSize, Mal.logonplz);
+            int labelWidth = Mathf.Max(Measure(Mal.username), Measure(Mal.pw));
             int fieldX = TextX + labelWidth + 6;
             int buttonX = Mathf.Max(TextX + messageWidth, fieldX + FieldWidth) + 14;
             Vector2Int clientSize = new Vector2Int(buttonX + ButtonWidth + Margin, PasswordRow + PixelTextField.PreferredHeight + 12);
 
             window = ui.Windows.Create(new OsWindowSpec
             {
-                Title = "UIOS에 로그온",
+                Title = Mal.logontitle,
                 Icon = ui.Theme.Icon(PixelIcons.Keys, PixelIconSize.Small),
                 ClientSize = clientSize,
                 Buttons = TitleBarButtons.HelpClose,
@@ -122,13 +116,13 @@ namespace SSW.Title.Boot
 
             PixelBuilder b = ui.Build(window);
             b.Icon(Margin, Margin, PixelIcons.Keys);
-            message = b.Label(new RectInt(TextX, 12, messageWidth + 40, 16), Message);
-            b.Label(new RectInt(TextX, UserRow, labelWidth, PixelTextField.PreferredHeight), UserLabel, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
+            message = b.Label(new RectInt(TextX, 12, messageWidth + 40, 16), Mal.logonplz);
+            b.Label(new RectInt(TextX, UserRow, labelWidth, PixelTextField.PreferredHeight), Mal.username, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
             user = b.TextField(new RectInt(fieldX, UserRow, FieldWidth, PixelTextField.PreferredHeight), InitialUserName(), new PixelTextFieldOptions { CharacterLimit = UserLimit });
-            b.Label(new RectInt(TextX, PasswordRow, labelWidth, PixelTextField.PreferredHeight), PasswordLabel, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
+            b.Label(new RectInt(TextX, PasswordRow, labelWidth, PixelTextField.PreferredHeight), Mal.pw, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
             password = b.TextField(new RectInt(fieldX, PasswordRow, FieldWidth, PixelTextField.PreferredHeight), string.Empty, new PixelTextFieldOptions { Password = true, CharacterLimit = 16 });
-            ok = b.Button(new RectInt(buttonX, Margin, ButtonWidth, ButtonHeight), "확인", Confirm);
-            PixelButton cancel = b.Button(new RectInt(buttonX, Margin + ButtonHeight + 6, ButtonWidth, ButtonHeight), "취소", Cancel);
+            ok = b.Button(new RectInt(buttonX, Margin, ButtonWidth, ButtonHeight), Mal.logonok, Confirm);
+            PixelButton cancel = b.Button(new RectInt(buttonX, Margin + ButtonHeight + 6, ButtonWidth, ButtonHeight), Mal.logonnope, Cancel);
             window.DefaultButton = ok;
             window.CancelButton = cancel;
             window.CloseRequested += HandleCloseRequested;
@@ -142,16 +136,16 @@ namespace SSW.Title.Boot
             CloseHint();
             user.Input.readOnly = true;
             password.Input.readOnly = true;
-            message.SetText(TakeoverMessage);
+            message.SetText(Mal.sneakin);
             ui.Sound.Play(UiSound.Deny);
             window.Shake();
             yield return BootWait.Seconds(0.45f);
             user.Text = string.Empty;
             password.Text = string.Empty;
             yield return BootWait.Seconds(0.15f);
-            for (int i = 1; i <= DefaultUserName.Length; i++)
+            for (int i = 1; i <= Mal.whoami.Length; i++)
             {
-                user.Text = DefaultUserName.Substring(0, i);
+                user.Text = Mal.whoami.Substring(0, i);
                 ui.Sound.Play(UiSound.KeyPress);
                 yield return BootWait.Seconds(0.09f);
             }
@@ -196,7 +190,7 @@ namespace SSW.Title.Boot
         {
             CloseHint();
             Vector2Int tip = window.Bounds.position + new Vector2Int(OsWindowMetrics.ClientInset + TextX + 60, OsWindowMetrics.ClientTop + PasswordRow + 4);
-            hint = ui.Balloons.Show(tip, "암호", "암호를 몰라도 괜찮습니다.\n비워 둔 채로 [확인]을 누르십시오.");
+            hint = ui.Balloons.Show(tip, Mal.pwtip, Mal.nopwok);
             hint.Closed += ForgetHint;
         }
 
@@ -238,7 +232,7 @@ namespace SSW.Title.Boot
             string name = Environment.UserName;
             if (string.IsNullOrWhiteSpace(name))
             {
-                return DefaultUserName;
+                return Mal.whoami;
             }
 
             return name.Length > UserLimit ? name.Substring(0, UserLimit) : name;

@@ -14,109 +14,118 @@ namespace SSW.Play
 
     internal sealed class ClubSiteView
     {
-        public const int Width = 116;
-        public const int Height = 68;
-        public const int TrayCenterX = 52;
-        private const int CabinetWidth = 104;
-        private const int LampCount = 10;
-        private const int LampGap = 9;
-        private const int ReelWidth = 38;
-        private const int ReelGap = 4;
-        private const int LeverX = 108;
-        private const int LeverBottom = 40;
-        private const int KnobSize = 6;
-        private const int KnobRestTop = 8;
-        private const int KnobPulledTop = 26;
-        private const string Title = "동아리 관리";
-        private const string WinText = "당첨!";
-        private const string LoseText = "꽝!";
-        private const string Unknown = "??";
-        private const string MineCaption = "내 숫자";
-        private const string AnswerCaption = "정답";
-        private static readonly Color Outline = new Color32(0x10, 0x08, 0x08, 0xFF);
-        private static readonly Color Trim = new Color32(0xF0, 0xC0, 0x38, 0xFF);
-        private static readonly Color Cabinet = new Color32(0xB8, 0x20, 0x30, 0xFF);
-        private static readonly Color Sign = new Color32(0x38, 0x08, 0x14, 0xFF);
-        private static readonly Color Glass = new Color32(0x20, 0x18, 0x18, 0xFF);
-        private static readonly Color ReelFace = Color.white;
-        private static readonly Color WinFace = new Color32(0x7C, 0xFF, 0x6B, 0xFF);
-        private static readonly Color LoseFace = new Color32(0xFF, 0x9C, 0x9C, 0xFF);
-        private static readonly Color LampOn = new Color32(0xFF, 0xE8, 0x60, 0xFF);
-        private static readonly Color LampAlarm = new Color32(0xFF, 0x40, 0x40, 0xFF);
-        private static readonly Color LampOff = new Color32(0x60, 0x10, 0x1C, 0xFF);
-        private static readonly Color Metal = new Color32(0x90, 0x90, 0x98, 0xFF);
-        private static readonly Color Knob = new Color32(0xE8, 0x28, 0x28, 0xFF);
-        private static readonly Color Caption = new Color32(0xFF, 0xE8, 0xA0, 0xFF);
+        public const int Width = 140;
+        public const int ShotOffsetX = Width / 2;
+        private const int ClientHeight = 34;
+        private const int PageInset = 2;
+        private const int CaptionTop = 4;
+        private const int CaptionHeight = 9;
+        private const int CounterTop = 14;
+        private const int DigitCount = 3;
+        private const int DigitWidth = 10;
+        private const int DigitHeight = 15;
+        private const int DigitGap = 1;
+        private const int ButtonLeft = 94;
+        private const int ButtonTop = 12;
+        private const int ButtonWidth = 34;
+        private const int ButtonHeight = 18;
+        private const string Unknown = "?";
+        private static readonly string[] DigitText = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+        private static readonly int[] CounterLefts = { 6, 50 };
+        private static readonly Color DigitBack = new Color32(0x00, 0x00, 0x00, 0xFF);
+        private static readonly Color DigitIdle = new Color32(0xFF, 0xFF, 0xFF, 0xFF);
+        private static readonly Color DigitWin = new Color32(0xFF, 0xFF, 0x00, 0xFF);
+        private static readonly Color DigitMiss = new Color32(0xFF, 0x00, 0x00, 0xFF);
+        private static readonly Color BadgeColor = new Color32(0xFF, 0x00, 0x00, 0xFF);
 
-        private readonly Image[] lamps = new Image[LampCount];
-        private readonly Image[] reels = new Image[2];
-        private readonly PixelLabel[] numbers = new PixelLabel[2];
-        private readonly PixelLabel marquee;
-        private readonly RectTransform stick;
-        private readonly RectTransform knob;
+        private readonly ProgramWindowView window;
+        private readonly PixelLabel[][] digits = new PixelLabel[2][];
+        private readonly Image button;
+        private readonly RectTransform buttonFace;
+        private readonly PixelLabel badge;
+        private readonly Sprite buttonUp;
+        private readonly Sprite buttonDown;
         private bool leverPulled;
+        private bool badgeShown = true;
 
-        public ClubSiteView(PixelTheme theme, Transform parent)
+        public ClubSiteView(Playfield field)
         {
-            Root = PixelNode.Create("ClubSite", parent);
-            PixelNode.Place(Root, 0, 0, Width, Height);
-            Box("LeverMount", new RectInt(CabinetWidth - 2, LeverBottom - 4, LeverX - CabinetWidth + 4, 6), Metal);
-            stick = Box("LeverStick", new RectInt(0, 0, 0, 0), Metal).rectTransform;
-            knob = Box("LeverKnob", new RectInt(0, 0, 0, 0), Knob).rectTransform;
-            PlaceLever(false);
-
-            Box("CabinetEdge", new RectInt(0, 4, CabinetWidth, Height - 4), Outline);
-            Box("CabinetTrim", new RectInt(1, 5, CabinetWidth - 2, Height - 6), Trim);
-            Box("Cabinet", new RectInt(2, 6, CabinetWidth - 4, Height - 8), Cabinet);
-            Box("SignEdge", new RectInt(6, 0, CabinetWidth - 12, 18), Outline);
-            RectInt sign = new RectInt(7, 1, CabinetWidth - 14, 16);
-            Box("Sign", sign, Sign);
-            marquee = PixelLabel.Create(Root, new RectInt(sign.x, sign.y + 1, sign.width, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, LampOn, PixelTextAlign.Center, PixelTextVertical.Middle), Title, false);
-            for (int i = 0; i < LampCount; i++)
+            PixelTheme theme = field.Ui.Theme;
+            window = new ProgramWindowView(field, new ProgramWindowSpec(Mal.sitetitle, PixelIcons.Globe, Width, ClientHeight, System.Array.Empty<string>(), false));
+            PixelBuilder page = window.Builder;
+            Vector2Int client = window.ClientSize;
+            page.Panel(new RectInt(0, 0, client.x, client.y), PixelPanel.Sunken);
+            PixelLabelStyle captionStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Tiny, theme.Palette.Navy, PixelTextAlign.Left, PixelTextVertical.Middle);
+            PixelLabelStyle digitStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Bold, DigitIdle, PixelTextAlign.Center, PixelTextVertical.Middle);
+            for (int counter = 0; counter < digits.Length; counter++)
             {
-                lamps[i] = Box("Lamp", new RectInt(9 + i * LampGap, 21, 3, 3), LampOff);
+                int left = CounterLefts[counter];
+                page.Label(new RectInt(left, CaptionTop, DigitCount * (DigitWidth + DigitGap) + 8, CaptionHeight), counter == 0 ? Mal.mynum : Mal.winnum, captionStyle, false);
+                page.Fill(new RectInt(left - 1, CounterTop - 1, DigitCount * (DigitWidth + DigitGap) + 1, DigitHeight + 2), theme.Palette.Shadow);
+                digits[counter] = new PixelLabel[DigitCount];
+                for (int d = 0; d < DigitCount; d++)
+                {
+                    RectInt cell = new RectInt(left + d * (DigitWidth + DigitGap), CounterTop, DigitWidth, DigitHeight);
+                    page.Fill(cell, DigitBack);
+                    digits[counter][d] = page.Label(cell, Unknown, digitStyle, false);
+                }
             }
 
-            Box("GlassEdge", new RectInt(8, 27, CabinetWidth - 16, 26), Outline);
-            Box("Glass", new RectInt(9, 28, CabinetWidth - 18, 24), Glass);
-            PixelLabelStyle numberStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle);
-            PixelLabelStyle captionStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Tiny, Caption, PixelTextAlign.Center, PixelTextVertical.Top);
-            for (int i = 0; i < reels.Length; i++)
-            {
-                RectInt reel = new RectInt(12 + i * (ReelWidth + ReelGap), 30, ReelWidth, 20);
-                reels[i] = Box("Reel", reel, ReelFace);
-                numbers[i] = PixelLabel.Create(Root, reel, numberStyle, Unknown, false);
-                PixelLabel.Create(Root, new RectInt(reel.x, 54, reel.width, 8), captionStyle, i == 0 ? MineCaption : AnswerCaption, false);
-            }
-
-            Box("Tray", new RectInt(TrayCenterX - 14, Height - 6, 28, 4), Outline);
+            buttonUp = theme.Ui.ButtonNormal;
+            buttonDown = theme.Ui.ButtonPressed;
+            button = page.Image(new RectInt(ButtonLeft, ButtonTop, ButtonWidth, ButtonHeight), buttonUp);
+            button.type = Image.Type.Sliced;
+            buttonFace = page.Node(new RectInt(ButtonLeft, ButtonTop, ButtonWidth, ButtonHeight), "ButtonFace");
+            page.In(buttonFace).Label(new RectInt(0, 0, ButtonWidth, ButtonHeight), Mal.drawbtn, PixelFontStyle.Regular, PixelTextAlign.Center, PixelTextVertical.Middle);
+            PixelLabelStyle badgeStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Tiny, BadgeColor, PixelTextAlign.Center, PixelTextVertical.Middle);
+            badge = page.Label(new RectInt(ButtonLeft, CaptionTop, ButtonWidth, CaptionHeight - PageInset), Mal.newbadge, badgeStyle, false);
+            window.SetStatus(Mal.sitedone);
         }
 
-        public RectTransform Root { get; }
+        public int Height => window.Size.y;
+
+        public void Place(Vector2 topLeft)
+        {
+            window.Place(topLeft);
+        }
+
+        public void SetUnfold(float amount)
+        {
+            window.SetUnfold(amount);
+        }
+
+        public void Destroy()
+        {
+            window.Destroy();
+        }
 
         public void ShowIdle()
         {
-            marquee.SetText(Title);
-            for (int i = 0; i < reels.Length; i++)
+            window.SetTitle(ProgramTitleState.Active);
+            window.SetStatus(Mal.sitedone);
+            for (int counter = 0; counter < digits.Length; counter++)
             {
-                reels[i].color = ReelFace;
-                numbers[i].SetText(Unknown);
+                foreach (PixelLabel digit in digits[counter])
+                {
+                    digit.SetText(Unknown);
+                    digit.SetColor(DigitIdle);
+                }
             }
         }
 
-        public void ShowNumber(int reel, int value)
+        public void ShowNumber(int counter, int value)
         {
-            numbers[reel].SetText(value.ToString());
+            PixelLabel[] cells = digits[counter];
+            cells[0].SetText(DigitText[value / 100 % 10]);
+            cells[1].SetText(DigitText[value / 10 % 10]);
+            cells[2].SetText(DigitText[value % 10]);
         }
 
         public void ShowResult(bool win)
         {
-            marquee.SetText(win ? WinText : LoseText);
-            Color face = win ? WinFace : LoseFace;
-            foreach (Image reel in reels)
-            {
-                reel.color = face;
-            }
+            window.SetStatus(win ? Mal.jackpot : Mal.kkwang);
+            Paint(0, win ? DigitWin : DigitMiss);
+            Paint(1, win ? DigitWin : DigitIdle);
         }
 
         public void SetLever(bool pulled)
@@ -127,41 +136,46 @@ namespace SSW.Play
             }
 
             leverPulled = pulled;
-            PlaceLever(pulled);
+            button.sprite = pulled ? buttonDown : buttonUp;
+            int shift = pulled ? 1 : 0;
+            PixelNode.Move(buttonFace, new Vector2Int(ButtonLeft + shift, ButtonTop + shift));
         }
 
         public void SetLamps(SiteLamps pattern, int step)
         {
-            Color lit = pattern == SiteLamps.Alarm ? LampAlarm : LampOn;
-            for (int i = 0; i < lamps.Length; i++)
-            {
-                lamps[i].color = IsLit(pattern, i, step) ? lit : LampOff;
-            }
-        }
-
-        private static bool IsLit(SiteLamps pattern, int index, int step)
-        {
+            bool lit = step % 2 == 0;
+            ShowBadge(pattern == SiteLamps.Alternate && lit);
             switch (pattern)
             {
-                case SiteLamps.Alternate:
-                    return (index + step) % 2 == 0;
                 case SiteLamps.Chase:
-                    return (index + 3 - step % 3) % 3 == 0;
-                default:
-                    return step % 2 == 0;
+                    window.SetStatus(Mal.drawing[step % Mal.drawing.Length]);
+                    break;
+                case SiteLamps.Flash:
+                    window.SetTitle(lit ? ProgramTitleState.Active : ProgramTitleState.Closed);
+                    break;
+                case SiteLamps.Alarm:
+                    window.SetTitle(ProgramTitleState.Error);
+                    break;
             }
         }
 
-        private void PlaceLever(bool pulled)
+        private void ShowBadge(bool shown)
         {
-            int knobTop = pulled ? KnobPulledTop : KnobRestTop;
-            PixelNode.Place(knob, LeverX, knobTop, KnobSize, KnobSize);
-            PixelNode.Place(stick, LeverX + 2, knobTop + KnobSize, 2, LeverBottom - knobTop - KnobSize);
+            if (shown == badgeShown)
+            {
+                return;
+            }
+
+            badgeShown = shown;
+            badge.gameObject.SetActive(shown);
         }
 
-        private Image Box(string name, RectInt rect, Color color)
+        private void Paint(int counter, Color color)
         {
-            return PixelNode.CreateImage(name, Root, rect, null, color);
+            foreach (PixelLabel digit in digits[counter])
+            {
+                digit.SetColor(color);
+            }
         }
     }
 }

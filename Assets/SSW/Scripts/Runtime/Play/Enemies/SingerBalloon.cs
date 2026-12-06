@@ -5,18 +5,29 @@ namespace SSW.Play
 {
     public sealed class SingerBalloon : BodyEnemy
     {
-        private const int MaxHealth = 20;
-        private const float DriftSpeed = 20f;
-        private const float SafeDistance = 70f;
-        private const float RestSeconds = 3f;
-        private const float SingSeconds = 5f;
-        private const float HasteScale = 1.2f;
+        private const int MaxHealth = 24;
+        private const float DriftSpeed = 44f;
+        private const float MinRange = 100f;
+        private const float MaxRange = 175f;
+        private const float RestSeconds = 1.8f;
+        private const float SingSeconds = 3.6f;
+        private const float HasteScale = 1.25f;
         private const float HasteRefresh = 0.25f;
         private const float ScreamSeconds = 1f;
-        private const float NoteInterval = 0.6f;
+        private const float NoteInterval = 0.28f;
+        private const float NoteSpeed = 74f;
+        private const float NoteMaxSpeed = 102f;
+        private const float NoteAcceleration = 10f;
+        private const float NoteCurve = 14f;
+        private const float SpiralStep = 21f;
+        private const int NoteArms = 4;
+        private const int DeathRing = 8;
+        private const float DeathNoteSpeed = 68f;
 
         private SingerState state = SingerState.Rest;
         private float noteTimer;
+        private float spiralAngle;
+        private int pulseIndex;
 
         public SingerBalloon(Playfield field, Vector2 feet, int facing)
             : base(field, "Singer", new Vector2(16f, 16f), feet, MaxHealth, facing)
@@ -29,11 +40,11 @@ namespace SSW.Play
             Sing
         }
 
-        protected override Vector2 ViewAnchor => Body.Feet + new Vector2(0f, state == SingerState.Sing ? -Mathf.Abs(Mathf.Round(Mathf.Sin(Clock.Time * 8f) * 2f)) : 0f);
+        protected override Vector2 ViewAnchor => Body.Feet + new Vector2(0f, state == SingerState.Sing ? -Mathf.Abs(Mathf.Round(Mathf.Sin(Clock.Time * 8f) * 3f)) : 0f);
 
         protected override void Think(float deltaTime)
         {
-            KeepAway();
+            KeepRangeFromPlayer(MinRange, MaxRange, DriftSpeed);
             switch (state)
             {
                 case SingerState.Rest:
@@ -52,7 +63,22 @@ namespace SSW.Play
                     if (noteTimer <= 0f)
                     {
                         noteTimer = NoteInterval;
-                        Field.Effects.Play(Field.Sprites.FxNote, Body.Center + new Vector2(Facing * 8f, -14f), 6f);
+                        spiralAngle = Mathf.Repeat(spiralAngle + SpiralStep, 360f);
+                        bool odd = pulseIndex % 2 == 1;
+                        DanmakuTint tint = odd ? DanmakuTint.Purple : DanmakuTint.Pink;
+                        float curve = odd ? -NoteCurve : NoteCurve;
+                        DanmakuField danmaku = Field.Danmaku;
+                        danmaku.Ring(
+                            DanmakuShot.Of(DanmakuStyle.Note, tint, Body.Center, spiralAngle, NoteSpeed)
+                                .Curving(curve)
+                                .Accelerating(NoteAcceleration, NoteMaxSpeed),
+                            danmaku.Scaled(NoteArms));
+                        if (pulseIndex % 3 == 0)
+                        {
+                            Field.Effects.Play(Field.Sprites.FxNote, Body.Center + new Vector2(Facing * 8f, -14f), 6f);
+                        }
+
+                        pulseIndex++;
                     }
 
                     if (StateTime >= SingSeconds)
@@ -73,7 +99,7 @@ namespace SSW.Play
 
         protected override void OnHurt(Hit hit)
         {
-            Knock(hit, 80f, -120f);
+            Knock2D(hit, 75f);
             if (state == SingerState.Sing)
             {
                 state = SingerState.Rest;
@@ -83,21 +109,10 @@ namespace SSW.Play
 
         protected override void OnDefeated()
         {
+            DanmakuField danmaku = Field.Danmaku;
+            danmaku.Ring(DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Pink, Body.Center, spiralAngle, DeathNoteSpeed), danmaku.Scaled(DeathRing));
             Field.HasteEnemies(HasteScale, ScreamSeconds);
             Field.Play(UiSound.Alarm);
-        }
-
-        private void KeepAway()
-        {
-            float dx = ToPlayer.x;
-            FacePlayer();
-            if (Mathf.Abs(dx) >= SafeDistance || !Body.Grounded)
-            {
-                Stop();
-                return;
-            }
-
-            Body.Velocity = new Vector2(-Mathf.Sign(dx) * DriftSpeed, Body.Velocity.y);
         }
     }
 }

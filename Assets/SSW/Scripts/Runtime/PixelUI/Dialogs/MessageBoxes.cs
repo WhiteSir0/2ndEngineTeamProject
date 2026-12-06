@@ -32,11 +32,6 @@ namespace SSW.PixelUI
 
     public sealed class MessageBoxes
     {
-        public const string OkText = "확인";
-        public const string CancelText = "취소";
-        public const string YesText = "예(&Y)";
-        public const string NoText = "아니요(&N)";
-
         private const int Margin = 12;
         private const int IconSize = 32;
         private const int IconGap = 12;
@@ -194,13 +189,13 @@ namespace SSW.PixelUI
             switch (result)
             {
                 case MessageBoxResult.Cancel:
-                    return CancelText;
+                    return Mal.cancelbtn;
                 case MessageBoxResult.Yes:
-                    return YesText;
+                    return Mal.yesbtn;
                 case MessageBoxResult.No:
-                    return NoText;
+                    return Mal.nobtn;
                 default:
-                    return OkText;
+                    return Mal.okbtn;
             }
         }
     }

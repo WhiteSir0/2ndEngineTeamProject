@@ -16,9 +16,17 @@ namespace SSW.Play
             this.random = random;
         }
 
-        public List<UpgradeOffer> Draw(int count)
+        public List<UpgradeOffer> Draw(int count, UpgradeLoadout owned)
         {
-            List<UpgradeCard> pool = new List<UpgradeCard>(UpgradeCatalog.All);
+            List<UpgradeCard> pool = new List<UpgradeCard>(UpgradeCatalog.All.Count);
+            foreach (UpgradeCard card in UpgradeCatalog.All)
+            {
+                if (!owned.IsMaxed(card))
+                {
+                    pool.Add(card);
+                }
+            }
+
             List<UpgradeOffer> offers = new List<UpgradeOffer>(count);
             while (offers.Count < count && pool.Count > 0)
             {

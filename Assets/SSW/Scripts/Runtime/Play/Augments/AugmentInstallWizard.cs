@@ -17,10 +17,6 @@ namespace SSW.Play
         private const int FooterHeight = 34;
         private const int ProgressClientHeight = 96;
         private const float CopySeconds = 1.4f;
-        private const string WindowTitle = "프로그램 설치 마법사";
-        private const string ComponentsTitle = "설치 구성 요소";
-        private const string DestinationText = "대상 폴더: C:\\UIOS\\SYSTEM";
-        private const string BrandStamp = "UIOS 98";
 
         private readonly PixelUi ui;
         private readonly IReadOnlyList<AugmentInfo> choices;
@@ -41,7 +37,7 @@ namespace SSW.Play
             int clientHeight = GroupTop + GroupChromeHeight + rows * RowHeight + FooterHeight;
             OsWindowSpec spec = new OsWindowSpec
             {
-                Title = WindowTitle,
+                Title = Mal.wizard,
                 Icon = ui.Theme.Icon(PixelIcons.Settings, PixelIconSize.Small),
                 ClientSize = new Vector2Int(ClientWidth, clientHeight),
                 Buttons = TitleBarButtons.None,
@@ -58,15 +54,15 @@ namespace SSW.Play
             PixelBuilder builder = ui.Build(target);
             int separatorTop = clientHeight - FooterHeight;
             int bannerHeight = separatorTop - BannerMargin * 2;
-            BuildSidebar(builder, theme, bannerHeight);
+            InstallerBanner.Build(builder, theme, new RectInt(BannerMargin, BannerMargin, BannerWidth, bannerHeight));
 
             int contentLeft = BannerMargin + BannerWidth + 8;
             int contentWidth = ClientWidth - contentLeft - 8;
-            builder.Label(new RectInt(contentLeft, 6, contentWidth, 16), "설치할 프로그램을 고르십시오.", PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
-            builder.Label(new RectInt(contentLeft, 22, contentWidth, 13), "설치한 프로그램은 바탕 화면 아이콘으로 실행합니다.", PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(contentLeft, 6, contentWidth, 16), Mal.wizpick, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(contentLeft, 22, contentWidth, 13), Mal.wizhint, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
 
             int groupHeight = separatorTop - GroupTop - 4;
-            PixelGroupBox groupBox = builder.GroupBox(new RectInt(contentLeft, GroupTop, contentWidth, groupHeight), ComponentsTitle);
+            PixelGroupBox groupBox = builder.GroupBox(new RectInt(contentLeft, GroupTop, contentWidth, groupHeight), Mal.wizparts);
             PixelBuilder list = builder.In(groupBox.Content);
             int listWidth = contentWidth - PixelGroupBox.ContentInset * 2;
             group = list.RadioGroup();
@@ -87,32 +83,9 @@ namespace SSW.Play
 
             group.Select(0, false);
             builder.Separator(0, separatorTop, ClientWidth);
-            PixelButton install = builder.Button(new RectInt(ClientWidth - 88, separatorTop + 6, 80, 22), "설치(&I)", Install);
+            PixelButton install = builder.Button(new RectInt(ClientWidth - 88, separatorTop + 6, 80, 22), Mal.wizinstall, Install);
             target.DefaultButton = install;
             builder.Focus(install);
-        }
-
-        private static void BuildSidebar(PixelBuilder builder, PixelTheme theme, int bannerHeight)
-        {
-            builder.Panel(new RectInt(BannerMargin, BannerMargin, BannerWidth, bannerHeight), PixelPanel.SunkenFace);
-            int innerLeft = BannerMargin + 2;
-            int innerTop = BannerMargin + 2;
-            int innerWidth = BannerWidth - 4;
-            int innerHeight = bannerHeight - 4;
-            int upperHeight = 52;
-            builder.Fill(new RectInt(innerLeft, innerTop, innerWidth, innerHeight), theme.Palette.Navy);
-            builder.Fill(new RectInt(innerLeft, innerTop, innerWidth, upperHeight), theme.Palette.TitleBlue);
-            builder.Fill(new RectInt(innerLeft, innerTop + upperHeight, innerWidth, 1), theme.Palette.Highlight);
-            builder.Fill(new RectInt(innerLeft, innerTop + upperHeight + 1, innerWidth, 1), theme.Palette.Black);
-            int shadeHeight = Mathf.Max(0, innerHeight - upperHeight - 24);
-            if (shadeHeight > 0)
-            {
-                builder.Tiled(new RectInt(innerLeft, innerTop + innerHeight - shadeHeight, innerWidth, shadeHeight), theme.Ui.Dither50, Color.white);
-            }
-
-            builder.Icon(innerLeft + (innerWidth - 32) / 2, innerTop + 10, PixelIcons.Virus);
-            PixelLabelStyle stampStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Highlight, PixelTextAlign.Center, PixelTextVertical.Middle);
-            builder.Label(new RectInt(innerLeft, innerTop + innerHeight - 18, innerWidth, 14), BrandStamp, stampStyle, false);
         }
 
         private void Install()
@@ -121,7 +94,7 @@ namespace SSW.Play
             OsWindow old = window;
             OsWindowSpec spec = new OsWindowSpec
             {
-                Title = WindowTitle,
+                Title = Mal.wizard,
                 Icon = ui.Theme.Icon(PixelIcons.Settings, PixelIconSize.Small),
                 ClientSize = new Vector2Int(ClientWidth, ProgressClientHeight),
                 Position = old.Bounds.position,
@@ -140,17 +113,17 @@ namespace SSW.Play
             PixelBuilder builder = ui.Build(target);
             builder.Panel(new RectInt(8, 8, 36, 36), PixelPanel.ThinSunken);
             builder.Icon(10, 10, choice.IconName);
-            builder.Label(new RectInt(52, 8, ClientWidth - 60, 16), choice.ExeName + " 설치 중...", PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(52, 8, ClientWidth - 60, 16), choice.ExeName + Mal.wizinstalling, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
             builder.Panel(new RectInt(52, 27, ClientWidth - 60, 17), PixelPanel.ThinSunken);
             PixelLabel file = builder.Label(new RectInt(56, 27, ClientWidth - 68, 17), string.Empty, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
             PixelProgressBar bar = builder.ProgressBar(new RectInt(8, 52, ClientWidth - 16, PixelProgressBar.PreferredHeight));
             builder.Separator(8, 73, ClientWidth - 16);
             builder.Panel(new RectInt(8, 78, ClientWidth - 16, 14), PixelPanel.ThinSunken);
             PixelLabelStyle destinationStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle);
-            builder.Label(new RectInt(12, 78, ClientWidth - 24, 14), DestinationText, destinationStyle, false);
+            builder.Label(new RectInt(12, 78, ClientWidth - 24, 14), Mal.sysdir, destinationStyle, false);
 
             string[] files = { "setup.dll", choice.Id + ".exe", choice.Id + ".dat", "virus.ini" };
-            string copying = "복사 중: ";
+            string copying = Mal.wizcopy;
             int shownFile = -1;
             ui.Sound.Play(UiSound.DiskSeek);
             ui.Tweens.Value(0f, 1f, new PixelTweenSettings(CopySeconds, PixelEase.InOutSine).WithSteps(12), value =>

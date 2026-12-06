@@ -26,34 +26,34 @@ namespace SSW.Shell
 
         public void OpenReadme(RectInt from)
         {
-            OpenNotepad(ShellTexts.Readme, ShellTexts.ReadmeBody, from);
+            OpenNotepad(Mal.readmetxt, Mal.readme, from);
         }
 
         public void OpenMyComputer(RectInt from)
         {
-            OpenOnce(ShellTexts.MyComputer, () => FolderWindow.Open(ui, sprites, cascade, ShellTexts.MyComputer, PixelIcons.Computer, new[]
+            OpenOnce(Mal.mypc, () => FolderWindow.Open(ui, sprites, cascade, Mal.mypc, PixelIcons.Computer, new[]
             {
-                new FolderEntry(PixelIcons.DriveFloppy, ShellTexts.FloppyDrive, _ => SpinDrive("A:")),
-                new FolderEntry(PixelIcons.DriveHdd, ShellTexts.VirusDrive, _ => ShowBox(ShellTexts.VirusDrive, ShellTexts.VirusDriveDenied, MessageBoxIcon.Warning)),
-                new FolderEntry(PixelIcons.DriveCd, ShellTexts.CdDrive, _ => SpinDrive("D:")),
-                new FolderEntry(PixelIcons.Settings, ShellTexts.ControlPanel, zoom => options.SettingsRequested(zoom))
+                new FolderEntry(PixelIcons.DriveFloppy, Mal.floppya, _ => SpinDrive("A:")),
+                new FolderEntry(PixelIcons.DriveHdd, Mal.virusc, _ => ShowBox(Mal.virusc, Mal.cdenied, MessageBoxIcon.Warning)),
+                new FolderEntry(PixelIcons.DriveCd, Mal.cdromd, _ => SpinDrive("D:")),
+                new FolderEntry(PixelIcons.Settings, Mal.ctrlpanel, zoom => options.SettingsRequested(zoom))
             }, null, from));
         }
 
         public void OpenDocuments(RectInt from)
         {
-            OpenOnce(ShellTexts.MyDocuments, () => FolderWindow.Open(ui, sprites, cascade, ShellTexts.MyDocuments, PixelIcons.Folder, new[]
+            OpenOnce(Mal.mydocs, () => FolderWindow.Open(ui, sprites, cascade, Mal.mydocs, PixelIcons.Folder, new[]
             {
-                new FolderEntry(PixelIcons.Notepad, ShellTexts.HomeworkFile, zoom => OpenNotepad(ShellTexts.HomeworkFile, ShellTexts.HomeworkBody, zoom)),
-                new FolderEntry(PixelIcons.Notepad, ShellTexts.LunchFile, zoom => OpenNotepad(ShellTexts.LunchFile, ShellTexts.LunchBody, zoom))
+                new FolderEntry(PixelIcons.Notepad, Mal.realfinal, zoom => OpenNotepad(Mal.realfinal, Mal.homework, zoom)),
+                new FolderEntry(PixelIcons.Notepad, Mal.lunchtxt, zoom => OpenNotepad(Mal.lunchtxt, Mal.lunchmenu, zoom))
             }, null, from));
         }
 
         public void OpenRecycleBin(RectInt from)
         {
-            OpenOnce(ShellTexts.RecycleBin, () => FolderWindow.Open(ui, sprites, cascade, ShellTexts.RecycleBin, PixelIcons.RecycleEmpty, Array.Empty<FolderEntry>(), new[]
+            OpenOnce(Mal.trashcan, () => FolderWindow.Open(ui, sprites, cascade, Mal.trashcan, PixelIcons.RecycleEmpty, Array.Empty<FolderEntry>(), new[]
             {
-                PopupMenuItem.Command(ShellTexts.MenuEmptyBin, null, null, false)
+                PopupMenuItem.Command(Mal.emptytrash, null, null, false)
             }, from));
         }
 
@@ -61,7 +61,7 @@ namespace SSW.Shell
         {
             if (options.TryOpenSchoolNetwork?.Invoke() != true)
             {
-                OpenOnce(ShellTexts.Network, () => NetworkConnectWindow.Open(ui, cascade, from));
+                OpenOnce(Mal.nethood, () => NetworkConnectWindow.Open(ui, cascade, from));
             }
         }
 
@@ -101,7 +101,7 @@ namespace SSW.Shell
             ui.Tweens.Delay(DriveSpinSeconds, () =>
             {
                 busy.Release();
-                ShowBox(drive, string.Format(ShellTexts.DriveNotReadyFormat, drive), MessageBoxIcon.Error);
+                ShowBox(drive, string.Format(Mal.notready, drive), MessageBoxIcon.Error);
             });
         }
 

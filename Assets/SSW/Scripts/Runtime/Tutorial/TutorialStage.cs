@@ -14,7 +14,7 @@ namespace SSW.Tutorial
         private static readonly Vector2Int PictureClient = new Vector2Int(150, 82);
         private static readonly Vector2Int MusicClient = new Vector2Int(130, 34);
         private const int StartLeft = 14;
-        private const int StartBottomGap = 12;
+        private const int StartBottomGap = 34;
         private const int PlayerStartX = 64;
         private const int PictureRightGap = 182;
         private const int PictureTop = 150;
@@ -27,9 +27,9 @@ namespace SSW.Tutorial
         private readonly PlayerInput input;
         private readonly Sprite photo;
         private readonly FloorHint floorHint;
-        private readonly HealDrops healDrops;
         private readonly OsWindow pictureWindow;
         private readonly OsWindow musicWindow;
+        private readonly InstalledAppsDesktop apps;
         private bool layoutLocked;
         private WindowPlatform startPlatform;
 
@@ -47,18 +47,20 @@ namespace SSW.Tutorial
             PixelNode.Stretch(Icons, 0, 0, 0, 0);
 
             Field = new Playfield(ui, sprites);
-            StartWindow = OpenWindow(TutorialTexts.StartWindowTitle, PixelIcons.Notepad, StartClient, StartPosition(), BuildNotes);
-            pictureWindow = OpenWindow(TutorialTexts.PictureWindowTitle, PixelIcons.Display, PictureClient, PicturePosition(), BuildPicture);
-            musicWindow = OpenWindow(TutorialTexts.MusicWindowTitle, PixelIcons.Sound, MusicClient, MusicPosition, BuildMusic);
+            StartWindow = OpenWindow(Mal.practicetxt, PixelIcons.Notepad, StartClient, StartPosition(), BuildNotes);
+            pictureWindow = OpenWindow(Mal.hallwayjpg, PixelIcons.Display, PictureClient, PicturePosition(), BuildPicture);
+            musicWindow = OpenWindow(Mal.nowplaying, PixelIcons.Sound, MusicClient, MusicPosition, BuildMusic);
             Field.World.RefreshSurfaces();
 
             input = new PlayerInput(ui.Windows.IsControlUnder);
             Field.Player = new VirusPlayer(Field, input, SpawnPoint);
+            UpgradeLoadout loadout = new UpgradeLoadout(Array.Empty<string>());
             Augments = new AugmentRuntime(Field);
+            Weapons = new WeaponRuntime(Field, loadout);
             Programs = new AugmentDesktop(ui, Icons, Augments);
-            healDrops = new HealDrops(Field);
-            Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart);
-            floorHint = new FloorHint(ui, Field.Player.Body, TutorialTexts.FloorHint);
+            apps = new InstalledAppsDesktop(ui, Icons, loadout, Weapons, Programs);
+            Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart, Field);
+            floorHint = new FloorHint(ui, Field.Player.Body, Mal.floorwasd);
             ui.Screen.MetricsChanged += OnMetricsChanged;
         }
 
@@ -66,6 +68,7 @@ namespace SSW.Tutorial
         public OsWindow StartWindow { get; }
         public RectTransform Icons { get; }
         public AugmentRuntime Augments { get; }
+        public WeaponRuntime Weapons { get; }
         public AugmentDesktop Programs { get; }
         public StatusHud Hud { get; }
         public VirusPlayer Player => Field.Player;
@@ -91,9 +94,10 @@ namespace SSW.Tutorial
             }
 
             Augments.Tick(deltaTime);
+            Weapons.Tick(deltaTime);
             Programs.Tick();
+            apps.Tick();
             Hud.Tick(deltaTime);
-            floorHint.Tick(deltaTime);
         }
 
         public void LockLayout()
@@ -111,9 +115,10 @@ namespace SSW.Tutorial
         {
             ui.Screen.MetricsChanged -= OnMetricsChanged;
             floorHint.Destroy();
-            healDrops.Dispose();
             Hud.Dispose();
+            apps.Dispose();
             Programs.Dispose();
+            Weapons.Dispose();
             Augments.Dispose();
             Field.Dispose();
             input.Dispose();
@@ -178,7 +183,7 @@ namespace SSW.Tutorial
         {
             PixelBuilder builder = ui.Build(window);
             builder.Panel(new RectInt(0, 0, StartClient.x, StartClient.y), PixelPanel.Sunken);
-            builder.Label(new RectInt(6, LedgeTop + 6, StartClient.x - 12, StartClient.y - LedgeTop - 8), TutorialTexts.StartWindowBody, PixelFontStyle.Regular);
+            builder.Label(new RectInt(6, LedgeTop + 6, StartClient.x - 12, StartClient.y - LedgeTop - 8), Mal.cheatsheet, PixelFontStyle.Regular);
         }
 
         private void BuildPicture(OsWindow window)
@@ -191,7 +196,7 @@ namespace SSW.Tutorial
         private void BuildMusic(OsWindow window)
         {
             PixelBuilder builder = ui.Build(window);
-            builder.Label(new RectInt(4, 0, MusicClient.x - 8, 14), TutorialTexts.MusicTrack, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(4, 0, MusicClient.x - 8, 14), Mal.virussong, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
             PixelProgressBar bar = builder.ProgressBar(new RectInt(4, 14, MusicClient.x - 8, 12));
             ui.Tweens.Value(0f, 1f, new PixelTweenSettings(18f).WithLoop(PixelTweenLoop.Restart), bar.SetValue, null, window);
         }

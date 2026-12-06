@@ -3,21 +3,24 @@ using System.Collections.Generic;
 using SSW.Core.Audio;
 using SSW.PixelUI;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace SSW.Play
 {
     public sealed class UpgradeCardWindow
     {
-        private const int CardWidth = 132;
-        private const int CardHeight = 118;
-        private const int CardGap = 6;
-        private const int Margin = 8;
-        private const int HeaderHeight = 26;
-        private const int FooterGap = 10;
-        private const int ButtonHeight = 22;
-        private const int CardHeaderHeight = 15;
-        private static readonly Color RareTitleTint = new Color32(0xC8, 0x38, 0xA8, 0xFF);
+        private const int ClientWidth = 412;
+        private const int Pad = 6;
+        private const int BannerWidth = 60;
+        private const int ContentLeft = Pad + BannerWidth + 8;
+        private const int ContentWidth = ClientWidth - ContentLeft - 8;
+        private const int ListTop = 38;
+        private const int GroupChrome = 28;
+        private const int RowHeight = 46;
+        private const int NoteHeight = 52;
+        private const int FooterHeight = 34;
+        private const int KindWidth = 40;
+        private const int ProgressClientHeight = 96;
+        private const float CopySeconds = 0.7f;
 
         private readonly PixelUi ui;
         private readonly IReadOnlyList<UpgradeOffer> offers;
@@ -25,6 +28,10 @@ namespace SSW.Play
         private readonly PlayerStats stats;
         private readonly Action<UpgradeOffer> chosen;
         private OsWindow window;
+        private PixelRadioGroup group;
+        private PixelLabel noteLine;
+        private PixelLabel noteDetail;
+        private PixelLabel spaceLabel;
         private bool decided;
 
         public UpgradeCardWindow(PixelUi ui, IReadOnlyList<UpgradeOffer> offers, UpgradeLoadout loadout, PlayerStats stats, Action<UpgradeOffer> chosen)
@@ -36,14 +43,18 @@ namespace SSW.Play
             this.chosen = chosen;
         }
 
+        private int ListHeight => GroupChrome + offers.Count * RowHeight;
+        private int NoteTop => ListTop + ListHeight + 4;
+        private int FooterTop => NoteTop + NoteHeight + 4;
+        private int ClientHeight => FooterTop + FooterHeight;
+
         public void Open()
         {
-            int width = Margin * 2 + offers.Count * CardWidth + (offers.Count - 1) * CardGap;
             OsWindowSpec spec = new OsWindowSpec
             {
-                Title = UpgradeTexts.WindowTitle,
+                Title = Mal.appinstall,
                 Icon = ui.Theme.Icon(PixelIcons.Settings, PixelIconSize.Small),
-                ClientSize = new Vector2Int(width, HeaderHeight + CardHeight + FooterGap + ButtonHeight + Margin),
+                ClientSize = new Vector2Int(ClientWidth, ClientHeight),
                 Buttons = TitleBarButtons.None,
                 Modal = true,
                 CloseOnRequest = false,
@@ -54,85 +65,126 @@ namespace SSW.Play
 
         private void Build(OsWindow target)
         {
-            int clientWidth = OsWindowMetrics.ClientSize(target.Bounds.size).x;
+            PixelTheme theme = ui.Theme;
             PixelBuilder builder = ui.Build(target);
-            builder.Icon(Margin, 4, PixelIcons.Settings, PixelIconSize.Small);
-            builder.Label(new RectInt(Margin + 20, 4, clientWidth - Margin * 2 - 20, 16), UpgradeTexts.Header, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
-            builder.Separator(Margin, HeaderHeight - 4, clientWidth - Margin * 2);
+            InstallerBanner.Build(builder, theme, new RectInt(Pad, Pad, BannerWidth, FooterTop - Pad * 2));
+            builder.Label(new RectInt(ContentLeft, 6, ContentWidth, 16), Mal.pickone, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(ContentLeft, 22, ContentWidth, 13), Mal.howtopick, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
 
-            int separatorTop = HeaderHeight + CardHeight + 4;
-            int buttonTop = HeaderHeight + CardHeight + FooterGap;
-            PixelButton first = null;
+            PixelGroupBox listBox = builder.GroupBox(new RectInt(ContentLeft, ListTop, ContentWidth, ListHeight), Mal.parts);
+            PixelBuilder list = builder.In(listBox.Content);
+            int listWidth = ContentWidth - PixelGroupBox.ContentInset * 2;
+            group = list.RadioGroup(ShowNote);
             for (int i = 0; i < offers.Count; i++)
             {
-                UpgradeOffer offer = offers[i];
-                int left = Margin + i * (CardWidth + CardGap);
-                BuildCard(builder, offer, left, HeaderHeight);
-                PixelButton pick = builder.Button(new RectInt(left, buttonTop, CardWidth, ButtonHeight), string.Format(UpgradeTexts.PickFormat, i + 1), () => Choose(offer));
-                first ??= pick;
+                BuildRow(list, offers[i], i, listWidth);
             }
 
-            builder.Separator(Margin, separatorTop, clientWidth - Margin * 2);
-            target.DefaultButton = first;
-            builder.Focus(first);
+            PixelGroupBox noteBox = builder.GroupBox(new RectInt(ContentLeft, NoteTop, ContentWidth, NoteHeight), Mal.desc);
+            PixelBuilder note = builder.In(noteBox.Content);
+            int noteWidth = ContentWidth - PixelGroupBox.ContentInset * 2;
+            noteLine = note.Label(new RectInt(0, 0, noteWidth, 13), string.Empty, PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+            noteDetail = note.Label(new RectInt(0, 13, noteWidth, 13), string.Empty, PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.DisabledText, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+
+            builder.Separator(0, FooterTop, ClientWidth);
+            spaceLabel = builder.Label(new RectInt(ContentLeft, FooterTop + 6, ContentWidth - 96, 22), string.Empty, PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+            PixelButton install = builder.Button(new RectInt(ClientWidth - 88, FooterTop + 6, 80, 22), Mal.installi, Install);
+            target.DefaultButton = install;
+            group.Select(0);
+            builder.Focus(install);
         }
 
-        private void BuildCard(PixelBuilder builder, UpgradeOffer offer, int left, int top)
+        private void BuildRow(PixelBuilder list, UpgradeOffer offer, int index, int listWidth)
         {
-            UpgradeCard card = offer.Card;
             PixelTheme theme = ui.Theme;
-            builder.Panel(new RectInt(left, top, CardWidth, CardHeight), PixelPanel.Sunken);
-
-            Sprite barSprite = !offer.IsTemporary && !card.IsRare ? theme.Ui.TitlebarActive : theme.Ui.TitlebarInactive;
-            Color barTint = !offer.IsTemporary && card.IsRare ? RareTitleTint : Color.white;
-            Image bar = PixelNode.CreateImage("HeaderBar", builder.Parent, new RectInt(left + 2, top + 2, CardWidth - 4, CardHeaderHeight), barSprite, barTint);
-            bar.type = Image.Type.Simple;
-
-            string kind = offer.IsTemporary ? UpgradeTexts.Temporary : UpgradeTexts.Permanent;
-            builder.Label(new RectInt(left + 6, top + 2, 82, CardHeaderHeight), kind, PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Highlight, PixelTextAlign.Left, PixelTextVertical.Middle), false);
-            int picks = loadout.Picks(card);
-            if (picks > 0)
+            UpgradeCard card = offer.Card;
+            int top = index * RowHeight;
+            if (index > 0)
             {
-                builder.Label(new RectInt(left + CardWidth - 44, top + 2, 38, CardHeaderHeight), string.Format(UpgradeTexts.CountFormat, picks + 1), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Highlight, PixelTextAlign.Right, PixelTextVertical.Middle), false);
+                list.Separator(0, top - 2, listWidth);
             }
 
-            builder.Icon(left + (CardWidth - 32) / 2, top + 20, card.IconName);
-            builder.Label(new RectInt(left + 4, top + 54, CardWidth - 8, 14), card.AppName, PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle), false);
-            builder.Label(new RectInt(left + 4, top + 68, CardWidth - 8, 13), UpgradeTexts.StatName(card.Stat), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.DisabledText, PixelTextAlign.Center, PixelTextVertical.Middle), false);
+            list.Panel(new RectInt(0, top + 3, 36, 36), PixelPanel.ThinSunken);
+            list.Icon(2, top + 5, card.IconName);
+            int textLeft = 42;
+            int textWidth = listWidth - textLeft - KindWidth;
+            list.Radio(group, new RectInt(textLeft, top + 1, textWidth, 15), string.Format(Mal.pickfmt, card.AppName, index + 1));
+            list.Label(new RectInt(listWidth - KindWidth, top + 1, KindWidth, 15), UpgradeTexts.Kind(offer), PixelLabelStyle.Of(theme, PixelFontStyle.Small, UpgradeTexts.KindColor(offer), PixelTextAlign.Right, PixelTextVertical.Middle), false);
+            int picks = loadout.Picks(card);
+            if (picks > 0 && !card.IsWeapon)
+            {
+                list.Label(new RectInt(listWidth - KindWidth, top + 16, KindWidth, 13), string.Format(Mal.stack, picks + 1), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Navy, PixelTextAlign.Right, PixelTextVertical.Middle), false);
+            }
 
-            builder.Panel(new RectInt(left + 6, top + 83, CardWidth - 12, 16), PixelPanel.Tooltip);
-            string change = UpgradeTexts.Change(card.Stat, UpgradeLoadout.Read(stats, card.Stat), offer.Amount);
-            builder.Label(new RectInt(left + 6, top + 83, CardWidth - 12, 16), change, PixelLabelStyle.Of(theme, PixelFontStyle.Bold, UpgradeTexts.StatColor(card.Stat), PixelTextAlign.Center, PixelTextVertical.Middle), false);
-
-            builder.Panel(new RectInt(left + 2, top + 102, CardWidth - 4, 14), PixelPanel.ThinSunken);
-            string synergy = SynergyLine(offer, out bool ready);
-            Color synergyColor = offer.IsTemporary ? (Color)theme.Palette.DisabledText : ready ? (Color)theme.Palette.Navy : theme.Palette.Text;
-            builder.Label(new RectInt(left + 4, top + 102, CardWidth - 8, 14), synergy, PixelLabelStyle.Of(theme, PixelFontStyle.Small, synergyColor, PixelTextAlign.Center, PixelTextVertical.Middle), false);
+            string perk = card.Perk.Length > 0 ? card.Perk : UpgradeTexts.StatName(card.Stat);
+            list.Label(new RectInt(textLeft + 17, top + 16, textWidth - 17, 13), perk, PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Navy, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+            BuildChange(list, offer, textLeft + 17, top + 29);
         }
 
-        private string SynergyLine(UpgradeOffer offer, out bool ready)
+        private void BuildChange(PixelBuilder list, UpgradeOffer offer, int left, int top)
         {
+            PixelTheme theme = ui.Theme;
+            UpgradeStat stat = offer.Card.Stat;
+            PixelLabelStyle nameStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle);
+            PixelLabelStyle valueStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, UpgradeTexts.StatColor(stat), PixelTextAlign.Left, PixelTextVertical.Middle);
+            string name = UpgradeTexts.StatName(stat) + " ";
+            string value = offer.Card.IsWeapon ? WeaponChange(offer) : UpgradeTexts.Change(stat, UpgradeLoadout.Read(stats, stat), offer.Amount);
+            int nameWidth = PixelText.MeasureWidth(nameStyle.Font, nameStyle.PixelSize, name);
+            int valueWidth = PixelText.MeasureWidth(valueStyle.Font, valueStyle.PixelSize, value);
+            list.Label(new RectInt(left, top, nameWidth + 2, 13), name, nameStyle, false);
+            list.Label(new RectInt(left + nameWidth, top, valueWidth + 2, 13), value, valueStyle, false);
+        }
+
+        private string WeaponChange(UpgradeOffer offer)
+        {
+            int level = loadout.WeaponLevel(offer.Card);
+            return UpgradeTexts.LevelChange(level, Mathf.Min(UpgradeCatalog.MaxWeaponLevel, level + Mathf.RoundToInt(offer.Amount)));
+        }
+
+        private void ShowNote(int index)
+        {
+            UpgradeOffer offer = offers[index];
+            UpgradeCard card = offer.Card;
+            spaceLabel.SetText(string.Format(Mal.diskspace, UpgradeTexts.SizeKb(card)));
             if (offer.IsTemporary)
             {
-                ready = false;
-                return UpgradeTexts.NoSynergy;
+                noteLine.SetText(Mal.trialnote);
+                noteLine.SetColor(UpgradeTexts.TrialColor);
+                noteDetail.SetText(Mal.trialdetail);
+                return;
             }
 
-            UpgradeCategory category = offer.Card.Category;
+            UpgradeCategory category = card.Category;
             int after = loadout.CategoryPicks(category) + 1;
-            string name = UpgradeTexts.CategoryName(category);
-            if (after % UpgradeCatalog.SynergyStep == 0 && after / UpgradeCatalog.SynergyStep <= UpgradeCatalog.MaxSynergyTier)
+            string categoryName = UpgradeTexts.CategoryName(category);
+            string effect = UpgradeCatalog.SynergyEffect(category);
+            bool ready = after % UpgradeCatalog.SynergyStep == 0 && after / UpgradeCatalog.SynergyStep <= UpgradeCatalog.MaxSynergyTier;
+            if (ready)
             {
-                ready = true;
-                return string.Format(UpgradeTexts.SynergyReady, name);
+                noteLine.SetText(string.Format(Mal.synergyon, categoryName, effect));
+                noteLine.SetColor(ui.Theme.Palette.Navy);
+            }
+            else
+            {
+                int goal = Mathf.Min(UpgradeCatalog.MaxSynergyTier, after / UpgradeCatalog.SynergyStep + 1) * UpgradeCatalog.SynergyStep;
+                noteLine.SetText(string.Format(Mal.synergyneed, categoryName, Mathf.Min(after, goal), goal, effect));
+                noteLine.SetColor(ui.Theme.Palette.Text);
             }
 
-            ready = false;
-            int goal = Mathf.Min(UpgradeCatalog.MaxSynergyTier, after / UpgradeCatalog.SynergyStep + 1) * UpgradeCatalog.SynergyStep;
-            return string.Format(UpgradeTexts.SynergyFormat, name, Mathf.Min(after, goal), goal);
+            noteDetail.SetText(NoteDetail(card));
         }
 
-        private void Choose(UpgradeOffer offer)
+        private static string NoteDetail(UpgradeCard card)
+        {
+            if (card.IsWeapon)
+            {
+                return UpgradeTexts.WeaponDetail(card);
+            }
+
+            return card.IsRare ? Mal.rarepick : Mal.genuinedetail;
+        }
+
+        private void Install()
         {
             if (decided)
             {
@@ -140,8 +192,57 @@ namespace SSW.Play
             }
 
             decided = true;
+            UpgradeOffer offer = offers[Mathf.Max(0, group.SelectedIndex)];
+            OsWindow old = window;
+            OsWindowSpec spec = new OsWindowSpec
+            {
+                Title = Mal.appinstall,
+                Icon = ui.Theme.Icon(PixelIcons.Settings, PixelIconSize.Small),
+                ClientSize = new Vector2Int(ClientWidth, ProgressClientHeight),
+                Position = old.Bounds.position,
+                Buttons = TitleBarButtons.None,
+                Modal = true,
+                CloseOnRequest = false,
+                OpenSound = null
+            };
+            old.Close();
+            window = ui.Windows.Open(spec, target => BuildProgress(target, offer));
+        }
+
+        private void BuildProgress(OsWindow target, UpgradeOffer offer)
+        {
+            PixelTheme theme = ui.Theme;
+            UpgradeCard card = offer.Card;
+            PixelBuilder builder = ui.Build(target);
+            builder.Panel(new RectInt(8, 8, 36, 36), PixelPanel.ThinSunken);
+            builder.Icon(10, 10, card.IconName);
+            builder.Label(new RectInt(52, 8, ClientWidth - 60, 16), string.Format(Mal.installing, card.AppName), PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Panel(new RectInt(52, 27, ClientWidth - 60, 17), PixelPanel.ThinSunken);
+            PixelLabel file = builder.Label(new RectInt(56, 27, ClientWidth - 68, 17), string.Empty, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            PixelProgressBar bar = builder.ProgressBar(new RectInt(8, 52, ClientWidth - 16, PixelProgressBar.PreferredHeight));
+            builder.Separator(8, 73, ClientWidth - 16);
+            builder.Panel(new RectInt(8, 78, ClientWidth - 16, 14), PixelPanel.ThinSunken);
+            builder.Label(new RectInt(12, 78, ClientWidth - 24, 14), Mal.appsdir, PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+
+            string[] files = { card.Id + ".exe", card.Id + ".dll", offer.IsTemporary ? "trial.key" : "license.key", "virus.ini" };
+            int shownFile = -1;
+            ui.Sound.Play(UiSound.DiskSeek);
+            ui.Tweens.Value(0f, 1f, new PixelTweenSettings(CopySeconds, PixelEase.InOutSine).WithSteps(10), value =>
+            {
+                bar.SetValue(value);
+                int index = Mathf.Min(files.Length - 1, Mathf.FloorToInt(value * files.Length));
+                if (index != shownFile)
+                {
+                    shownFile = index;
+                    file.SetText(Mal.copying + files[index]);
+                }
+            }, () => Finish(target, offer), target);
+        }
+
+        private void Finish(OsWindow target, UpgradeOffer offer)
+        {
             ui.Sound.Play(UiSound.Install);
-            window.Close();
+            target.Close();
             chosen(offer);
         }
     }

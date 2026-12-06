@@ -223,6 +223,7 @@ MonoBehaviour:
       rgba: 4285267836
   effects:
     analogGlitch: {fileID: 4800000, guid: 9ad107fa7c9094333863a3f63bc254c3, type: 3}
+    fxGlow: {fileID: 4800000, guid: 7f85aea82bf3480ab609777f556a207a, type: 3}
   icons:
   - name: computer
     small: {fileID: 2028745051933777628, guid: 57ccd435b0dda6520d4fc2dc5450fab6, type: 3}

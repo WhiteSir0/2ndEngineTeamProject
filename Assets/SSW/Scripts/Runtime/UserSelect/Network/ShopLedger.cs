@@ -7,12 +7,11 @@ namespace SSW.UserSelect
 {
     internal sealed class ShopLedger
     {
-        public const int HealAmount = 40;
+        public const int HealAmount = 20;
         public const int HealCost = 2;
 
         private readonly SaveData data;
         private readonly List<AugmentInfo> stock = new List<AugmentInfo>(8);
-        private bool healed;
 
         public ShopLedger(SaveData data, ICollection<string> capturedComputerIds)
         {
@@ -26,12 +25,25 @@ namespace SSW.UserSelect
             }
         }
 
+        public static ShopLedger For(SaveData data)
+        {
+            ComputerProgress progress = new ComputerProgress(data);
+            List<string> captured = new List<string>(progress.Count);
+            for (int i = 0; i < progress.Count; i++)
+            {
+                if (progress.IsCaptured(i))
+                {
+                    captured.Add(progress.Computer(i).Id);
+                }
+            }
+
+            return new ShopLedger(data, captured);
+        }
+
         public IReadOnlyList<AugmentInfo> Stock => stock;
         public int Levels => data.levels;
         public int Health => data.currentHealth;
         public int MaxHealth => data.maxHealth;
-        public bool CanHeal => !healed && data.levels >= HealCost && data.currentHealth < data.maxHealth;
-        public bool HasHealed => healed;
 
         public bool Owns(AugmentInfo info)
         {
@@ -44,6 +56,14 @@ namespace SSW.UserSelect
             }
 
             return false;
+        }
+
+        public List<AugmentInfo> Featured(int count)
+        {
+            List<AugmentInfo> picked = new List<AugmentInfo>(count);
+            AddUnowned(picked, count, true);
+            AddUnowned(picked, count, false);
+            return picked;
         }
 
         public bool CanInstall(AugmentInfo info)
@@ -63,17 +83,43 @@ namespace SSW.UserSelect
             return true;
         }
 
-        public bool TryHeal()
+        public bool HasHealed(string shopId)
         {
-            if (!CanHeal)
+            return data.healedShopIds.Contains(shopId);
+        }
+
+        public bool CanHeal(string shopId)
+        {
+            return !HasHealed(shopId) && data.levels >= HealCost && data.currentHealth < data.maxHealth;
+        }
+
+        public bool TryHeal(string shopId)
+        {
+            if (!CanHeal(shopId))
             {
                 return false;
             }
 
             data.levels -= HealCost;
             data.currentHealth = Math.Min(data.maxHealth, data.currentHealth + HealAmount);
-            healed = true;
+            data.healedShopIds.Add(shopId);
             return true;
+        }
+
+        private void AddUnowned(List<AugmentInfo> picked, int count, bool teacherPrograms)
+        {
+            foreach (AugmentInfo info in stock)
+            {
+                if (picked.Count == count)
+                {
+                    return;
+                }
+
+                if (info.IsTeacherProgram == teacherPrograms && !Owns(info))
+                {
+                    picked.Add(info);
+                }
+            }
         }
 
         public void MarkVisited(string shopId)

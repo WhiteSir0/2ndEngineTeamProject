@@ -32,10 +32,10 @@ namespace SSW.UserSelect
 
         public static readonly IReadOnlyList<TeacherComputer> All = new[]
         {
-            new TeacherComputer("myeonghui", "명희쌤"),
-            new TeacherComputer("dayul", "다율쌤"),
-            new TeacherComputer("seonhan", "선한쌤"),
-            new TeacherComputer("principal", "교장쌤")
+            new TeacherComputer("myeonghui", Mal.myeongssam),
+            new TeacherComputer("dayul", Mal.dayulssam),
+            new TeacherComputer("seonhan", Mal.seonhanssam),
+            new TeacherComputer("principal", Mal.gyojangssam)
         };
 
         public static int Count => All.Count;

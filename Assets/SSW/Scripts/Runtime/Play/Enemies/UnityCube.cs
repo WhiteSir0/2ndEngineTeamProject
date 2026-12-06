@@ -5,17 +5,19 @@ namespace SSW.Play
 {
     public sealed class UnityCube : BodyEnemy
     {
-        private const int MaxHealth = 30;
-        private const float CastSeconds = 0.6f;
-        private const float LingerSeconds = 2f;
-        private const float HiddenSeconds = 3f;
-        private const float OrbSpeed = 120f;
-        private const float SpreadDegrees = 18f;
-        private const float FloatHeight = 8f;
-        private const float EdgeInset = 20f;
-        private const int OrbDamage = 8;
+        private const int MaxHealth = 32;
+        private const float CastSeconds = 0.45f;
+        private const float LingerSeconds = 1.5f;
+        private const float HiddenSeconds = 1.15f;
+        private const float OuterStarSpeed = 92f;
+        private const float InnerStarSpeed = 64f;
+        private const int OuterRingCount = 10;
+        private const int InnerRingCount = 8;
+        private const float EdgeInset = 32f;
+        private const int StarDamage = 7;
 
         private CubeState state = CubeState.Cast;
+        private int volleyIndex;
 
         public UnityCube(Playfield field, Vector2 feet)
             : base(field, "UnityCube", new Vector2(18f, 18f), feet, MaxHealth, -1, false)
@@ -31,7 +33,7 @@ namespace SSW.Play
 
         public override bool CanBeHit => base.CanBeHit && state != CubeState.Hidden;
 
-        protected override Vector2 ViewAnchor => Body.Feet + new Vector2(0f, Mathf.Round(Mathf.Sin(Clock.Time * 4f) * 1.5f));
+        protected override Vector2 ViewAnchor => Body.Feet + new Vector2(0f, Mathf.Round(Mathf.Sin(Clock.Time * 4f) * 2f));
 
         protected override void Think(float deltaTime)
         {
@@ -70,12 +72,23 @@ namespace SSW.Play
 
         private void Fire()
         {
-            Vector2 aim = (Player.Body.Center - Body.Center).normalized;
-            for (int i = -1; i <= 1; i++)
-            {
-                Vector2 direction = Quaternion.Euler(0f, 0f, i * SpreadDegrees) * aim;
-                Field.Spawn(new Bullet(Field, Body.Center, direction * OrbSpeed, null, OrbDamage, Field.Sprites.FxOrb));
-            }
+            DanmakuField danmaku = Field.Danmaku;
+            float curve = volleyIndex++ % 2 == 0 ? 1f : -1f;
+            float baseAngle = danmaku.AngleTo(Body.Center);
+            int outer = danmaku.Scaled(OuterRingCount);
+            int inner = danmaku.Scaled(InnerRingCount);
+            danmaku.Ring(
+                DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.Cyan, Body.Center, baseAngle, OuterStarSpeed)
+                    .Curving(18f * curve)
+                    .Accelerating(-14f, 58f)
+                    .Hurting(StarDamage),
+                outer);
+            danmaku.Ring(
+                DanmakuShot.Of(DanmakuStyle.Star, DanmakuTint.White, Body.Center, baseAngle + 180f / inner, InnerStarSpeed)
+                    .Curving(-22f * curve)
+                    .Accelerating(12f, 96f)
+                    .Hurting(StarDamage),
+                inner);
 
             Field.Play(UiSound.Shoot);
             state = CubeState.Linger;
@@ -103,16 +116,7 @@ namespace SSW.Play
         private Vector2 PickSpot()
         {
             Rect area = Field.World.Area;
-            int count = Field.World.Surfaces.Count;
-            int pick = Random.Range(0, count + 1);
-            if (pick >= count)
-            {
-                return new Vector2(Random.Range(area.xMin + EdgeInset, area.xMax - EdgeInset), area.yMax - FloatHeight);
-            }
-
-            Surface surface = Field.World.Surfaces[pick];
-            float x = Random.Range(surface.Left, surface.Right);
-            return new Vector2(Mathf.Clamp(x, area.xMin + EdgeInset, area.xMax - EdgeInset), Mathf.Max(area.yMin + Body.Size.y + 4f, surface.Top - FloatHeight));
+            return new Vector2(Random.Range(area.xMin + EdgeInset, area.xMax - EdgeInset), Random.Range(area.yMin + 42f, area.yMax - 24f));
         }
     }
 }

@@ -69,8 +69,44 @@ namespace SSW.EditorTools.Play
             ("fxNote", "fx_note"),
             ("fxFreeze", "fx_freeze"),
             ("fxShot", "fx_shot"),
-            ("principalFace", "principal_face"),
-            ("principalShield", "principal_shield")
+            ("principalIdle", "principal_IDLE"),
+            ("principalGlare", "principal_Attack1"),
+            ("principalKnife", "principal_Attack2"),
+            ("principalDeath", "principal_Death"),
+            ("principalShield", "principal_shield"),
+            ("taskIdle", "task_idle"),
+            ("taskAim", "task_aim"),
+            ("scanIdle", "scan_idle"),
+            ("scanFire", "scan_fire"),
+            ("wallIdle", "wall_idle"),
+            ("wallFire", "wall_fire"),
+            ("spamFly", "spam_fly"),
+            ("saverLogo", "saver_logo"),
+            ("zipWalk", "zip_walk"),
+            ("zipHurt", "zip_hurt"),
+            ("forkIdle", "fork_idle"),
+            ("forkSplit", "fork_split"),
+            ("vaccineWalk", "vaccine_walk"),
+            ("vaccineDash", "vaccine_dash"),
+            ("quarantineIdle", "quarantine_idle"),
+            ("quarantineThrow", "quarantine_throw"),
+            ("fxCage", "fx_cage"),
+            ("fxFloppy", "fx_floppy"),
+            ("fxMail", "fx_mail"),
+            ("danmakuPellet", "dm8_pellet"),
+            ("danmakuOrb", "dm8_orb"),
+            ("danmakuStar", "dm8_star"),
+            ("danmakuRice", "dm12_rice"),
+            ("danmakuArrow", "dm12_arrow"),
+            ("danmakuNote", "dm12_note"),
+            ("danmakuBubble", "dm12_bubble"),
+            ("danmakuBig", "dm16_big"),
+            ("laserBeam", "laser_beam"),
+            ("laserDash", "laser_dash"),
+            ("laserOrb", "laser_orb"),
+            ("laserSpark", "laser_spark"),
+            ("laserImpact", "laser_impact"),
+            ("laserFlash", "laser_flash")
         };
 
         private static readonly (string Field, string File)[] Singles =
@@ -81,7 +117,9 @@ namespace SSW.EditorTools.Play
             ("principalStamp", "principal_stamp.png"),
             ("principalStampTarget", "principal_stamp_target.png"),
             ("principalWarn", "principal_warn.png"),
-            ("principalWordTail", "principal_word_tail.png")
+            ("principalWordTail", "principal_word_tail.png"),
+            ("danmakuHitbox", "danmaku_hitbox.png"),
+            ("shortcutBadge", "shortcut_badge.png")
         };
 
         [MenuItem("SSW/Build/Play Sprites")]

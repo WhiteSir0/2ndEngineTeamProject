@@ -76,6 +76,7 @@ namespace SSW.Play
             VirusPlayer player = field.Player;
             Vector2Int origin = Platform.ClientOrigin;
             Rect area = new Rect(origin.x + x, origin.y, BeamWidth, clientHeight);
+            player.TryGraze(area);
             if (!player.IsInvulnerable && area.Overlaps(player.Hurtbox))
             {
                 player.TakeDamage(Damage, area.center);

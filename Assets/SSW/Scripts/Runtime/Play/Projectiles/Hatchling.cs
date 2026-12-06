@@ -1,23 +1,30 @@
 using System.Collections.Generic;
 using SSW.Core.Audio;
+using SSW.PixelUI;
 using UnityEngine;
 
 namespace SSW.Play
 {
     public sealed class Hatchling : IPlayActor
     {
-        private const float HatchSeconds = 1f;
-        private const float IdleLifeSeconds = 4f;
-        private const float RunSpeed = 90f;
-        private const float PeckRange = 12f;
-        private const float PeckInterval = 0.5f;
-        private const float SameLevel = 6f;
-        private const int MaxPecks = 3;
-        private const float PeckPower = 0.5f;
+        private const float HatchSeconds = 0.55f;
+        private const float IdleLifeSeconds = 5f;
+        private const float FlySpeed = 165f;
+        private const float PeckRange = 14f;
+        private const float PeckInterval = 0.35f;
+        private const int MaxPecks = 4;
+        private const float PeckPower = 0.7f;
+        private const float HaloDiameter = 28f;
+        private static readonly Color HaloColor = new Color32(0xFF, 0xD8, 0x48, 0xB3);
 
         private readonly Playfield field;
-        private readonly PlatformBody body = new PlatformBody(new Vector2(10f, 10f));
+        private readonly PlatformBody body = new PlatformBody(new Vector2(10f, 10f))
+        {
+            FreeFlight = true,
+            GravityScale = 0f
+        };
         private readonly ActorView view;
+        private readonly FxView halo;
         private FrameClock clock;
         private float age;
         private float peckTimer;
@@ -31,6 +38,9 @@ namespace SSW.Play
             this.field = field;
             body.PlaceFeet(feet);
             view = ActorView.Feet(field.ActorRoot, "Hatchling");
+            halo = field.Fx.Create(PixelFxShape.Halo, "HatchlingHalo");
+            halo.SetSize(HaloDiameter);
+            halo.SetColor(HaloColor);
             field.Track(body);
             Refresh();
         }
@@ -59,7 +69,7 @@ namespace SSW.Play
             }
 
             field.World.Step(body, deltaTime);
-            if (hatched && (pecks >= MaxPecks || age >= IdleLifeSeconds && pecks == 0 || age >= IdleLifeSeconds * 2f))
+            if (hatched && (pecks >= MaxPecks || age >= IdleLifeSeconds * 1.5f))
             {
                 field.Effects.Play(field.Sprites.FxPoof, body.Center, 20f);
                 IsFinished = true;
@@ -72,6 +82,7 @@ namespace SSW.Play
         public void Dispose()
         {
             field.Untrack(body);
+            halo.Destroy();
             view.Destroy();
         }
 
@@ -80,29 +91,34 @@ namespace SSW.Play
             IHittable target = FindTarget();
             if (target == null)
             {
-                body.Velocity = new Vector2(0f, body.Velocity.y);
+                body.Velocity = Vector2.zero;
                 return;
             }
 
-            float dx = target.Hurtbox.center.x - body.Center.x;
-            facing = dx >= 0f ? 1 : -1;
-            float gap = Mathf.Abs(dx) - target.Hurtbox.width * 0.5f;
-            if (gap > PeckRange)
+            Vector2 toTarget = target.Hurtbox.center - body.Center;
+            if (Mathf.Abs(toTarget.x) > 1f)
             {
-                body.Velocity = new Vector2(facing * RunSpeed, body.Velocity.y);
+                facing = toTarget.x >= 0f ? 1 : -1;
+            }
+
+            float dist = toTarget.magnitude;
+            if (dist > PeckRange)
+            {
+                body.Velocity = toTarget / dist * FlySpeed;
                 return;
             }
 
-            body.Velocity = new Vector2(0f, body.Velocity.y);
+            body.Velocity = Vector2.zero;
             if (peckTimer > 0f)
             {
                 return;
             }
 
             peckTimer = PeckInterval;
-            peckFlash = 0.2f;
+            peckFlash = 0.18f;
             pecks++;
-            target.TakeHit(new Hit(field.Player.Stats.Scaled(PeckPower), body.Center, new Vector2(facing * 60f, -60f)));
+            Vector2 dir = dist > 0.01f ? toTarget / dist : new Vector2(facing, 0f);
+            target.TakeHit(new Hit(field.Player.Stats.Scaled(PeckPower), body.Center, dir * 80f, 5f));
             field.Effects.Play(field.Sprites.FxHit, target.Hurtbox.center, 22f);
             field.Play(UiSound.Hit);
         }
@@ -115,13 +131,12 @@ namespace SSW.Play
             for (int i = 0; i < targets.Count; i++)
             {
                 IHittable target = targets[i];
-                Rect box = target.Hurtbox;
-                if (!target.CanBeHit || Mathf.Abs(box.yMax - body.Bottom) > SameLevel + box.height)
+                if (!(target is IEnemy) || !target.CanBeHit || (target is IBoss boss && boss.IsGuarded))
                 {
                     continue;
                 }
 
-                float distance = Mathf.Abs(box.center.x - body.Center.x);
+                float distance = (target.Hurtbox.center - body.Center).sqrMagnitude;
                 if (distance < bestDistance)
                 {
                     bestDistance = distance;
@@ -152,6 +167,7 @@ namespace SSW.Play
             view.Show(frame);
             view.Face(facing);
             view.Place(body.Feet);
+            halo.Place(body.Center);
         }
     }
 }

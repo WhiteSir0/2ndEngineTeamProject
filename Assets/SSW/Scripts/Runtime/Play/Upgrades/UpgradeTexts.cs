@@ -5,43 +5,71 @@ namespace SSW.Play
 {
     public static class UpgradeTexts
     {
-        public const string WindowTitle = "증강 선택";
-        public const string Header = "설치할 증강을 하나 고르십시오.  (전투 중 Tab 키: 내 스탯)";
-        public const string Permanent = "영구";
-        public const string Temporary = "이번 노드만";
-        public const string PickFormat = "선택(&{0})";
-        public const string CountFormat = "x{0}";
-        public const string SynergyFormat = "{0} 시너지 {1}/{2}";
-        public const string SynergyReady = "{0} 시너지 발동!";
-        public const string NoSynergy = "시너지 없음";
-        public const string LevelUp = "LEVEL UP";
+        private const int MinSizeKb = 180;
+        private const int SizeRangeKb = 1700;
 
-        private static readonly Color HealthColor = new Color32(0x00, 0x60, 0x00, 0xFF);
-        private static readonly Color AttackColor = new Color32(0x80, 0x00, 0x00, 0xFF);
-        private static readonly Color SpeedColor = new Color32(0x80, 0x50, 0x00, 0xFF);
-        private static readonly Color JumpColor = new Color32(0x00, 0x00, 0x80, 0xFF);
+        public static readonly Color TrialColor = new Color32(0x80, 0x00, 0x00, 0xFF);
+        private static readonly Color HealthColor = new Color32(0x00, 0x80, 0x00, 0xFF);
+        private static readonly Color AttackColor = new Color32(0xC8, 0x50, 0x00, 0xFF);
+        private static readonly Color SpeedColor = new Color32(0x80, 0x80, 0x00, 0xFF);
+        private static readonly Color JumpColor = new Color32(0x00, 0x78, 0xC8, 0xFF);
         private static readonly Color PlainColor = new Color32(0x00, 0x00, 0x00, 0xFF);
+        private static readonly Color GenuineColor = new Color32(0x00, 0x00, 0x80, 0xFF);
+        private static readonly Color RecommendedColor = new Color32(0x00, 0x80, 0x00, 0xFF);
+
+        public static string Kind(UpgradeOffer offer)
+        {
+            if (offer.IsTemporary)
+            {
+                return Mal.trial;
+            }
+
+            return offer.Card.IsRare ? Mal.recommended : Mal.genuine;
+        }
+
+        public static Color KindColor(UpgradeOffer offer)
+        {
+            if (offer.IsTemporary)
+            {
+                return TrialColor;
+            }
+
+            return offer.Card.IsRare ? RecommendedColor : GenuineColor;
+        }
+
+        public static int SizeKb(UpgradeCard card)
+        {
+            int hash = 17;
+            foreach (char c in card.Id)
+            {
+                hash = hash * 31 + c;
+            }
+
+            return MinSizeKb + (hash & 0x7FFFFFFF) % SizeRangeKb;
+        }
 
         public static string StatName(UpgradeStat stat)
         {
             switch (stat)
             {
                 case UpgradeStat.MaxHealth:
-                    return "최대 체력";
+                    return Mal.maxhp;
                 case UpgradeStat.Attack:
-                    return "공격력";
+                    return Mal.atk;
                 case UpgradeStat.AttackSpeed:
-                    return "공격 속도";
+                    return Mal.firerate;
                 case UpgradeStat.JumpHeight:
-                    return "점프 높이";
+                    return Mal.mobility;
                 case UpgradeStat.DamageReduction:
-                    return "피해 감소율";
+                    return Mal.dmgcut;
                 case UpgradeStat.Defense:
-                    return "방어력";
+                    return Mal.def;
                 case UpgradeStat.Heal:
-                    return "체력 회복";
+                    return Mal.healstat;
+                case UpgradeStat.Weapon:
+                    return Mal.autoweapon;
                 default:
-                    return "레벨 획득";
+                    return Mal.lvstat;
             }
         }
 
@@ -52,13 +80,15 @@ namespace SSW.Play
                 case UpgradeCategory.Social:
                     return "SNS";
                 case UpgradeCategory.Media:
-                    return "미디어";
+                    return Mal.media;
                 case UpgradeCategory.Document:
-                    return "문서";
+                    return Mal.docs;
                 case UpgradeCategory.Browser:
-                    return "브라우저";
+                    return Mal.browser;
+                case UpgradeCategory.Tool:
+                    return Mal.tools;
                 default:
-                    return "시스템";
+                    return Mal.sysapps;
             }
         }
 
@@ -70,6 +100,7 @@ namespace SSW.Play
                 case UpgradeStat.Heal:
                     return HealthColor;
                 case UpgradeStat.Attack:
+                case UpgradeStat.Weapon:
                     return AttackColor;
                 case UpgradeStat.AttackSpeed:
                     return SpeedColor;
@@ -80,6 +111,26 @@ namespace SSW.Play
             }
         }
 
+        public static string WeaponDetail(UpgradeCard card)
+        {
+            switch (card.Id)
+            {
+                case UpgradeCatalog.PointerId:
+                    return Mal.laserpenlong;
+                case UpgradeCatalog.FloppyId:
+                    return Mal.floppyspinlong;
+                case UpgradeCatalog.PingId:
+                    return Mal.pingponglong;
+                default:
+                    return Mal.mailbomblong;
+            }
+        }
+
+        public static string LevelChange(int from, int to)
+        {
+            return string.Format(Mal.lvup2, from, to);
+        }
+
         public static string Change(UpgradeStat stat, float current, float amount)
         {
             switch (stat)
@@ -88,7 +139,7 @@ namespace SSW.Play
                 case UpgradeStat.Levels:
                     return "+" + Number(stat, amount);
                 default:
-                    return Number(stat, current) + " → " + Number(stat, current + amount);
+                    return Number(stat, current) + " -> " + Number(stat, current + amount);
             }
         }
 

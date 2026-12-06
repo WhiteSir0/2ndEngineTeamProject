@@ -14,9 +14,12 @@ namespace SSW.Play
         private const int TailWidth = 7;
         private const int TailHeight = 6;
         private const int ShadowCorner = 4;
+        private const float HaloScale = 2.6f;
+        private static readonly Color HaloColor = new Color32(0xFF, 0xC8, 0x60, 0xB3);
 
         private readonly Playfield field;
         private readonly RectTransform root;
+        private readonly FxView halo;
         private readonly int width;
         private readonly float speed;
         private readonly float ceiling;
@@ -52,6 +55,9 @@ namespace SSW.Play
             tail.type = Image.Type.Simple;
 
             PixelLabel.Create(root, new RectInt(0, 0, width, Height), style, text, false);
+            halo = field.Fx.Create(PixelFxShape.Halo, "SpeechWordHalo");
+            halo.SetSize(width * HaloScale, Height * HaloScale);
+            halo.SetColor(HaloColor);
             field.AddSurfaceSource(this);
             Refresh();
         }
@@ -81,11 +87,13 @@ namespace SSW.Play
         public void Dispose()
         {
             field.RemoveSurfaceSource(this);
+            halo.Destroy();
             Object.Destroy(root.gameObject);
         }
 
         private void Refresh()
         {
+            halo.Place(new Vector2(left + width * 0.5f, top + Height * 0.5f));
             Vector2Int position = new Vector2Int(Mathf.RoundToInt(left), Mathf.RoundToInt(top));
             if (position == placed)
             {

@@ -25,7 +25,7 @@ namespace SSW.UserSelect
             volume = new VolumePopup(ui, settings);
             Sprite icon = ui.Theme.Icon(PixelIcons.Shutdown, PixelIconSize.Small);
             button = parent.Button(new RectInt(0, 0, UserSelectLayout.PowerWidth, UserSelectLayout.PowerHeight), string.Empty, Toggle, icon);
-            parent.WithTooltip(button, UserSelectTexts.PowerTip);
+            parent.WithTooltip(button, Mal.powertip);
         }
 
         public void Place(RectInt rect)
@@ -46,10 +46,10 @@ namespace SSW.UserSelect
             volume.Close();
             PopupMenuItem[] items =
             {
-                PopupMenuItem.Command(UserSelectTexts.VolumeItem, OpenVolume, SmallIcon(PixelIcons.Sound)),
+                PopupMenuItem.Command(Mal.volitem, OpenVolume, SmallIcon(PixelIcons.Sound)),
                 PopupMenuItem.Separator(),
-                PopupMenuItem.Command(UserSelectTexts.LogoffItem, logoffRequested, SmallIcon(PixelIcons.Keys)),
-                PopupMenuItem.Command(UserSelectTexts.ShutdownItem, shutdownRequested, SmallIcon(PixelIcons.Shutdown))
+                PopupMenuItem.Command(Mal.logoff, logoffRequested, SmallIcon(PixelIcons.Keys)),
+                PopupMenuItem.Command(Mal.shutitem, shutdownRequested, SmallIcon(PixelIcons.Shutdown))
             };
 
             button.IsLatched = true;

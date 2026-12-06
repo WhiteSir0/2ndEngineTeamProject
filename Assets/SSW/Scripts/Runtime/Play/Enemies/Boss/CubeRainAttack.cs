@@ -19,7 +19,7 @@ namespace SSW.Play
             this.field = field;
         }
 
-        public string Message => "Play 모드 진입.\n물리 큐브가 쏟아집니다!";
+        public string Message => Mal.cuberain;
 
         public void Begin(Rect boss)
         {
@@ -44,6 +44,9 @@ namespace SSW.Play
             Rect area = field.World.Area;
             float x = Mathf.Clamp(field.Player.Body.Center.x + Random.Range(-Spread, Spread), area.xMin + 12f, area.xMax - 12f);
             field.Spawn(new FallingCube(field, new Vector2(x, area.yMin - 8f), new Vector2(Random.Range(-40f, 40f), 60f)));
+            DanmakuField danmaku = field.Danmaku;
+            DanmakuShot spray = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Cyan, new Vector2(x, area.yMin + 6f), 90f, 68f).Hurting(5);
+            danmaku.Fan(in spray, danmaku.Scaled(7), 64f);
             dropped++;
             timer = dropped >= CubeCount ? EndPause : Interval;
             return false;

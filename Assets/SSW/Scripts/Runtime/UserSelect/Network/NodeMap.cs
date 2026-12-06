@@ -50,7 +50,9 @@ namespace SSW.UserSelect
             {
                 if (i == ShopSlot)
                 {
-                    nodes.Add(ShopNode(computer, data, previousCleared));
+                    MapNode shop = ShopNode(computer, data, previousCleared);
+                    nodes.Add(shop);
+                    previousCleared = shop.State == MapNodeState.Done;
                 }
 
                 string id = computer.StageIds[i];
@@ -83,6 +85,21 @@ namespace SSW.UserSelect
         public static string ShopId(TeacherComputer computer)
         {
             return computer.Id + ShopSuffix;
+        }
+
+        public static bool TryFindShop(string id, out int computerIndex)
+        {
+            for (int i = 0; i < TeacherComputers.Count; i++)
+            {
+                if (ShopId(TeacherComputers.All[i]) == id)
+                {
+                    computerIndex = i;
+                    return true;
+                }
+            }
+
+            computerIndex = -1;
+            return false;
         }
 
         private static MapNode ShopNode(TeacherComputer computer, SaveData data, bool reachable)

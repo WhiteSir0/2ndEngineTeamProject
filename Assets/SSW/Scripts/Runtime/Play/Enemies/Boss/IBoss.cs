@@ -5,12 +5,17 @@ namespace SSW.Play
         Principal,
         Morph,
         Singer,
-        Bear
+        Bear,
+        Editor,
+        CodeEditor,
+        RiderIde,
+        Printer
     }
 
     public interface IBoss : IEnemy
     {
         float HealthRatio { get; }
         bool IsGuarded { get; }
+        void AddOverload(float amount);
     }
 }

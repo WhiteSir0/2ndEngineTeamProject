@@ -14,18 +14,18 @@ namespace SSW.Tutorial
 {
     public sealed class TutorialDirector : IDisposable
     {
-        private const float StepGap = 0.6f;
-        private const float WalkGoal = 48f;
+        private const float StepGap = 0.45f;
+        private const float WalkGoal = 56f;
         private const float DragGoal = 24f;
-        private const float AnnouncementSeconds = 2.4f;
-        private const float FadeInSeconds = 0.8f;
-        private const float ExitFadeSeconds = 0.6f;
+        private const float AnnouncementSeconds = 1.6f;
+        private const float FadeInSeconds = 0.6f;
+        private const float ExitFadeSeconds = 0.5f;
         private const int DummyOffsetFromRight = 40;
 
-        private static readonly WavePlan Wave = new WavePlan("웨이브 1", new[]
+        private static readonly WavePlan Wave = new WavePlan(Mal.practicewave, new[]
         {
-            new WaveGroup(WaveSpawnKind.FileWorm, 5, 1.4f, TutorialTexts.WormAnnouncement),
-            new WaveGroup(WaveSpawnKind.ErrorPopup, 2, 1.1f, TutorialTexts.PopupAnnouncement)
+            new WaveGroup(WaveSpawnKind.FileWorm, 6, 0.7f, Mal.wormsincoming),
+            new WaveGroup(WaveSpawnKind.ErrorPopup, 2, 1.1f, Mal.popupboom)
         });
 
         private readonly UiosContext context;
@@ -35,7 +35,6 @@ namespace SSW.Tutorial
         private GuideWindow guide;
         private WaveRunner wave;
         private Coroutine flow;
-        private int jumps;
         private int dashes;
         private int launches;
         private bool installing;
@@ -49,7 +48,6 @@ namespace SSW.Tutorial
             this.context = context;
             this.host = host;
             stage = new TutorialStage(context.Ui, sprites);
-            stage.Player.Jumped += () => jumps++;
             stage.Player.Dashed += () => dashes++;
             stage.Programs.Launched += _ => launches++;
             keys = new TutorialKeys(context.Ui, stage.Programs, AskQuit);
@@ -89,7 +87,7 @@ namespace SSW.Tutorial
             if (stage.Player.Health.IsDead && !recovering)
             {
                 recovering = true;
-                Ui.MessageBoxes.Show(TutorialTexts.DeathTitle, TutorialTexts.DeathBody, MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => RestartWave());
+                Ui.MessageBoxes.Show(Mal.caught, Mal.deletedlol, MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => RestartWave());
             }
         }
 
@@ -100,6 +98,7 @@ namespace SSW.Tutorial
                 host.StopCoroutine(flow);
             }
 
+            context.Sound.StopMusic();
             Time.timeScale = 1f;
             Ui.Keys.Remove(keys);
             guide?.Destroy();
@@ -108,24 +107,24 @@ namespace SSW.Tutorial
 
         private IEnumerator Run()
         {
-            stage.Hud.SetStatus(TutorialTexts.StatusPractice);
+            stage.Hud.SetStatus(Mal.hackpractice);
             yield return Ui.Transition.FadeInRoutine(FadeInSeconds);
+            context.Sound.PlayMusic(BgmTrack.Desktop);
             stage.LockLayout();
             stage.SetControls(true);
-            yield return Wait(0.4f);
+            yield return Wait(0.35f);
 
-            int jumpsBefore = jumps;
             float walkBefore = stage.Player.DistanceWalked;
-            yield return Step(TutorialTexts.MoveAndJump, new[] { TutorialTexts.KeyA, TutorialTexts.KeyD, TutorialTexts.KeySpace }, () => jumps > jumpsBefore && stage.Player.DistanceWalked - walkBefore >= WalkGoal);
+            yield return Step(Mal.wasdgo, new[] { Mal.keyw, Mal.keya, Mal.keys, Mal.keyd }, () => stage.Player.DistanceWalked - walkBefore >= WalkGoal);
 
             int dashesBefore = dashes;
-            yield return Step(TutorialTexts.Dash, new[] { TutorialTexts.KeyShift }, () => dashes > dashesBefore);
-
-            float dragBefore = stage.TotalDragged();
-            yield return Step(TutorialTexts.DragWindow, new[] { TutorialTexts.KeyMouse }, () => stage.TotalDragged() - dragBefore >= DragGoal);
+            yield return Step(Mal.zoomzoom, new[] { Mal.spacebar }, () => dashes > dashesBefore);
 
             PracticeDummy dummy = SpawnDummy();
-            yield return Step(TutorialTexts.Attack, new[] { TutorialTexts.KeyF, TutorialTexts.KeyClick }, () => dummy.IsDefeated);
+            yield return Step(Mal.pewpew, new[] { Mal.lclick, Mal.fkey }, () => dummy.IsDefeated);
+
+            float dragBefore = stage.TotalDragged();
+            yield return Step(Mal.yeetwindow, new[] { Mal.dragkey }, () => stage.TotalDragged() - dragBefore >= DragGoal);
 
             AugmentInfo installed = null;
             installing = true;
@@ -140,13 +139,10 @@ namespace SSW.Tutorial
             stage.Programs.Add(installed);
             int launchesBefore = launches;
             string hotkey = stage.Programs.Count.ToString();
-            yield return Step(string.Format(TutorialTexts.UseProgramFormat, installed.ExeName, hotkey), new[] { hotkey, TutorialTexts.KeyDoubleClick }, () => launches > launchesBefore);
+            yield return Step(string.Format(Mal.runexe, installed.ExeName, hotkey), new[] { hotkey, Mal.dblclick }, () => launches > launchesBefore);
 
-            yield return Announce(TutorialTexts.WaveWarning);
-            while (!stage.Player.Body.Grounded)
-            {
-                yield return null;
-            }
+            context.Sound.PlayMusic(BgmTrack.Battle);
+            yield return Announce(Mal.alarm);
 
             StartWave();
             while (!wave.IsComplete)
@@ -201,13 +197,13 @@ namespace SSW.Tutorial
             }
 
             shownEnemies = count;
-            stage.Hud.SetStatus(count > 0 ? string.Format(TutorialTexts.StatusWaveFormat, count) : string.Empty);
+            stage.Hud.SetStatus(count > 0 ? string.Format(Mal.practicestatus, count) : string.Empty);
         }
 
         private PracticeDummy SpawnDummy()
         {
-            RectInt start = stage.StartWindow.Bounds;
-            PracticeDummy dummy = new PracticeDummy(stage.Field, new Vector2(start.xMax - DummyOffsetFromRight, start.y));
+            Rect area = stage.Field.World.Area;
+            PracticeDummy dummy = new PracticeDummy(stage.Field, new Vector2(area.center.x + DummyOffsetFromRight, area.center.y + 10f));
             stage.Field.Spawn(dummy);
             return dummy;
         }
@@ -229,13 +225,14 @@ namespace SSW.Tutorial
         private IEnumerator Finish()
         {
             finishing = true;
+            context.Sound.StopMusic();
             stage.SetControls(false);
             stage.Hud.SetStatus(string.Empty);
             leaving = true;
             while (!SaveProgress(out string saveError))
             {
                 MessageBoxResult? decision = null;
-                Ui.MessageBoxes.Show(TutorialTexts.ClearWindowTitle, string.Format(TutorialTexts.SaveFailedFormat, saveError), MessageBoxIcon.Error, MessageBoxButtons.YesNo, result => decision = result);
+                Ui.MessageBoxes.Show(Mal.practiceclear, string.Format(Mal.tutosavefail, saveError), MessageBoxIcon.Error, MessageBoxButtons.YesNo, result => decision = result);
                 while (!decision.HasValue)
                 {
                     yield return null;
@@ -263,7 +260,7 @@ namespace SSW.Tutorial
             if (next == SceneNames.Title)
             {
                 bool acknowledged = false;
-                Ui.MessageBoxes.Show(TutorialTexts.ClearWindowTitle, TutorialTexts.NextMissing, MessageBoxIcon.Info, MessageBoxButtons.Ok, _ => acknowledged = true);
+                Ui.MessageBoxes.Show(Mal.practiceclear, Mal.nonext, MessageBoxIcon.Info, MessageBoxButtons.Ok, _ => acknowledged = true);
                 while (!acknowledged)
                 {
                     yield return null;
@@ -305,7 +302,7 @@ namespace SSW.Tutorial
                 return;
             }
 
-            Ui.MessageBoxes.Show(TutorialTexts.QuitTitle, TutorialTexts.QuitBody, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
+            Ui.MessageBoxes.Show(Mal.practicequit, Mal.practicequitq, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
             {
                 if (result != MessageBoxResult.Yes)
                 {
@@ -313,6 +310,7 @@ namespace SSW.Tutorial
                 }
 
                 leaving = true;
+                context.Sound.StopMusic();
                 Ui.Cursor.Push(PixelCursorShape.Busy);
                 host.StartCoroutine(SceneTransitions.FadeAndLoad(Ui, context.Scenes, SceneNames.Title, ExitFadeSeconds));
             }, 1);

@@ -29,6 +29,7 @@ namespace SSW.Stage
         public int Reward { get; }
         public BossKind BossKind { get; private set; }
         public int BossHealth { get; private set; }
+        public int BossTier { get; private set; }
         public string BossTitle { get; private set; } = string.Empty;
         public string BossStatusFormat { get; private set; } = string.Empty;
         public IReadOnlyList<WaveSpawnKind> Reinforcements { get; private set; } = Array.Empty<WaveSpawnKind>();
@@ -84,6 +85,12 @@ namespace SSW.Stage
             return this;
         }
 
+        public StageWave WithBossTier(int tier)
+        {
+            BossTier = tier;
+            return this;
+        }
+
         public int EnemyCount
         {
             get
@@ -107,7 +114,7 @@ namespace SSW.Stage
             {
                 foreach (WaveGroup group in lane.Groups)
                 {
-                    if (EnemySpawner.CanMorphInto(group.Kind))
+                    if (group.Count > 0 && EnemySpawner.CanMorphInto(group.Kind))
                     {
                         kind = group.Kind;
                         return true;
