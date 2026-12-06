@@ -10,7 +10,6 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, "Tools", "PixelArt"))
 
 from pixelpng import Canvas, read_png
 
