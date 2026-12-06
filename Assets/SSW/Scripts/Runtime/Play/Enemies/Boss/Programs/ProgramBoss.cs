@@ -107,7 +107,7 @@ namespace SSW.Play
             banner = new BossBanner(field, profile.BannerTitle);
             declaration = new PatternDeclaration(field, spec.Icon);
             guardTag = new GuardTag(field);
-            cards = new BossCardRunner(field, this, profile.MaxHealth, CardDamageScale, profile.Portrait);
+            cards = new BossCardRunner(field, this, profile.MaxHealth, CardDamageScale, new[] { profile.Portrait });
             rest = new PatternRest(field);
             beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;

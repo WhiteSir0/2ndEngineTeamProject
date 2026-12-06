@@ -200,7 +200,7 @@ namespace SSW.Play
             rules = new RuleWatch(field);
             stamp = new ApprovalStamp(field, blackout, OnStampBounced);
             declaration = new PatternDeclaration(field, PixelIcons.Boss);
-            cards = new BossCardRunner(field, this, maxHealth, CardDamageScale, field.Sprites.PrincipalIdle[0]);
+            cards = new BossCardRunner(field, this, maxHealth, CardDamageScale, field.Sprites.PrincipalKnife);
             rest = new PatternRest(field);
             cards.SetCards(PrincipalBossCards.Create());
             beams = new BossLaserSet(field.Lasers);

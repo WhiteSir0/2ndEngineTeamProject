@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using SSW.Core.Audio;
 using UnityEngine;
 
@@ -23,13 +24,13 @@ namespace SSW.Play
         private float elapsed;
         private bool midWindupRing;
 
-        public BossCardRunner(Playfield field, IPlayActor owner, int maxHealth, float activeDamageScale, Sprite portrait)
+        public BossCardRunner(Playfield field, IPlayActor owner, int maxHealth, float activeDamageScale, IReadOnlyList<Sprite> portraitFrames)
         {
             this.field = field;
             this.owner = owner;
             this.maxHealth = maxHealth;
             this.activeDamageScale = activeDamageScale;
-            cutIn = new CardCutIn(field, portrait);
+            cutIn = new CardCutIn(field, portraitFrames);
             title = new CardTitle(field);
         }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SSW.PixelUI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,6 +17,8 @@ namespace SSW.Play
         private const float PortraitHeightRatio = 0.48f;
         private const float PortraitCenterX = 0.68f;
         private const int PortraitDrift = 16;
+        private const float FrameDelay = 0.15f;
+        private const float FrameSeconds = 0.1f;
         private const int StreakCount = 14;
         private const int StreakMinLength = 18;
         private const int StreakMaxLength = 72;
@@ -25,10 +28,11 @@ namespace SSW.Play
         private static readonly Color StreakLight = new Color(1f, 1f, 1f, 0.55f);
 
         private readonly Playfield field;
-        private readonly Sprite portraitSprite;
+        private readonly IReadOnlyList<Sprite> frames;
         private readonly RectTransform back;
         private readonly CanvasGroup backGroup;
         private readonly RectTransform portrait;
+        private readonly Image portraitImage;
         private readonly RectTransform[] streaks = new RectTransform[StreakCount];
         private readonly Image[] streakImages = new Image[StreakCount];
         private readonly int[] streakLength = new int[StreakCount];
@@ -37,13 +41,14 @@ namespace SSW.Play
         private readonly float[] streakPhase = new float[StreakCount];
         private Vector2Int portraitSize;
         private Vector2Int shownPortrait;
+        private int shownFrame;
         private int shownBackStep;
         private float time;
 
-        public CardCutIn(Playfield field, Sprite portrait)
+        public CardCutIn(Playfield field, IReadOnlyList<Sprite> frames)
         {
             this.field = field;
-            portraitSprite = portrait;
+            this.frames = frames;
             back = PixelNode.Create("CardCutIn", field.Ui.Layer(PixelLayer.Taskbar));
             PixelNode.Stretch(back, 0, 0, 0, 0);
             backGroup = back.gameObject.AddComponent<CanvasGroup>();
@@ -54,8 +59,8 @@ namespace SSW.Play
                 streakImages[i] = PixelNode.AddImage(streaks[i], null, StreakLight);
             }
 
-            this.portrait = PixelNode.Create("Portrait", back);
-            PixelNode.AddImage(this.portrait, portrait, Color.white);
+            portrait = PixelNode.Create("Portrait", back);
+            portraitImage = PixelNode.AddImage(portrait, frames[0], Color.white);
             back.gameObject.SetActive(false);
         }
 
@@ -63,7 +68,7 @@ namespace SSW.Play
         {
             time = 0f;
             Rect area = field.World.Area;
-            Rect source = portraitSprite.rect;
+            Rect source = frames[0].rect;
             int scale = Mathf.Max(1, Mathf.CeilToInt(area.height * PortraitHeightRatio / source.height));
             portraitSize = new Vector2Int(Mathf.RoundToInt(source.width) * scale, Mathf.RoundToInt(source.height) * scale);
             Color streakAccent = new Color(accent.r, accent.g, accent.b, StreakLight.a);
@@ -77,6 +82,8 @@ namespace SSW.Play
             }
 
             shownPortrait = new Vector2Int(int.MinValue, int.MinValue);
+            shownFrame = 0;
+            portraitImage.sprite = frames[0];
             shownBackStep = -1;
             back.SetAsLastSibling();
             back.gameObject.SetActive(true);
@@ -119,6 +126,13 @@ namespace SSW.Play
             {
                 shownBackStep = step;
                 backGroup.alpha = step / (float)FadeSteps;
+            }
+
+            int frame = Mathf.Clamp(Mathf.FloorToInt((time - FrameDelay) / FrameSeconds), 0, frames.Count - 1);
+            if (frame != shownFrame)
+            {
+                shownFrame = frame;
+                portraitImage.sprite = frames[frame];
             }
 
             float slide = PixelEasing.Evaluate(PixelEase.OutCubic, PixelEasing.Quantize(Mathf.Clamp01(time / SlideSeconds), MoveSteps));
