@@ -7,7 +7,6 @@ namespace SSW.Play
     public sealed class ClubSite : IEnemy
     {
         public const int Width = ClubSiteView.Width;
-        private const int Height = ClubSiteView.Height;
         private const int MaxHealth = 50;
         private const float AppearSeconds = 0.4f;
         private const float IdleSeconds = 2.2f;
@@ -34,7 +33,7 @@ namespace SSW.Play
 
         private readonly Playfield field;
         private readonly ClubSiteView view;
-        private readonly RectTransform root;
+        private readonly int height;
         private readonly float phase;
         private Vector2 anchor;
         private Vector2 topLeft;
@@ -60,10 +59,10 @@ namespace SSW.Play
             health = field.Threat.Health(MaxHealth);
             anchor = anchorTopLeft;
             topLeft = anchorTopLeft;
-            view = new ClubSiteView(field.Ui.Theme, field.ActorRoot);
-            root = view.Root;
-            PixelNode.Move(root, new Vector2Int(Mathf.RoundToInt(topLeft.x), Mathf.RoundToInt(topLeft.y)));
-            root.localScale = new Vector3(1f, 0f, 1f);
+            view = new ClubSiteView(field);
+            height = view.Height;
+            view.Place(topLeft);
+            view.SetUnfold(0f);
             field.Play(UiSound.WindowOpen);
         }
 
@@ -79,7 +78,7 @@ namespace SSW.Play
 
         public bool IsFinished { get; private set; }
         public bool IsDefeated { get; private set; }
-        public Rect Hurtbox => new Rect(topLeft.x, topLeft.y, Width, Height);
+        public Rect Hurtbox => new Rect(topLeft.x, topLeft.y, Width, height);
         public bool CanBeHit => !IsDefeated && state != SiteState.Appearing;
         public int Bounty => 4;
 
@@ -91,10 +90,10 @@ namespace SSW.Play
             switch (state)
             {
                 case SiteState.Appearing:
-                    root.localScale = new Vector3(1f, Mathf.Clamp01(Mathf.Floor(age / AppearSeconds * 6f) / 6f), 1f);
+                    view.SetUnfold(Mathf.Clamp01(Mathf.Floor(age / AppearSeconds * 6f) / 6f));
                     if (age >= AppearSeconds)
                     {
-                        root.localScale = Vector3.one;
+                        view.SetUnfold(1f);
                         Enter(SiteState.Idle);
                     }
 
@@ -149,7 +148,7 @@ namespace SSW.Play
             }
 
             float jitter = shake > 0f ? (Mathf.FloorToInt(shake * 40f) % 2 == 0 ? 2f : -2f) : 0f;
-            PixelNode.Move(root, new Vector2Int(Mathf.RoundToInt(topLeft.x + jitter), Mathf.RoundToInt(topLeft.y)));
+            view.Place(new Vector2(topLeft.x + jitter, topLeft.y));
         }
 
         public void TakeHit(Hit hit)
@@ -161,7 +160,7 @@ namespace SSW.Play
 
             int damage = state == SiteState.Open || hit.IsCounter ? hit.Damage * 2 : hit.Damage;
             health -= damage;
-            field.Numbers.Show(new Vector2(Hurtbox.center.x, topLeft.y + Height), damage, BodyEnemy.DamageNumberColor);
+            field.Numbers.Show(new Vector2(Hurtbox.center.x, topLeft.y + height), damage, BodyEnemy.DamageNumberColor);
             shake = 0.2f;
             if (health > 0)
             {
@@ -180,7 +179,7 @@ namespace SSW.Play
 
         public void Dispose()
         {
-            Object.Destroy(root.gameObject);
+            view.Destroy();
         }
 
         private void Enter(SiteState next)
@@ -260,7 +259,7 @@ namespace SSW.Play
 
         private void ThrowOne()
         {
-            Vector2 from = new Vector2(topLeft.x + ClubSiteView.TrayCenterX, topLeft.y + Height + 4f);
+            Vector2 from = new Vector2(topLeft.x + ClubSiteView.ShotOffsetX, topLeft.y + height + 4f);
             Vector2 aim = (field.Player.Body.Center - from).normalized;
             field.Spawn(new NumberShot(field, from, aim * ShotSpeed, Random.Range(1, 101)));
             DanmakuField danmaku = field.Danmaku;
@@ -280,7 +279,7 @@ namespace SSW.Play
             Rect area = field.World.Area;
             Vector2 player = field.Player.Body.Center;
             float targetX = Mathf.Clamp(player.x - Width * 0.5f, area.xMin + 8f, area.xMax - Width - 8f);
-            float targetY = Mathf.Clamp(player.y - HoverAbovePlayer - Height * 0.5f, MinTop, area.yMax - Height - 32f);
+            float targetY = Mathf.Clamp(player.y - HoverAbovePlayer - height * 0.5f, MinTop, area.yMax - height - 32f);
             anchor.x = Mathf.MoveTowards(anchor.x, targetX, DriftSpeed * deltaTime);
             anchor.y = Mathf.MoveTowards(anchor.y, targetY, 30f * deltaTime);
             topLeft = new Vector2(Mathf.Clamp(anchor.x + Mathf.Sin(age * 0.6f + phase) * SwayWidth, area.xMin + 4f, area.xMax - Width - 4f), anchor.y + Mathf.Sin(age * 1.3f + phase) * 5f);

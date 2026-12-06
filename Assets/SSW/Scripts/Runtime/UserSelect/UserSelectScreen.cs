@@ -65,10 +65,10 @@ namespace SSW.UserSelect
             outline = new SelectionOutline(ui, root, sprites);
             PixelBuilder builder = ui.Build(root);
             Sprite virus = ui.Theme.Icon(PixelIcons.Virus, PixelIconSize.Small);
-            startButton = builder.Button(new RectInt(0, 0, UserSelectLayout.StartWidth, UserSelectLayout.StartHeight), UserSelectTexts.Start, RequestStart, PixelButtonOptions.Push(ui.Theme, virus, PixelFontStyle.Bold));
+            startButton = builder.Button(new RectInt(0, 0, UserSelectLayout.StartWidth, UserSelectLayout.StartHeight), Mal.gobtn, RequestStart, PixelButtonOptions.Push(ui.Theme, virus, PixelFontStyle.Bold));
             startButton.IsDefault = true;
             startButton.interactable = false;
-            footer = builder.Label(new RectInt(0, 0, 0, 0), UserSelectTexts.Hint, ui.Kit.Text(FooterColor, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+            footer = builder.Label(new RectInt(0, 0, 0, 0), Mal.arrowspick, ui.Kit.Text(FooterColor, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle), false);
             power = new PowerMenu(ui, settings, builder, () => LogoffRequested?.Invoke(), () => ShutdownRequested?.Invoke());
             keys = new UserSelectKeys(ui.Windows, MoveHorizontal, MoveVertical, RequestStart, power.Toggle);
 

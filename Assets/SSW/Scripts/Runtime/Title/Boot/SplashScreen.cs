@@ -21,7 +21,6 @@ namespace SSW.Title.Boot
         private const int CopyrightTop = 330;
         private const float FadeStart = 0.55f;
         private const float FadeStep = 0.15f;
-        private const string Copyright = "Copyright (C) 1981-1998 UIOS Corp.";
         private static readonly Vector2Int WordmarkOffset = new Vector2Int(52, 13);
         private static readonly Color32 CopyrightColor = new Color32(0x80, 0x80, 0x80, 0xFF);
         private static readonly Color32[] FadeLevels =
@@ -72,7 +71,7 @@ namespace SSW.Title.Boot
             wipe.gameObject.AddComponent<RectMask2D>();
             PixelNode.CreateImage("Letters", wipe, new RectInt(0, 0, 112, 24), brand.LogoWordmark, Color.white);
             PixelLabelStyle copyrightStyle = ui.Kit.Text(CopyrightColor, PixelFontStyle.Small, PixelTextAlign.Center);
-            PixelLabel.Create(stage, new RectInt(0, CopyrightTop, StageWidth, 14), copyrightStyle, Copyright, false);
+            PixelLabel.Create(stage, new RectInt(0, CopyrightTop, StageWidth, 14), copyrightStyle, Mal.splashc, false);
 
             ui.Screen.MetricsChanged += Layout;
             Layout(ui.Screen.Metrics);

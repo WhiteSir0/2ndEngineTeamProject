@@ -428,7 +428,7 @@ namespace SSW.Play
                         beams.CancelAll();
                         Enter(ProgramState.Resting);
                         view.SetStatus(profile.IdleStatus);
-                        Say(ProgramBossTexts.RestBanner, BossMood.Calm);
+                        Say(Mal.resting, BossMood.Calm);
                     }
 
                     break;
@@ -547,11 +547,11 @@ namespace SSW.Play
             StopMovement();
             Enter(ProgramState.Broken);
             view.SetTitle(ProgramTitleState.Hung);
-            view.SetStatus(ProgramBossTexts.HungStatus);
-            Say(ProgramBossTexts.BreakBanner, BossMood.Exposed);
+            view.SetStatus(Mal.nothere);
+            Say(Mal.breaknow, BossMood.Exposed);
             declaration.Dismiss();
             banner.SetOverload(1f, true);
-            Field.Numbers.Show(Center + new Vector2(0f, -14f), ProgramBossTexts.BreakCallout, BreakColor);
+            Field.Numbers.Show(Center + new Vector2(0f, -14f), Mal.breakpop2, BreakColor);
             Field.HitStop(0.11f);
             Field.SlowMo(0.35f, 0.22f);
             Field.Shake(4.2f, 0.35f);
@@ -567,7 +567,7 @@ namespace SSW.Play
             Enter(ProgramState.Card);
             view.SetTitle(ProgramTitleState.Error);
             view.SetStatus(profile.IdleStatus);
-            Say(cards.IsSurviveActive ? BossCardTexts.BannerSurviveText : BossCardTexts.BannerActiveText, BossMood.Danger);
+            Say(cards.IsSurviveActive ? Mal.surviveit : Mal.fatal0e, BossMood.Danger);
         }
 
         private void TickCard(float deltaTime)
@@ -593,7 +593,7 @@ namespace SSW.Play
         private void FinishCard()
         {
             view.SetTitle(ProgramTitleState.Active);
-            Say(BossCardTexts.BannerClearedText, BossMood.Exposed);
+            Say(Mal.handledbanner, BossMood.Exposed);
             Enter(ProgramState.Resting);
         }
 
@@ -616,7 +616,7 @@ namespace SSW.Play
             Enter(ProgramState.Dying);
             cards.Abort();
             view.SetTitle(ProgramTitleState.Closed);
-            view.SetStatus(ProgramBossTexts.CrashStatus);
+            view.SetStatus(Mal.illegalop);
             Say(profile.DefeatText, BossMood.Calm);
             declaration.Dismiss();
             banner.SetOverload(0f, false);
@@ -661,7 +661,7 @@ namespace SSW.Play
             }
 
             invulnerableNotice = InvulnerableNoticeSeconds;
-            Field.Numbers.Show(new Vector2(Center.x, topLeft.y), BossCardTexts.InvulnerableCallout, InvulnerableColor);
+            Field.Numbers.Show(new Vector2(Center.x, topLeft.y), Mal.godmode, InvulnerableColor);
             Field.Play(UiSound.Deny);
         }
 
@@ -675,7 +675,7 @@ namespace SSW.Play
 
             weakCallout = WeakCalloutGap;
             Rect spot = WeakSpot;
-            Field.Numbers.Show(new Vector2(spot.center.x, spot.yMin - 6f), ProgramBossTexts.WeakSpotCallout, WeakNumber);
+            Field.Numbers.Show(new Vector2(spot.center.x, spot.yMin - 6f), Mal.xhit, WeakNumber);
             Field.Sparks.Burst(spot.center, Vector2.up, 8, 120f, Color.white, WeakNumber, 160f, 0.24f, 2);
         }
 

@@ -186,7 +186,7 @@ namespace SSW.Play
             {
                 PixelBuilder builder = ui.Build(opened);
                 builder.Icon(8, 7, slot.Info.IconName);
-                builder.Label(new RectInt(46, 6, 114, 15), "실행 중...", PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
+                builder.Label(new RectInt(46, 6, 114, 15), Mal.running, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
                 PixelProgressBar bar = builder.ProgressBar(new RectInt(46, 24, 114, 14));
                 ui.Tweens.Value(0f, 1f, new PixelTweenSettings(ProgramWindowSeconds * 0.8f).WithSteps(8), bar.SetValue, null, opened);
             }, from);

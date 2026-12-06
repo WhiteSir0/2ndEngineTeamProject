@@ -24,7 +24,6 @@ namespace SSW.Play
         private const int HurtInsetX = 6;
         private const int HurtInsetTop = 6;
         private const int HurtInsetBottom = 2;
-        private const string QuarantineTitle = "격리됨";
         private const float FirstDelay = 2f;
         private const float BlobInterval = 2.6f;
         private const int BlobCount = 9;
@@ -95,11 +94,11 @@ namespace SSW.Play
             switch (kind)
             {
                 case BossKind.Morph:
-                    return "메타몽 코어";
+                    return Mal.guardmh;
                 case BossKind.Singer:
-                    return "푸린 코어";
+                    return Mal.guarddy;
                 default:
-                    return "곰돌이 코어";
+                    return Mal.guardsh;
             }
         }
 
@@ -316,7 +315,7 @@ namespace SSW.Play
             PixelNode.CreateImage("Title", root, new RectInt(TitleInset, TitleInset, frameWidth - TitleInset * 2, TitleHeight), theme.Ui.TitlebarInactive, Color.white);
             PixelNode.CreateImage("Lock", root, new RectInt(4, 2, 16, 16), theme.Icon(PixelIcons.Lock, PixelIconSize.Small), Color.white);
             PixelLabelStyle titleStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle);
-            PixelLabel.Create(root, new RectInt(21, TitleInset, frameWidth - 24, TitleHeight), titleStyle, QuarantineTitle, false);
+            PixelLabel.Create(root, new RectInt(21, TitleInset, frameWidth - 24, TitleHeight), titleStyle, Mal.quarantined, false);
 
             Image status = PixelNode.CreateImage("Status", root, new RectInt(FrameInset, StatusTop, bayWidth, StatusHeight), theme.Ui.PanelThinSunken, Color.white);
             status.type = Image.Type.Sliced;

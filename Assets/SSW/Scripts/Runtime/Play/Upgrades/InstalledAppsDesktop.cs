@@ -47,7 +47,7 @@ namespace SSW.Play
             badgeStyle = PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Tiny, ui.Theme.Palette.Text, PixelTextAlign.Center, PixelTextVertical.Middle);
             tagStyle = PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Tiny, UpgradeTexts.TrialColor, PixelTextAlign.Center, PixelTextVertical.Middle);
             badgeWidth = Mathf.Max(Measure(badgeStyle, WidestLevel), Measure(badgeStyle, WidestCount)) + BadgePadding * 2;
-            tagWidth = Measure(tagStyle, UpgradeTexts.Trial) + TagPadding * 2;
+            tagWidth = Measure(tagStyle, Mal.trial) + TagPadding * 2;
             loadout.Changed += Rebuild;
             programs.Added += Relayout;
             Rebuild();
@@ -171,7 +171,7 @@ namespace SSW.Play
             PixelBuilder builder = ui.Build(tag);
             RectInt box = new RectInt(0, 0, tagWidth, TagHeight);
             builder.Panel(box, PixelPanel.Tooltip);
-            builder.Label(box, UpgradeTexts.Trial, tagStyle, false);
+            builder.Label(box, Mal.trial, tagStyle, false);
             tag.gameObject.SetActive(false);
             return tag.gameObject;
         }
@@ -179,8 +179,8 @@ namespace SSW.Play
         private string BadgeText(UpgradeCard card)
         {
             return card.IsWeapon
-                ? string.Format(UpgradeTexts.LevelFormat, loadout.WeaponLevel(card))
-                : string.Format(UpgradeTexts.CountFormat, loadout.Installs(card));
+                ? string.Format(Mal.lvl, loadout.WeaponLevel(card))
+                : string.Format(Mal.stack, loadout.Installs(card));
         }
 
         private void Relayout()

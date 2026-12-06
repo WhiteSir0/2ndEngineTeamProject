@@ -6,9 +6,9 @@ namespace SSW.Play
         Morph,
         Singer,
         Bear,
-        Defrag,
-        CdPlayer,
-        Modem,
+        Editor,
+        CodeEditor,
+        RiderIde,
         Printer
     }
 

@@ -18,7 +18,7 @@ namespace SSW.Play
         private const float GuardedScale = 0.65f;
         private const float ExposedScale = 2f;
         private const float EntrySeconds = 0.55f;
-        private const float DieFramesPerSecond = 7f;
+        private const float DieFramesPerSecond = 5f;
         private const float DieHoldSeconds = 0.65f;
         private const float PoofInterval = 0.16f;
         private const float PerchMinDistance = 100f;
@@ -30,8 +30,6 @@ namespace SSW.Play
         private const float CardGlideSpeed = 340f;
         private const float CardDriftSpeed = 95f;
         private const float InvulnerableNoticeSeconds = 0.35f;
-        private const string BreakBannerText = "응답 없음! (BREAK)";
-        private const string BreakCallout = "BREAK!";
         private static readonly Color HurtColor = new Color(1f, 0.55f, 0.55f, 1f);
         private static readonly Color GuardedNumber = new Color(0.76f, 0.78f, 0.86f, 1f);
         private static readonly Color ExposedNumber = new Color(1f, 0.55f, 0.2f, 1f);
@@ -191,7 +189,7 @@ namespace SSW.Play
                 if (invulnerableNotice <= 0f)
                 {
                     invulnerableNotice = InvulnerableNoticeSeconds;
-                    Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), BossCardTexts.InvulnerableCallout, InvulnerableColor);
+                    Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), Mal.godmode, InvulnerableColor);
                     Field.Play(UiSound.Deny);
                 }
 
@@ -409,10 +407,10 @@ namespace SSW.Play
             Beams.CancelAll();
             Body.Velocity = Vector2.zero;
             Guard = BossGuard.Exposed;
-            Say(BreakBannerText, BossMood.Exposed);
+            Say(Mal.breakbanner, BossMood.Exposed);
             declaration.Dismiss();
             banner.SetOverload(1f, true);
-            Field.Numbers.Show(Body.Center + new Vector2(0f, -14f), BreakCallout, BreakColor);
+            Field.Numbers.Show(Body.Center + new Vector2(0f, -14f), Mal.breakpop, BreakColor);
             Field.HitStop(0.11f);
             Field.SlowMo(0.35f, 0.22f);
             Field.Shake(4.2f, 0.35f);
@@ -458,7 +456,7 @@ namespace SSW.Play
             banner.SetOverload(0f, false);
             Guard = BossGuard.Normal;
             Body.Velocity = Vector2.zero;
-            Say(cards.IsSurviveActive ? BossCardTexts.BannerSurviveText : BossCardTexts.BannerActiveText, BossMood.Danger);
+            Say(cards.IsSurviveActive ? Mal.surviveit : Mal.fatal0e, BossMood.Danger);
             OnCardStarted();
         }
 
@@ -491,7 +489,7 @@ namespace SSW.Play
         {
             Guard = BossGuard.Normal;
             Body.Velocity = Vector2.zero;
-            Say(BossCardTexts.BannerClearedText, BossMood.Exposed);
+            Say(Mal.handledbanner, BossMood.Exposed);
             OnCardEnded();
         }
 

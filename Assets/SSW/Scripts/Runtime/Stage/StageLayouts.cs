@@ -22,30 +22,20 @@ namespace SSW.Stage
         public static readonly IReadOnlyList<StageWindowSpec> Arena = new[] { Shelf(330, 248), Tiers(462, 170), Spring(190, 200) };
         public static readonly IReadOnlyList<StageWindowSpec> PrincipalHall = new[] { Shelf(90, 96), Tiers(462, 130), Spring(180, 186), Shelf(330, 248) };
 
-        private static readonly string[][] ShelfTitles =
-        {
-            new[] { "Unity - Hierarchy", "Rider - Player.cs", "Scene" },
-            new[] { "Visual Studio - 출력", "Steam 친구", "main.cpp" },
-            new[] { "GitHub Desktop", "Fork - main", "터미널" },
-            new[] { "교무 시스템", "결재 문서함", "CCTV 뷰어" }
-        };
-
-        private static readonly string[] LiftTitles = { "Unity - Timeline", "빌드 진행 중", "배포 파이프라인", "전자 결재 승강기" };
-        private static readonly string[] SpringTitles = { "Unity - Physics", "압축 풀기.zip", "서버 재시작", "긴급 공지" };
-        private static readonly string[] ScannerTitles = { "백신 실시간 검사", "컴파일러 오류 검사", "방화벽 패킷 검사", "교내 보안 검사" };
+        private static readonly string[][] ShelfTitles = { Mal.shelfmh, Mal.shelfdy, Mal.shelfsh, Mal.shelfboss };
 
         public static string Title(StageWindowSpec spec, int computer, int order)
         {
             switch (spec.Kind)
             {
                 case StageWindowKind.Lift:
-                    return LiftTitles[computer];
+                    return Mal.lifts[computer];
                 case StageWindowKind.Spring:
-                    return SpringTitles[computer];
+                    return Mal.springs[computer];
                 case StageWindowKind.Scanner:
-                    return ScannerTitles[computer];
+                    return Mal.scanners[computer];
                 case StageWindowKind.Recycle:
-                    return StageTexts.RecycleWindowTitle;
+                    return Mal.recycletitle;
                 default:
                     string[] titles = ShelfTitles[computer];
                     return titles[order % titles.Length];

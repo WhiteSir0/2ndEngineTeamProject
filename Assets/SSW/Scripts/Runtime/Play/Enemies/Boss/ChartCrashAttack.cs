@@ -50,7 +50,7 @@ namespace SSW.Play
             }
         }
 
-        public string Message => "주가 폭락! 빈 칸으로 피해!";
+        public string Message => Mal.chartcrash;
 
         private static float Duration => WarnSeconds + RiseSeconds + HoldSeconds + CrashSeconds;
 

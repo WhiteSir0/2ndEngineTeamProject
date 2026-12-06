@@ -38,13 +38,13 @@ namespace SSW.Play
             switch (rule)
             {
                 case SchoolRule.NoJumping:
-                    return "대시 금지";
+                    return Mal.nodash;
                 case SchoolRule.NoAttacking:
-                    return "공격 금지";
+                    return Mal.noshoot;
                 case SchoolRule.KeepMoving:
-                    return "멈추지 마";
+                    return Mal.nostop;
                 default:
-                    return "창 건드리지 마";
+                    return Mal.nowindow;
             }
         }
 

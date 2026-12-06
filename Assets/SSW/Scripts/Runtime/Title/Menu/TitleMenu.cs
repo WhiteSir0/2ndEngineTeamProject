@@ -46,13 +46,13 @@ namespace SSW.Title.Menu
             bool hasSave = saves.Exists();
             return new[]
             {
-                PopupMenuItem.Command(TitleMenuTexts.NewGameItem, StartNewGame, LargeIcon(PixelIcons.NewGame)),
-                PopupMenuItem.Command(TitleMenuTexts.ContinueItem, ContinueGame, LargeIcon(PixelIcons.Continue), hasSave),
-                PopupMenuItem.Command(TitleMenuTexts.SettingsItem, OpenSettingsFromStart, LargeIcon(PixelIcons.Settings)),
-                PopupMenuItem.Command(TitleMenuTexts.EraseItem, AskEraseSave, LargeIcon(PixelIcons.Erase), hasSave),
-                PopupMenuItem.Command(TitleMenuTexts.RunItem, openRun, LargeIcon(PixelIcons.Computer)),
+                PopupMenuItem.Command(Mal.newrun, StartNewGame, LargeIcon(PixelIcons.NewGame)),
+                PopupMenuItem.Command(Mal.keepgoing, ContinueGame, LargeIcon(PixelIcons.Continue), hasSave),
+                PopupMenuItem.Command(Mal.tweak, OpenSettingsFromStart, LargeIcon(PixelIcons.Settings)),
+                PopupMenuItem.Command(Mal.wipeitem, AskEraseSave, LargeIcon(PixelIcons.Erase), hasSave),
+                PopupMenuItem.Command(Mal.runitem, openRun, LargeIcon(PixelIcons.Computer)),
                 PopupMenuItem.Separator(),
-                PopupMenuItem.Command(TitleMenuTexts.ShutdownItem, AskShutdown, LargeIcon(PixelIcons.Shutdown))
+                PopupMenuItem.Command(Mal.quititem, AskShutdown, LargeIcon(PixelIcons.Shutdown))
             };
         }
 
@@ -69,7 +69,7 @@ namespace SSW.Title.Menu
                     ShowNotInstalled(SceneNames.Tutorial);
                     break;
                 case NewGameStep.ConfirmOverwrite:
-                    ShowBox(TitleMenuTexts.NewGameTitle, TitleMenuTexts.OverwriteQuestion, MessageBoxIcon.Warning, MessageBoxButtons.YesNo, OnOverwriteAnswered, 1);
+                    ShowBox(Mal.newruntitle, Mal.overwriteq, MessageBoxIcon.Warning, MessageBoxButtons.YesNo, OnOverwriteAnswered, 1);
                     break;
                 default:
                     BeginNewGame();
@@ -133,7 +133,7 @@ namespace SSW.Title.Menu
             }
             catch (SaveStoreException exception)
             {
-                ShowFileError(TitleMenuTexts.NewGameTitle, TitleMenuTexts.WriteFailedFormat, exception);
+                ShowFileError(Mal.newruntitle, Mal.cantwrite, exception);
                 return;
             }
 
@@ -159,7 +159,7 @@ namespace SSW.Title.Menu
             }
             catch (SaveStoreException exception)
             {
-                ShowFileError(TitleMenuTexts.ContinueTitle, TitleMenuTexts.ReadFailedFormat, exception);
+                ShowFileError(Mal.keepgoingtitle, Mal.cantread, exception);
                 return true;
             }
 
@@ -172,10 +172,10 @@ namespace SSW.Title.Menu
             switch (plan.Outcome)
             {
                 case ContinueOutcome.Corrupted:
-                    ShowBox(TitleMenuTexts.ContinueTitle, string.Format(TitleMenuTexts.CorruptedFormat, plan.CorruptFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                    ShowBox(Mal.keepgoingtitle, string.Format(Mal.brokensave, plan.CorruptFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok);
                     break;
                 case ContinueOutcome.Missing:
-                    ShowBox(TitleMenuTexts.ContinueTitle, TitleMenuTexts.SaveMissing, MessageBoxIcon.Info, MessageBoxButtons.Ok);
+                    ShowBox(Mal.keepgoingtitle, Mal.nosave, MessageBoxIcon.Info, MessageBoxButtons.Ok);
                     break;
                 default:
                     LaunchIfInstalled(plan.SceneName);
@@ -208,7 +208,7 @@ namespace SSW.Title.Menu
                 return;
             }
 
-            ShowBox(TitleMenuTexts.EraseTitle, TitleMenuTexts.EraseQuestion, MessageBoxIcon.Warning, MessageBoxButtons.YesNo, OnEraseAnswered, 1);
+            ShowBox(Mal.wipetitle, Mal.wipeq, MessageBoxIcon.Warning, MessageBoxButtons.YesNo, OnEraseAnswered, 1);
         }
 
         private void OnEraseAnswered(MessageBoxResult result)
@@ -224,11 +224,11 @@ namespace SSW.Title.Menu
             }
             catch (SaveStoreException exception)
             {
-                ShowFileError(TitleMenuTexts.EraseTitle, TitleMenuTexts.DeleteFailedFormat, exception);
+                ShowFileError(Mal.wipetitle, Mal.cantdelete, exception);
                 return;
             }
 
-            ShowBox(TitleMenuTexts.EraseTitle, TitleMenuTexts.EraseDone, MessageBoxIcon.Info, MessageBoxButtons.Ok);
+            ShowBox(Mal.wipetitle, Mal.wipedout, MessageBoxIcon.Info, MessageBoxButtons.Ok);
         }
 
         public void AskShutdown()
@@ -238,7 +238,7 @@ namespace SSW.Title.Menu
                 return;
             }
 
-            ShowBox(TitleMenuTexts.ShutdownTitle, TitleMenuTexts.ShutdownQuestion, MessageBoxIcon.Question, MessageBoxButtons.YesNo, OnShutdownAnswered);
+            ShowBox(Mal.byetitle, Mal.byeq, MessageBoxIcon.Question, MessageBoxButtons.YesNo, OnShutdownAnswered);
         }
 
         private void OnShutdownAnswered(MessageBoxResult result)
@@ -287,7 +287,7 @@ namespace SSW.Title.Menu
             {
                 Debug.LogException(exception);
                 ui.Transition.FadeIn(RecoverFadeSeconds);
-                ShowBox(TitleMenuTexts.ProgramName(sceneName), TitleMenuTexts.LaunchFailed, MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                ShowBox(TitleMenuTexts.ProgramName(sceneName), Mal.launchfail, MessageBoxIcon.Error, MessageBoxButtons.Ok);
             }
         }
 
@@ -309,7 +309,7 @@ namespace SSW.Title.Menu
 
         private void ShowNotInstalled(string sceneName)
         {
-            ShowBox(TitleMenuTexts.ProgramName(sceneName), TitleMenuTexts.NotInstalled, MessageBoxIcon.Info, MessageBoxButtons.Ok);
+            ShowBox(TitleMenuTexts.ProgramName(sceneName), Mal.notinstalled, MessageBoxIcon.Info, MessageBoxButtons.Ok);
         }
 
         private void ShowFileError(string title, string format, SaveStoreException exception)

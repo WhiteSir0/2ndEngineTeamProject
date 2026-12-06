@@ -3,23 +3,23 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    internal static class DefragAttacks
+    internal static class EditorAttacks
     {
-        private static readonly DanmakuTint[] Legend = { DanmakuTint.Blue, DanmakuTint.Cyan, DanmakuTint.Red, DanmakuTint.Green, DanmakuTint.Purple };
-        private static readonly Color Accent = new Color32(0x00, 0xC0, 0xC0, 0xFF);
-        private static readonly Color ReadColor = new Color32(0x48, 0xF0, 0x80, 0xFF);
+        private static readonly DanmakuTint[] Legend = { DanmakuTint.Red, DanmakuTint.Green, DanmakuTint.Blue, DanmakuTint.White, DanmakuTint.Orange };
+        private static readonly Color Accent = new Color32(0xFF, 0x90, 0x20, 0xFF);
+        private static readonly Color AimColor = new Color32(0x48, 0xF0, 0x80, 0xFF);
 
-        public static ProgramMove[] Create(Playfield field, IProgramHost host, DefragGrid grid, int tier)
+        public static ProgramMove[] Create(Playfield field, IProgramHost host, EditorScene scene, int tier)
         {
             return new[]
             {
-                new ProgramMove(new EjectAttack(field, grid, tier), ProgramBossTexts.DefragEjectPattern, ProgramBossTexts.DefragEjectStatus, ProgramRelocation.Drag),
-                new ProgramMove(new ReadHeadAttack(field, host, grid, tier), ProgramBossTexts.DefragReadHeadPattern, ProgramBossTexts.DefragReadHeadStatus, ProgramRelocation.Stay),
-                new ProgramMove(new FragmentAttack(field, grid, tier), ProgramBossTexts.DefragFragmentPattern, ProgramBossTexts.DefragFragmentStatus, ProgramRelocation.Drag),
-                new ProgramMove(new RainAttack(field, tier), ProgramBossTexts.DefragRainPattern, ProgramBossTexts.DefragRainStatus, ProgramRelocation.Drag),
-                new ProgramMove(new SectorScanAttack(field, host, grid, tier), ProgramBossTexts.DefragSectorPattern, ProgramBossTexts.DefragSectorStatus, ProgramRelocation.Drag),
-                new ProgramMove(new LatticeAttack(field, grid, tier), ProgramBossTexts.DefragLatticePattern, ProgramBossTexts.DefragLatticeStatus, ProgramRelocation.Drag),
-                new ProgramMove(new ShuffleAttack(field, grid, tier), ProgramBossTexts.DefragShufflePattern, ProgramBossTexts.DefragShuffleStatus, ProgramRelocation.Teleport)
+                new ProgramMove(new InstantiateAttack(field, scene, tier), Mal.edspawn, Mal.spawnstatus, ProgramRelocation.Drag),
+                new ProgramMove(new RaycastAttack(field, host, scene, tier), Mal.edray, Mal.rayready, ProgramRelocation.Stay),
+                new ProgramMove(new DestroyAttack(field, scene, tier), Mal.eddestroy, Mal.destroystatus, ProgramRelocation.Drag),
+                new ProgramMove(new GravityAttack(field, scene, tier), Mal.edgravity, Mal.gravitystatus, ProgramRelocation.Drag),
+                new ProgramMove(new LookAtAttack(field, host, scene, tier), Mal.edlook, Mal.lookready, ProgramRelocation.Drag),
+                new ProgramMove(new SnapAttack(field, scene, tier), Mal.edsnap, Mal.snapstatus, ProgramRelocation.Drag),
+                new ProgramMove(new ShuffleAttack(field, scene, tier), Mal.edshuffle, Mal.shufflestatus, ProgramRelocation.Teleport)
             };
         }
 
@@ -28,7 +28,7 @@ namespace SSW.Play
             return new Vector2(boss.center.x, boss.yMax);
         }
 
-        private sealed class EjectAttack : IBossAttack
+        private sealed class InstantiateAttack : IBossAttack
         {
             private const float Interval = 0.3f;
             private const float TierInterval = 0.26f;
@@ -45,10 +45,10 @@ namespace SSW.Play
             private const int RingEvery = 3;
             private const int RingCount = 12;
             private const float RingSpeed = 55f;
-            private const int EjectedCells = 4;
+            private const int SpawnedCubes = 4;
 
             private readonly Playfield field;
-            private readonly DefragGrid grid;
+            private readonly EditorScene scene;
             private readonly float interval;
             private readonly int volleys;
             private readonly int wallCount;
@@ -58,17 +58,17 @@ namespace SSW.Play
             private int fired;
             private int gap;
 
-            public EjectAttack(Playfield field, DefragGrid grid, int tier)
+            public InstantiateAttack(Playfield field, EditorScene scene, int tier)
             {
                 this.field = field;
-                this.grid = grid;
+                this.scene = scene;
                 interval = tier > 0 ? TierInterval : Interval;
                 volleys = tier > 0 ? TierVolleys : Volleys;
                 wallCount = tier > 0 ? TierWallCount : WallCount;
                 speed = tier > 0 ? TierSpeed : Speed;
             }
 
-            public string Message => ProgramBossTexts.DefragEjectBanner;
+            public string Message => Mal.spawnbanner;
 
             public void Begin(Rect boss)
             {
@@ -107,7 +107,7 @@ namespace SSW.Play
                     danmaku.Ring(in ring, danmaku.Scaled(RingCount));
                 }
 
-                grid.Eject(EjectedCells);
+                scene.Spawn(SpawnedCubes);
                 field.Play(UiSound.Shoot);
                 fired++;
                 return false;
@@ -122,7 +122,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class RainAttack : IBossAttack
+        private sealed class GravityAttack : IBossAttack
         {
             private const float BeatInterval = 0.42f;
             private const float Duration = 5f;
@@ -139,6 +139,7 @@ namespace SSW.Play
             private const float AimSpread = 24f;
 
             private readonly Playfield field;
+            private readonly EditorScene scene;
             private readonly float duration;
             private readonly float speed;
             private readonly bool aims;
@@ -147,15 +148,16 @@ namespace SSW.Play
             private float aimTimer;
             private int beat;
 
-            public RainAttack(Playfield field, int tier)
+            public GravityAttack(Playfield field, EditorScene scene, int tier)
             {
                 this.field = field;
+                this.scene = scene;
                 duration = tier > 0 ? TierDuration : Duration;
                 speed = tier > 0 ? TierSpeed : Speed;
                 aims = tier > 0;
             }
 
-            public string Message => ProgramBossTexts.DefragRainBanner;
+            public string Message => Mal.gravitybanner;
 
             public void Begin(Rect boss)
             {
@@ -182,9 +184,10 @@ namespace SSW.Play
                     float spacing = Spacing / danmaku.Density;
                     float offset = (beat % 2 == 0 ? 0.25f : 0.75f) * spacing;
                     float safeX = area.center.x + Mathf.Sin(elapsed * SafeRate) * area.width * SafeSwing;
-                    DanmakuShot drop = DanmakuShot.Of(DanmakuStyle.Rice, beat % 2 == 0 ? DanmakuTint.Cyan : DanmakuTint.Blue, new Vector2(0f, area.yMin + 2f), 90f, speed).Hurting(5);
+                    DanmakuShot drop = DanmakuShot.Of(DanmakuStyle.Rice, beat % 2 == 0 ? DanmakuTint.White : DanmakuTint.Blue, new Vector2(0f, area.yMin + 2f), 90f, speed).Hurting(5);
                     ProgramPatterns.Rain(danmaku, in drop, area, spacing, offset, safeX, SafeHalfWidth);
                     field.Rings.Burst(new Vector2(safeX, area.yMin + 14f), Accent, 8f, 30f, 0.3f);
+                    scene.Spawn(1);
                     beat++;
                 }
 
@@ -233,19 +236,19 @@ namespace SSW.Play
             private const float RingSpeed = 60f;
 
             private readonly Playfield field;
-            private readonly DefragGrid grid;
+            private readonly EditorScene scene;
             private readonly int shuffles;
             private float timer;
             private int done;
 
-            public ShuffleAttack(Playfield field, DefragGrid grid, int tier)
+            public ShuffleAttack(Playfield field, EditorScene scene, int tier)
             {
                 this.field = field;
-                this.grid = grid;
+                this.scene = scene;
                 shuffles = tier > 0 ? TierShuffles : Shuffles;
             }
 
-            public string Message => ProgramBossTexts.DefragShuffleBanner;
+            public string Message => Mal.shufflebanner;
 
             public void Begin(Rect boss)
             {
@@ -274,7 +277,7 @@ namespace SSW.Play
                 DanmakuField danmaku = field.Danmaku;
                 DanmakuShot ring = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Green, boss.center, done * 11f, RingSpeed).Hurting(5);
                 danmaku.Ring(in ring, danmaku.Scaled(RingCount));
-                grid.Scramble();
+                scene.Scramble();
                 field.Rings.Burst(center, Accent, 8f, 72f, 0.3f);
                 field.Play(UiSound.DiskSeek);
                 done++;
@@ -312,7 +315,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class ReadHeadAttack : IBossAttack
+        private sealed class RaycastAttack : IBossAttack
         {
             private const int Passes = 2;
             private const int TierPasses = 3;
@@ -339,7 +342,7 @@ namespace SSW.Play
 
             private readonly Playfield field;
             private readonly IProgramHost host;
-            private readonly DefragGrid grid;
+            private readonly EditorScene scene;
             private readonly ScanLine scan;
             private readonly LaserWindup windup;
             private readonly int passes;
@@ -354,11 +357,11 @@ namespace SSW.Play
             private int ringBeat;
             private bool sweeping;
 
-            public ReadHeadAttack(Playfield field, IProgramHost host, DefragGrid grid, int tier)
+            public RaycastAttack(Playfield field, IProgramHost host, EditorScene scene, int tier)
             {
                 this.field = field;
                 this.host = host;
-                this.grid = grid;
+                this.scene = scene;
                 scan = new ScanLine(field);
                 windup = new LaserWindup(field);
                 passes = tier > 0 ? TierPasses : Passes;
@@ -369,7 +372,7 @@ namespace SSW.Play
                 gapHalf = tier > 0 ? TierGapHalf : GapHalf;
             }
 
-            public string Message => ProgramBossTexts.DefragReadHeadBanner;
+            public string Message => Mal.raybanner;
 
             public void Begin(Rect boss)
             {
@@ -380,7 +383,7 @@ namespace SSW.Play
                 done = 0;
                 ringBeat = 0;
                 sweeping = false;
-                host.SetStatus(ProgramBossTexts.DefragReadHeadStatus);
+                host.SetStatus(Mal.rayready);
                 host.ShakeWindow(PoseSeconds);
                 host.FlashWindow(PoseSeconds);
             }
@@ -394,7 +397,7 @@ namespace SSW.Play
                     sweeping = false;
                     if (done < passes)
                     {
-                        host.SetStatus(ProgramBossTexts.DefragReadHeadStatus);
+                        host.SetStatus(Mal.rayready);
                     }
                 }
 
@@ -437,16 +440,16 @@ namespace SSW.Play
                 ringTimer = warn + charge;
                 Rect area = field.World.Area;
                 float gapX = ProgramPatterns.PickScanGap(area, field.Player.Body.Center.x, gapHalf, GapShiftMin, GapShiftMax);
-                LaserShot template = LaserShot.Of(DanmakuTint.Cyan, center, 0f, width)
+                LaserShot template = LaserShot.Of(DanmakuTint.Red, center, 0f, width)
                     .Hurting(Damage)
                     .Timed(warn, charge, sustain, Fade);
                 scan.Launch(in template, gapX, gapHalf, downward);
-                ProgramPatterns.ShowSafeGap(field, area, gapX, downward, ProgramBossTexts.SafeGapCallout);
+                ProgramPatterns.ShowSafeGap(field, area, gapX, downward, Mal.safegap);
                 windup.Pose(center, Accent, 72f);
-                host.SetStatus(ProgramBossTexts.DefragReadHeadFireStatus);
+                host.SetStatus(Mal.rayfire);
                 host.ShakeWindow(0.22f);
                 host.FlashWindow(0.28f);
-                grid.Scramble();
+                scene.Scramble();
                 field.Play(UiSound.DiskSeek);
             }
 
@@ -468,7 +471,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class SectorScanAttack : IBossAttack
+        private sealed class LookAtAttack : IBossAttack
         {
             private const int Volleys = 2;
             private const int TierVolleys = 3;
@@ -487,11 +490,11 @@ namespace SSW.Play
             private const int RingCount = 8;
             private const int TierRingCount = 10;
             private const float RingSpeed = 52f;
-            private const int EjectedCells = 3;
+            private const int RemovedCubes = 3;
 
             private readonly Playfield field;
             private readonly IProgramHost host;
-            private readonly DefragGrid grid;
+            private readonly EditorScene scene;
             private readonly LaserWindup windup;
             private readonly int volleys;
             private readonly float volleyGap;
@@ -502,11 +505,11 @@ namespace SSW.Play
             private int fired;
             private bool lockPending;
 
-            public SectorScanAttack(Playfield field, IProgramHost host, DefragGrid grid, int tier)
+            public LookAtAttack(Playfield field, IProgramHost host, EditorScene scene, int tier)
             {
                 this.field = field;
                 this.host = host;
-                this.grid = grid;
+                this.scene = scene;
                 windup = new LaserWindup(field);
                 volleys = tier > 0 ? TierVolleys : Volleys;
                 volleyGap = tier > 0 ? TierVolleyGap : VolleyGap;
@@ -514,7 +517,7 @@ namespace SSW.Play
                 ringCount = tier > 0 ? TierRingCount : RingCount;
             }
 
-            public string Message => ProgramBossTexts.DefragSectorBanner;
+            public string Message => Mal.lookbanner;
 
             public void Begin(Rect boss)
             {
@@ -523,7 +526,7 @@ namespace SSW.Play
                 fired = 0;
                 lockPending = false;
                 windup.Reset();
-                host.SetStatus(ProgramBossTexts.DefragSectorStatus);
+                host.SetStatus(Mal.lookready);
                 host.ShakeWindow(PoseSeconds);
                 host.FlashWindow(PoseSeconds);
             }
@@ -537,7 +540,7 @@ namespace SSW.Play
                 {
                     host.ShakeWindow(0.08f);
                     host.FlashWindow(0.12f);
-                    windup.Gather(muzzle, ReadColor, 42f, WindupGap, deltaTime);
+                    windup.Gather(muzzle, AimColor, 42f, WindupGap, deltaTime);
                     if (elapsed >= nextAt)
                     {
                         LaunchBeam(boss, muzzle);
@@ -550,8 +553,8 @@ namespace SSW.Play
                     if (lockTimer <= 0f)
                     {
                         lockPending = false;
-                        field.Rings.Burst(muzzle, ReadColor, 34f, 6f, 0.22f);
-                        host.SetStatus(ProgramBossTexts.DefragSectorFireStatus);
+                        field.Rings.Burst(muzzle, AimColor, 34f, 6f, 0.22f);
+                        host.SetStatus(Mal.lookfire);
                         field.Play(UiSound.BiosBeep);
                     }
                 }
@@ -583,19 +586,19 @@ namespace SSW.Play
                 host.Beams.Attach(in shot, boss.center);
                 lockPending = true;
                 lockTimer = Warn + Charge - LockLead;
-                host.SetStatus(ProgramBossTexts.DefragSectorStatus);
+                host.SetStatus(Mal.lookready);
                 host.ShakeWindow(0.18f);
                 host.FlashWindow(0.24f);
-                windup.Pose(muzzle, ReadColor, 50f);
+                windup.Pose(muzzle, AimColor, 50f);
                 int count = danmaku.Scaled(ringCount);
                 DanmakuShot ring = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, muzzle, aim + 180f / count, RingSpeed).Hurting(5);
                 danmaku.Ring(in ring, count);
-                grid.Eject(EjectedCells);
+                scene.Remove(RemovedCubes);
                 field.Play(UiSound.Warning);
             }
         }
 
-        private sealed class FragmentAttack : IBossAttack
+        private sealed class DestroyAttack : IBossAttack
         {
             private const float Interval = 0.85f;
             private const int Volleys = 4;
@@ -615,10 +618,10 @@ namespace SSW.Play
             private const float FragmentSpeed = 44f;
             private const float FragmentAccel = 28f;
             private const float FragmentLimit = 96f;
-            private const int EjectedCells = 2;
+            private const int RemovedCubes = 2;
 
             private readonly Playfield field;
-            private readonly DefragGrid grid;
+            private readonly EditorScene scene;
             private readonly DelayedBursts bursts = new DelayedBursts();
             private readonly int volleys;
             private readonly int blocks;
@@ -627,16 +630,16 @@ namespace SSW.Play
             private int fired;
             private int pending;
 
-            public FragmentAttack(Playfield field, DefragGrid grid, int tier)
+            public DestroyAttack(Playfield field, EditorScene scene, int tier)
             {
                 this.field = field;
-                this.grid = grid;
+                this.scene = scene;
                 volleys = tier > 0 ? TierVolleys : Volleys;
                 blocks = tier > 0 ? TierBlocks : Blocks;
                 fragments = tier > 0 ? TierFragments : Fragments;
             }
 
-            public string Message => ProgramBossTexts.DefragFragmentBanner;
+            public string Message => Mal.destroybanner;
 
             public void Begin(Rect boss)
             {
@@ -703,7 +706,7 @@ namespace SSW.Play
                     }
                 }
 
-                grid.Eject(EjectedCells);
+                scene.Remove(RemovedCubes);
                 field.Play(UiSound.Shoot);
                 fired++;
             }
@@ -726,7 +729,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class LatticeAttack : IBossAttack
+        private sealed class SnapAttack : IBossAttack
         {
             private const float BeatInterval = 0.55f;
             private const int Beats = 9;
@@ -741,21 +744,21 @@ namespace SSW.Play
             private const float AimSpeed = 74f;
 
             private readonly Playfield field;
-            private readonly DefragGrid grid;
+            private readonly EditorScene scene;
             private readonly int beats;
             private readonly float speed;
             private float timer;
             private int beat;
 
-            public LatticeAttack(Playfield field, DefragGrid grid, int tier)
+            public SnapAttack(Playfield field, EditorScene scene, int tier)
             {
                 this.field = field;
-                this.grid = grid;
+                this.scene = scene;
                 beats = tier > 0 ? TierBeats : Beats;
                 speed = tier > 0 ? TierSpeed : Speed;
             }
 
-            public string Message => ProgramBossTexts.DefragLatticeBanner;
+            public string Message => Mal.snapbanner;
 
             public void Begin(Rect boss)
             {
@@ -797,7 +800,7 @@ namespace SSW.Play
 
                 if (beat % 2 == 0)
                 {
-                    grid.Scramble();
+                    scene.Scramble();
                 }
 
                 field.Play(UiSound.Shoot);

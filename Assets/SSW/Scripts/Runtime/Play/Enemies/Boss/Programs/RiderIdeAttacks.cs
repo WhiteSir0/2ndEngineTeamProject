@@ -3,24 +3,24 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    internal static class ModemAttacks
+    internal static class RiderIdeAttacks
     {
         private const float SoundGap = 0.33f;
-        private static readonly Color DropColor = new Color32(0xFF, 0x40, 0x40, 0xFF);
-        private static readonly Color LinkColor = new Color32(0x40, 0xFF, 0x80, 0xFF);
-        private static readonly Color PacketColor = new Color32(0xFF, 0xE8, 0x50, 0xFF);
+        private static readonly Color CollectColor = new Color32(0xFF, 0x40, 0x40, 0xFF);
+        private static readonly Color AttachColor = new Color32(0xFF, 0xD8, 0x40, 0xFF);
+        private static readonly Color RenameColor = new Color32(0x80, 0xA8, 0xFF, 0xFF);
 
-        public static ProgramMove[] Create(Playfield field, IProgramHost host, ModemPanel panel, int tier)
+        public static ProgramMove[] Create(Playfield field, IProgramHost host, RiderPanel panel, int tier)
         {
             return new[]
             {
-                new ProgramMove(new NoiseAttack(field, tier), ProgramBossTexts.ModemNoisePattern, ProgramBossTexts.ModemNoiseStatus, ProgramRelocation.Drag),
-                new ProgramMove(new DialLinkAttack(field, host, tier), ProgramBossTexts.ModemDialPattern, ProgramBossTexts.ModemDialStatus, ProgramRelocation.Stay),
-                new ProgramMove(new CarrierAttack(field, tier), ProgramBossTexts.ModemCarrierPattern, ProgramBossTexts.ModemCarrierStatus, ProgramRelocation.Drag),
-                new ProgramMove(new PacketAttack(field, tier), ProgramBossTexts.ModemPacketPattern, ProgramBossTexts.ModemPacketStatus, ProgramRelocation.Teleport),
-                new ProgramMove(new PacketFanAttack(field, host, tier), ProgramBossTexts.ModemFanPattern, ProgramBossTexts.ModemFanStatus, ProgramRelocation.Drag),
-                new ProgramMove(new RouterAttack(field, tier), ProgramBossTexts.ModemRouterPattern, ProgramBossTexts.ModemRouterStatus, ProgramRelocation.Teleport),
-                new ProgramMove(new DisconnectAttack(field, panel, tier), ProgramBossTexts.ModemDropPattern, ProgramBossTexts.ModemDropStatus, ProgramRelocation.Drag)
+                new ProgramMove(new AllocAttack(field, tier), Mal.rdalloc, Mal.allocstatus, ProgramRelocation.Drag),
+                new ProgramMove(new AttachAttack(field, host, tier), Mal.rdattach, Mal.attachready, ProgramRelocation.Stay),
+                new ProgramMove(new ShaderAttack(field, tier), Mal.rdshader, Mal.shaderstatus, ProgramRelocation.Drag),
+                new ProgramMove(new YieldAttack(field, tier), Mal.rdyield, Mal.yieldstatus, ProgramRelocation.Teleport),
+                new ProgramMove(new RenameAttack(field, host, tier), Mal.rdrename, Mal.renameready, ProgramRelocation.Drag),
+                new ProgramMove(new EventAttack(field, tier), Mal.rdevent, Mal.eventstatus, ProgramRelocation.Teleport),
+                new ProgramMove(new CollectAttack(field, panel, tier), Mal.rdgc, Mal.gcstatus, ProgramRelocation.Drag)
             };
         }
 
@@ -29,7 +29,7 @@ namespace SSW.Play
             return new Vector2(boss.center.x, boss.yMax);
         }
 
-        private sealed class NoiseAttack : IBossAttack
+        private sealed class AllocAttack : IBossAttack
         {
             private const float Interval = 0.55f;
             private const int Pulses = 9;
@@ -47,13 +47,13 @@ namespace SSW.Play
             private float timer;
             private int fired;
 
-            public NoiseAttack(Playfield field, int tier)
+            public AllocAttack(Playfield field, int tier)
             {
                 this.field = field;
                 pulses = tier > 0 ? TierPulses : Pulses;
             }
 
-            public string Message => ProgramBossTexts.ModemNoiseBanner;
+            public string Message => Mal.allocbanner;
 
             public void Begin(Rect boss)
             {
@@ -77,15 +77,15 @@ namespace SSW.Play
                 timer = Interval;
                 DanmakuField danmaku = field.Danmaku;
                 bool even = fired % 2 == 0;
-                DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, even ? DanmakuTint.Cyan : DanmakuTint.Green, boss.center, fired * PulseSpin, BubbleSpeed)
+                DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, even ? DanmakuTint.White : DanmakuTint.Yellow, boss.center, fired * PulseSpin, BubbleSpeed)
                     .Curving(even ? BubbleCurve : -BubbleCurve)
                     .Hurting(5);
                 danmaku.Ring(in bubble, danmaku.Scaled(BubbleCount));
                 if (fired % PelletEvery == 0)
                 {
                     int count = danmaku.Scaled(PelletCount);
-                    DanmakuShot hiss = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, boss.center, fired * PulseSpin + 180f / count, PelletSpeed).Hurting(5);
-                    danmaku.Ring(in hiss, count);
+                    DanmakuShot spark = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, boss.center, fired * PulseSpin + 180f / count, PelletSpeed).Hurting(5);
+                    danmaku.Ring(in spark, count);
                 }
 
                 field.Play(UiSound.Shoot);
@@ -102,14 +102,14 @@ namespace SSW.Play
             }
         }
 
-        private sealed class PacketAttack : IBossAttack
+        private sealed class YieldAttack : IBossAttack
         {
             private const float Interval = 0.45f;
             private const int Bursts = 7;
             private const int TierBursts = 9;
             private const int Lines = 5;
             private const float Spread = 64f;
-            private const int PacketLength = 5;
+            private const int CallLength = 5;
             private const float BaseSpeed = 70f;
             private const float SpeedStep = 10f;
 
@@ -119,13 +119,13 @@ namespace SSW.Play
             private float soundTimer;
             private int fired;
 
-            public PacketAttack(Playfield field, int tier)
+            public YieldAttack(Playfield field, int tier)
             {
                 this.field = field;
                 bursts = tier > 0 ? TierBursts : Bursts;
             }
 
-            public string Message => ProgramBossTexts.ModemPacketBanner;
+            public string Message => Mal.yieldbanner;
 
             public void Begin(Rect boss)
             {
@@ -154,11 +154,11 @@ namespace SSW.Play
                 int lines = danmaku.Scaled(Lines);
                 float step = Spread / Mathf.Max(1, lines - 1);
                 float aim = danmaku.AngleTo(origin) + (fired % 2 == 0 ? 0f : step * 0.5f);
-                for (int i = 0; i < PacketLength; i++)
+                for (int i = 0; i < CallLength; i++)
                 {
-                    DanmakuTint tint = i == PacketLength - 1 ? DanmakuTint.Yellow : DanmakuTint.Green;
-                    DanmakuShot packet = DanmakuShot.Of(DanmakuStyle.Pellet, tint, origin, aim, BaseSpeed + i * SpeedStep).Hurting(5);
-                    danmaku.Fan(in packet, lines, Spread);
+                    DanmakuTint tint = i == CallLength - 1 ? DanmakuTint.Yellow : DanmakuTint.Blue;
+                    DanmakuShot call = DanmakuShot.Of(DanmakuStyle.Pellet, tint, origin, aim, BaseSpeed + i * SpeedStep).Hurting(5);
+                    danmaku.Fan(in call, lines, Spread);
                 }
 
                 if (soundTimer <= 0f)
@@ -180,7 +180,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class DisconnectAttack : IBossAttack
+        private sealed class CollectAttack : IBossAttack
         {
             private const float WarnSeconds = 1f;
             private const float WarnPulse = 0.33f;
@@ -192,31 +192,31 @@ namespace SSW.Play
             private const float OrbSpeed = 76f;
             private const int PelletCount = 36;
             private const float PelletSpeed = 108f;
-            private const float ReconnectAfter = 1.2f;
-            private const float ReconnectSpeed = 70f;
+            private const float ReleaseAfter = 1.2f;
+            private const float ReleaseSpeed = 70f;
 
             private readonly Playfield field;
-            private readonly ModemPanel panel;
+            private readonly RiderPanel panel;
             private readonly int finalStage;
             private float elapsed;
             private float pulseTimer;
             private int stage;
 
-            public DisconnectAttack(Playfield field, ModemPanel panel, int tier)
+            public CollectAttack(Playfield field, RiderPanel panel, int tier)
             {
                 this.field = field;
                 this.panel = panel;
                 finalStage = tier > 0 ? 3 : 2;
             }
 
-            public string Message => ProgramBossTexts.ModemDropBanner;
+            public string Message => Mal.gcbanner;
 
             public void Begin(Rect boss)
             {
                 elapsed = 0f;
                 pulseTimer = 0f;
                 stage = 0;
-                panel.SetDropped(true);
+                panel.SetCollecting(true);
                 field.Play(UiSound.Static);
             }
 
@@ -229,7 +229,7 @@ namespace SSW.Play
                     if (pulseTimer <= 0f)
                     {
                         pulseTimer = WarnPulse;
-                        field.Rings.Burst(boss.center, DropColor, 150f, 16f, WarnPulse);
+                        field.Rings.Burst(boss.center, CollectColor, 150f, 16f, WarnPulse);
                     }
                 }
 
@@ -245,13 +245,13 @@ namespace SSW.Play
                     return false;
                 }
 
-                panel.SetDropped(false);
+                panel.SetCollecting(false);
                 return true;
             }
 
             public void Cancel()
             {
-                panel.SetDropped(false);
+                panel.SetCollecting(false);
             }
 
             public void Dispose()
@@ -263,24 +263,24 @@ namespace SSW.Play
                 DanmakuField danmaku = field.Danmaku;
                 int orbs = danmaku.Scaled(OrbCount);
                 float offset = index % 2 == 0 ? 0f : 180f / orbs;
-                DanmakuShot sheet = DanmakuShot.Of(DanmakuStyle.Big, DanmakuTint.White, center, offset, BigSpeed).Hurting(7);
+                DanmakuShot block = DanmakuShot.Of(DanmakuStyle.Big, DanmakuTint.White, center, offset, BigSpeed).Hurting(7);
                 DanmakuShot orb = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Red, center, offset + 7.5f, OrbSpeed).Hurting(5);
                 DanmakuShot pellet = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, center, offset, PelletSpeed).Hurting(5);
                 if (index >= 2)
                 {
-                    orb = orb.Colored(DanmakuTint.Green).Retargeting(ReconnectAfter, ReconnectSpeed);
+                    orb = orb.Colored(DanmakuTint.Yellow).Retargeting(ReleaseAfter, ReleaseSpeed);
                 }
 
-                danmaku.Ring(in sheet, danmaku.Scaled(BigCount));
+                danmaku.Ring(in block, danmaku.Scaled(BigCount));
                 danmaku.Ring(in orb, orbs);
                 danmaku.Ring(in pellet, danmaku.Scaled(PelletCount));
-                field.Rings.Burst(center, DropColor, 16f, 150f, 0.4f);
+                field.Rings.Burst(center, CollectColor, 16f, 150f, 0.4f);
                 field.Shake(3.2f, 0.25f);
                 field.Play(UiSound.Shockwave);
             }
         }
 
-        private sealed class DialLinkAttack : IBossAttack
+        private sealed class AttachAttack : IBossAttack
         {
             private const int Volleys = 2;
             private const int TierVolleys = 3;
@@ -312,7 +312,7 @@ namespace SSW.Play
             private int fired;
             private bool lockPending;
 
-            public DialLinkAttack(Playfield field, IProgramHost host, int tier)
+            public AttachAttack(Playfield field, IProgramHost host, int tier)
             {
                 this.field = field;
                 this.host = host;
@@ -322,7 +322,7 @@ namespace SSW.Play
                 width = tier > 0 ? TierWidth : Width;
             }
 
-            public string Message => ProgramBossTexts.ModemDialBanner;
+            public string Message => Mal.attachbanner;
 
             public void Begin(Rect boss)
             {
@@ -331,7 +331,7 @@ namespace SSW.Play
                 fired = 0;
                 lockPending = false;
                 windup.Reset();
-                host.SetStatus(ProgramBossTexts.ModemDialStatus);
+                host.SetStatus(Mal.attachready);
                 host.ShakeWindow(PoseSeconds);
                 host.FlashWindow(PoseSeconds);
             }
@@ -345,7 +345,7 @@ namespace SSW.Play
                 {
                     host.ShakeWindow(0.08f);
                     host.FlashWindow(0.12f);
-                    windup.Gather(port, LinkColor, 46f, WindupGap, deltaTime);
+                    windup.Gather(port, AttachColor, 46f, WindupGap, deltaTime);
                     if (elapsed >= nextAt)
                     {
                         LaunchBeam(boss, port);
@@ -359,9 +359,9 @@ namespace SSW.Play
                     {
                         lockPending = false;
                         Vector2 target = field.Player.Body.Center;
-                        field.Rings.Burst(target, LinkColor, 38f, 6f, 0.24f);
-                        field.Numbers.Show(target + new Vector2(0f, -CalloutLift), ProgramBossTexts.LockCallout, LinkColor);
-                        host.SetStatus(ProgramBossTexts.ModemDialFireStatus);
+                        field.Rings.Burst(target, AttachColor, 38f, 6f, 0.24f);
+                        field.Numbers.Show(target + new Vector2(0f, -CalloutLift), Mal.lockpop, AttachColor);
+                        host.SetStatus(Mal.attached);
                         field.Play(UiSound.BiosBeep);
                     }
                 }
@@ -384,7 +384,7 @@ namespace SSW.Play
                 fired++;
                 DanmakuField danmaku = field.Danmaku;
                 float aim = danmaku.AngleTo(port);
-                LaserShot shot = LaserShot.Of(DanmakuTint.Green, port, aim, width)
+                LaserShot shot = LaserShot.Of(DanmakuTint.Yellow, port, aim, width)
                     .Hurting(Damage)
                     .Aimed(LockLead)
                     .Timed(Warn, Charge, Sustain, Fade)
@@ -393,12 +393,12 @@ namespace SSW.Play
                 host.Beams.Attach(in shot, boss.center);
                 lockPending = true;
                 lockTimer = Warn + Charge - LockLead;
-                windup.Pose(port, LinkColor, 58f);
-                host.SetStatus(ProgramBossTexts.ModemDialStatus);
+                windup.Pose(port, AttachColor, 58f);
+                host.SetStatus(Mal.attachready);
                 host.ShakeWindow(0.2f);
                 host.FlashWindow(0.26f);
                 float curve = fired % 2 == 0 ? BubbleCurve : -BubbleCurve;
-                DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Cyan, port, aim + 22.5f, BubbleSpeed)
+                DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.White, port, aim + 22.5f, BubbleSpeed)
                     .Curving(curve)
                     .Hurting(5);
                 danmaku.Ring(in bubble, danmaku.Scaled(BubbleCount));
@@ -406,7 +406,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class PacketFanAttack : IBossAttack
+        private sealed class RenameAttack : IBossAttack
         {
             private const int Waves = 2;
             private const int BeamsPerWave = 3;
@@ -441,7 +441,7 @@ namespace SSW.Play
             private int queued;
             private bool sending;
 
-            public PacketFanAttack(Playfield field, IProgramHost host, int tier)
+            public RenameAttack(Playfield field, IProgramHost host, int tier)
             {
                 this.field = field;
                 this.host = host;
@@ -451,7 +451,7 @@ namespace SSW.Play
                 stagger = tier > 0 ? TierStagger : Stagger;
             }
 
-            public string Message => ProgramBossTexts.ModemFanBanner;
+            public string Message => Mal.renamebanner;
 
             public void Begin(Rect boss)
             {
@@ -462,7 +462,7 @@ namespace SSW.Play
                 queued = 0;
                 sending = false;
                 windup.Reset();
-                host.SetStatus(ProgramBossTexts.ModemFanStatus);
+                host.SetStatus(Mal.renameready);
                 host.ShakeWindow(PoseSeconds);
                 host.FlashWindow(PoseSeconds);
             }
@@ -484,10 +484,10 @@ namespace SSW.Play
                 bool busy = host.Beams.IsBusy;
                 if (wave < Waves && !busy)
                 {
-                    host.SetStatus(ProgramBossTexts.ModemFanStatus);
+                    host.SetStatus(Mal.renameready);
                     host.ShakeWindow(0.08f);
                     host.FlashWindow(0.12f);
-                    windup.Gather(port, PacketColor, 44f, WindupGap, deltaTime);
+                    windup.Gather(port, RenameColor, 44f, WindupGap, deltaTime);
                     timer -= deltaTime;
                     if (timer <= 0f)
                     {
@@ -515,8 +515,8 @@ namespace SSW.Play
                 queued = 0;
                 sending = true;
                 staggerTimer = 0f;
-                windup.Pose(port, PacketColor, 54f);
-                host.SetStatus(ProgramBossTexts.ModemFanFireStatus);
+                windup.Pose(port, RenameColor, 54f);
+                host.SetStatus(Mal.renamefire);
                 host.ShakeWindow(0.18f);
                 host.FlashWindow(0.24f);
                 DanmakuShot pellet = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, port, waveAim + angleStep * 0.5f, PelletSpeed).Hurting(5);
@@ -530,7 +530,7 @@ namespace SSW.Play
                 float half = (beamsPerWave - 1) * 0.5f;
                 float angle = waveAim + (index - half) * angleStep;
                 bool last = queued == beamsPerWave - 1;
-                LaserShot shot = LaserShot.Of(last ? DanmakuTint.Yellow : DanmakuTint.Green, port, angle, Width)
+                LaserShot shot = LaserShot.Of(last ? DanmakuTint.Yellow : DanmakuTint.Blue, port, angle, Width)
                     .Hurting(Damage)
                     .Fixed()
                     .Timed(Warn, Charge, Sustain, Fade)
@@ -551,7 +551,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class CarrierAttack : IBossAttack
+        private sealed class ShaderAttack : IBossAttack
         {
             private const float Duration = 4.6f;
             private const float TierDuration = 5.6f;
@@ -581,7 +581,7 @@ namespace SSW.Play
             private int pulse;
             private int rings;
 
-            public CarrierAttack(Playfield field, int tier)
+            public ShaderAttack(Playfield field, int tier)
             {
                 this.field = field;
                 duration = tier > 0 ? TierDuration : Duration;
@@ -589,7 +589,7 @@ namespace SSW.Play
                 ringCount = tier > 0 ? TierRingCount : RingCount;
             }
 
-            public string Message => ProgramBossTexts.ModemCarrierBanner;
+            public string Message => Mal.shaderbanner;
 
             public void Begin(Rect boss)
             {
@@ -621,7 +621,7 @@ namespace SSW.Play
                     if (pulse % (BurstLength + BurstGap) < BurstLength)
                     {
                         float swing = Mathf.Sin(elapsed * Frequency) * Amplitude;
-                        DanmakuShot wave = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Green, port, aim + swing, streamSpeed).Hurting(5);
+                        DanmakuShot wave = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Orange, port, aim + swing, streamSpeed).Hurting(5);
                         danmaku.Fire(in wave);
                         danmaku.Fire(wave.Toward(aim - swing).Colored(DanmakuTint.Yellow));
                     }
@@ -633,7 +633,7 @@ namespace SSW.Play
                 if (ringTimer <= 0f)
                 {
                     ringTimer = RingInterval;
-                    DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Cyan, boss.center, rings * RingSpin, RingSpeed).Hurting(5);
+                    DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.White, boss.center, rings * RingSpin, RingSpeed).Hurting(5);
                     danmaku.Ring(in bubble, danmaku.Scaled(ringCount));
                     rings++;
                 }
@@ -657,7 +657,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class RouterAttack : IBossAttack
+        private sealed class EventAttack : IBossAttack
         {
             private const int Waves = 3;
             private const int TierWaves = 4;
@@ -670,11 +670,11 @@ namespace SSW.Play
             private const float MinClearance = 64f;
             private const float EdgeInset = 24f;
             private const int Arms = 4;
-            private const int Packets = 3;
-            private const float PacketSpeed = 62f;
-            private const float PacketStep = 18f;
-            private const int HissCount = 8;
-            private const float HissSpeed = 46f;
+            private const int Calls = 3;
+            private const float CallSpeed = 62f;
+            private const float CallStep = 18f;
+            private const int SparkCount = 8;
+            private const float SparkSpeed = 46f;
             private const int AimCount = 5;
             private const float AimSpread = 48f;
             private const float AimSpeed = 78f;
@@ -688,14 +688,14 @@ namespace SSW.Play
             private int detonated;
             private int pending;
 
-            public RouterAttack(Playfield field, int tier)
+            public EventAttack(Playfield field, int tier)
             {
                 this.field = field;
                 waves = tier > 0 ? TierWaves : Waves;
                 nodes = tier > 0 ? TierNodes : Nodes;
             }
 
-            public string Message => ProgramBossTexts.ModemRouterBanner;
+            public string Message => Mal.eventbanner;
 
             public void Begin(Rect boss)
             {
@@ -761,13 +761,13 @@ namespace SSW.Play
                     if (bursts.Add(node, WarnSeconds))
                     {
                         pending++;
-                        field.Rings.Burst(node, LinkColor, 34f, 4f, WarnSeconds);
+                        field.Rings.Burst(node, AttachColor, 34f, 4f, WarnSeconds);
                     }
                 }
 
                 DanmakuField danmaku = field.Danmaku;
-                DanmakuShot packet = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, port, danmaku.AngleTo(port), AimSpeed).Hurting(5);
-                danmaku.Fan(in packet, danmaku.Scaled(AimCount), AimSpread);
+                DanmakuShot call = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, port, danmaku.AngleTo(port), AimSpeed).Hurting(5);
+                danmaku.Fan(in call, danmaku.Scaled(AimCount), AimSpread);
                 field.Play(UiSound.Warning);
             }
 
@@ -775,19 +775,19 @@ namespace SSW.Play
             {
                 DanmakuField danmaku = field.Danmaku;
                 float tilt = detonated / nodes % 2 == 0 ? 0f : 45f;
-                DanmakuShot packet = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Green, node, tilt, PacketSpeed).Hurting(5);
+                DanmakuShot call = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Orange, node, tilt, CallSpeed).Hurting(5);
                 for (int arm = 0; arm < Arms; arm++)
                 {
                     float angle = tilt + arm * 360f / Arms;
-                    for (int i = 0; i < Packets; i++)
+                    for (int i = 0; i < Calls; i++)
                     {
-                        danmaku.Fire(packet.Toward(angle).Moving(PacketSpeed + i * PacketStep));
+                        danmaku.Fire(call.Toward(angle).Moving(CallSpeed + i * CallStep));
                     }
                 }
 
-                DanmakuShot hiss = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, node, tilt + 22.5f, HissSpeed).Hurting(5);
-                danmaku.Ring(in hiss, danmaku.Scaled(HissCount));
-                field.Rings.Burst(node, LinkColor, 4f, 28f, 0.25f);
+                DanmakuShot spark = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, node, tilt + 22.5f, SparkSpeed).Hurting(5);
+                danmaku.Ring(in spark, danmaku.Scaled(SparkCount));
+                field.Rings.Burst(node, AttachColor, 4f, 28f, 0.25f);
                 detonated++;
             }
 

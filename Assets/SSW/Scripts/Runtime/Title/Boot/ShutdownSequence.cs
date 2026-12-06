@@ -10,9 +10,6 @@ namespace SSW.Title.Boot
 {
     public sealed class ShutdownSequence : IDisposable
     {
-        private const string Caption = "UIOS를 종료하는 중입니다...";
-        private const string Headline = "이제 전원을 꺼도 괜찮습니다.";
-        private const string Farewell = "바이러스가 잠들었습니다. 다음에 또 만나요!";
         private const int CaptionDots = 3;
         private static readonly Color CaptionShadow = new Color32(0x0B, 0x0B, 0x1E, 0xFF);
         private static readonly Color FarewellColor = new Color32(0xB8, 0xC0, 0xE5, 0xFF);
@@ -56,8 +53,8 @@ namespace SSW.Title.Boot
 
             SplashBackdrop card = new SplashBackdrop(ui, surface, ui.Theme.Brand.ShutdownSafe);
             backdrop = card;
-            PixelLabel headline = CenteredLabel(card.Stage, 240, Headline, ui.Theme.Palette.Orange, PixelFontStyle.Bold);
-            PixelLabel farewell = CenteredLabel(card.Stage, 264, Farewell, FarewellColor, PixelFontStyle.Small);
+            PixelLabel headline = CenteredLabel(card.Stage, 240, Mal.poweroffok, ui.Theme.Palette.Orange, PixelFontStyle.Bold);
+            PixelLabel farewell = CenteredLabel(card.Stage, 264, Mal.zzzvirus, FarewellColor, PixelFontStyle.Small);
             farewell.Text.maxVisibleCharacters = 0;
             yield return BootWait.Seconds(0.35f);
             ui.Transition.Clear();
@@ -96,10 +93,10 @@ namespace SSW.Title.Boot
         {
             Vector2Int logo = SplashScreen.LogoTopLeft;
             PixelNode.CreateImage("Logo", stage, new RectInt(logo.x, logo.y, 164, 48), ui.Theme.Brand.LogoLarge, Color.white);
-            PixelLabel shadow = CenteredLabel(stage, 167, Caption, CaptionShadow, PixelFontStyle.Regular);
-            PixelLabel caption = CenteredLabel(stage, 166, Caption, ui.Theme.Palette.Highlight, PixelFontStyle.Regular);
+            PixelLabel shadow = CenteredLabel(stage, 167, Mal.byebye, CaptionShadow, PixelFontStyle.Regular);
+            PixelLabel caption = CenteredLabel(stage, 166, Mal.byebye, ui.Theme.Palette.Highlight, PixelFontStyle.Regular);
             PixelNode.Move(shadow.Box, new Vector2Int(1, 167));
-            int baseLength = Caption.Length - CaptionDots;
+            int baseLength = Mal.byebye.Length - CaptionDots;
             ui.Tweens.Pixels(0, CaptionDots + 1, new PixelTweenSettings(1.2f).WithLoop(PixelTweenLoop.Restart), dots =>
             {
                 int visible = baseLength + Mathf.Min(dots, CaptionDots);
@@ -122,7 +119,7 @@ namespace SSW.Title.Boot
         private IEnumerator Present(PixelLabel farewell)
         {
             yield return BootWait.Seconds(0.5f);
-            for (int i = 1; i <= Farewell.Length; i++)
+            for (int i = 1; i <= Mal.zzzvirus.Length; i++)
             {
                 farewell.Text.maxVisibleCharacters = i;
                 yield return BootWait.Seconds(0.04f);

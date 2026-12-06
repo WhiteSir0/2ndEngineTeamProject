@@ -73,7 +73,7 @@ namespace SSW.Play
             PixelTheme theme = field.Ui.Theme;
             PixelUiSprites ui = theme.Ui;
             title = spec.Title;
-            hungTitle = spec.Title + ProgramBossTexts.HungSuffix;
+            hungTitle = spec.Title + Mal.hungsuffix;
             activeBar = ui.TitlebarActive;
             inactiveBar = ui.TitlebarInactive;
             errorBar = field.Sprites.TitlebarError;
@@ -196,6 +196,11 @@ namespace SSW.Play
 
             shownPressed = pressed;
             closeButton.sprite = pressed ? closePressed : closeNormal;
+        }
+
+        public void SetUnfold(float amount)
+        {
+            root.localScale = new Vector3(1f, amount, 1f);
         }
 
         public void SetVisible(bool visible)

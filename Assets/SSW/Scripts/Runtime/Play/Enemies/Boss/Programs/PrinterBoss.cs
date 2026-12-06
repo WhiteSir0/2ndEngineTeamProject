@@ -11,7 +11,7 @@ namespace SSW.Play
         private readonly PrinterQueue queue;
 
         public PrinterBoss(Playfield field, string title, int maxHealth, int tier)
-            : base(field, Spec(), new ProgramProfile(title, maxHealth, ProgramBossTexts.PrinterEntry, ProgramBossTexts.PrinterDefeat, ProgramBossTexts.PrinterIdleStatus, Accent))
+            : base(field, Spec(), new ProgramProfile(title, maxHealth, Mal.printerhi, Mal.printerbye, Mal.printerqueue, Accent))
         {
             queue = new PrinterQueue(View.Builder, View.ClientSize.x);
             SetMoves(PrinterAttacks.Create(field, this, queue, tier));
@@ -25,7 +25,7 @@ namespace SSW.Play
 
         private static ProgramWindowSpec Spec()
         {
-            return new ProgramWindowSpec(ProgramBossTexts.PrinterTitle, PixelIcons.Page, WindowWidth, PrinterQueue.Height, ProgramBossTexts.PrinterMenu, true);
+            return new ProgramWindowSpec(Mal.printername, PixelIcons.Page, WindowWidth, PrinterQueue.Height, Mal.printermenu, true);
         }
     }
 }

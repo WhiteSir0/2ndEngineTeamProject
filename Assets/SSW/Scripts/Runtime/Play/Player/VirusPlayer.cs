@@ -24,10 +24,6 @@ namespace SSW.Play
         private const float DangerRadius = 56f;
         private const float DangerHold = 0.4f;
         private const string SnoreText = "Z";
-        private const string GrazeText = "아슬아슬!";
-        private const string OverchargeText = "과충전!";
-        private const string ParryText = "반사!";
-        private const string ShieldText = "읽기 전용!";
         private const int PassiveGrazesPerOvercharge = 5;
         private const int DanmakuGrazesPerOvercharge = 14;
         private const float DanmakuGrazeDashRefund = 0.05f;
@@ -279,7 +275,7 @@ namespace SSW.Play
             overchargeShots = Mathf.Max(overchargeShots, 3);
             overchargeTime = PlayerTuning.OverchargeSeconds;
             field.Play(UiSound.PowerUp);
-            field.Numbers.Show(Body.Center + new Vector2(0f, -14f), OverchargeText, OverchargeColor);
+            field.Numbers.Show(Body.Center + new Vector2(0f, -14f), Mal.overcharge, OverchargeColor);
             field.Sparks.Burst(Body.Center, Vector2.right, 10, 150f, Color.white, OverchargeColor, 180f, 0.24f, 2);
         }
 
@@ -318,7 +314,7 @@ namespace SSW.Play
                 invulnerable = PlayerTuning.InvulnerableTime * 0.7f;
                 field.Effects.Play(field.Sprites.FxShockwave, Body.Center, 18f);
                 field.Play(UiSound.Install);
-                field.Numbers.Show(Body.Center + new Vector2(0f, -10f), ShieldText, ShieldTint);
+                field.Numbers.Show(Body.Center + new Vector2(0f, -10f), Mal.rofile, ShieldTint);
                 return;
             }
 
@@ -644,7 +640,7 @@ namespace SSW.Play
             field.Play(UiSound.PowerUp);
             field.Effects.Play(field.Sprites.FxShockwave, Body.Center, 26f);
             field.Sparks.Burst(Body.Center, -dashDir, 12, 185f, Color.white, GrazeColor, 180f, 0.25f, 2);
-            field.Numbers.Show(Body.Center + new Vector2(0f, -14f), GrazeText, GrazeColor);
+            field.Numbers.Show(Body.Center + new Vector2(0f, -14f), Mal.graze, GrazeColor);
             grazeFlash = 0.35f;
             JustDodged?.Invoke();
         }
@@ -801,7 +797,7 @@ namespace SSW.Play
             field.Kick(-slashDir * 2.5f);
             field.Sparks.Burst(Body.Center + slashDir * 14f, slashDir, 12, 200f, Color.white, ParryColor, 90f, 0.24f, 2);
             field.Play(UiSound.Install);
-            field.Numbers.Show(Body.Center + new Vector2(0f, -14f), ParryText, ParryColor);
+            field.Numbers.Show(Body.Center + new Vector2(0f, -14f), Mal.parry, ParryColor);
             Parried?.Invoke();
         }
 

@@ -40,7 +40,6 @@ namespace SSW.Play
         private const int Tier3OuterCount = 6;
         private const int Tier2RingCount = 8;
         private const int Tier1RingCount = 4;
-        private const string UnzipText = "압축 해제!";
         private static readonly Color UnzipColor = new Color32(0xFF, 0xE4, 0x6B, 0xFF);
 
         private readonly int tier;
@@ -104,7 +103,7 @@ namespace SSW.Play
                 return;
             }
 
-            Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), UnzipText, UnzipColor);
+            Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), Mal.unzipped, UnzipColor);
             int childTier = tier - 1;
             SpawnChild(childTier, -1);
             SpawnChild(childTier, 1);

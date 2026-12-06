@@ -18,15 +18,6 @@ namespace SSW.Title.Boot
         private const int TickEvery = 4;
         private const string Dots = " ...";
 
-        private static readonly string[] DetectLabels =
-        {
-            "Detecting IDE Primary Master",
-            "Detecting IDE Primary Slave",
-            "Detecting IDE Secondary Master",
-            "Detecting IDE Secondary Slave"
-        };
-
-        private static readonly string[] DetectValues = { "VIRUS HDD 98MB", "None", "VCD-ROM 24X", "None" };
         private static readonly float[] DetectDelays = { 0.13f, 0.08f, 0.11f, 0.07f };
 
         private readonly PixelUi ui;
@@ -66,7 +57,7 @@ namespace SSW.Title.Boot
 
             int row = Margin + 42;
             yield return timing.Wait(0.4f);
-            WriteField(row, "Main Processor", ": VX486DX4 98MHz");
+            WriteField(row, Mal.cpuword, Mal.cpuspeed);
             row += LineHeight;
 
             yield return timing.Wait(0.25f);
@@ -74,13 +65,13 @@ namespace SSW.Title.Boot
             row += LineHeight;
 
             yield return timing.Wait(0.2f);
-            WriteField(row, "Asset Tag", ": TEACHER-PC-03");
+            WriteField(row, Mal.assettag, Mal.pctag);
             row += LineHeight * 2;
 
             yield return timing.Wait(0.3f);
             disk = sound.PlayLoop(UiSound.DiskSeek);
             sound.Prewarm(UiSound.Startup);
-            for (int i = 0; i < DetectLabels.Length; i++)
+            for (int i = 0; i < Mal.biosdisks.Length; i++)
             {
                 yield return Detect(row, i);
                 row += LineHeight;
@@ -91,11 +82,11 @@ namespace SSW.Title.Boot
             row += LineHeight;
 
             yield return timing.Wait(0.25f);
-            PixelLabel ready = Write(Margin, row, "VIRUS READY.", ui.Theme.Palette.TerminalGreen, PixelFontStyle.Bold);
+            PixelLabel ready = Write(Margin, row, Mal.virusready, ui.Theme.Palette.TerminalGreen, PixelFontStyle.Bold);
             sound.Play(UiSound.BiosBeep);
             PlaceCursorAfter(ready);
             yield return timing.Wait(0.3f);
-            PixelLabel loading = Write(Margin + ready.TextWidth + 6, row + 2, "Loading UIOS 98 from C:\\ ...", gray, PixelFontStyle.Small);
+            PixelLabel loading = Write(Margin + ready.TextWidth + 6, row + 2, Mal.loadingc, gray, PixelFontStyle.Small);
             PlaceCursorAfter(loading);
             yield return timing.Wait(0.6f);
         }
@@ -115,21 +106,21 @@ namespace SSW.Title.Boot
 
         private void BuildFrame()
         {
-            PixelLabel header = Write(Margin, Margin, "UIOS BIOS v4.98, Virus Edition", white, PixelFontStyle.Bold);
-            PixelLabel copyright = Write(Margin, Margin + 18, "Copyright (C) 1998, Virus Labs, Inc.", gray, PixelFontStyle.Small);
+            PixelLabel header = Write(Margin, Margin, Mal.biosname, white, PixelFontStyle.Bold);
+            PixelLabel copyright = Write(Margin, Margin + 18, Mal.biosc, gray, PixelFontStyle.Small);
             Image badge = PixelNode.CreateImage("Badge", root, new RectInt(0, 0, 96, 40), ui.Theme.Brand.BiosBadge, Color.white);
             PixelNode.PlaceTopRight(badge.rectTransform, Margin, Margin, 96, 40);
 
-            setupLine = Write(Margin, 0, "Press DEL to enter SETUP", white, PixelFontStyle.Small);
+            setupLine = Write(Margin, 0, Mal.pressdel, white, PixelFontStyle.Small);
             PixelNode.PlaceBottomLeft(setupLine.Box, Margin, Margin + 12, TextWidth, LineHeight);
             setupLine.Relayout();
             PixelLabel biosId = Write(Margin, 0, "11/23/98-VX486-UIOS98-VL-00", gray, PixelFontStyle.Tiny);
             PixelNode.PlaceBottomLeft(biosId.Box, Margin, Margin, TextWidth, 11);
             biosId.Relayout();
 
-            int labelWidth = Mathf.Max(MeasureSmall("Main Processor"), Mathf.Max(MeasureSmall("Memory Testing"), MeasureSmall("Asset Tag")));
+            int labelWidth = Mathf.Max(MeasureSmall(Mal.cpuword), Mathf.Max(MeasureSmall(Mal.memtest), MeasureSmall(Mal.assettag)));
             int detectWidth = 0;
-            foreach (string label in DetectLabels)
+            foreach (string label in Mal.biosdisks)
             {
                 detectWidth = Mathf.Max(detectWidth, MeasureSmall(label + Dots));
             }
@@ -141,13 +132,13 @@ namespace SSW.Title.Boot
 
         private IEnumerator CountMemory(int row)
         {
-            Write(Margin, row, "Memory Testing", gray, PixelFontStyle.Small);
-            PixelLabel value = Write(valueColumn, row, ": 65536K OK", white, PixelFontStyle.Small);
-            value.Text.SetText(": {0}K", 0);
+            Write(Margin, row, Mal.memtest, gray, PixelFontStyle.Small);
+            PixelLabel value = Write(valueColumn, row, Mal.memok, white, PixelFontStyle.Small);
+            value.Text.SetText(Mal.memcount, 0);
             memoryBucket = 0;
             PixelTweenHandle count = ui.Tweens.Pixels(0, MemoryBlocks, new PixelTweenSettings(timing.Of(1.0f)), blocks =>
             {
-                value.Text.SetText(": {0}K", blocks * MemoryBlockKilobytes);
+                value.Text.SetText(Mal.memcount, blocks * MemoryBlockKilobytes);
                 int bucket = blocks / TickEvery;
                 if (bucket != memoryBucket)
                 {
@@ -156,23 +147,23 @@ namespace SSW.Title.Boot
                 }
             }, null, value);
             yield return count.Wait();
-            value.SetText(": 65536K OK");
+            value.SetText(Mal.memok);
             PlaceCursorAfter(value);
         }
 
         private IEnumerator Detect(int row, int index)
         {
-            PixelLabel label = Write(Margin, row, DetectLabels[index] + Dots, gray, PixelFontStyle.Small);
+            PixelLabel label = Write(Margin, row, Mal.biosdisks[index] + Dots, gray, PixelFontStyle.Small);
             int dotWidth = MeasureSmall(".");
             int hidden = Dots.Length - 1;
             for (int shown = 0; shown <= hidden; shown++)
             {
-                label.Text.maxVisibleCharacters = DetectLabels[index].Length + 1 + shown;
+                label.Text.maxVisibleCharacters = Mal.biosdisks[index].Length + 1 + shown;
                 cursor.rectTransform.anchoredPosition = new Vector2(Margin + label.TextWidth - (hidden - shown) * dotWidth + 1, -(row + 2));
                 yield return timing.Wait(DetectDelays[index]);
             }
 
-            PixelLabel value = Write(valueColumn, row, DetectValues[index], white, PixelFontStyle.Small);
+            PixelLabel value = Write(valueColumn, row, Mal.biosdiskvals[index], white, PixelFontStyle.Small);
             PlaceCursorAfter(value);
             yield return timing.Wait(0.1f);
         }
@@ -208,7 +199,7 @@ namespace SSW.Title.Boot
         private void DenySetup()
         {
             skip.SetupKeyPressed = null;
-            setupLine.SetText("Entering SETUP ... ACCESS DENIED (VIRUS)");
+            setupLine.SetText(Mal.nosetup);
             setupLine.SetColor(ui.Theme.Palette.HotPink);
             sound.Play(UiSound.BiosBeep);
         }

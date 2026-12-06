@@ -12,7 +12,6 @@ namespace SSW.Play
         private const float BeamDrainSeconds = 0.3f;
         private const float LockoutSeconds = 10f;
         private const float ReinfectSeconds = 1.5f;
-        private const string InfectedText = "감염!";
         private static readonly Color InfectedNumber = new Color32(0xE0, 0x24, 0x6C, 0xFF);
 
         private readonly Playfield field;
@@ -410,7 +409,7 @@ namespace SSW.Play
             mark.Order = ++order;
             reinfectWait = ReinfectSeconds;
             field.Play(UiSound.Install);
-            field.Numbers.Show(Badge(mark), InfectedText, InfectedNumber);
+            field.Numbers.Show(Badge(mark), Mal.infect, InfectedNumber);
             while (InfectedCount > MaxInfected)
             {
                 InfectionMark oldest = Oldest(mark);

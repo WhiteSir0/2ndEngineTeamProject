@@ -38,7 +38,7 @@ namespace SSW.Tutorial
 
         public void ShowToast()
         {
-            ShowToast(TutorialTexts.ToastTitle, TutorialTexts.ToastBody);
+            ShowToast(Mal.donepractice, Mal.readyforreal);
         }
 
         public void ShowToast(string title, string body)
@@ -61,7 +61,7 @@ namespace SSW.Tutorial
             Vector2Int client = new Vector2Int(250, 82);
             OsWindowSpec spec = new OsWindowSpec
             {
-                Title = TutorialTexts.ClearWindowTitle,
+                Title = Mal.practiceclear,
                 Icon = ui.Theme.Icon(PixelIcons.Virus, PixelIconSize.Small),
                 ClientSize = client,
                 Buttons = TitleBarButtons.Close,
@@ -71,8 +71,8 @@ namespace SSW.Tutorial
             {
                 PixelBuilder builder = ui.Build(opened);
                 builder.Icon(8, 6, PixelIcons.Network);
-                builder.Label(new RectInt(48, 6, client.x - 52, 48), TutorialTexts.ClearWindowBody, PixelFontStyle.Regular);
-                PixelButton go = builder.Button(new RectInt(client.x - 84, client.y - 26, 80, 22), TutorialTexts.ClearWindowButton, opened.Close);
+                builder.Label(new RectInt(48, 6, client.x - 52, 48), Mal.offwego, PixelFontStyle.Regular);
+                PixelButton go = builder.Button(new RectInt(client.x - 84, client.y - 26, 80, 22), Mal.letsgo, opened.Close);
                 opened.DefaultButton = go;
                 builder.Focus(go);
             });

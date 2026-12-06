@@ -22,10 +22,10 @@ namespace SSW.Tutorial
         private const float ExitFadeSeconds = 0.5f;
         private const int DummyOffsetFromRight = 40;
 
-        private static readonly WavePlan Wave = new WavePlan("연습 웨이브", new[]
+        private static readonly WavePlan Wave = new WavePlan(Mal.practicewave, new[]
         {
-            new WaveGroup(WaveSpawnKind.FileWorm, 6, 0.7f, TutorialTexts.WormAnnouncement),
-            new WaveGroup(WaveSpawnKind.ErrorPopup, 2, 1.1f, TutorialTexts.PopupAnnouncement)
+            new WaveGroup(WaveSpawnKind.FileWorm, 6, 0.7f, Mal.wormsincoming),
+            new WaveGroup(WaveSpawnKind.ErrorPopup, 2, 1.1f, Mal.popupboom)
         });
 
         private readonly UiosContext context;
@@ -87,7 +87,7 @@ namespace SSW.Tutorial
             if (stage.Player.Health.IsDead && !recovering)
             {
                 recovering = true;
-                Ui.MessageBoxes.Show(TutorialTexts.DeathTitle, TutorialTexts.DeathBody, MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => RestartWave());
+                Ui.MessageBoxes.Show(Mal.caught, Mal.deletedlol, MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => RestartWave());
             }
         }
 
@@ -107,7 +107,7 @@ namespace SSW.Tutorial
 
         private IEnumerator Run()
         {
-            stage.Hud.SetStatus(TutorialTexts.StatusPractice);
+            stage.Hud.SetStatus(Mal.hackpractice);
             yield return Ui.Transition.FadeInRoutine(FadeInSeconds);
             context.Sound.PlayMusic(BgmTrack.Desktop);
             stage.LockLayout();
@@ -115,16 +115,16 @@ namespace SSW.Tutorial
             yield return Wait(0.35f);
 
             float walkBefore = stage.Player.DistanceWalked;
-            yield return Step(TutorialTexts.MoveAndJump, new[] { TutorialTexts.KeyW, TutorialTexts.KeyA, TutorialTexts.KeyS, TutorialTexts.KeyD }, () => stage.Player.DistanceWalked - walkBefore >= WalkGoal);
+            yield return Step(Mal.wasdgo, new[] { Mal.keyw, Mal.keya, Mal.keys, Mal.keyd }, () => stage.Player.DistanceWalked - walkBefore >= WalkGoal);
 
             int dashesBefore = dashes;
-            yield return Step(TutorialTexts.Dash, new[] { TutorialTexts.KeySpace }, () => dashes > dashesBefore);
+            yield return Step(Mal.zoomzoom, new[] { Mal.spacebar }, () => dashes > dashesBefore);
 
             PracticeDummy dummy = SpawnDummy();
-            yield return Step(TutorialTexts.Attack, new[] { TutorialTexts.KeyClick, TutorialTexts.KeyF }, () => dummy.IsDefeated);
+            yield return Step(Mal.pewpew, new[] { Mal.lclick, Mal.fkey }, () => dummy.IsDefeated);
 
             float dragBefore = stage.TotalDragged();
-            yield return Step(TutorialTexts.DragWindow, new[] { TutorialTexts.KeyMouse }, () => stage.TotalDragged() - dragBefore >= DragGoal);
+            yield return Step(Mal.yeetwindow, new[] { Mal.dragkey }, () => stage.TotalDragged() - dragBefore >= DragGoal);
 
             AugmentInfo installed = null;
             installing = true;
@@ -139,10 +139,10 @@ namespace SSW.Tutorial
             stage.Programs.Add(installed);
             int launchesBefore = launches;
             string hotkey = stage.Programs.Count.ToString();
-            yield return Step(string.Format(TutorialTexts.UseProgramFormat, installed.ExeName, hotkey), new[] { hotkey, TutorialTexts.KeyDoubleClick }, () => launches > launchesBefore);
+            yield return Step(string.Format(Mal.runexe, installed.ExeName, hotkey), new[] { hotkey, Mal.dblclick }, () => launches > launchesBefore);
 
             context.Sound.PlayMusic(BgmTrack.Battle);
-            yield return Announce(TutorialTexts.WaveWarning);
+            yield return Announce(Mal.alarm);
 
             StartWave();
             while (!wave.IsComplete)
@@ -197,7 +197,7 @@ namespace SSW.Tutorial
             }
 
             shownEnemies = count;
-            stage.Hud.SetStatus(count > 0 ? string.Format(TutorialTexts.StatusWaveFormat, count) : string.Empty);
+            stage.Hud.SetStatus(count > 0 ? string.Format(Mal.practicestatus, count) : string.Empty);
         }
 
         private PracticeDummy SpawnDummy()
@@ -232,7 +232,7 @@ namespace SSW.Tutorial
             while (!SaveProgress(out string saveError))
             {
                 MessageBoxResult? decision = null;
-                Ui.MessageBoxes.Show(TutorialTexts.ClearWindowTitle, string.Format(TutorialTexts.SaveFailedFormat, saveError), MessageBoxIcon.Error, MessageBoxButtons.YesNo, result => decision = result);
+                Ui.MessageBoxes.Show(Mal.practiceclear, string.Format(Mal.tutosavefail, saveError), MessageBoxIcon.Error, MessageBoxButtons.YesNo, result => decision = result);
                 while (!decision.HasValue)
                 {
                     yield return null;
@@ -260,7 +260,7 @@ namespace SSW.Tutorial
             if (next == SceneNames.Title)
             {
                 bool acknowledged = false;
-                Ui.MessageBoxes.Show(TutorialTexts.ClearWindowTitle, TutorialTexts.NextMissing, MessageBoxIcon.Info, MessageBoxButtons.Ok, _ => acknowledged = true);
+                Ui.MessageBoxes.Show(Mal.practiceclear, Mal.nonext, MessageBoxIcon.Info, MessageBoxButtons.Ok, _ => acknowledged = true);
                 while (!acknowledged)
                 {
                     yield return null;
@@ -302,7 +302,7 @@ namespace SSW.Tutorial
                 return;
             }
 
-            Ui.MessageBoxes.Show(TutorialTexts.QuitTitle, TutorialTexts.QuitBody, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
+            Ui.MessageBoxes.Show(Mal.practicequit, Mal.practicequitq, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
             {
                 if (result != MessageBoxResult.Yes)
                 {

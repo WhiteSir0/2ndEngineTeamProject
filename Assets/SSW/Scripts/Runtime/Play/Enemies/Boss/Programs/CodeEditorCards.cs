@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    internal static class CdPlayerCards
+    internal static class CodeEditorCards
     {
         private const float DebutTrigger = 0.5f;
         private const float ReturnTrigger = 0.62f;
@@ -11,20 +11,20 @@ namespace SSW.Play
         private const float HealthChunk = 0.24f;
         private const float WindupSeconds = 0.85f;
         private const float SoundGap = 0.34f;
-        private static readonly Color RepeatAccent = new Color32(0xFF, 0x60, 0xC0, 0xFF);
-        private static readonly Color UnderrunAccent = new Color32(0xFF, 0xE0, 0x40, 0xFF);
+        private static readonly Color LoopAccent = new Color32(0x40, 0x80, 0xFF, 0xFF);
+        private static readonly Color StackAccent = new Color32(0xFF, 0x50, 0x50, 0xFF);
 
-        public static IBossCard[] Create(IHittable owner, Vector2 discOffset, int tier)
+        public static IBossCard[] Create(IHittable owner, Vector2 breakpointOffset, int tier)
         {
             if (tier == 0)
             {
-                return new IBossCard[] { new InfiniteRepeatCard(owner, discOffset, DebutTrigger, tier) };
+                return new IBossCard[] { new InfiniteLoopCard(owner, breakpointOffset, DebutTrigger, tier) };
             }
 
-            return new IBossCard[] { new InfiniteRepeatCard(owner, discOffset, ReturnTrigger, tier), new BufferUnderrunCard(owner, discOffset, SecondTrigger) };
+            return new IBossCard[] { new InfiniteLoopCard(owner, breakpointOffset, ReturnTrigger, tier), new StackOverflowCard(owner, breakpointOffset, SecondTrigger) };
         }
 
-        private sealed class InfiniteRepeatCard : IBossCard
+        private sealed class InfiniteLoopCard : IBossCard
         {
             private const float Duration = 15f;
             private const float SpiralInterval = 0.11f;
@@ -39,9 +39,9 @@ namespace SSW.Play
             private const float BubbleSpeed = 50f;
             private const float BubbleBrake = -10f;
             private const float BubbleFloor = 36f;
-            private const int RewindCount = 7;
-            private const float RewindSpeed = 105f;
-            private const float RewindSpread = 50f;
+            private const int RestartCount = 7;
+            private const float RestartSpeed = 105f;
+            private const float RestartSpread = 50f;
             private const int MaxBeams = 3;
             private const int BaseBeams = 2;
             private const float BeamWidth = 10f;
@@ -56,7 +56,7 @@ namespace SSW.Play
             private const int BeamDamage = 10;
 
             private readonly IHittable owner;
-            private readonly Vector2 discOffset;
+            private readonly Vector2 breakpointOffset;
             private readonly int beamCount;
             private readonly float beamWidth;
             private readonly float beamSpin;
@@ -67,14 +67,14 @@ namespace SSW.Play
             private float angle;
             private int section;
 
-            public InfiniteRepeatCard(IHittable owner, Vector2 discOffset, float trigger, int tier)
+            public InfiniteLoopCard(IHittable owner, Vector2 breakpointOffset, float trigger, int tier)
             {
                 this.owner = owner;
-                this.discOffset = discOffset;
+                this.breakpointOffset = breakpointOffset;
                 beamCount = tier > 0 ? MaxBeams : BaseBeams;
                 beamWidth = tier > 0 ? TierBeamWidth : BeamWidth;
                 beamSpin = tier > 0 ? TierBeamSpin : BeamSpin;
-                Spec = new BossCardSpec(BossCardTexts.CdRepeatHeader, BossCardTexts.CdRepeatCleared, BossCardTexts.CdRepeatDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, RepeatAccent);
+                Spec = new BossCardSpec(BossCardTexts.CodeLoopHeader, BossCardTexts.CodeLoopCleared, BossCardTexts.CodeLoopDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, LoopAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -100,30 +100,30 @@ namespace SSW.Play
             public void Tick(Playfield field, Vector2 origin, float elapsed, float deltaTime)
             {
                 DanmakuField danmaku = field.Danmaku;
-                Vector2 disc = origin + discOffset;
+                Vector2 breakpoint = origin + breakpointOffset;
                 soundTimer -= deltaTime;
                 int current = Mathf.FloorToInt(elapsed / RepeatSeconds);
                 if (current != section)
                 {
                     section = current;
-                    DanmakuShot rewind = DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.Yellow, origin, danmaku.AngleTo(origin), RewindSpeed);
-                    danmaku.Fan(in rewind, danmaku.Scaled(RewindCount), RewindSpread);
-                    field.Rings.Burst(origin, RepeatAccent, 90f, 14f, 0.35f);
+                    DanmakuShot restart = DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.Yellow, origin, danmaku.AngleTo(origin), RestartSpeed);
+                    danmaku.Fan(in restart, danmaku.Scaled(RestartCount), RestartSpread);
+                    field.Rings.Burst(origin, LoopAccent, 90f, 14f, 0.35f);
                     field.Play(UiSound.Notify);
                     if (section % 2 == 1)
                     {
-                        LaunchPickup(field, disc, section % 4 == 1 ? 1f : -1f);
+                        LaunchCases(field, breakpoint, section % 4 == 1 ? 1f : -1f);
                     }
                 }
 
-                bool beaming = FollowBeams(field.Lasers, disc);
+                bool beaming = FollowBeams(field.Lasers, breakpoint);
                 spiralTimer -= deltaTime;
                 if (spiralTimer <= 0f)
                 {
                     spiralTimer = SpiralInterval;
                     bool forward = section % 2 == 0;
                     angle = Mathf.Repeat(angle + (forward ? SpiralStep : -SpiralStep), 360f);
-                    DanmakuShot arm = DanmakuShot.Of(DanmakuStyle.Note, forward ? DanmakuTint.Pink : DanmakuTint.White, origin, angle, SpiralSpeed).Hurting(5);
+                    DanmakuShot arm = DanmakuShot.Of(DanmakuStyle.Orb, forward ? DanmakuTint.Blue : DanmakuTint.White, origin, angle, SpiralSpeed).Hurting(5);
                     danmaku.Ring(in arm, danmaku.Scaled(beaming ? BeamSpiralArms : SpiralArms));
                     if (soundTimer <= 0f)
                     {
@@ -136,21 +136,21 @@ namespace SSW.Play
                 if (bubbleTimer <= 0f)
                 {
                     bubbleTimer = beaming ? BeamBubbleInterval : BubbleInterval;
-                    DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Cyan, origin, angle * 0.5f, BubbleSpeed)
+                    DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.White, origin, angle * 0.5f, BubbleSpeed)
                         .Accelerating(BubbleBrake, BubbleFloor)
                         .Hurting(5);
                     danmaku.Ring(in bubble, danmaku.Scaled(BubbleCount));
                 }
             }
 
-            private void LaunchPickup(Playfield field, Vector2 disc, float turn)
+            private void LaunchCases(Playfield field, Vector2 breakpoint, float turn)
             {
                 float step = 360f / beamCount;
-                float start = field.Danmaku.AngleTo(disc) + step * 0.5f;
+                float start = field.Danmaku.AngleTo(breakpoint) + step * 0.5f;
                 for (int i = 0; i < beamCount; i++)
                 {
                     float beamAngle = start + i * step;
-                    LaserShot shot = LaserShot.Of(DanmakuTint.Pink, disc, beamAngle, beamWidth)
+                    LaserShot shot = LaserShot.Of(DanmakuTint.Blue, breakpoint, beamAngle, beamWidth)
                         .Reaching(BeamReach)
                         .Hurting(BeamDamage)
                         .Spinning(turn * beamSpin)
@@ -158,19 +158,19 @@ namespace SSW.Play
                         .Marked()
                         .From(owner);
                     beams[i] = field.Lasers.Charge(in shot);
-                    ProgramPatterns.HintSweep(field, disc, beamAngle, turn, RepeatAccent);
+                    ProgramPatterns.HintSweep(field, breakpoint, beamAngle, turn, LoopAccent);
                 }
 
-                field.Rings.Burst(disc, RepeatAccent, 48f, 6f, BeamWarn);
+                field.Rings.Burst(breakpoint, LoopAccent, 48f, 6f, BeamWarn);
                 field.Play(UiSound.Warning);
             }
 
-            private bool FollowBeams(LaserField lasers, Vector2 disc)
+            private bool FollowBeams(LaserField lasers, Vector2 breakpoint)
             {
                 bool firing = false;
                 for (int i = 0; i < beamCount; i++)
                 {
-                    lasers.Move(beams[i], disc);
+                    lasers.Move(beams[i], breakpoint);
                     firing |= lasers.IsFiring(beams[i]);
                 }
 
@@ -178,7 +178,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class BufferUnderrunCard : IBossCard
+        private sealed class StackOverflowCard : IBossCard
         {
             private const float Duration = 15f;
             private const float RingInterval = 0.5f;
@@ -204,7 +204,7 @@ namespace SSW.Play
             private const int BeamDamage = 10;
 
             private readonly IHittable owner;
-            private readonly Vector2 discOffset;
+            private readonly Vector2 breakpointOffset;
             private int leftBeam = LaserField.InvalidHandle;
             private int rightBeam = LaserField.InvalidHandle;
             private float ringTimer;
@@ -214,11 +214,11 @@ namespace SSW.Play
             private float spiral;
             private int rings;
 
-            public BufferUnderrunCard(IHittable owner, Vector2 discOffset, float trigger)
+            public StackOverflowCard(IHittable owner, Vector2 breakpointOffset, float trigger)
             {
                 this.owner = owner;
-                this.discOffset = discOffset;
-                Spec = new BossCardSpec(BossCardTexts.CdUnderrunHeader, BossCardTexts.CdUnderrunCleared, BossCardTexts.CdUnderrunDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, UnderrunAccent);
+                this.breakpointOffset = breakpointOffset;
+                Spec = new BossCardSpec(BossCardTexts.CodeStackHeader, BossCardTexts.CodeStackCleared, BossCardTexts.CodeStackDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, StackAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -243,16 +243,16 @@ namespace SSW.Play
             public void Tick(Playfield field, Vector2 origin, float elapsed, float deltaTime)
             {
                 DanmakuField danmaku = field.Danmaku;
-                Vector2 disc = origin + discOffset;
+                Vector2 breakpoint = origin + breakpointOffset;
                 soundTimer -= deltaTime;
-                bool beaming = TickGate(field, disc, deltaTime);
+                bool beaming = TickGate(field, breakpoint, deltaTime);
                 ringTimer -= deltaTime;
                 if (ringTimer <= 0f)
                 {
                     ringTimer = RingInterval;
                     int count = danmaku.Scaled(beaming ? BeamRingCount : RingCount);
                     float offset = rings % 2 == 0 ? 0f : 180f / count;
-                    DanmakuShot stall = DanmakuShot.Of(DanmakuStyle.Pellet, rings % 2 == 0 ? DanmakuTint.White : DanmakuTint.Cyan, origin, offset, RingSpeed)
+                    DanmakuShot stall = DanmakuShot.Of(DanmakuStyle.Pellet, rings % 2 == 0 ? DanmakuTint.White : DanmakuTint.Red, origin, offset, RingSpeed)
                         .Accelerating(Brake, 0f)
                         .Retargeting(RetargetAt, RetargetSpeed)
                         .Hurting(5);
@@ -270,32 +270,32 @@ namespace SSW.Play
                 {
                     spiralTimer = SpiralInterval;
                     spiral = Mathf.Repeat(spiral - SpiralStep, 360f);
-                    DanmakuShot note = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Purple, origin, spiral, SpiralSpeed).Hurting(5);
-                    danmaku.Ring(in note, SpiralArms);
+                    DanmakuShot frame = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Blue, origin, spiral, SpiralSpeed).Hurting(5);
+                    danmaku.Ring(in frame, SpiralArms);
                 }
             }
 
-            private bool TickGate(Playfield field, Vector2 disc, float deltaTime)
+            private bool TickGate(Playfield field, Vector2 breakpoint, float deltaTime)
             {
                 LaserField lasers = field.Lasers;
                 beamTimer -= deltaTime;
                 if (beamTimer <= 0f)
                 {
                     beamTimer = BeamInterval;
-                    float aim = field.Danmaku.AngleTo(disc);
-                    LaserShot template = LaserShot.Of(DanmakuTint.Yellow, disc, aim, BeamWidth)
+                    float aim = field.Danmaku.AngleTo(breakpoint);
+                    LaserShot template = LaserShot.Of(DanmakuTint.Yellow, breakpoint, aim, BeamWidth)
                         .Hurting(BeamDamage)
                         .Timed(BeamWarn, BeamCharge, BeamSustain, BeamFade)
                         .Marked()
                         .From(owner);
                     leftBeam = lasers.Charge(template.Toward(aim - OuterOffset).Sweeping(aim - InnerOffset));
                     rightBeam = lasers.Charge(template.Toward(aim + OuterOffset).Sweeping(aim + InnerOffset));
-                    field.Rings.Burst(disc, UnderrunAccent, 46f, 6f, BeamWarn);
+                    field.Rings.Burst(breakpoint, StackAccent, 46f, 6f, BeamWarn);
                     field.Play(UiSound.Warning);
                 }
 
-                lasers.Move(leftBeam, disc);
-                lasers.Move(rightBeam, disc);
+                lasers.Move(leftBeam, breakpoint);
+                lasers.Move(rightBeam, breakpoint);
                 return lasers.IsFiring(leftBeam) || lasers.IsFiring(rightBeam);
             }
         }

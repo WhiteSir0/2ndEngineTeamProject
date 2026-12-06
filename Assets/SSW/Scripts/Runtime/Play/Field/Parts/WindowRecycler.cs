@@ -9,9 +9,6 @@ namespace SSW.Play
     {
         private const float CooldownSeconds = 0.55f;
         private const int DeleteDamage = 9999;
-        private const string CapacityFormat = "삭제 가능 {0}";
-        private const string FullText = "휴지통 꽉 참!";
-        private const string DeletedText = "휴지통 직행!";
         private static readonly Color DeletedColor = new Color32(0x60, 0xFF, 0xA0, 0xFF);
 
         private readonly Playfield field;
@@ -58,7 +55,7 @@ namespace SSW.Play
                 field.Combo.Add(3);
                 field.Shake(2.4f, 0.14f);
                 field.HitStop(0.05f);
-                field.Numbers.Show(point + new Vector2(0f, -8f), DeletedText, DeletedColor);
+                field.Numbers.Show(point + new Vector2(0f, -8f), Mal.binned, DeletedColor);
                 field.Play(UiSound.Drop);
                 ShowCapacity();
                 return;
@@ -71,7 +68,7 @@ namespace SSW.Play
 
         private void ShowCapacity()
         {
-            label.SetText(capacity > 0 ? string.Format(CapacityFormat, capacity) : FullText);
+            label.SetText(capacity > 0 ? string.Format(Mal.bincap, capacity) : Mal.binfull);
         }
     }
 }

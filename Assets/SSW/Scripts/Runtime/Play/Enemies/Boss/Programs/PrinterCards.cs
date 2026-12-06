@@ -188,7 +188,7 @@ namespace SSW.Play
                         .Hurting(LaserDamage)
                         .Timed(ScanWarn, ScanCharge, ScanSustain, ScanFade);
                     scan.Launch(in template, gapX, scanGapHalf, true);
-                    ProgramPatterns.ShowSafeGap(field, area, gapX, true, ProgramBossTexts.SafeGapCallout);
+                    ProgramPatterns.ShowSafeGap(field, area, gapX, true, Mal.safegap);
                     field.Rings.Burst(tray, SpoolerAccent, 52f, 8f, ScanWarn);
                     field.Play(UiSound.Warning);
                     if (firesAim)

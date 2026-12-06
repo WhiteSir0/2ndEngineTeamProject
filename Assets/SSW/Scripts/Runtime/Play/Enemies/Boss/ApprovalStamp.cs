@@ -20,7 +20,6 @@ namespace SSW.Play
         private const int Splinters = 18;
         private const float SplinterSpeed = 88f;
         private const int SplinterDamage = 6;
-        private const string BouncedText = "결재 반려!";
         private static readonly Color BouncedColor = new Color32(0x60, 0xF8, 0xFF, 0xFF);
 
         private readonly Playfield field;
@@ -144,7 +143,7 @@ namespace SSW.Play
                 field.HitStop(0.08f);
                 field.Play(UiSound.Install);
                 field.Combo.Add(4);
-                field.Numbers.Show(target + new Vector2(0f, -12f), BouncedText, BouncedColor);
+                field.Numbers.Show(target + new Vector2(0f, -12f), Mal.rejected, BouncedColor);
                 onBounced?.Invoke();
                 return;
             }

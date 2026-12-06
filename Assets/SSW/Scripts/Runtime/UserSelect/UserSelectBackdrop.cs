@@ -73,7 +73,7 @@ namespace SSW.UserSelect
             int logoTop = (UserSelectLayout.BandHeight - logoSize.y) / 2;
             PixelNode.CreateImage("Logo", band, new RectInt(LogoLeft, logoTop, logoSize.x, logoSize.y), logo, Color.white);
             PixelLabelStyle style = ui.Kit.Text(ui.Theme.Palette.Highlight, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
-            PixelLabel.Create(band, new RectInt(LogoLeft + logoSize.x + LogoGap, 0, BrandWidth, UserSelectLayout.BandHeight), style, UserSelectTexts.Brand, false);
+            PixelLabel.Create(band, new RectInt(LogoLeft + logoSize.x + LogoGap, 0, BrandWidth, UserSelectLayout.BandHeight), style, Mal.brand, false);
         }
     }
 }

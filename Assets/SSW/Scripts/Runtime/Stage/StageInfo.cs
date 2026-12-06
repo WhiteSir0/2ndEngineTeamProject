@@ -18,8 +18,8 @@ namespace SSW.Stage
         public string Id => Computer.StageIds[Index];
         public bool IsBoss => Index == Computer.StageIds.Count - 1;
         public int ComputerIndex => IndexOf(Computer);
-        public string ComputerName => string.Format(StageTexts.ComputerFormat, Computer.Name);
-        public string Title => IsBoss ? string.Format(StageTexts.BossNodeFormat, Computer.Name) : string.Format(StageTexts.NodeFormat, Computer.Name, Index + 1);
+        public string ComputerName => string.Format(Mal.stagepc, Computer.Name);
+        public string Title => IsBoss ? string.Format(Mal.stageboss, Computer.Name) : string.Format(Mal.stagenode, Computer.Name, Index + 1);
 
         public int TotalReward
         {

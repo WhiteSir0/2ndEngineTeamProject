@@ -56,7 +56,7 @@ namespace SSW.Stage
 
             Field = new Playfield(ui, sprites);
             Field.Infection.Enabled = true;
-            BaseWindow = OpenWindow(string.Format(StageTexts.BaseWindowFormat, TeacherComputers.All[computerIndex].Name), PixelIcons.FolderOpen, ArenaLayout.BaseClient, ArenaLayout.BasePosition(ui.Screen.VirtualSize), BuildBase, false);
+            BaseWindow = OpenWindow(string.Format(Mal.teacherdocs, TeacherComputers.All[computerIndex].Name), PixelIcons.FolderOpen, ArenaLayout.BaseClient, ArenaLayout.BasePosition(ui.Screen.VirtualSize), BuildBase, false);
             basePlatform = new WindowPlatform(BaseWindow, WindowPlatform.Floor(ArenaLayout.BaseClient));
             Field.AddPlatform(basePlatform);
             Field.World.RefreshSurfaces();
@@ -70,7 +70,7 @@ namespace SSW.Stage
             Programs = new AugmentDesktop(ui, icons, Augments);
             apps = new InstalledAppsDesktop(ui, icons, loadout, Weapons, Programs);
             Hud = new StatusHud(ui, Field.Player.Health, sprites.HudHeart, Field);
-            floorHint = new FloorHint(ui, Field.Player.Body, StageTexts.FloorHint);
+            floorHint = new FloorHint(ui, Field.Player.Body, Mal.windowtip);
             ui.Screen.MetricsChanged += OnMetricsChanged;
         }
 
@@ -146,7 +146,7 @@ namespace SSW.Stage
             }
 
             Vector2Int client = ArenaLayout.TargetClient;
-            OsWindow window = OpenWindow(StageTexts.CaptureWindowTitle, PixelIcons.Encrypt, client, ArenaLayout.TargetPosition(screen), BuildTarget, false);
+            OsWindow window = OpenWindow(Mal.secretzip, PixelIcons.Encrypt, client, ArenaLayout.TargetPosition(screen), BuildTarget, false);
             Target = AddPlatform(window, WindowPlatform.Floor(client));
         }
 
@@ -170,7 +170,7 @@ namespace SSW.Stage
         public void ShowCapture(float ratio)
         {
             targetBar.SetValue(ratio);
-            targetLabel.SetText(ratio >= 1f ? StageTexts.CaptureDoneBody : StageTexts.CaptureWindowBody);
+            targetLabel.SetText(ratio >= 1f ? Mal.decrypted : Mal.encrypted);
         }
 
         public void CloseWaveWindows()
@@ -304,7 +304,7 @@ namespace SSW.Stage
             PixelBuilder builder = ui.Build(window);
             Vector2Int client = ArenaLayout.BaseClient;
             builder.Panel(new RectInt(0, 0, client.x, client.y), PixelPanel.Sunken);
-            builder.Label(new RectInt(6, 3, client.x - 12, 28), StageTexts.BaseWindowBody, PixelFontStyle.Small);
+            builder.Label(new RectInt(6, 3, client.x - 12, 28), Mal.docslist, PixelFontStyle.Small);
         }
 
         private void BuildPart(OsWindow window, StageWindowKind kind, Vector2Int client)
@@ -318,7 +318,7 @@ namespace SSW.Stage
                     break;
                 case StageWindowKind.Scanner:
                     builder.Fill(new RectInt(0, 0, client.x, client.y), ui.Theme.Palette.NightNavy);
-                    builder.Label(new RectInt(4, 2, client.x - 8, 12), StageTexts.ScannerBody, PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Small, ui.Theme.Palette.TerminalGreen, PixelTextAlign.Left, PixelTextVertical.Middle), false);
+                    builder.Label(new RectInt(4, 2, client.x - 8, 12), Mal.scanbody, PixelLabelStyle.Of(ui.Theme, PixelFontStyle.Small, ui.Theme.Palette.TerminalGreen, PixelTextAlign.Left, PixelTextVertical.Middle), false);
                     break;
                 case StageWindowKind.Lift:
                     builder.Panel(new RectInt(0, 0, client.x, client.y), PixelPanel.Sunken);
@@ -335,7 +335,7 @@ namespace SSW.Stage
         {
             PixelBuilder builder = ui.Build(window);
             int width = ArenaLayout.TargetClient.x - 8;
-            targetLabel = builder.Label(new RectInt(4, 0, width, 14), StageTexts.CaptureWindowBody, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
+            targetLabel = builder.Label(new RectInt(4, 0, width, 14), Mal.encrypted, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
             targetBar = builder.ProgressBar(new RectInt(4, 14, width, 12));
         }
     }

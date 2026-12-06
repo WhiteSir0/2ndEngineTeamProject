@@ -16,9 +16,6 @@ namespace SSW.Play
         private const float FlashSeconds = 0.2f;
         private const float StunSeconds = 0.9f;
         private const int MaxReflected = 6;
-        private const string CountFormat = "DEL ({0})  {1}/{2}";
-        private const string EmptyFormat = "DEL 0/{0}";
-        private const string DeleteText = "DEL!";
         private static readonly Color FillColor = new Color32(0x10, 0x48, 0xB8, 0x50);
         private static readonly Color BorderColor = new Color32(0x88, 0xD8, 0xFF, 0xEE);
         private static readonly Color FlashColor = new Color32(0x80, 0xF0, 0xFF, 0xB0);
@@ -177,15 +174,15 @@ namespace SSW.Play
         {
             if (field.Cheats.NoCooldowns)
             {
-                return string.Format(CountFormat, CountInside(rect), UsesLeft, MaxUses);
+                return string.Format(Mal.delcount, CountInside(rect), UsesLeft, MaxUses);
             }
 
             if (UsesLeft == 0)
             {
-                return string.Format(EmptyFormat, MaxUses);
+                return string.Format(Mal.delempty, MaxUses);
             }
 
-            return cooldown > 0f ? string.Format("{0:0.0}s", cooldown) : string.Format(CountFormat, CountInside(rect), UsesLeft, MaxUses);
+            return cooldown > 0f ? string.Format("{0:0.0}s", cooldown) : string.Format(Mal.delcount, CountInside(rect), UsesLeft, MaxUses);
         }
 
         private int CountInside(Rect rect)
@@ -277,7 +274,7 @@ namespace SSW.Play
             field.Shake(3.4f, 0.18f);
             field.Sparks.Burst(rect.center, Vector2.right, 14, 220f, Color.white, DeleteCallout, 180f, 0.28f, 3);
             field.Play(UiSound.Shockwave);
-            field.Numbers.Show(rect.center, DeleteText, DeleteCallout);
+            field.Numbers.Show(rect.center, Mal.delbang, DeleteCallout);
         }
 
         private void TickFlash(float deltaTime)

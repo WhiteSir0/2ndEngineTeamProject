@@ -27,9 +27,6 @@ namespace SSW.Play
         private const int CrossPelletCount = 4;
         private const int ArrowDamage = 7;
         private const float BlastRadius = 74f;
-        private const string TitleText = "오류";
-        private const string BodyText = "응답 없음\n[X] 쏘면 즉사!";
-        private const string KillText = "강제 종료!";
         private static readonly Color KillColor = new Color32(0x60, 0xF0, 0xFF, 0xFF);
 
         private readonly Playfield field;
@@ -63,12 +60,12 @@ namespace SSW.Play
             Image frame = PixelNode.CreateImage("Frame", root, new RectInt(0, 0, Width, Height), theme.Ui.WindowFrame, Color.white);
             frame.type = Image.Type.Sliced;
             PixelNode.CreateImage("Title", root, new RectInt(3, 3, Width - 6, 14), field.Sprites.TitlebarError, Color.white);
-            PixelLabel.Create(root, new RectInt(6, 3, 60, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), TitleText, false);
+            PixelLabel.Create(root, new RectInt(6, 3, 60, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), Mal.errtitle, false);
             PixelSpriteButton closeBtn = PixelSpriteButton.Create("Close", root, theme.Ui.TitleClose, theme.Ui.TitleClosePressed);
             PixelNode.Place((RectTransform)closeBtn.transform, Width - 19, 3, 16, 14);
             closeBtn.Clicked += CloseClicked;
             eye = PixelNode.CreateImage("Eye", root, new RectInt(8, 22, 24, 24), field.Sprites.PopupEye[0], Color.white);
-            PixelLabel.Create(root, new RectInt(36, 22, Width - 40, 28), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text), BodyText, false);
+            PixelLabel.Create(root, new RectInt(36, 22, Width - 40, 28), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text), Mal.errbody, false);
             root.localScale = new Vector3(1f, 0f, 1f);
             field.Play(UiSound.Error);
         }
@@ -218,7 +215,7 @@ namespace SSW.Play
             field.Shake(2.4f, 0.14f);
             field.Combo.Add(3);
             field.Danmaku.Cancel(center, BlastRadius);
-            field.Numbers.Show(center + new Vector2(0f, -8f), KillText, KillColor);
+            field.Numbers.Show(center + new Vector2(0f, -8f), Mal.forcekill, KillColor);
             int blastDamage = field.Player.Stats.Scaled(1.5f);
             IReadOnlyList<IHittable> targets = field.Targets;
             for (int i = 0; i < targets.Count; i++)

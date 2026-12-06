@@ -21,7 +21,6 @@ namespace SSW.Play
         private const float FlyFps = 10f;
         private const float ZoneFps = 5f;
         private const float SpinSpeed = 240f;
-        private const string TrapText = "격리!";
         private static readonly Vector2 FlightSize = new Vector2(12f, 12f);
         private static readonly Vector2 ZoneSize = new Vector2(ZoneExtent, ZoneExtent);
         private static readonly Color WarningRingColor = new Color32(0xFF, 0xB8, 0x38, 0xE6);
@@ -157,7 +156,7 @@ namespace SSW.Play
             if (!showedTrapText)
             {
                 showedTrapText = true;
-                field.Numbers.Show(new Vector2(player.Body.Center.x, player.Body.Top - 8f), TrapText, TrapTextColor);
+                field.Numbers.Show(new Vector2(player.Body.Center.x, player.Body.Top - 8f), Mal.caged, TrapTextColor);
             }
 
             if (damageCooldown <= 0f)

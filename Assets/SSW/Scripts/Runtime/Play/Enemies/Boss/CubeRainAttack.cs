@@ -19,7 +19,7 @@ namespace SSW.Play
             this.field = field;
         }
 
-        public string Message => "Play 모드 진입! 큐브 비!";
+        public string Message => Mal.cuberain;
 
         public void Begin(Rect boss)
         {

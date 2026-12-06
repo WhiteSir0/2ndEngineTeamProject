@@ -36,10 +36,6 @@ namespace SSW.Play
         private const float BlastRingSeconds = 0.3f;
         private const float BlastFlashSeconds = 0.16f;
         private const int FolderBounty = 6;
-        private const string RecycleCaption = "휴지통";
-        private const string FolderCaption = "새 폴더";
-        private const string DiskCaption = "백업.flp";
-        private const string BlastText = "펑!";
         private static readonly Color BlastColor = new Color32(0xFF, 0x9A, 0x3C, 0xFF);
         private static readonly Color BlastRingColor = new Color32(0xFF, 0x9A, 0x2E, 0xFF);
         private static readonly Color BlastFlashColor = new Color32(0xFF, 0xF4, 0xE0, 0xFF);
@@ -183,7 +179,7 @@ namespace SSW.Play
             field.Rings.Burst(center, BlastRingColor, BlastRingFrom, BlastRadius * 2f, BlastRingSeconds);
             field.Rings.Burst(center, BlastFlashColor, BlastRingFrom, BlastRadius * 2f, BlastFlashSeconds);
             field.Sparks.Burst(center, Vector2.right, 24, 280f, Color.white, BlastColor, 180f, 0.34f, 3);
-            field.Numbers.Show(center + new Vector2(0f, -22f), BlastText, BlastColor);
+            field.Numbers.Show(center + new Vector2(0f, -22f), Mal.blast, BlastColor);
             field.Play(UiSound.Shockwave);
             field.Shake(4.5f, 0.24f);
             field.HitStop(0.06f);
@@ -259,11 +255,11 @@ namespace SSW.Play
             switch (kind)
             {
                 case DesktopPropKind.RecycleBin:
-                    return RecycleCaption;
+                    return Mal.recyclecap;
                 case DesktopPropKind.Folder:
-                    return FolderCaption;
+                    return Mal.newfolder;
                 default:
-                    return DiskCaption;
+                    return Mal.backupflp;
             }
         }
 

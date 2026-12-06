@@ -13,13 +13,13 @@ namespace SSW.Play
         {
             return new[]
             {
-                new ProgramMove(new FeedAttack(field, queue, tier), ProgramBossTexts.PrinterFeedPattern, ProgramBossTexts.PrinterFeedStatus, ProgramRelocation.Drag),
-                new ProgramMove(new PrintHeadBeamAttack(field, host, queue, tier), ProgramBossTexts.PrinterHeadBeamPattern, ProgramBossTexts.PrinterHeadBeamStatus, ProgramRelocation.Stay),
-                new ProgramMove(new MarginAttack(field, queue, tier), ProgramBossTexts.PrinterMarginPattern, ProgramBossTexts.PrinterMarginStatus, ProgramRelocation.Drag),
-                new ProgramMove(new HeadSweepAttack(field, queue, tier), ProgramBossTexts.PrinterSweepPattern, ProgramBossTexts.PrinterSweepStatus, ProgramRelocation.Drag),
-                new ProgramMove(new DocumentScanAttack(field, host, queue, tier), ProgramBossTexts.PrinterScanPattern, ProgramBossTexts.PrinterScanStatus, ProgramRelocation.Stay),
-                new ProgramMove(new FaxAttack(field, queue, tier), ProgramBossTexts.PrinterFaxPattern, ProgramBossTexts.PrinterFaxStatus, ProgramRelocation.Drag),
-                new ProgramMove(new JamAttack(field, queue, tier), ProgramBossTexts.PrinterJamPattern, ProgramBossTexts.PrinterJamStatus, ProgramRelocation.Teleport)
+                new ProgramMove(new FeedAttack(field, queue, tier), Mal.prfeed, Mal.feeding, ProgramRelocation.Drag),
+                new ProgramMove(new PrintHeadBeamAttack(field, host, queue, tier), Mal.prbeam, Mal.drumwarm, ProgramRelocation.Stay),
+                new ProgramMove(new MarginAttack(field, queue, tier), Mal.prmargin, Mal.margining, ProgramRelocation.Drag),
+                new ProgramMove(new HeadSweepAttack(field, queue, tier), Mal.prsweep, Mal.printingnow, ProgramRelocation.Drag),
+                new ProgramMove(new DocumentScanAttack(field, host, queue, tier), Mal.prscan, Mal.lampwarm, ProgramRelocation.Stay),
+                new ProgramMove(new FaxAttack(field, queue, tier), Mal.prfax, Mal.faxing, ProgramRelocation.Drag),
+                new ProgramMove(new JamAttack(field, queue, tier), Mal.prjam, Mal.jamstatus, ProgramRelocation.Teleport)
             };
         }
 
@@ -56,7 +56,7 @@ namespace SSW.Play
                 volleys = tier > 0 ? TierVolleys : Volleys;
             }
 
-            public string Message => ProgramBossTexts.PrinterFeedBanner;
+            public string Message => Mal.feedbanner;
 
             public void Begin(Rect boss)
             {
@@ -134,7 +134,7 @@ namespace SSW.Play
                 lines = tier > 0 ? TierLines : Lines;
             }
 
-            public string Message => ProgramBossTexts.PrinterSweepBanner;
+            public string Message => Mal.sweepbanner;
 
             public void Begin(Rect boss)
             {
@@ -222,7 +222,7 @@ namespace SSW.Play
                 finalStage = tier > 0 ? 3 : 2;
             }
 
-            public string Message => ProgramBossTexts.PrinterJamBanner;
+            public string Message => Mal.jambanner;
 
             public void Begin(Rect boss)
             {
@@ -349,7 +349,7 @@ namespace SSW.Play
                 passSeconds = sustain * 0.5f;
             }
 
-            public string Message => ProgramBossTexts.PrinterHeadBeamBanner;
+            public string Message => Mal.beambanner;
 
             public void Begin(Rect boss)
             {
@@ -364,7 +364,7 @@ namespace SSW.Play
                 drifted = false;
                 turned = false;
                 windup.Reset();
-                host.SetStatus(ProgramBossTexts.PrinterHeadBeamStatus);
+                host.SetStatus(Mal.drumwarm);
                 host.ShakeWindow(PoseSeconds);
                 host.FlashWindow(PoseSeconds);
             }
@@ -445,7 +445,7 @@ namespace SSW.Play
                 Vector2 hintDir = new Vector2(fromLeft ? 1f : -1f, 0f);
                 field.Sparks.Burst(head, hintDir, HintSparks, HintSpeed, Color.white, Accent, 20f, 0.34f, 2);
                 windup.Pose(head, Accent, 58f);
-                host.SetStatus(ProgramBossTexts.PrinterHeadBeamFireStatus);
+                host.SetStatus(Mal.headfire);
                 host.ShakeWindow(0.22f);
                 host.FlashWindow(0.28f);
                 queue.Print(1);
@@ -548,7 +548,7 @@ namespace SSW.Play
                 gapHalf = tier > 0 ? TierGapHalf : GapHalf;
             }
 
-            public string Message => ProgramBossTexts.PrinterScanBanner;
+            public string Message => Mal.scanbanner;
 
             public void Begin(Rect boss)
             {
@@ -558,7 +558,7 @@ namespace SSW.Play
                 sheetTimer = warn + charge;
                 done = 0;
                 scanning = false;
-                host.SetStatus(ProgramBossTexts.PrinterScanStatus);
+                host.SetStatus(Mal.lampwarm);
                 host.ShakeWindow(PoseSeconds);
                 host.FlashWindow(PoseSeconds);
             }
@@ -572,7 +572,7 @@ namespace SSW.Play
                     scanning = false;
                     if (done < pages)
                     {
-                        host.SetStatus(ProgramBossTexts.PrinterScanStatus);
+                        host.SetStatus(Mal.lampwarm);
                     }
                 }
 
@@ -619,9 +619,9 @@ namespace SSW.Play
                     .Hurting(Damage)
                     .Timed(warn, charge, sustain, Fade);
                 scan.Launch(in template, gapX, gapHalf, true);
-                ProgramPatterns.ShowSafeGap(field, area, gapX, true, ProgramBossTexts.SafeGapCallout);
+                ProgramPatterns.ShowSafeGap(field, area, gapX, true, Mal.safegap);
                 windup.Pose(tray, Accent, 76f);
-                host.SetStatus(ProgramBossTexts.PrinterScanFireStatus);
+                host.SetStatus(Mal.scanning);
                 host.ShakeWindow(0.24f);
                 host.FlashWindow(0.3f);
                 queue.Print(1);
@@ -678,7 +678,7 @@ namespace SSW.Play
                 speed = tier > 0 ? TierSpeed : Speed;
             }
 
-            public string Message => ProgramBossTexts.PrinterFaxBanner;
+            public string Message => Mal.faxbanner;
 
             public void Begin(Rect boss)
             {
@@ -769,7 +769,7 @@ namespace SSW.Play
                 fanSpeed = tier > 0 ? TierFanSpeed : FanSpeed;
             }
 
-            public string Message => ProgramBossTexts.PrinterMarginBanner;
+            public string Message => Mal.marginbanner;
 
             public void Begin(Rect boss)
             {

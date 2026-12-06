@@ -176,7 +176,7 @@ namespace SSW.Stage
                 yield return Ui.Transition.FadeInRoutine(FadeInSeconds);
                 arena.LockLayout();
                 arena.SetControls(true);
-                ShowBanner(string.Format(StageTexts.IntrusionFormat, stage.ComputerName), IntroBannerSeconds);
+                ShowBanner(string.Format(Mal.connected, stage.ComputerName), IntroBannerSeconds);
                 while (bannerFlow != null)
                 {
                     yield return null;
@@ -200,7 +200,7 @@ namespace SSW.Stage
                 EndWave();
                 if (i + 1 < stage.Waves.Count)
                 {
-                    ShowBanner(string.Format(StageTexts.WaveClearFormat, i + 1, stage.Waves[i].Reward), 1.1f);
+                    ShowBanner(string.Format(Mal.waveclear, i + 1, stage.Waves[i].Reward), 1.1f);
                     yield return OfferUpgrade();
                     yield return Breach(i + 1);
                 }
@@ -227,7 +227,7 @@ namespace SSW.Stage
 
             arena.ScatterProps();
 
-            ShowBanner(string.Format(StageTexts.WaveFormat, index + 1, stage.Waves.Count, wave.Description), BannerSeconds);
+            ShowBanner(string.Format(Mal.wavehead, index + 1, stage.Waves.Count, wave.Description), BannerSeconds);
             waveIndex = index;
             switch (wave.Kind)
             {
@@ -294,7 +294,7 @@ namespace SSW.Stage
             breachGlitch.Dispose();
             breachGlitch = null;
             arena.Field.Shake(5f, 0.35f);
-            ShowBanner(string.Format(StageTexts.BreachFormat, widened.x, widened.y), BreachHoldSeconds);
+            ShowBanner(string.Format(Mal.screenbreach, widened.x, widened.y), BreachHoldSeconds);
             yield return Wait(BreachHoldSeconds);
         }
 
@@ -367,7 +367,7 @@ namespace SSW.Stage
             {
                 levelsEarned += gained;
                 Ui.Sound.Play(UiSound.PowerUp);
-                arena.Field.Numbers.Show(new Vector2(arena.Player.Body.Center.x, arena.Player.Body.Top - 8f), UpgradeTexts.LevelUp, LevelUpColor);
+                arena.Field.Numbers.Show(new Vector2(arena.Player.Body.Center.x, arena.Player.Body.Top - 8f), Mal.levelup, LevelUpColor);
             }
 
             ShowLevel();
@@ -402,12 +402,12 @@ namespace SSW.Stage
                     return new SingerBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth, wave.Reinforcements);
                 case BossKind.Bear:
                     return new BearBoss(field, arena.Spawner, wave.BossTitle, wave.BossHealth);
-                case BossKind.Defrag:
-                    return new DefragBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
-                case BossKind.CdPlayer:
-                    return new CdPlayerBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
-                case BossKind.Modem:
-                    return new ModemBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
+                case BossKind.Editor:
+                    return new EditorBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
+                case BossKind.CodeEditor:
+                    return new CodeEditorBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
+                case BossKind.RiderIde:
+                    return new RiderIdeBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
                 case BossKind.Printer:
                     return new PrinterBoss(field, wave.BossTitle, wave.BossHealth, wave.BossTier);
                 default:
@@ -447,7 +447,7 @@ namespace SSW.Stage
             yield return clear.PlayGlitch();
             KeepPermanentGrowth();
             SaveClear(levelsEarned);
-            clear.ShowToast(StageTexts.ToastTitle, string.Format(StageTexts.ToastBodyFormat, stage.ComputerName));
+            clear.ShowToast(Mal.hacked, string.Format(Mal.pwned, stage.ComputerName));
             yield return Wait(ToastSeconds);
             StageResult result = new StageResult(true, stage.Title, wavesCleared, stage.Waves.Count, levelsEarned, save.levels, stageRecord, arena.Player.Health.Max);
             Action next = CampaignRoute.TryNext(save, out CampaignStep step) ? () => GoTo(step) : null;
@@ -534,7 +534,7 @@ namespace SSW.Stage
             catch (SaveStoreException exception)
             {
                 Debug.LogException(exception);
-                Ui.MessageBoxes.Show(StageTexts.ClearTitle, string.Format(StageTexts.SaveFailedFormat, exception.Message), MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                Ui.MessageBoxes.Show(Mal.clear, string.Format(Mal.stagesavefail, exception.Message), MessageBoxIcon.Error, MessageBoxButtons.Ok);
                 return false;
             }
         }
@@ -582,7 +582,7 @@ namespace SSW.Stage
         {
             if (capture != null)
             {
-                return string.Format(StageTexts.CaptureStatusFormat, value);
+                return string.Format(Mal.decrypting, value);
             }
 
             if (boss != null)
@@ -590,7 +590,7 @@ namespace SSW.Stage
                 return string.Format(stage.Waves[waveIndex].BossStatusFormat, value);
             }
 
-            return string.Format(StageTexts.StatusFormat, waveIndex + 1, stage.Waves.Count, value);
+            return string.Format(Mal.stagestatus, waveIndex + 1, stage.Waves.Count, value);
         }
 
         private void ShowBanner(string message, float seconds)
@@ -650,7 +650,7 @@ namespace SSW.Stage
                 return;
             }
 
-            Ui.MessageBoxes.Show(StageTexts.QuitTitle, StageTexts.QuitBody, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
+            Ui.MessageBoxes.Show(Mal.abort, Mal.abortq, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
             {
                 if (result == MessageBoxResult.Yes)
                 {

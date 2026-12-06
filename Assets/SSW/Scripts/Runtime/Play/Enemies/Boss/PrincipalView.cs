@@ -23,9 +23,8 @@ namespace SSW.Play
         private const int CaptionPadY = 2;
         private const int BarTop = CaptionTop + CaptionHeight + 3;
         private const int BarHeight = 14;
-        private const float IdleFrameSeconds = 0.15f;
-        private const float ActFrameSeconds = 0.1f;
-        private const string NotRespondingTitle = "응답 없음";
+        private const float IdleFrameSeconds = 0.22f;
+        private const float ActFrameSeconds = 0.14f;
         public static readonly Vector2 EyeOffset = new Vector2(ScreenLeft + ScreenBevel + 70.5f, ScreenTop + ScreenBevel + 48f);
         public static readonly Vector2 MouthOffset = new Vector2(ScreenLeft + ScreenBevel + 70f, ScreenTop + ScreenBevel + 66f);
         private static readonly Color HurtColor = new Color(1f, 0.6f, 0.6f, 1f);
@@ -33,10 +32,12 @@ namespace SSW.Play
         private static readonly Color DangerText = new Color32(0xC0, 0x10, 0x10, 0xFF);
         private static readonly Color ExposedText = new Color32(0x00, 0x78, 0x00, 0xFF);
         private static readonly Color ScreenColor = new Color32(0x10, 0x14, 0x1C, 0xFF);
+        private static readonly Color KnifeScreenColor = new Color32(0xB0, 0x00, 0x00, 0xFF);
 
         private readonly Playfield field;
         private readonly RectTransform root;
         private readonly RectTransform screen;
+        private readonly Image screenBack;
         private readonly Image frame;
         private readonly Image titleBar;
         private readonly PixelLabel titleLabel;
@@ -85,7 +86,7 @@ namespace SSW.Play
             screenFrame.type = Image.Type.Sliced;
             screen = PixelNode.Create("Screen", root);
             PixelNode.Place(screen, ScreenLeft + ScreenBevel, ScreenTop + ScreenBevel, ScreenSize, ScreenSize);
-            PixelNode.AddImage(screen, null, ScreenColor);
+            screenBack = PixelNode.AddImage(screen, null, ScreenColor);
             portrait = PixelNode.CreateImage("Portrait", screen, new RectInt(0, 0, ScreenSize, ScreenSize), idle[0], Color.white);
             portrait.type = Image.Type.Simple;
             Image captionWell = PixelNode.CreateImage("Caption", root, new RectInt(ScreenLeft, CaptionTop, PanelWidth, CaptionHeight), theme.Ui.PanelSunken, Color.white);
@@ -129,6 +130,7 @@ namespace SSW.Play
             {
                 pose = next;
                 poseStart = time;
+                screenBack.color = next == PrincipalPose.Knife ? KnifeScreenColor : ScreenColor;
             }
 
             Sprite sprite = FrameFor(time - poseStart);
@@ -179,7 +181,7 @@ namespace SSW.Play
             if (shutdown == null)
             {
                 titleBar.sprite = field.Ui.Theme.Ui.TitlebarInactive;
-                titleLabel.SetText(NotRespondingTitle);
+                titleLabel.SetText(Mal.tvhung);
                 shutdown = new BroadcastShutdown(field, root, screen, portrait, death[death.Count - 1]);
             }
 

@@ -13,7 +13,6 @@ namespace SSW.Play
         private const int ChargeWidth = 30;
         private const int ChargeHeight = OsWindowMetrics.TitleButtonHeight;
         private const float PulseSeconds = 0.35f;
-        private const string InfectedTitle = "감염됨";
         private const string ChargeFormat = "{0}/{1}";
         private static readonly Color BorderBright = new Color32(0xC2, 0x18, 0x5B, 0xFF);
         private static readonly Color BorderDim = new Color32(0x88, 0x12, 0x42, 0xFF);
@@ -64,7 +63,7 @@ namespace SSW.Play
             int textX = iconX + OsWindowMetrics.TitleIconSize + OsWindowMetrics.TitleTextGap;
             int textWidth = Mathf.Max(0, chargeX - textX - 2);
             PixelLabelStyle titleStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Highlight, PixelTextAlign.Left, PixelTextVertical.Middle);
-            PixelLabel.Create(infectedRoot, new RectInt(textX, titleInset, textWidth, titleHeight), titleStyle, InfectedTitle, false);
+            PixelLabel.Create(infectedRoot, new RectInt(textX, titleInset, textWidth, titleHeight), titleStyle, Mal.infected, false);
 
             RectInt chargeBox = new RectInt(chargeX, chargeY, ChargeWidth, ChargeHeight);
             PixelNode.CreateImage("ChargePane", infectedRoot, chargeBox, theme.Ui.PanelThinSunken, Color.white);

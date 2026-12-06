@@ -34,7 +34,7 @@ namespace SSW.Play
             right = new BeamView(field.Fx, "SweepRight");
         }
 
-        public string Message => "컴파일 에러! 초록 틈으로!";
+        public string Message => Mal.errsweep;
 
         public void Begin(Rect boss)
         {

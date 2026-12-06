@@ -24,10 +24,6 @@ namespace SSW.Play
         private const int PopupHeight = 64;
         private const int PopupTop = 80;
         private const float WarnFlashHz = 4f;
-        private const string TitleText = "백신 실시간 검사";
-        private const string WarnText = "감염 창에 숨거나 대시로 통과!";
-        private const string HiddenText = "숨음!";
-        private const string CaughtText = "걸림!";
         private static readonly Color ScanCore = new Color32(0x00, 0x88, 0x44, 0xFF);
         private static readonly Color ScanShadow = new Color32(0x00, 0x48, 0x24, 0xFF);
         private static readonly Color ScanTrailColor = new Color32(0x00, 0x68, 0x34, 0xFF);
@@ -96,11 +92,11 @@ namespace SSW.Play
 
             int titleTextX = iconX + OsWindowMetrics.TitleIconSize + OsWindowMetrics.TitleTextGap;
             PixelLabelStyle titleStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Bold, theme.Palette.Highlight, PixelTextAlign.Left, PixelTextVertical.Middle);
-            titleLabel = PixelLabel.Create(popup, new RectInt(titleTextX, titleInset, closeX - titleTextX - 2, titleHeight), titleStyle, TitleText, false);
+            titleLabel = PixelLabel.Create(popup, new RectInt(titleTextX, titleInset, closeX - titleTextX - 2, titleHeight), titleStyle, Mal.sweeptitle, false);
 
             PixelNode.CreateImage("WarningIcon", popup, new RectInt(8, 25, 32, 32), theme.Ui.MessageWarning, Color.white);
             PixelLabelStyle bodyStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle);
-            PixelLabel.Create(popup, new RectInt(46, 25, PopupWidth - 54, 13), bodyStyle, WarnText, false);
+            PixelLabel.Create(popup, new RectInt(46, 25, PopupWidth - 54, 13), bodyStyle, Mal.hideordash, false);
             progress = field.Ui.Build(popup).ProgressBar(new RectInt(46, 42, PopupWidth - 54, 14));
 
             field.Infection.ResetScrub();
@@ -160,7 +156,7 @@ namespace SSW.Play
             if (field.Infection.TryShelter(player.Body, ShelterCost))
             {
                 resolved = true;
-                field.Numbers.Show(new Vector2(box.center.x, box.yMin - 6f), HiddenText, HiddenNumber);
+                field.Numbers.Show(new Vector2(box.center.x, box.yMin - 6f), Mal.hidden, HiddenNumber);
                 return;
             }
 
@@ -170,7 +166,7 @@ namespace SSW.Play
             }
 
             resolved = true;
-            field.Numbers.Show(new Vector2(box.center.x, box.yMin - 10f), CaughtText, CaughtNumber);
+            field.Numbers.Show(new Vector2(box.center.x, box.yMin - 10f), Mal.busted, CaughtNumber);
             player.TakeDamage(Damage, new Vector2(x, box.center.y));
             player.Slow(SlowScale, SlowSeconds);
         }

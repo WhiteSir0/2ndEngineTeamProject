@@ -63,14 +63,14 @@ namespace SSW.Stage
                 stalls.Add(new ShopStall(context.Ui, offers[i], ShopLayout.StallPosition(i, screen), Buy));
             }
 
-            counter = new ShopCounter(context.Ui, string.Format(ShopTexts.CounterTitleFormat, computer.Name), ShopLayout.CounterPosition(screen), () => AskLeave(false), () => AskLeave(true));
+            counter = new ShopCounter(context.Ui, string.Format(Mal.counter, computer.Name), ShopLayout.CounterPosition(screen), () => AskLeave(false), () => AskLeave(true));
             keys = new StageKeys(context.Ui, arena.Programs, () => AskLeave(false), ShowStats);
             context.Ui.Keys.Push(keys);
             context.Ui.Windows.SpacePressesControls = false;
         }
 
         private PixelUi Ui => context.Ui;
-        private string Title => string.Format(ShopTexts.TitleFormat, computer.Name);
+        private string Title => string.Format(Mal.shoptitle, computer.Name);
         private string ShopId => NodeMap.ShopId(computer);
 
         public DebugScene CreateDebugScene()
@@ -124,7 +124,7 @@ namespace SSW.Stage
             arena.LockLayout();
             arena.SetControls(true);
             Ui.Sound.Play(UiSound.Notify);
-            guide = new GuideWindow(Ui, ShopTexts.Banner, Array.Empty<string>());
+            guide = new GuideWindow(Ui, Mal.shopbanner, Array.Empty<string>());
             guide.SlideIn(StatusHud.ReservedWidth);
             float end = Time.unscaledTime + BannerSeconds;
             while (Time.unscaledTime < end)
@@ -148,10 +148,10 @@ namespace SSW.Stage
             List<ShopOffer> offers = new List<ShopOffer>(ShopLayout.StallCount);
             foreach (AugmentInfo info in ledger.Featured(ShopLayout.StallCount - 1))
             {
-                offers.Add(new ShopOffer(string.Format(ShopTexts.StallTitleFormat, info.Name), info.Name, info.IconName, info.Summary, info.Cost, ShopTexts.InstallAction, UiSound.Install, () => InstallBlock(info), () => Install(info)));
+                offers.Add(new ShopOffer(string.Format(Mal.stalltitle, info.Name), info.Name, info.IconName, info.Summary, info.Cost, Mal.installbtn, UiSound.Install, () => InstallBlock(info), () => Install(info)));
             }
 
-            offers.Add(new ShopOffer(ShopTexts.HealTitle, NetworkTexts.HealName, PixelIcons.Heal, string.Format(NetworkTexts.HealSummaryFormat, ShopLedger.HealAmount), ShopLedger.HealCost, ShopTexts.HealAction, UiSound.PowerUp, HealBlock, Heal));
+            offers.Add(new ShopOffer(Mal.scandisk, Mal.healname, PixelIcons.Heal, string.Format(Mal.healsum, ShopLedger.HealAmount), ShopLedger.HealCost, Mal.healbtn, UiSound.PowerUp, HealBlock, Heal));
             return offers;
         }
 
@@ -159,10 +159,10 @@ namespace SSW.Stage
         {
             if (ledger.Owns(info))
             {
-                return NetworkTexts.InstalledLabel;
+                return Mal.installed;
             }
 
-            return ledger.CanInstall(info) ? string.Empty : ShopTexts.Poor;
+            return ledger.CanInstall(info) ? string.Empty : Mal.broke;
         }
 
         private bool Install(AugmentInfo info)
@@ -180,15 +180,15 @@ namespace SSW.Stage
         {
             if (ledger.HasHealed(ShopId))
             {
-                return NetworkTexts.HealDoneLabel;
+                return Mal.healed;
             }
 
             if (ledger.Health >= ledger.MaxHealth)
             {
-                return ShopTexts.Full;
+                return Mal.fullhp;
             }
 
-            return ledger.CanHeal(ShopId) ? string.Empty : ShopTexts.Poor;
+            return ledger.CanHeal(ShopId) ? string.Empty : Mal.broke;
         }
 
         private bool Heal()
@@ -240,8 +240,8 @@ namespace SSW.Stage
         private void Buy(ShopStall stall)
         {
             ShopOffer offer = stall.Offer;
-            string body = string.Format(NetworkTexts.BuyBodyFormat, offer.Name, offer.Cost, ledger.Levels - offer.Cost);
-            Ui.MessageBoxes.Show(NetworkTexts.BuyTitle, body, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
+            string body = string.Format(Mal.buyq, offer.Name, offer.Cost, ledger.Levels - offer.Cost);
+            Ui.MessageBoxes.Show(Mal.buyconfirm, body, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
             {
                 if (result == MessageBoxResult.Yes)
                 {
@@ -291,7 +291,7 @@ namespace SSW.Stage
                 return;
             }
 
-            Ui.MessageBoxes.Show(NetworkTexts.LeaveShopTitle, NetworkTexts.LeaveShopBody, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
+            Ui.MessageBoxes.Show(Mal.leaveshop, Mal.leaveshopq, MessageBoxIcon.Question, MessageBoxButtons.YesNo, result =>
             {
                 if (result == MessageBoxResult.Yes)
                 {
@@ -347,7 +347,7 @@ namespace SSW.Stage
             catch (SaveStoreException exception)
             {
                 Debug.LogException(exception);
-                Ui.MessageBoxes.Show(Title, string.Format(StageTexts.SaveFailedFormat, exception.Message), MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                Ui.MessageBoxes.Show(Title, string.Format(Mal.stagesavefail, exception.Message), MessageBoxIcon.Error, MessageBoxButtons.Ok);
                 return false;
             }
         }

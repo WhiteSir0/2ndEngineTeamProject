@@ -50,10 +50,10 @@ namespace SSW.UserSelect
             switch (entry.Problem)
             {
                 case SaveProblem.Corrupted:
-                    ShowBox(UserSelectTexts.ProgramTitle, string.Format(UserSelectTexts.CorruptedFormat, entry.ProblemFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => ReturnForTutorial());
+                    ShowBox(Mal.pickusertitle, string.Format(Mal.brokensave2, entry.ProblemFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => ReturnForTutorial());
                     break;
                 case SaveProblem.ReadFailed:
-                    ShowBox(UserSelectTexts.ProgramTitle, string.Format(UserSelectTexts.ReadFailedFormat, entry.ProblemFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => ReturnForTutorial());
+                    ShowBox(Mal.pickusertitle, string.Format(Mal.cantread2, entry.ProblemFileName), MessageBoxIcon.Error, MessageBoxButtons.Ok, _ => ReturnForTutorial());
                     break;
                 default:
                     if (entry.RequiresTutorial)
@@ -89,7 +89,7 @@ namespace SSW.UserSelect
         private void ReturnForTutorial()
         {
             screen.Lock();
-            ShowBox(UserSelectTexts.ProgramTitle, UserSelectTexts.TutorialRequired, MessageBoxIcon.Info, MessageBoxButtons.Ok, _ => LoadScene(SceneNames.Title));
+            ShowBox(Mal.pickusertitle, Mal.tutoplz, MessageBoxIcon.Info, MessageBoxButtons.Ok, _ => LoadScene(SceneNames.Title));
         }
 
         private void OnStartRequested(int index)
@@ -181,7 +181,7 @@ namespace SSW.UserSelect
             if (!scenes.IsAvailable(SceneNames.Stage))
             {
                 string name = progress.Computer(mapIndex).Name;
-                ShowBox(string.Format(UserSelectTexts.ComputerTitleFormat, name), string.Format(UserSelectTexts.NotInstalledFormat, name), MessageBoxIcon.Info, MessageBoxButtons.Ok);
+                ShowBox(string.Format(Mal.pcname, name), string.Format(Mal.notool, name), MessageBoxIcon.Info, MessageBoxButtons.Ok);
                 return;
             }
 
@@ -205,7 +205,7 @@ namespace SSW.UserSelect
             catch (SaveStoreException exception)
             {
                 Debug.LogException(exception);
-                ShowBox(UserSelectTexts.ProgramTitle, string.Format(UserSelectTexts.WriteFailedFormat, Path.GetFileName(exception.FilePath)), MessageBoxIcon.Error, MessageBoxButtons.Ok);
+                ShowBox(Mal.pickusertitle, string.Format(Mal.cantwrite2, Path.GetFileName(exception.FilePath)), MessageBoxIcon.Error, MessageBoxButtons.Ok);
                 return false;
             }
         }
@@ -222,7 +222,7 @@ namespace SSW.UserSelect
         {
             if (loading == null)
             {
-                ShowBox(UserSelectTexts.ShutdownTitle, UserSelectTexts.ShutdownQuestion, MessageBoxIcon.Question, MessageBoxButtons.YesNo, OnShutdownAnswered, 0, screen.PowerRect);
+                ShowBox(Mal.shuttitle2, Mal.shutq2, MessageBoxIcon.Question, MessageBoxButtons.YesNo, OnShutdownAnswered, 0, screen.PowerRect);
             }
         }
 
@@ -276,7 +276,7 @@ namespace SSW.UserSelect
             busyCursor.Release();
             ui.Transition.FadeIn(RecoverFadeSeconds);
             screen.Unlock();
-            ShowBox(UserSelectTexts.ProgramTitle, UserSelectTexts.LaunchFailed, MessageBoxIcon.Error, MessageBoxButtons.Ok);
+            ShowBox(Mal.pickusertitle, Mal.launchfail2, MessageBoxIcon.Error, MessageBoxButtons.Ok);
         }
 
         private void ShowBox(string title, string text, MessageBoxIcon icon, MessageBoxButtons buttons, Action<MessageBoxResult> onResult = null, int defaultButton = 0, RectInt? zoomFrom = null)

@@ -247,7 +247,7 @@ namespace SSW.Play
             field.Lasers.CancelAll();
             strip.ShowResolved(spec.ClearedHeader);
             bool survived = outcome == BossCardOutcome.Survived;
-            string callout = survived ? BossCardTexts.SurvivedCallout : BossCardTexts.ClearedCallout;
+            string callout = survived ? Mal.dodged : Mal.handled;
             field.Numbers.Show(center + new Vector2(0f, -14f), callout, survived ? SurviveClearColor : ClearColor);
             field.Rings.Burst(center, Color.white, 10f, 130f, 0.44f);
             field.Rings.Burst(center, spec.AccentColor, 16f, 96f, 0.36f);

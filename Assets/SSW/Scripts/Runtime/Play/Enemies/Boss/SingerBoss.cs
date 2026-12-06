@@ -95,15 +95,6 @@ namespace SSW.Play
         private static readonly Color HighColor = new Color32(0xFF, 0x8C, 0xD8, 0xFF);
         private static readonly Color ChordColor = new Color32(0xFF, 0xE4, 0x58, 0xFF);
         private static readonly Color CanonColor = new Color32(0x60, 0xE8, 0xFF, 0xFF);
-        private const string EntryText = "푸린 등장!";
-        private const string ReadyText = "마이크 테스트...";
-        private const string EncoreText = "앵콜! 친구들 불러!";
-        private const string SongText = "열창 중! 금색 음표 쳐내!";
-        private const string RestText = "목 쉬었어...";
-        private const string StunText = "마이크 터졌다!! 어질어질";
-        private const string LullabyText = "자장가 튼다~ (분홍 음표 반사!)";
-        private const string PoundText = "졸리지? 덮친다!";
-        private const string MoveText = "둥실둥실 이동 중";
 
         private readonly IReadOnlyList<WaveSpawnKind> adds;
         private readonly LaserWindup windup;
@@ -125,7 +116,7 @@ namespace SSW.Play
             this.adds = adds;
             windup = new LaserWindup(field);
             SetCards(SingerBossCards.Create());
-            Say(EntryText, BossMood.Calm);
+            Say(Mal.dyhello, BossMood.Calm);
         }
 
         private enum SingerState
@@ -151,7 +142,7 @@ namespace SSW.Play
             switch (state)
             {
                 case SingerState.Relocate:
-                    Begin(SingerState.Ready, ReadyText, BossMood.Calm, BossGuard.Normal);
+                    Begin(SingerState.Ready, Mal.dyready, BossMood.Calm, BossGuard.Normal);
                     break;
                 case SingerState.Ready:
                     FacePlayer();
@@ -221,7 +212,7 @@ namespace SSW.Play
             IReadOnlyList<Sprite> die = Field.Sprites.SingerBossDie;
             if (IsCardActive)
             {
-                return idle[Mathf.FloorToInt(StateTime * 8f) % 2];
+                return idle[Mathf.FloorToInt(StateTime * 4f) % 2];
             }
 
             switch (state)
@@ -233,13 +224,13 @@ namespace SSW.Play
                 case SingerState.Chord:
                 case SingerState.Canon:
                 case SingerState.Standby:
-                    return idle[Mathf.FloorToInt(StateTime * 6f) % 2];
+                    return idle[Mathf.FloorToInt(StateTime * 3.5f) % 2];
                 case SingerState.Rest:
                     return idle[Mathf.Min(3, idle.Count - 1)];
                 case SingerState.Stunned:
-                    return die[Mathf.Min(1 + Mathf.FloorToInt(StateTime * 4f) % 2, die.Count - 1)];
+                    return die[Mathf.Min(1 + Mathf.FloorToInt(StateTime * 3f) % 2, die.Count - 1)];
                 default:
-                    return Clock.Loop(idle, 6.7f);
+                    return Clock.Loop(idle, 4f);
             }
         }
 
@@ -253,7 +244,7 @@ namespace SSW.Play
                 Deflate();
                 Field.Play(UiSound.Error);
                 Field.Shake(3f, 0.25f);
-                Begin(SingerState.Stunned, StunText, BossMood.Exposed, BossGuard.Exposed);
+                Begin(SingerState.Stunned, Mal.dystun, BossMood.Exposed, BossGuard.Exposed);
             }
         }
 
@@ -261,7 +252,7 @@ namespace SSW.Play
         {
             Wake();
             Deflate();
-            Say(StunText, BossMood.Exposed);
+            Say(Mal.dystun, BossMood.Exposed);
         }
 
         protected override void OnBreakEnd()
@@ -314,7 +305,7 @@ namespace SSW.Play
             Fire(center, AimAtPlayer(center) * PoundRingSpeed, NoteDamage, Field.Sprites.FxNote, true);
             Field.Shake(4f, 0.3f);
             Field.Play(UiSound.Shockwave);
-            Say(RestText, BossMood.Exposed);
+            Say(Mal.dyrest, BossMood.Exposed);
             Guard = BossGuard.Exposed;
             Enter();
         }
@@ -329,7 +320,7 @@ namespace SSW.Play
 
         private void Relocate()
         {
-            Begin(SingerState.Relocate, MoveText, BossMood.Calm, BossGuard.Normal);
+            Begin(SingerState.Relocate, Mal.dymove, BossMood.Calm, BossGuard.Normal);
             GlideTo(PickArenaSpot(), GlideSeconds, GlideHeight);
         }
 
@@ -346,8 +337,8 @@ namespace SSW.Play
             if (slot == 2)
             {
                 beat = 0;
-                Begin(SingerState.Lullaby, LullabyText, BossMood.Danger, BossGuard.Normal);
-                Declare(BossPatternTexts.SingerLullaby);
+                Begin(SingerState.Lullaby, Mal.dylullaby, BossMood.Danger, BossGuard.Normal);
+                Declare(Mal.dypsleep);
                 Field.Play(UiSound.Notify);
                 return;
             }
@@ -372,7 +363,7 @@ namespace SSW.Play
 
             if (AddsAlive < EncoreAdds)
             {
-                Begin(SingerState.Encore, EncoreText, BossMood.Calm, BossGuard.Normal);
+                Begin(SingerState.Encore, Mal.dyencore, BossMood.Calm, BossGuard.Normal);
                 return;
             }
 
@@ -384,8 +375,8 @@ namespace SSW.Play
             timer = 0f;
             noteFx = 0f;
             volley = 0;
-            Begin(SingerState.Song, SongText, BossMood.Danger, BossGuard.Normal);
-            Declare(BossPatternTexts.SingerSong);
+            Begin(SingerState.Song, Mal.dysong, BossMood.Danger, BossGuard.Normal);
+            Declare(Mal.dypsong);
             Field.Play(UiSound.Notify);
         }
 
@@ -432,7 +423,7 @@ namespace SSW.Play
             }
 
             Body.Velocity = Vector2.zero;
-            Begin(SingerState.Rest, RestText, BossMood.Exposed, BossGuard.Exposed);
+            Begin(SingerState.Rest, Mal.dyrest, BossMood.Exposed, BossGuard.Exposed);
         }
 
         private void Lullaby()
@@ -495,7 +486,7 @@ namespace SSW.Play
         {
             Deflate();
             Body.Velocity = Vector2.zero;
-            Begin(SingerState.Rest, RestText, BossMood.Exposed, BossGuard.Exposed);
+            Begin(SingerState.Rest, Mal.dyrest, BossMood.Exposed, BossGuard.Exposed);
         }
 
         private void BeginHighNote()
@@ -504,8 +495,8 @@ namespace SSW.Play
             timer = 0f;
             windup.Reset();
             Rect area = Field.World.Area;
-            Begin(SingerState.HighNote, BossLaserTexts.SingerHighNote, BossMood.Danger, BossGuard.Normal);
-            Declare(BossPatternTexts.SingerHighNote);
+            Begin(SingerState.HighNote, Mal.dyhighready, BossMood.Danger, BossGuard.Normal);
+            Declare(Mal.dyphigh);
             GlideTo(new Vector2(area.center.x, area.yMin + HighPerchTop), HighGlideSeconds, 0f);
             Field.Play(UiSound.Notify);
         }
@@ -552,7 +543,7 @@ namespace SSW.Play
                 .Marked();
             Beams.Attach(in note, Body.Center);
             windup.Pose(Muzzle, HighColor, 70f);
-            Say(BossLaserTexts.SingerHighNoteFire, BossMood.Danger);
+            Say(Mal.dyhighfire, BossMood.Danger);
             Field.Play(UiSound.Warning);
         }
 
@@ -601,8 +592,8 @@ namespace SSW.Play
         {
             sets = 0;
             windup.Reset();
-            Begin(SingerState.Chord, BossLaserTexts.SingerChord, BossMood.Danger, BossGuard.Normal);
-            Declare(BossPatternTexts.SingerChord);
+            Begin(SingerState.Chord, Mal.dychord, BossMood.Danger, BossGuard.Normal);
+            Declare(Mal.dypchord);
             Field.Play(UiSound.Notify);
         }
 
@@ -656,8 +647,8 @@ namespace SSW.Play
             volley = 0;
             Body.Velocity = Vector2.zero;
             echo = EchoPoint();
-            Begin(SingerState.Canon, BossPatternTexts.SingerCanonBanner, BossMood.Danger, BossGuard.Normal);
-            Declare(BossPatternTexts.SingerCanon);
+            Begin(SingerState.Canon, Mal.dycanon, BossMood.Danger, BossGuard.Normal);
+            Declare(Mal.dypcanon);
             Field.Rings.Burst(echo, CanonColor, 44f, 6f, CanonPoseSeconds);
             Field.Effects.Play(Field.Sprites.FxNote, echo, 6f);
             Field.Play(UiSound.Notify);
@@ -734,8 +725,8 @@ namespace SSW.Play
             standby = new StandbyScreen(Field, Banner);
             standby.Mark(Body.Center);
             Field.Spawn(standby);
-            Begin(SingerState.Standby, BossPatternTexts.SingerStandbyBanner, BossMood.Danger, BossGuard.Normal);
-            Declare(BossPatternTexts.SingerStandby);
+            Begin(SingerState.Standby, Mal.dystandby, BossMood.Danger, BossGuard.Normal);
+            Declare(Mal.dypstandby);
             Field.Play(UiSound.CrtOff);
         }
 
@@ -758,7 +749,7 @@ namespace SSW.Play
 
             Wake();
             Rest();
-            Say(BossPatternTexts.SingerStandbyWake, BossMood.Exposed);
+            Say(Mal.dywake, BossMood.Exposed);
         }
 
         private void HumInTheDark()
@@ -797,8 +788,8 @@ namespace SSW.Play
 
         private void BeginPound()
         {
-            Begin(SingerState.Pound, PoundText, BossMood.Danger, BossGuard.Normal);
-            Declare(BossPatternTexts.SingerPound);
+            Begin(SingerState.Pound, Mal.dypound, BossMood.Danger, BossGuard.Normal);
+            Declare(Mal.dyppound);
             GlideTo(Player.Body.Feet, PoundSeconds, PoundHeight);
             Field.Play(UiSound.Jump);
         }

@@ -5,31 +5,6 @@ namespace SSW.Play
 {
     public static class UpgradeTexts
     {
-        public const string WindowTitle = "응용 프로그램 설치";
-        public const string Header = "설치할 프로그램을 하나 고르세요.";
-        public const string Hint = "숫자 키로 고르고 Enter로 설치합니다. (전투 중 Tab: 내 스탯)";
-        public const string ComponentsTitle = "구성 요소";
-        public const string NoteTitle = "설명";
-        public const string PickFormat = "{0}(&{1})";
-        public const string CountFormat = "x{0}";
-        public const string LevelFormat = "Lv{0}";
-        public const string LevelChangeFormat = "Lv{0} -> Lv{1}";
-        public const string Trial = "평가판";
-        public const string InstallButton = "설치(&I)";
-        public const string SpaceFormat = "필요한 디스크 공간: {0:N0}KB";
-        public const string SynergyFormat = "{0} 앱 {1}/{2}개 모으면: {3}";
-        public const string SynergyReady = "{0} 시너지 ON! {1}";
-        public const string TrialNote = "평가판: 이번 노드에서만 효과 2배";
-        public const string TrialDetail = "노드가 끝나면 사라지고 시너지에도 안 들어갑니다.";
-        public const string GenuineDetail = "정품: 끝까지 유지되고 같은 계열을 모으면 시너지가 켜집니다.";
-        public const string RecommendedDetail = "권장 구성 요소: 잘 안 나오는 정품입니다.";
-        public const string InstallingFormat = "{0} 설치 중...";
-        public const string CopyingPrefix = "복사 중: ";
-        public const string Destination = "대상 폴더: C:\\UIOS\\APPS";
-        public const string LevelUp = "LEVEL UP!";
-
-        private const string Genuine = "정품";
-        private const string Recommended = "권장";
         private const int MinSizeKb = 180;
         private const int SizeRangeKb = 1700;
 
@@ -46,10 +21,10 @@ namespace SSW.Play
         {
             if (offer.IsTemporary)
             {
-                return Trial;
+                return Mal.trial;
             }
 
-            return offer.Card.IsRare ? Recommended : Genuine;
+            return offer.Card.IsRare ? Mal.recommended : Mal.genuine;
         }
 
         public static Color KindColor(UpgradeOffer offer)
@@ -78,23 +53,23 @@ namespace SSW.Play
             switch (stat)
             {
                 case UpgradeStat.MaxHealth:
-                    return "최대 체력";
+                    return Mal.maxhp;
                 case UpgradeStat.Attack:
-                    return "공격력";
+                    return Mal.atk;
                 case UpgradeStat.AttackSpeed:
-                    return "연사 속도";
+                    return Mal.firerate;
                 case UpgradeStat.JumpHeight:
-                    return "기동력";
+                    return Mal.mobility;
                 case UpgradeStat.DamageReduction:
-                    return "피해 감소";
+                    return Mal.dmgcut;
                 case UpgradeStat.Defense:
-                    return "방어력";
+                    return Mal.def;
                 case UpgradeStat.Heal:
-                    return "체력 회복";
+                    return Mal.healstat;
                 case UpgradeStat.Weapon:
-                    return "자동 무기";
+                    return Mal.autoweapon;
                 default:
-                    return "레벨";
+                    return Mal.lvstat;
             }
         }
 
@@ -105,15 +80,15 @@ namespace SSW.Play
                 case UpgradeCategory.Social:
                     return "SNS";
                 case UpgradeCategory.Media:
-                    return "미디어";
+                    return Mal.media;
                 case UpgradeCategory.Document:
-                    return "문서";
+                    return Mal.docs;
                 case UpgradeCategory.Browser:
-                    return "브라우저";
+                    return Mal.browser;
                 case UpgradeCategory.Tool:
-                    return "도구";
+                    return Mal.tools;
                 default:
-                    return "시스템";
+                    return Mal.sysapps;
             }
         }
 
@@ -141,19 +116,19 @@ namespace SSW.Play
             switch (card.Id)
             {
                 case UpgradeCatalog.PointerId:
-                    return "2.4초마다 관통 레이저. Lv3 2갈래, Lv5 3갈래";
+                    return Mal.laserpenlong;
                 case UpgradeCatalog.FloppyId:
-                    return "레벨만큼 디스크 회전(최대 4). Lv3부터 적 탄 삭제";
+                    return Mal.floppyspinlong;
                 case UpgradeCatalog.PingId:
-                    return "3.2초마다 주변 충격 링. 레벨마다 범위 증가";
+                    return Mal.pingponglong;
                 default:
-                    return "2.8초마다 유도 메일. 닿으면 주변까지 폭발";
+                    return Mal.mailbomblong;
             }
         }
 
         public static string LevelChange(int from, int to)
         {
-            return string.Format(LevelChangeFormat, from, to);
+            return string.Format(Mal.lvup2, from, to);
         }
 
         public static string Change(UpgradeStat stat, float current, float amount)

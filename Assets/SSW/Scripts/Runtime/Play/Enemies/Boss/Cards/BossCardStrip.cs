@@ -158,7 +158,7 @@ namespace SSW.Play
             EnsureVisible();
             ApplyMode(StripMode.Windup, survive);
             SetHeader(header);
-            SetBadge(survive ? BossCardTexts.BadgeSurvive : BossCardTexts.BadgeException);
+            SetBadge(survive ? Mal.badgelive : Mal.badge0e);
             SetTimer(duration, 0);
             SetBlocks(1f, 0);
             SetChunk(1f, survive);
@@ -176,7 +176,7 @@ namespace SSW.Play
             EnsureVisible();
             ApplyMode(StripMode.Active, survive);
             SetHeader(header);
-            SetBadge(survive ? BossCardTexts.BadgeSurvive : BossCardTexts.BadgeException);
+            SetBadge(survive ? Mal.badgelive : Mal.badge0e);
 
             int urgency = remaining <= CriticalSeconds ? 2 : remaining <= UrgentSeconds ? 1 : 0;
             SetTimer(remaining, urgency);
@@ -189,7 +189,7 @@ namespace SSW.Play
             EnsureVisible();
             ApplyMode(StripMode.Resolved, false);
             SetHeader(clearedHeader);
-            SetBadge(BossCardTexts.BadgeCleared);
+            SetBadge(Mal.badgeok);
             SetTimer(0f, 0);
             SetBlocks(1f, 3);
             SetChunk(0f, false);

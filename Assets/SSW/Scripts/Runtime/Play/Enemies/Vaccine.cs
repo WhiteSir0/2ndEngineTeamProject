@@ -49,8 +49,6 @@ namespace SSW.Play
         private const float ScanSustainSeconds = 0.45f;
         private const float ScanFadeSeconds = 0.16f;
         private const int ScanDamage = 10;
-        private const string BlockText = "차단!";
-        private const string TelegraphText = "치료 개시!";
         private static readonly Color ShieldColor = new Color32(0x78, 0xE8, 0xFF, 0xFF);
         private static readonly Color TelegraphTextColor = new Color32(0xFF, 0xFF, 0xFF, 0xFF);
         private static readonly Color TelegraphTint = new Color32(0xD8, 0xF8, 0xFF, 0xFF);
@@ -116,7 +114,7 @@ namespace SSW.Play
             if (blockTextCooldown <= 0f)
             {
                 blockTextCooldown = BlockTextCooldown;
-                Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), BlockText, ShieldColor);
+                Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), Mal.blocked, ShieldColor);
                 DanmakuField danmaku = Field.Danmaku;
                 float aim = danmaku.AngleTo(Body.Center);
                 danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Cyan, Body.Center, aim, BlockCounterSpeed), danmaku.Scaled(2), 18f);
@@ -206,7 +204,7 @@ namespace SSW.Play
             telegraphGlow.Place(Body.Center);
             telegraphGlow.SetColor(TelegraphGlowBright);
             telegraphGlow.SetVisible(true);
-            Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), TelegraphText, TelegraphTextColor);
+            Field.Numbers.Show(new Vector2(Body.Center.x, Body.Top), Mal.curing, TelegraphTextColor);
             Field.Rings.Burst(Body.Center, Color.white, 30f, 8f, TelegraphSeconds);
             Field.Play(UiSound.Warning);
         }

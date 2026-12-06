@@ -11,8 +11,6 @@ namespace SSW.Play
         private const int ExposedHeight = 18;
         private const int Gap = 2;
         private const int MinTop = 2;
-        private const string ExposedText = "약점!";
-        private const string GuardedText = "방어 중";
         private static readonly Color ExposedColor = new Color32(0xA0, 0x00, 0x00, 0xFF);
 
         private readonly RectTransform root;
@@ -32,14 +30,14 @@ namespace SSW.Play
             guardedBuilder.Panel(new RectInt(0, 0, GuardedWidth, GuardedHeight), PixelPanel.Raised);
             guardedBuilder.Icon(3, 2, PixelIcons.Lock, PixelIconSize.Small);
             PixelLabelStyle guardedStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle);
-            guardedBuilder.Label(new RectInt(21, 3, GuardedWidth - 24, 14), GuardedText, guardedStyle, false);
+            guardedBuilder.Label(new RectInt(21, 3, GuardedWidth - 24, 14), Mal.guarding, guardedStyle, false);
 
             exposedRoot = PixelNode.Create("Exposed", root);
             PixelNode.Place(exposedRoot, 0, 0, ExposedWidth, ExposedHeight);
             PixelBuilder exposedBuilder = field.Ui.Build(exposedRoot);
             exposedBuilder.Panel(new RectInt(0, 0, ExposedWidth, ExposedHeight), PixelPanel.Tooltip);
             PixelLabelStyle exposedStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Bold, ExposedColor, PixelTextAlign.Center, PixelTextVertical.Middle);
-            exposedBuilder.Label(new RectInt(0, 0, ExposedWidth, ExposedHeight), ExposedText, exposedStyle, false);
+            exposedBuilder.Label(new RectInt(0, 0, ExposedWidth, ExposedHeight), Mal.weakspot, exposedStyle, false);
 
             root.gameObject.SetActive(false);
         }

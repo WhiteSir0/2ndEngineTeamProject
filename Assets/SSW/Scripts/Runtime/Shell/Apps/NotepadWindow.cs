@@ -11,7 +11,7 @@ namespace SSW.Shell
         {
             OsWindowSpec spec = new OsWindowSpec
             {
-                Title = string.Format(ShellTexts.NotepadTitleFormat, fileName),
+                Title = string.Format(Mal.notepadtitle, fileName),
                 Icon = ui.Theme.Icon(PixelIcons.Notepad, PixelIconSize.Small),
                 ClientSize = ClientSize,
                 Position = cascade.Next(ClientSize),
@@ -23,31 +23,31 @@ namespace SSW.Shell
         private static void Build(PixelUi ui, OsWindow window, string fileName, string body)
         {
             WindowMenuBar.Build(ui, window,
-                new MenuBarEntry(ShellTexts.MenuFile, () => new[]
+                new MenuBarEntry(Mal.menufile, () => new[]
                 {
-                    PopupMenuItem.Command(ShellTexts.MenuNew, null, null, false),
-                    PopupMenuItem.Command(ShellTexts.MenuOpenFile, null, null, false),
-                    PopupMenuItem.Command(ShellTexts.MenuSave, () => ui.MessageBoxes.Show(window.Title, string.Format(ShellTexts.ReadOnlyFormat, fileName), MessageBoxIcon.Warning, MessageBoxButtons.Ok)),
+                    PopupMenuItem.Command(Mal.menunew, null, null, false),
+                    PopupMenuItem.Command(Mal.menuopenfile, null, null, false),
+                    PopupMenuItem.Command(Mal.menusave, () => ui.MessageBoxes.Show(window.Title, string.Format(Mal.readonlyfile, fileName), MessageBoxIcon.Warning, MessageBoxButtons.Ok)),
                     PopupMenuItem.Separator(),
-                    PopupMenuItem.Command(ShellTexts.MenuExit, window.Close)
+                    PopupMenuItem.Command(Mal.menuexit, window.Close)
                 }),
-                new MenuBarEntry(ShellTexts.MenuEdit, () => new[]
+                new MenuBarEntry(Mal.menuedit, () => new[]
                 {
-                    PopupMenuItem.Command(ShellTexts.MenuUndo, null, null, false),
+                    PopupMenuItem.Command(Mal.oopsundo, null, null, false),
                     PopupMenuItem.Separator(),
-                    PopupMenuItem.Command(ShellTexts.MenuCut, null, null, false),
-                    PopupMenuItem.Command(ShellTexts.MenuCopy, null, null, false),
-                    PopupMenuItem.Command(ShellTexts.MenuPaste, null, null, false),
+                    PopupMenuItem.Command(Mal.snip, null, null, false),
+                    PopupMenuItem.Command(Mal.copycat, null, null, false),
+                    PopupMenuItem.Command(Mal.pastaa, null, null, false),
                     PopupMenuItem.Separator(),
-                    PopupMenuItem.Command(ShellTexts.MenuSelectAll, null, null, false)
+                    PopupMenuItem.Command(Mal.grabeverything, null, null, false)
                 }),
-                new MenuBarEntry(ShellTexts.MenuSearch, () => new[]
+                new MenuBarEntry(Mal.menusearch, () => new[]
                 {
-                    PopupMenuItem.Command(ShellTexts.MenuFind, null, null, false)
+                    PopupMenuItem.Command(Mal.lookfor, null, null, false)
                 }),
-                new MenuBarEntry(ShellTexts.MenuHelp, () => new[]
+                new MenuBarEntry(Mal.menuhelp, () => new[]
                 {
-                    PopupMenuItem.Command(ShellTexts.MenuAboutNotepad, () => ui.MessageBoxes.Show(ShellTexts.NotepadAboutTitle, ShellTexts.NotepadAbout, MessageBoxIcon.Info, MessageBoxButtons.Ok))
+                    PopupMenuItem.Command(Mal.aboutnotepad, () => ui.MessageBoxes.Show(Mal.notepadinfo, Mal.notepadabout, MessageBoxIcon.Info, MessageBoxButtons.Ok))
                 }));
             ui.Build(window).ScrollText(new RectInt(0, WindowMenuBar.Height, ClientSize.x, ClientSize.y - WindowMenuBar.Height), body);
         }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    internal static class ModemCards
+    internal static class RiderIdeCards
     {
         private const float DebutTrigger = 0.5f;
         private const float ReturnTrigger = 0.62f;
@@ -11,40 +11,40 @@ namespace SSW.Play
         private const float HealthChunk = 0.24f;
         private const float WindupSeconds = 0.85f;
         private const float SoundGap = 0.34f;
-        private static readonly Color RunawayAccent = new Color32(0x40, 0xFF, 0x80, 0xFF);
-        private static readonly Color OverloadAccent = new Color32(0x50, 0x90, 0xFF, 0xFF);
+        private static readonly Color CoroutineAccent = new Color32(0xFF, 0xD8, 0x40, 0xFF);
+        private static readonly Color ThreadAccent = new Color32(0x50, 0x90, 0xFF, 0xFF);
 
         public static IBossCard[] Create(IHittable owner, int tier)
         {
             if (tier == 0)
             {
-                return new IBossCard[] { new HandshakeRunawayCard(owner, DebutTrigger, tier) };
+                return new IBossCard[] { new CoroutineCard(owner, DebutTrigger, tier) };
             }
 
-            return new IBossCard[] { new HandshakeRunawayCard(owner, ReturnTrigger, tier), new LineOverloadCard(owner, SecondTrigger) };
+            return new IBossCard[] { new CoroutineCard(owner, ReturnTrigger, tier), new MainThreadCard(owner, SecondTrigger) };
         }
 
-        private sealed class HandshakeRunawayCard : IBossCard
+        private sealed class CoroutineCard : IBossCard
         {
             private const float Duration = 15f;
-            private const float CarrierInterval = 0.06f;
-            private const int CarrierStreams = 2;
-            private const float CarrierTurn = 70f;
-            private const float CarrierWobble = 40f;
-            private const float CarrierWobbleRate = 0.9f;
-            private const float CarrierSpeed = 95f;
-            private const float NoiseInterval = 0.85f;
-            private const int NoiseCount = 14;
-            private const int BeamNoiseCount = 9;
-            private const float NoiseSpeed = 46f;
-            private const float NoiseCurve = 14f;
-            private const float PacketInterval = 1.5f;
-            private const float BeamPacketInterval = 2.1f;
-            private const int PacketLines = 3;
-            private const float PacketSpread = 30f;
-            private const int PacketLength = 5;
-            private const float PacketSpeed = 70f;
-            private const float PacketStep = 10f;
+            private const float EmitInterval = 0.06f;
+            private const int EmitCount = 2;
+            private const float EmitTurn = 70f;
+            private const float EmitWobble = 40f;
+            private const float EmitWobbleRate = 0.9f;
+            private const float EmitSpeed = 95f;
+            private const float GarbageInterval = 0.85f;
+            private const int GarbageCount = 14;
+            private const int BeamGarbageCount = 9;
+            private const float GarbageSpeed = 46f;
+            private const float GarbageCurve = 14f;
+            private const float CallInterval = 1.5f;
+            private const float BeamCallInterval = 2.1f;
+            private const int CallLines = 3;
+            private const float CallSpread = 30f;
+            private const int CallLength = 5;
+            private const float CallSpeed = 70f;
+            private const float CallStep = 10f;
             private const int MaxBeams = 3;
             private const float BeamFirst = 1.4f;
             private const float BeamInterval = 3.8f;
@@ -63,23 +63,23 @@ namespace SSW.Play
             private readonly IHittable owner;
             private readonly int beamCount;
             private readonly int[] beams = { LaserField.InvalidHandle, LaserField.InvalidHandle, LaserField.InvalidHandle };
-            private float carrierTimer;
-            private float noiseTimer;
-            private float packetTimer;
+            private float emitTimer;
+            private float garbageTimer;
+            private float callTimer;
             private float beamTimer;
             private float staggerTimer;
             private float soundTimer;
-            private float carrier;
+            private float emitAngle;
             private float fanAim;
             private int pulses;
             private int fanWave;
             private int fanQueued;
 
-            public HandshakeRunawayCard(IHittable owner, float trigger, int tier)
+            public CoroutineCard(IHittable owner, float trigger, int tier)
             {
                 this.owner = owner;
                 beamCount = tier > 0 ? MaxBeams : 1;
-                Spec = new BossCardSpec(BossCardTexts.ModemRunawayHeader, BossCardTexts.ModemRunawayCleared, BossCardTexts.ModemRunawayDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, RunawayAccent);
+                Spec = new BossCardSpec(BossCardTexts.RiderCoroutineHeader, BossCardTexts.RiderCoroutineCleared, BossCardTexts.RiderCoroutineDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, CoroutineAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -91,13 +91,13 @@ namespace SSW.Play
 
             public void Begin(Playfield field, Vector2 origin)
             {
-                carrierTimer = 0f;
-                noiseTimer = 0.4f;
-                packetTimer = 1f;
+                emitTimer = 0f;
+                garbageTimer = 0.4f;
+                callTimer = 1f;
                 beamTimer = BeamFirst;
                 staggerTimer = 0f;
                 soundTimer = 0f;
-                carrier = field.Danmaku.AngleTo(origin) + 90f;
+                emitAngle = field.Danmaku.AngleTo(origin) + 90f;
                 fanAim = 90f;
                 pulses = 0;
                 fanWave = 0;
@@ -113,24 +113,24 @@ namespace SSW.Play
                 DanmakuField danmaku = field.Danmaku;
                 soundTimer -= deltaTime;
                 bool beaming = TickBeams(field, origin, deltaTime);
-                carrier = Mathf.Repeat(carrier + (CarrierTurn + Mathf.Sin(elapsed * CarrierWobbleRate) * CarrierWobble) * deltaTime, 360f);
-                carrierTimer -= deltaTime;
-                if (carrierTimer <= 0f)
+                emitAngle = Mathf.Repeat(emitAngle + (EmitTurn + Mathf.Sin(elapsed * EmitWobbleRate) * EmitWobble) * deltaTime, 360f);
+                emitTimer -= deltaTime;
+                if (emitTimer <= 0f)
                 {
-                    carrierTimer = CarrierInterval;
-                    DanmakuShot stream = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Green, origin, carrier, CarrierSpeed).Hurting(5);
-                    danmaku.Ring(in stream, danmaku.Scaled(CarrierStreams));
+                    emitTimer = EmitInterval;
+                    DanmakuShot stream = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.White, origin, emitAngle, EmitSpeed).Hurting(5);
+                    danmaku.Ring(in stream, danmaku.Scaled(EmitCount));
                 }
 
-                noiseTimer -= deltaTime;
-                if (noiseTimer <= 0f)
+                garbageTimer -= deltaTime;
+                if (garbageTimer <= 0f)
                 {
-                    noiseTimer = NoiseInterval;
+                    garbageTimer = GarbageInterval;
                     bool even = pulses % 2 == 0;
-                    DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.Cyan, origin, pulses * 13f, NoiseSpeed)
-                        .Curving(even ? NoiseCurve : -NoiseCurve)
+                    DanmakuShot bubble = DanmakuShot.Of(DanmakuStyle.Bubble, DanmakuTint.White, origin, pulses * 13f, GarbageSpeed)
+                        .Curving(even ? GarbageCurve : -GarbageCurve)
                         .Hurting(5);
-                    danmaku.Ring(in bubble, danmaku.Scaled(beaming ? BeamNoiseCount : NoiseCount));
+                    danmaku.Ring(in bubble, danmaku.Scaled(beaming ? BeamGarbageCount : GarbageCount));
                     pulses++;
                     if (soundTimer <= 0f)
                     {
@@ -139,15 +139,15 @@ namespace SSW.Play
                     }
                 }
 
-                packetTimer -= deltaTime;
-                if (packetTimer <= 0f)
+                callTimer -= deltaTime;
+                if (callTimer <= 0f)
                 {
-                    packetTimer = beaming ? BeamPacketInterval : PacketInterval;
+                    callTimer = beaming ? BeamCallInterval : CallInterval;
                     float aim = danmaku.AngleTo(origin);
-                    for (int i = 0; i < PacketLength; i++)
+                    for (int i = 0; i < CallLength; i++)
                     {
-                        DanmakuShot packet = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, origin, aim, PacketSpeed + i * PacketStep).Hurting(5);
-                        danmaku.Fan(in packet, PacketLines, PacketSpread);
+                        DanmakuShot call = DanmakuShot.Of(DanmakuStyle.Pellet, DanmakuTint.Yellow, origin, aim, CallSpeed + i * CallStep).Hurting(5);
+                        danmaku.Fan(in call, CallLines, CallSpread);
                     }
 
                     field.Play(UiSound.KeyPress);
@@ -188,10 +188,10 @@ namespace SSW.Play
             private void StartBeamWave(Playfield field, Vector2 origin)
             {
                 float aim = field.Danmaku.AngleTo(origin);
-                field.Rings.Burst(origin, RunawayAccent, 46f, 6f, BeamWarn);
+                field.Rings.Burst(origin, CoroutineAccent, 46f, 6f, BeamWarn);
                 if (beamCount == 1)
                 {
-                    LaserShot shot = LaserShot.Of(DanmakuTint.Green, origin, aim, BeamWidth)
+                    LaserShot shot = LaserShot.Of(DanmakuTint.Yellow, origin, aim, BeamWidth)
                         .Hurting(BeamDamage)
                         .Aimed(BeamLockLead)
                         .Timed(BeamWarn, BeamCharge, BeamSustain, BeamFade)
@@ -213,7 +213,7 @@ namespace SSW.Play
                 int order = fanWave % 2 == 0 ? slot : beamCount - 1 - slot;
                 float angle = fanAim + (order - 1) * FanStep;
                 bool last = slot == beamCount - 1;
-                LaserShot shot = LaserShot.Of(last ? DanmakuTint.Yellow : DanmakuTint.Green, origin, angle, BeamWidth)
+                LaserShot shot = LaserShot.Of(last ? DanmakuTint.Orange : DanmakuTint.Yellow, origin, angle, BeamWidth)
                     .Hurting(BeamDamage)
                     .Fixed()
                     .Timed(TierBeamWarn, TierBeamCharge, BeamSustain, BeamFade)
@@ -232,7 +232,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class LineOverloadCard : IBossCard
+        private sealed class MainThreadCard : IBossCard
         {
             private const float Duration = 15f;
             private const float RingInterval = 0.42f;
@@ -260,10 +260,10 @@ namespace SSW.Play
             private float gap;
             private int rings;
 
-            public LineOverloadCard(IHittable owner, float trigger)
+            public MainThreadCard(IHittable owner, float trigger)
             {
                 this.owner = owner;
-                Spec = new BossCardSpec(BossCardTexts.ModemOverloadHeader, BossCardTexts.ModemOverloadCleared, BossCardTexts.ModemOverloadDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, OverloadAccent);
+                Spec = new BossCardSpec(BossCardTexts.RiderThreadHeader, BossCardTexts.RiderThreadCleared, BossCardTexts.RiderThreadDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, ThreadAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -282,7 +282,7 @@ namespace SSW.Play
                 gap = field.Danmaku.AngleTo(origin);
                 rings = 0;
                 beam = LaserField.InvalidHandle;
-                field.Rings.Burst(origin, OverloadAccent, 12f, 90f, 0.4f);
+                field.Rings.Burst(origin, ThreadAccent, 12f, 90f, 0.4f);
             }
 
             public void Tick(Playfield field, Vector2 origin, float elapsed, float deltaTime)
@@ -297,7 +297,7 @@ namespace SSW.Play
                     ringTimer = RingInterval;
                     int count = danmaku.Scaled(RingCount);
                     float offset = rings % 2 == 0 ? 0f : 180f / count;
-                    DanmakuShot orb = DanmakuShot.Of(DanmakuStyle.Orb, rings % 2 == 0 ? DanmakuTint.Blue : DanmakuTint.Cyan, origin, gap + offset, RingSpeed).Hurting(5);
+                    DanmakuShot orb = DanmakuShot.Of(DanmakuStyle.Orb, rings % 2 == 0 ? DanmakuTint.Blue : DanmakuTint.White, origin, gap + offset, RingSpeed).Hurting(5);
                     ProgramPatterns.RingWithGap(danmaku, in orb, count, gap, GapHalfWidth);
                     rings++;
                     if (soundTimer <= 0f)
@@ -331,7 +331,7 @@ namespace SSW.Play
                         .Marked()
                         .From(owner);
                     beam = lasers.Charge(in shot);
-                    field.Rings.Burst(origin, OverloadAccent, 46f, 6f, BeamWarn);
+                    field.Rings.Burst(origin, ThreadAccent, 46f, 6f, BeamWarn);
                     field.Play(UiSound.Warning);
                 }
 

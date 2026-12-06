@@ -59,7 +59,7 @@ namespace SSW.Stage
         {
             string reason = Offer.BlockedReason;
             bool ready = near && reason.Length == 0;
-            string text = reason.Length > 0 ? reason : near ? Offer.ActionLabel : ShopTexts.ComeCloser;
+            string text = reason.Length > 0 ? reason : near ? Offer.ActionLabel : Mal.comecloser;
             if (text != shownText)
             {
                 shownText = text;
@@ -83,7 +83,7 @@ namespace SSW.Stage
             Vector2Int client = ShopLayout.StallClient;
             builder.Icon(4, 4, Offer.IconName, PixelIconSize.Large);
             builder.Label(new RectInt(TextLeft, 4, client.x - TextLeft - 4, 14), Offer.Name, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
-            builder.Label(new RectInt(TextLeft, 19, client.x - TextLeft - 4, 13), string.Format(NetworkTexts.CostFormat, Offer.Cost), PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(TextLeft, 19, client.x - TextLeft - 4, 13), string.Format(Mal.pricelv, Offer.Cost), PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
             button = builder.Button(new RectInt(4, client.y - 22, client.x - 8, 18), string.Empty, pressed);
         }
     }

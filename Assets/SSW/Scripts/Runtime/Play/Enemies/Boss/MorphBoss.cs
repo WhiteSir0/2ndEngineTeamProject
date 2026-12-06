@@ -94,20 +94,6 @@ namespace SSW.Play
         private const float BlobSpeed = 82f;
         private const int BlobRing = 20;
         private const int SmallDamage = 6;
-        private const string EntryText = "메타몽 등장!";
-        private const string ReadyText = "복사할 거 찾는 중...";
-        private const string SplitText = "분열한다!";
-        private const string ChainText = "Ctrl+C 복사 중...";
-        private const string PrepareText = "붙여넣기 준비! 지금 방해해!";
-        private const string FizzleText = "Ctrl+V 실패! 흐물흐물";
-        private const string TiredText = "메모리 부족... 변신 풀림!";
-        private const string MoveText = "자리 옮기는 중";
-        private const string CubeText = "큐브 복제! 큐브 비!";
-        private const string SlamText = "돌진 박치기! 대시로 피해!";
-        private const string LaserText = "곰돌이 복제! 창으로 막아!";
-        private const string SweepText = "오류 창 복제! 초록 틈으로!";
-        private const string SongText = "풍선 복제! 음표 쳐내!";
-        private const string BlobText = "가짜 창 투하 + 탄막!";
         private static readonly Color ChainColor = new Color(0.78f, 0.5f, 1f, 1f);
         private static readonly Color MirrorColor = new Color32(0x60, 0xE8, 0xFF, 0xFF);
         private static readonly Color MirrorFade = new Color32(0x60, 0xE8, 0xFF, 0x90);
@@ -147,7 +133,7 @@ namespace SSW.Play
             cubeRain = new CubeRainAttack(field);
             errorSweep = new ErrorSweepAttack(field);
             SetCards(MorphBossCards.Create());
-            Say(EntryText, BossMood.Calm);
+            Say(Mal.mhhello, BossMood.Calm);
         }
 
         private enum MorphState
@@ -186,7 +172,7 @@ namespace SSW.Play
             switch (state)
             {
                 case MorphState.Relocate:
-                    Begin(MorphState.Ready, ReadyText, BossMood.Calm, BossGuard.Normal);
+                    Begin(MorphState.Ready, Mal.mhready, BossMood.Calm, BossGuard.Normal);
                     break;
                 case MorphState.Ready:
                     FacePlayer();
@@ -212,7 +198,7 @@ namespace SSW.Play
                     {
                         form = Resolve(chained, out copyFrames);
                         prepareDamage = 0;
-                        Begin(MorphState.Prepare, PrepareText, BossMood.Exposed, BossGuard.Exposed);
+                        Begin(MorphState.Prepare, Mal.mhpaste, BossMood.Exposed, BossGuard.Exposed);
                     }
 
                     break;
@@ -262,24 +248,24 @@ namespace SSW.Play
             PlaySprites sprites = Field.Sprites;
             if (IsCardActive)
             {
-                return Clock.Loop(sprites.MorphBossIdle, 16f);
+                return Clock.Loop(sprites.MorphBossIdle, 7f);
             }
 
             switch (state)
             {
                 case MorphState.Copy:
-                    return Clock.Loop(copyFrames, form == CopyForm.Blob ? 14f : 8f);
+                    return Clock.Loop(copyFrames, form == CopyForm.Blob ? 7f : 5f);
                 case MorphState.Split:
                 case MorphState.Prepare:
                 case MorphState.Mirror:
                 case MorphState.Trident:
                 case MorphState.Marquee:
-                    return Clock.Loop(sprites.MorphBossIdle, 16f);
+                    return Clock.Loop(sprites.MorphBossIdle, 7f);
                 case MorphState.Tired:
                 case MorphState.Fizzle:
-                    return sprites.MorphBossDie[Mathf.Min(2 + Mathf.FloorToInt(StateTime * 3f) % 2, sprites.MorphBossDie.Count - 1)];
+                    return sprites.MorphBossDie[Mathf.Min(2 + Mathf.FloorToInt(StateTime * 2f) % 2, sprites.MorphBossDie.Count - 1)];
                 default:
-                    return Clock.Loop(sprites.MorphBossIdle, 8f);
+                    return Clock.Loop(sprites.MorphBossIdle, 5f);
             }
         }
 
@@ -293,7 +279,7 @@ namespace SSW.Play
                     chain.Hide();
                     Field.Play(UiSound.Error);
                     Field.Shake(3f, 0.25f);
-                    Begin(MorphState.Fizzle, FizzleText, BossMood.Exposed, BossGuard.Exposed);
+                    Begin(MorphState.Fizzle, Mal.mhfizzle, BossMood.Exposed, BossGuard.Exposed);
                 }
 
                 return;
@@ -308,7 +294,7 @@ namespace SSW.Play
         protected override void OnBreakStart()
         {
             StopAll();
-            Say(FizzleText, BossMood.Exposed);
+            Say(Mal.mhfizzle, BossMood.Exposed);
         }
 
         protected override void OnBreakEnd()
@@ -370,7 +356,7 @@ namespace SSW.Play
         private void Relocate()
         {
             chain.Hide();
-            Begin(MorphState.Relocate, MoveText, BossMood.Calm, BossGuard.Normal);
+            Begin(MorphState.Relocate, Mal.mhmove, BossMood.Calm, BossGuard.Normal);
             GlideTo(PickArenaSpot(), GlideSeconds, GlideHeight);
         }
 
@@ -392,7 +378,7 @@ namespace SSW.Play
             }
             else if (AddsAlive <= 0)
             {
-                Begin(MorphState.Split, SplitText, BossMood.Calm, BossGuard.Normal);
+                Begin(MorphState.Split, Mal.mhsplit, BossMood.Calm, BossGuard.Normal);
             }
             else
             {
@@ -403,7 +389,7 @@ namespace SSW.Play
         private void BeginChain()
         {
             chained = null;
-            Begin(MorphState.Chain, ChainText, BossMood.Calm, BossGuard.Normal);
+            Begin(MorphState.Chain, Mal.mhchain, BossMood.Calm, BossGuard.Normal);
             Field.Play(UiSound.Static);
         }
 
@@ -531,17 +517,17 @@ namespace SSW.Play
             switch (form)
             {
                 case CopyForm.Cube:
-                    return CubeText;
+                    return Mal.mhcube;
                 case CopyForm.Slam:
-                    return SlamText;
+                    return Mal.mhslam;
                 case CopyForm.Laser:
-                    return LaserText;
+                    return Mal.mhlaser;
                 case CopyForm.Sweep:
-                    return SweepText;
+                    return Mal.mhsweep;
                 case CopyForm.Song:
-                    return SongText;
+                    return Mal.mhsong;
                 default:
-                    return BlobText;
+                    return Mal.mhblob;
             }
         }
 
@@ -550,17 +536,17 @@ namespace SSW.Play
             switch (form)
             {
                 case CopyForm.Cube:
-                    return BossPatternTexts.MorphCube;
+                    return Mal.mhpcube;
                 case CopyForm.Slam:
-                    return BossPatternTexts.MorphSlam;
+                    return Mal.mhpslam;
                 case CopyForm.Laser:
-                    return BossPatternTexts.MorphLaser;
+                    return Mal.mhpbeam;
                 case CopyForm.Sweep:
-                    return BossPatternTexts.MorphSweep;
+                    return Mal.mhpsweep;
                 case CopyForm.Song:
-                    return BossPatternTexts.MorphSong;
+                    return Mal.mhpsong;
                 default:
-                    return BossPatternTexts.MorphBlob;
+                    return Mal.mhpblob;
             }
         }
 
@@ -594,7 +580,7 @@ namespace SSW.Play
             Tint = Color.white;
             Field.Effects.Play(Field.Sprites.FxPoof, Body.Center, 16f);
             Field.Play(UiSound.Static);
-            Begin(MorphState.Tired, TiredText, BossMood.Exposed, BossGuard.Exposed);
+            Begin(MorphState.Tired, Mal.mhtired, BossMood.Exposed, BossGuard.Exposed);
         }
 
         private bool TickLaser(float deltaTime)
@@ -646,8 +632,8 @@ namespace SSW.Play
             mirror.Place(mirrorFeet);
             Field.Effects.Play(Field.Sprites.FxPoof, mirrorFeet - new Vector2(0f, Body.Size.y * 0.5f), 16f);
             Field.Play(UiSound.Static);
-            Begin(MorphState.Mirror, BossLaserTexts.MorphMirror, BossMood.Danger, BossGuard.Normal);
-            Declare(BossPatternTexts.MorphMirror);
+            Begin(MorphState.Mirror, Mal.mhmirror, BossMood.Danger, BossGuard.Normal);
+            Declare(Mal.mhpmirror);
         }
 
         private void TickMirror(float deltaTime)
@@ -677,7 +663,7 @@ namespace SSW.Play
 
         private void ShowMirror()
         {
-            mirror.Show(Clock.Loop(Field.Sprites.MorphBossIdle, 8f));
+            mirror.Show(Clock.Loop(Field.Sprites.MorphBossIdle, 5f));
             mirror.Face(MirrorFacing);
             mirror.SetColor(Mathf.FloorToInt(StateTime * MirrorFlickerHz) % 2 == 0 ? MirrorColor : MirrorFade);
         }
@@ -712,8 +698,8 @@ namespace SSW.Play
             Tint = TridentColor;
             View.SetScale(2);
             Field.Play(UiSound.PowerUp);
-            Begin(MorphState.Trident, BossLaserTexts.MorphTrident, BossMood.Danger, BossGuard.Normal);
-            Declare(BossPatternTexts.MorphTrident);
+            Begin(MorphState.Trident, Mal.mhtriready, BossMood.Danger, BossGuard.Normal);
+            Declare(Mal.mhptri);
         }
 
         private void TickTrident(float deltaTime)
@@ -761,7 +747,7 @@ namespace SSW.Play
 
             windup.Pose(center, TridentColor, 64f);
             Field.Play(UiSound.Warning);
-            Say(BossLaserTexts.MorphTridentFire, BossMood.Danger);
+            Say(Mal.mhtrifire, BossMood.Danger);
         }
 
         private void EmitTridentOrbs(float deltaTime)
@@ -787,8 +773,8 @@ namespace SSW.Play
             windup.Reset();
             Tint = MarqueeExitColor;
             Field.Play(UiSound.Static);
-            Begin(MorphState.Marquee, BossPatternTexts.MorphMarqueeBanner, BossMood.Danger, BossGuard.Normal);
-            Declare(BossPatternTexts.MorphMarquee);
+            Begin(MorphState.Marquee, Mal.mhselectall, BossMood.Danger, BossGuard.Normal);
+            Declare(Mal.mhpall);
         }
 
         private void TickMarquee(float deltaTime)
@@ -848,7 +834,7 @@ namespace SSW.Play
             danmaku.Ring(in stars, danmaku.Scaled(8));
             windup.Pose(Eyes, MarqueeExitColor, 44f);
             Field.Rings.Burst(exit, MarqueeExitColor, 34f, 6f, 0.5f);
-            Field.Numbers.Show(exit, BossLaserTexts.SafeCallout, MarqueeExitColor);
+            Field.Numbers.Show(exit, Mal.safe, MarqueeExitColor);
             Field.Play(UiSound.Warning);
         }
 

@@ -34,8 +34,8 @@ namespace SSW.Stage
 
         public void ShowHint()
         {
-            headline.SetText(ShopTexts.CounterHint);
-            detail.SetText(ShopTexts.CounterHotkeys);
+            headline.SetText(Mal.walkin);
+            detail.SetText(Mal.numkeys);
         }
 
         public void ShowOffer(ShopOffer offer)
@@ -47,7 +47,7 @@ namespace SSW.Stage
 
         public void ShowWallet(int levels, int health, int maxHealth)
         {
-            wallet.SetText(string.Format(NetworkTexts.WalletFormat, levels, health, maxHealth));
+            wallet.SetText(string.Format(Mal.wallet, levels, health, maxHealth));
         }
 
         public void Close()
@@ -67,8 +67,8 @@ namespace SSW.Stage
             detail = builder.Label(new RectInt(Pad, 13, width, 12), string.Empty, PixelFontStyle.Small, PixelTextAlign.Left, PixelTextVertical.Middle);
             wallet = builder.Label(new RectInt(Pad, 27, width, 14), string.Empty, PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
             int top = client.y - ButtonHeight - Pad;
-            builder.Button(new RectInt(Pad, top, ButtonWidth, ButtonHeight), StageTexts.MapButton, mapChosen);
-            builder.Button(new RectInt(client.x - Pad - ButtonWidth, top, ButtonWidth, ButtonHeight), StageTexts.NextButton, nextChosen);
+            builder.Button(new RectInt(Pad, top, ButtonWidth, ButtonHeight), Mal.tomap, mapChosen);
+            builder.Button(new RectInt(client.x - Pad - ButtonWidth, top, ButtonWidth, ButtonHeight), Mal.nextnode, nextChosen);
         }
     }
 }

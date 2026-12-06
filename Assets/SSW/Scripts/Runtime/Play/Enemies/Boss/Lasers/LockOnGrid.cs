@@ -112,7 +112,7 @@ namespace SSW.Play
         {
             field.Rings.Burst(center, LockColor, LockRing, 6f, LockRingSeconds);
             field.Rings.Burst(center, Color.white, 4f, LockRing, LockRingSeconds);
-            field.Numbers.Show(center + new Vector2(0f, -CalloutLift), BossLaserTexts.LockedCallout, LockColor);
+            field.Numbers.Show(center + new Vector2(0f, -CalloutLift), Mal.spotted, LockColor);
             field.Play(UiSound.Deny);
         }
 

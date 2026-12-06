@@ -16,9 +16,6 @@ namespace SSW.Play
         private const float BlockStrain = 0.1f;
         private const float DanmakuStrain = 0.012f;
         private const float BeamStrainPerSecond = 0.2f;
-        private const string SlamText = "창 강타!";
-        private const string ShieldText = "방화벽!";
-        private const string HungText = "응답 없음";
         private static readonly Color SlamColor = new Color32(0xFF, 0xD8, 0x48, 0xFF);
         private static readonly Color ShieldColor = new Color32(0x50, 0xF0, 0xFF, 0xFF);
         private static readonly Color HungColor = new Color32(0xDF, 0xDF, 0xDF, 0xFF);
@@ -106,7 +103,7 @@ namespace SSW.Play
         {
             RectInt bounds = platform.Window.Bounds;
             field.Play(UiSound.Install);
-            field.Numbers.Show(new Vector2(bounds.center.x, bounds.yMin), ShieldText, ShieldColor);
+            field.Numbers.Show(new Vector2(bounds.center.x, bounds.yMin), Mal.windowblock, ShieldColor);
         }
 
         private void SlamEnemies(WindowPlatform platform, Rect box)
@@ -149,7 +146,7 @@ namespace SSW.Play
             field.Kick(dir * 3.5f);
             field.Sparks.Burst(box.center, dir, 12, 210f, Color.white, SlamColor, 140f, 0.26f, 3);
             field.Play(UiSound.Shockwave);
-            field.Numbers.Show(new Vector2(box.center.x, box.yMin), SlamText, SlamColor);
+            field.Numbers.Show(new Vector2(box.center.x, box.yMin), Mal.windowslam, SlamColor);
             platform.AddStrain(SlamStrain);
         }
 
@@ -157,7 +154,7 @@ namespace SSW.Play
         {
             RectInt bounds = platform.Window.Bounds;
             field.Play(UiSound.Error);
-            field.Numbers.Show(new Vector2(bounds.center.x, bounds.yMin), HungText, HungColor);
+            field.Numbers.Show(new Vector2(bounds.center.x, bounds.yMin), Mal.hung, HungColor);
             field.Sparks.Burst(bounds.center, Vector2.up, 8, 120f, Color.white, HungColor, 180f, 0.22f, 2);
         }
     }

@@ -47,9 +47,9 @@ namespace SSW.Play
                 AddLane(origin, down ? 90f : -90f, true, order, speedScale);
                 RectInt guide = new RectInt(Mathf.RoundToInt(x), Mathf.RoundToInt(area.yMin), 1, Mathf.RoundToInt(area.height));
                 PixelNode.CreateImage("Column", root, guide, null, guideColor);
-                if (order < BossPatternTexts.TimetableDays.Length)
+                if (order < Mal.weekdays5.Length)
                 {
-                    field.Numbers.Show(new Vector2(x, area.yMin + DayDrop), BossPatternTexts.TimetableDays[order], DayColor);
+                    field.Numbers.Show(new Vector2(x, area.yMin + DayDrop), Mal.weekdays5[order], DayColor);
                 }
 
                 order++;

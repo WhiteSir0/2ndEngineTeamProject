@@ -15,8 +15,6 @@ namespace SSW.Play
         private const int BurstCount = 16;
         private const float BurstSpeed = 74f;
         private const int BurstDamage = 6;
-        private const string TitleText = "복사본 - 오류";
-        private const string BodyText = "가짜 창!\nX 쏘거나 치워";
         private static readonly Color GlitchTint = new Color32(0xE8, 0xB8, 0xFF, 0xFF);
 
         private readonly Playfield field;
@@ -39,11 +37,11 @@ namespace SSW.Play
             frame = PixelNode.CreateImage("Frame", root, new RectInt(0, 0, Width, Height), theme.Ui.WindowFrame, GlitchTint);
             frame.type = Image.Type.Sliced;
             PixelNode.CreateImage("Title", root, new RectInt(3, 3, Width - 6, 14), field.Sprites.TitlebarError, GlitchTint);
-            PixelLabel.Create(root, new RectInt(6, 3, Width - 26, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), TitleText, false);
+            PixelLabel.Create(root, new RectInt(6, 3, Width - 26, 14), PixelLabelStyle.Of(theme, PixelFontStyle.Bold, Color.white, PixelTextAlign.Left, PixelTextVertical.Middle), Mal.fakewin, false);
             PixelSpriteButton closeBtn = PixelSpriteButton.Create("CloseBtn", root, theme.Ui.TitleClose, theme.Ui.TitleClosePressed);
             PixelNode.Place((RectTransform)closeBtn.transform, Width - 18, 3, 15, CloseSize);
             closeBtn.Clicked += InstantPop;
-            PixelLabel.Create(root, new RectInt(6, 20, Width - 12, 20), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text), BodyText, false);
+            PixelLabel.Create(root, new RectInt(6, 20, Width - 12, 20), PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Text), Mal.fakebody, false);
             fuseBar = field.Ui.Build(root).ProgressBar(new RectInt(6, Height - 11, Width - 12, 7));
             fuseBar.SetValue(1f);
             field.Play(UiSound.Error);
@@ -116,7 +114,7 @@ namespace SSW.Play
             if (bonusOverload)
             {
                 field.AddBossOverload(26f);
-                field.Numbers.Show(center + new Vector2(0f, -8f), "강제 종료!", new Color32(0x60, 0xF0, 0xFF, 0xFF));
+                field.Numbers.Show(center + new Vector2(0f, -8f), Mal.fakekill, new Color32(0x60, 0xF0, 0xFF, 0xFF));
             }
         }
 

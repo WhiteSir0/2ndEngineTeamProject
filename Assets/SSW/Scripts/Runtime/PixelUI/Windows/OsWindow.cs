@@ -14,7 +14,6 @@ namespace SSW.PixelUI
         private const int FlashCount = 4;
         private const float FlashInterval = 0.07f;
         private const int DragOutlineThickness = 1;
-        private const string NotRespondingSuffix = " (응답 없음)";
         private const string TitleEllipsis = "...";
         private static readonly Color NotRespondingWash = new Color(1f, 1f, 1f, 0.42f);
 
@@ -159,10 +158,10 @@ namespace SSW.PixelUI
         private void ShowNotRespondingTitle()
         {
             int room = Mathf.RoundToInt(titleLabel.Box.rect.width);
-            titleLabel.SetText(respondingTitle + NotRespondingSuffix);
+            titleLabel.SetText(respondingTitle + Mal.frozen);
             for (int length = respondingTitle.Length - 1; length >= 0 && titleLabel.TextWidth > room; length--)
             {
-                titleLabel.SetText(respondingTitle.Substring(0, length).TrimEnd() + TitleEllipsis + NotRespondingSuffix);
+                titleLabel.SetText(respondingTitle.Substring(0, length).TrimEnd() + TitleEllipsis + Mal.frozen);
             }
         }
 

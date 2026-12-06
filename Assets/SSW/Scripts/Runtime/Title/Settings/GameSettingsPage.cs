@@ -30,28 +30,28 @@ namespace SSW.Title.Settings
             this.draft = draft;
             this.changed = changed;
             page.Icon(IntroIconX, IntroTop, PixelIcons.Joystick);
-            page.Label(new RectInt(IntroTextX, IntroTextTop, size.x - IntroTextX, IntroTextHeight), SettingsTexts.GameIntro);
+            page.Label(new RectInt(IntroTextX, IntroTextTop, size.x - IntroTextX, IntroTextHeight), Mal.gameintro);
 
             int rowWidth = size.x - PixelGroupBox.ContentInset * 2;
             PixelLabelStyle small = ui.Kit.Text(PixelFontStyle.Small);
-            int descriptionHeight = PixelText.CountLines(SettingsTexts.QuickBootDescription) * PixelText.Metrics(small.Font, small.PixelSize).LineHeight;
+            int descriptionHeight = PixelText.CountLines(Mal.quickboottip) * PixelText.Metrics(small.Font, small.PixelSize).LineHeight;
             int startupHeight = GroupChrome + DescriptionTop + descriptionHeight;
-            PixelGroupBox startup = page.GroupBox(new RectInt(0, StartupTop, size.x, startupHeight), SettingsTexts.StartupGroup);
+            PixelGroupBox startup = page.GroupBox(new RectInt(0, StartupTop, size.x, startupHeight), Mal.bootgroup);
             PixelBuilder startupRows = page.In(startup.Content);
-            quickBoot = startupRows.Checkbox(new RectInt(0, 0, rowWidth, CheckboxHeight), SettingsTexts.QuickBoot, draft.QuickBoot, OnQuickBootChanged);
-            startupRows.Label(new RectInt(DescriptionIndent, DescriptionTop, rowWidth - DescriptionIndent, descriptionHeight), SettingsTexts.QuickBootDescription, PixelFontStyle.Small);
+            quickBoot = startupRows.Checkbox(new RectInt(0, 0, rowWidth, CheckboxHeight), Mal.quickboot, draft.QuickBoot, OnQuickBootChanged);
+            startupRows.Label(new RectInt(DescriptionIndent, DescriptionTop, rowWidth - DescriptionIndent, descriptionHeight), Mal.quickboottip, PixelFontStyle.Small);
 
             int extraTop = StartupTop + startupHeight + GroupGap;
-            PixelGroupBox extra = page.GroupBox(new RectInt(0, extraTop, size.x, GroupChrome + ButtonHeight), SettingsTexts.ExtraGroup);
+            PixelGroupBox extra = page.GroupBox(new RectInt(0, extraTop, size.x, GroupChrome + ButtonHeight), Mal.etcgroup);
             PixelBuilder extraRows = page.In(extra.Content);
             PixelLabelStyle regular = ui.Kit.Text();
-            int replayWidth = ButtonWidth(regular, SettingsTexts.ReplayTutorial);
-            PixelButton replay = extraRows.Button(new RectInt(0, 0, replayWidth, ButtonHeight), SettingsTexts.ReplayTutorial, null);
+            int replayWidth = ButtonWidth(regular, Mal.replaytuto);
+            PixelButton replay = extraRows.Button(new RectInt(0, 0, replayWidth, ButtonHeight), Mal.replaytuto, null);
             replay.interactable = false;
-            extraRows.WithTooltip(replay, SettingsTexts.ReplayTutorialTip);
-            int restoreWidth = ButtonWidth(regular, SettingsTexts.RestoreDefaults);
-            PixelButton restore = extraRows.Button(new RectInt(rowWidth - restoreWidth, 0, restoreWidth, ButtonHeight), SettingsTexts.RestoreDefaults, restoreDefaults);
-            extraRows.WithTooltip(restore, SettingsTexts.RestoreDefaultsTip);
+            extraRows.WithTooltip(replay, Mal.replaytutotip);
+            int restoreWidth = ButtonWidth(regular, Mal.factoryreset);
+            PixelButton restore = extraRows.Button(new RectInt(rowWidth - restoreWidth, 0, restoreWidth, ButtonHeight), Mal.factoryreset, restoreDefaults);
+            extraRows.WithTooltip(restore, Mal.factoryresettip);
         }
 
         public void Refresh()

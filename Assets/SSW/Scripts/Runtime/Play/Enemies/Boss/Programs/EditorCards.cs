@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    internal static class DefragCards
+    internal static class EditorCards
     {
         private const float DebutTrigger = 0.5f;
         private const float ReturnTrigger = 0.62f;
@@ -11,20 +11,20 @@ namespace SSW.Play
         private const float HealthChunk = 0.24f;
         private const float WindupSeconds = 0.85f;
         private const float SoundGap = 0.34f;
-        private static readonly Color CollapseAccent = new Color32(0x00, 0xC0, 0xC0, 0xFF);
-        private static readonly Color SectorAccent = new Color32(0xFF, 0x50, 0x50, 0xFF);
+        private static readonly Color PhysicsAccent = new Color32(0xFF, 0x90, 0x20, 0xFF);
+        private static readonly Color MissingAccent = new Color32(0xFF, 0x50, 0x50, 0xFF);
 
         public static IBossCard[] Create(Playfield field, IHittable owner, int tier)
         {
             if (tier == 0)
             {
-                return new IBossCard[] { new ClusterCollapseCard(owner, DebutTrigger, tier) };
+                return new IBossCard[] { new PhysicsCard(owner, DebutTrigger, tier) };
             }
 
-            return new IBossCard[] { new ClusterCollapseCard(owner, ReturnTrigger, tier), new BadSectorCard(field, SecondTrigger) };
+            return new IBossCard[] { new PhysicsCard(owner, ReturnTrigger, tier), new MissingReferenceCard(field, SecondTrigger) };
         }
 
-        private sealed class ClusterCollapseCard : IBossCard
+        private sealed class PhysicsCard : IBossCard
         {
             private const float Duration = 16f;
             private const float RainInterval = 0.6f;
@@ -71,11 +71,11 @@ namespace SSW.Play
             private int side;
             private bool warned;
 
-            public ClusterCollapseCard(IHittable owner, float trigger, int tier)
+            public PhysicsCard(IHittable owner, float trigger, int tier)
             {
                 this.owner = owner;
                 beamCount = tier > 0 ? MaxBeams : 1;
-                Spec = new BossCardSpec(BossCardTexts.DefragCollapseHeader, BossCardTexts.DefragCollapseCleared, BossCardTexts.DefragCollapseDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, CollapseAccent);
+                Spec = new BossCardSpec(BossCardTexts.EditorPhysicsHeader, BossCardTexts.EditorPhysicsCleared, BossCardTexts.EditorPhysicsDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, PhysicsAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -116,7 +116,7 @@ namespace SSW.Play
                     float spacing = RainSpacing / danmaku.Density;
                     float offset = (beat % 2 == 0 ? 0.25f : 0.75f) * spacing;
                     float safeX = area.center.x + Mathf.Sin(elapsed * RainRate) * area.width * RainSwing;
-                    DanmakuShot drop = DanmakuShot.Of(DanmakuStyle.Rice, beat % 2 == 0 ? DanmakuTint.Blue : DanmakuTint.Cyan, new Vector2(0f, area.yMin + 2f), 90f, RainSpeed).Hurting(5);
+                    DanmakuShot drop = DanmakuShot.Of(DanmakuStyle.Rice, beat % 2 == 0 ? DanmakuTint.Blue : DanmakuTint.White, new Vector2(0f, area.yMin + 2f), 90f, RainSpeed).Hurting(5);
                     ProgramPatterns.Rain(danmaku, in drop, area, spacing, offset, safeX, RainSafeHalf);
                     beat++;
                 }
@@ -127,7 +127,7 @@ namespace SSW.Play
                 {
                     warned = true;
                     float predicted = SafeY(area, elapsed + sweepTimer);
-                    field.Rings.Burst(new Vector2(edgeX, predicted), SectorAccent, 64f, 10f, SweepWarn);
+                    field.Rings.Burst(new Vector2(edgeX, predicted), MissingAccent, 64f, 10f, SweepWarn);
                     field.Play(UiSound.Warning);
                 }
 
@@ -165,7 +165,7 @@ namespace SSW.Play
                 {
                     beamTimer = BeamInterval;
                     float aim = field.Danmaku.AngleTo(origin);
-                    LaserShot center = LaserShot.Of(DanmakuTint.Cyan, origin, aim, BeamWidth)
+                    LaserShot center = LaserShot.Of(DanmakuTint.Orange, origin, aim, BeamWidth)
                         .Hurting(BeamDamage)
                         .Aimed(BeamLockLead)
                         .Timed(BeamWarn, BeamCharge, BeamSustain, BeamFade)
@@ -174,12 +174,12 @@ namespace SSW.Play
                     beams[0] = lasers.Charge(in center);
                     if (beamCount > 1)
                     {
-                        LaserShot flank = center.Fixed().Colored(DanmakuTint.Blue);
+                        LaserShot flank = center.Fixed().Colored(DanmakuTint.Red);
                         beams[1] = lasers.Charge(flank.Toward(aim - ForkSpread));
                         beams[2] = lasers.Charge(flank.Toward(aim + ForkSpread));
                     }
 
-                    field.Rings.Burst(origin, CollapseAccent, 46f, 6f, BeamWarn);
+                    field.Rings.Burst(origin, PhysicsAccent, 46f, 6f, BeamWarn);
                     field.Play(UiSound.Warning);
                 }
 
@@ -199,7 +199,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class BadSectorCard : IBossCard
+        private sealed class MissingReferenceCard : IBossCard
         {
             private const float Duration = 15f;
             private const float MarkInterval = 0.35f;
@@ -240,10 +240,10 @@ namespace SSW.Play
             private int popped;
             private int scans;
 
-            public BadSectorCard(Playfield field, float trigger)
+            public MissingReferenceCard(Playfield field, float trigger)
             {
                 scan = new ScanLine(field);
-                Spec = new BossCardSpec(BossCardTexts.DefragBadSectorHeader, BossCardTexts.DefragBadSectorCleared, BossCardTexts.DefragBadSectorDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, SectorAccent);
+                Spec = new BossCardSpec(BossCardTexts.EditorMissingHeader, BossCardTexts.EditorMissingCleared, BossCardTexts.EditorMissingDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, MissingAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -292,7 +292,7 @@ namespace SSW.Play
                     DanmakuShot core = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.White, point, popped * 17f + 18f, InnerSpeed).Hurting(5);
                     danmaku.Ring(in shard, danmaku.Scaled(BurstCount));
                     danmaku.Ring(in core, danmaku.Scaled(InnerCount));
-                    field.Sparks.Burst(point, Vector2.up, 6, 110f, Color.white, SectorAccent, 180f, 0.2f, 2);
+                    field.Sparks.Burst(point, Vector2.up, 6, 110f, Color.white, MissingAccent, 180f, 0.2f, 2);
                     popped++;
                     if (soundTimer <= 0f)
                     {
@@ -327,7 +327,7 @@ namespace SSW.Play
 
                     if (bursts.Add(point, FuseSeconds))
                     {
-                        field.Rings.Burst(point, SectorAccent, 36f, 6f, FuseSeconds);
+                        field.Rings.Burst(point, MissingAccent, 36f, 6f, FuseSeconds);
                     }
 
                     return;
@@ -344,8 +344,8 @@ namespace SSW.Play
                     .Hurting(ScanDamage)
                     .Timed(ScanWarn, ScanCharge, ScanSustain, ScanFade);
                 scan.Launch(in template, gapX, ScanGapHalf, downward);
-                ProgramPatterns.ShowSafeGap(field, area, gapX, downward, ProgramBossTexts.SafeGapCallout);
-                field.Rings.Burst(origin, SectorAccent, 52f, 8f, ScanWarn);
+                ProgramPatterns.ShowSafeGap(field, area, gapX, downward, Mal.safegap);
+                field.Rings.Burst(origin, MissingAccent, 52f, 8f, ScanWarn);
                 field.Play(UiSound.DiskSeek);
             }
         }

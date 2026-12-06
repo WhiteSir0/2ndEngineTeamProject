@@ -31,7 +31,6 @@ namespace SSW.Play
         private const float FollowSpread = 22f;
         private const float FollowSpeed = 78f;
         private const float TextRise = 12f;
-        private const string ShotText = "작업 끝내기!";
         private static readonly Color ShotTextColor = new Color32(0xFF, 0x50, 0x50, 0xFF);
 
         private TaskState state = TaskState.Watch;
@@ -162,7 +161,7 @@ namespace SSW.Play
             DanmakuField danmaku = Field.Danmaku;
             danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.Red, Muzzle, aimAngle, ArrowSpeed).Hurting(ArrowDamage), danmaku.Scaled(ArrowFanCount), ArrowSpread);
             danmaku.Fan(DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Orange, Muzzle, aimAngle, FollowSpeed), danmaku.Scaled(FollowRiceCount), FollowSpread);
-            Field.Numbers.Show(Muzzle + new Vector2(0f, -TextRise), ShotText, ShotTextColor);
+            Field.Numbers.Show(Muzzle + new Vector2(0f, -TextRise), Mal.endtask, ShotTextColor);
         }
 
         private void ThinkFire()

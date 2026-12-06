@@ -6,7 +6,6 @@ namespace SSW.Play
     public static class InstallerBanner
     {
         private const int UpperHeight = 52;
-        private const string BrandStamp = "UIOS 98";
 
         public static void Build(PixelBuilder builder, PixelTheme theme, RectInt area)
         {
@@ -27,7 +26,7 @@ namespace SSW.Play
 
             builder.Icon(innerLeft + (innerWidth - 32) / 2, innerTop + 10, PixelIcons.Virus);
             PixelLabelStyle stampStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Highlight, PixelTextAlign.Center, PixelTextVertical.Middle);
-            builder.Label(new RectInt(innerLeft, innerTop + innerHeight - 18, innerWidth, 14), BrandStamp, stampStyle, false);
+            builder.Label(new RectInt(innerLeft, innerTop + innerHeight - 18, innerWidth, 14), Mal.brandstamp, stampStyle, false);
         }
     }
 }

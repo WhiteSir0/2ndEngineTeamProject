@@ -26,13 +26,7 @@ namespace SSW.Play
         private const int ActionHeight = 16;
         private const float LagDelay = 0.35f;
         private const float LagSpeed = 60f;
-        private const string TitleText = "바이러스.exe";
-        private const string LevelFormat = "Lv.{0}";
         private const string HealthFormat = "{0}/{1}";
-        private const string ComboFormat = "{0} 콤보";
-        private const string DeleteReadyFormat = "우클릭 드래그: DEL {0}/{1}";
-        private const string DeleteWaitFormat = "DEL {0:0.0}s";
-        private const string DeleteEmptyFormat = "DEL 다 씀 0/{0}";
         private static readonly Color HealthColor = new Color32(0xC0, 0x18, 0x20, 0xFF);
         private static readonly Color LagColor = new Color32(0xFF, 0xFF, 0xE1, 0xFF);
         private static readonly Color HealColor = new Color32(0x00, 0x80, 0x00, 0xFF);
@@ -77,7 +71,7 @@ namespace SSW.Play
             Image titleBar = PixelNode.CreateImage("TitleBar", root, new RectInt(TitleInset, TitleInset, Width - TitleInset * 2, TitleHeight), theme.Ui.TitlebarActive, Color.white);
             titleBar.type = Image.Type.Simple;
             PixelLabelStyle titleStyle = PixelLabelStyle.Of(theme, PixelFontStyle.Small, theme.Palette.Highlight, PixelTextAlign.Left, PixelTextVertical.Middle);
-            builder.Label(new RectInt(6, TitleInset, 102, TitleHeight), TitleText, titleStyle, false);
+            builder.Label(new RectInt(6, TitleInset, 102, TitleHeight), Mal.hudtitle, titleStyle, false);
             level = builder.Label(new RectInt(110, TitleInset, Width - 116, TitleHeight), string.Empty, titleStyle.With(PixelTextAlign.Right, PixelTextVertical.Middle), false);
 
             builder.Image(new RectInt(6, 21, 11, 10), heart);
@@ -142,7 +136,7 @@ namespace SSW.Play
             if (levels != shownLevels)
             {
                 shownLevels = levels;
-                level.SetText(string.Format(LevelFormat, levels));
+                level.SetText(string.Format(Mal.hudlv, levels));
             }
 
             expBar.SetValue(expRatio);
@@ -191,7 +185,7 @@ namespace SSW.Play
             }
 
             int combo = field.Combo.Count;
-            string left = combo >= 2 ? string.Format(ComboFormat, combo) : string.Empty;
+            string left = combo >= 2 ? string.Format(Mal.combofmt, combo) : string.Empty;
             string right = DeleteText(field.Selector);
             string text = left.Length > 0 && right.Length > 0 ? left + "  |  " + right : left + right;
             if (text == shownAction)
@@ -213,11 +207,11 @@ namespace SSW.Play
 
             if (selector.UsesLeft == 0)
             {
-                return string.Format(DeleteEmptyFormat, selector.MaxUses);
+                return string.Format(Mal.delgone, selector.MaxUses);
             }
 
             float cd = selector.CooldownRemaining;
-            return cd > 0f ? string.Format(DeleteWaitFormat, cd) : string.Format(DeleteReadyFormat, selector.UsesLeft, selector.MaxUses);
+            return cd > 0f ? string.Format(Mal.delwait, cd) : string.Format(Mal.delready, selector.UsesLeft, selector.MaxUses);
         }
 
         private void OnDamaged(int amount)

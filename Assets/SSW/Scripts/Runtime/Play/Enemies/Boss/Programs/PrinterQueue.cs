@@ -29,15 +29,15 @@ namespace SSW.Play
             int pagesX = Inset + NameWidth + StateWidth;
             builder.Panel(new RectInt(0, 0, width, Height), PixelPanel.Sunken);
             builder.Fill(new RectInt(Inset, Inset, inner, Height - Inset * 2), Color.white);
-            Header(builder, new RectInt(Inset, Inset, NameWidth, HeaderHeight), ProgramBossTexts.PrinterColumnName);
-            Header(builder, new RectInt(Inset + NameWidth, Inset, StateWidth, HeaderHeight), ProgramBossTexts.PrinterColumnState);
-            Header(builder, new RectInt(pagesX, Inset, width - Inset - pagesX, HeaderHeight), ProgramBossTexts.PrinterColumnPages);
+            Header(builder, new RectInt(Inset, Inset, NameWidth, HeaderHeight), Mal.colname);
+            Header(builder, new RectInt(Inset + NameWidth, Inset, StateWidth, HeaderHeight), Mal.colstate);
+            Header(builder, new RectInt(pagesX, Inset, width - Inset - pagesX, HeaderHeight), Mal.colpages);
 
             int top = Inset + HeaderHeight;
             builder.Fill(new RectInt(Inset, top, inner, RowHeight), palette.SelectionBackground);
             PixelLabelStyle selected = PixelLabelStyle.Of(theme, PixelFontStyle.Small, palette.SelectionText, PixelTextAlign.Left, PixelTextVertical.Middle);
             PixelLabelStyle normal = PixelLabelStyle.Of(theme, PixelFontStyle.Small, palette.Text, PixelTextAlign.Left, PixelTextVertical.Middle);
-            string[] documents = ProgramBossTexts.PrinterDocuments;
+            string[] documents = Mal.printerdocs;
             for (int i = 0; i < documents.Length; i++)
             {
                 int y = top + i * RowHeight;
@@ -45,12 +45,12 @@ namespace SSW.Play
                 builder.Label(new RectInt(Inset + TextPad, y, NameWidth - TextPad, RowHeight), documents[i], style, false);
                 if (i == 0)
                 {
-                    stateLabel = builder.Label(new RectInt(Inset + NameWidth + TextPad, y, StateWidth - TextPad, RowHeight), ProgramBossTexts.PrinterPrinting, style, false);
+                    stateLabel = builder.Label(new RectInt(Inset + NameWidth + TextPad, y, StateWidth - TextPad, RowHeight), Mal.printing, style, false);
                     pagesLabel = builder.Label(new RectInt(pagesX + TextPad, y, width - Inset - pagesX - TextPad, RowHeight), ProgramLabels.PrinterPages(0), style, false);
                     continue;
                 }
 
-                string state = i == 1 ? ProgramBossTexts.PrinterSpooling : ProgramBossTexts.PrinterWaiting;
+                string state = i == 1 ? Mal.spooling : Mal.waiting;
                 builder.Label(new RectInt(Inset + NameWidth + TextPad, y, StateWidth - TextPad, RowHeight), state, style, false);
             }
         }
@@ -75,7 +75,7 @@ namespace SSW.Play
             }
 
             shownJammed = showJam;
-            stateLabel.SetText(showJam ? ProgramBossTexts.PrinterJammed : ProgramBossTexts.PrinterPrinting);
+            stateLabel.SetText(showJam ? Mal.jammed : Mal.printing);
         }
 
         private static void Header(PixelBuilder builder, RectInt box, string text)

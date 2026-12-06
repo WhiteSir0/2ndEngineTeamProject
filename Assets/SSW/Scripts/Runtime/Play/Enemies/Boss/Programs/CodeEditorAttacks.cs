@@ -3,27 +3,27 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    internal static class CdPlayerAttacks
+    internal static class CodeEditorAttacks
     {
         private const float SoundGap = 0.33f;
-        private static readonly Color Accent = new Color32(0xFF, 0x60, 0xC0, 0xFF);
-        private static readonly Color SeekColor = new Color32(0x60, 0xE8, 0xFF, 0xFF);
+        private static readonly Color Accent = new Color32(0x40, 0x80, 0xFF, 0xFF);
+        private static readonly Color ErrorColor = new Color32(0xFF, 0x60, 0x60, 0xFF);
 
-        public static ProgramMove[] Create(Playfield field, IProgramHost host, CdDeck deck, Vector2 discOffset, int tier)
+        public static ProgramMove[] Create(Playfield field, IProgramHost host, CodePane pane, Vector2 breakpointOffset, int tier)
         {
             return new[]
             {
-                new ProgramMove(new SpiralAttack(field, tier), ProgramBossTexts.CdSpiralPattern, ProgramBossTexts.CdSpiralStatus, ProgramRelocation.Drag),
-                new ProgramMove(new PickupLaserAttack(field, host, discOffset, tier), ProgramBossTexts.CdPickupPattern, ProgramBossTexts.CdPickupStatus, ProgramRelocation.Stay),
-                new ProgramMove(new RewindAttack(field, discOffset, tier), ProgramBossTexts.CdRewindPattern, ProgramBossTexts.CdRewindStatus, ProgramRelocation.Drag),
-                new ProgramMove(new NoteRingAttack(field, tier), ProgramBossTexts.CdNotePattern, ProgramBossTexts.CdNoteStatus, ProgramRelocation.Drag),
-                new ProgramMove(new TrackSeekAttack(field, host, deck, discOffset, tier), ProgramBossTexts.CdSeekPattern, ProgramBossTexts.CdSeekStatus, ProgramRelocation.Stay),
-                new ProgramMove(new EqualizerAttack(field, discOffset, tier), ProgramBossTexts.CdEqualizerPattern, ProgramBossTexts.CdEqualizerStatus, ProgramRelocation.Drag),
-                new ProgramMove(new TrackSkipAttack(field, host, deck, tier), ProgramBossTexts.CdSkipPattern, ProgramBossTexts.CdSkipStatus, ProgramRelocation.Stay)
+                new ProgramMove(new LoopAttack(field, tier), Mal.csloop, Mal.loopstatus, ProgramRelocation.Drag),
+                new ProgramMove(new SwitchAttack(field, host, breakpointOffset, tier), Mal.csswitch, Mal.switchready, ProgramRelocation.Stay),
+                new ProgramMove(new BreakpointAttack(field, pane, breakpointOffset, tier), Mal.csbreak, Mal.bpstatus, ProgramRelocation.Drag),
+                new ProgramMove(new VariableAttack(field, tier), Mal.csvar, Mal.varstatus, ProgramRelocation.Drag),
+                new ProgramMove(new CompileErrorAttack(field, host, pane, breakpointOffset, tier), Mal.cserror, Mal.buildstart, ProgramRelocation.Stay),
+                new ProgramMove(new ArrayAttack(field, breakpointOffset, tier), Mal.csarray, Mal.arraystatus, ProgramRelocation.Drag),
+                new ProgramMove(new ContinueAttack(field, host, pane, tier), Mal.cscontinue, Mal.skipstatus, ProgramRelocation.Stay)
             };
         }
 
-        private sealed class SpiralAttack : IBossAttack
+        private sealed class LoopAttack : IBossAttack
         {
             private const float Duration = 4.5f;
             private const float TierDuration = 5.5f;
@@ -44,14 +44,14 @@ namespace SSW.Play
             private float angleA;
             private float angleB;
 
-            public SpiralAttack(Playfield field, int tier)
+            public LoopAttack(Playfield field, int tier)
             {
                 this.field = field;
                 duration = tier > 0 ? TierDuration : Duration;
                 curve = tier > 0 ? TierCurve : 0f;
             }
 
-            public string Message => ProgramBossTexts.CdSpiralBanner;
+            public string Message => Mal.loopbanner;
 
             public void Begin(Rect boss)
             {
@@ -82,8 +82,8 @@ namespace SSW.Play
                 int arms = danmaku.Scaled(Arms);
                 angleA = Mathf.Repeat(angleA + StepA, 360f);
                 angleB = Mathf.Repeat(angleB + StepB, 360f);
-                DanmakuShot armA = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Cyan, boss.center, angleA, SpeedA).Hurting(5);
-                DanmakuShot armB = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Purple, boss.center, angleB, SpeedB).Curving(curve).Hurting(5);
+                DanmakuShot armA = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.White, boss.center, angleA, SpeedA).Hurting(5);
+                DanmakuShot armB = DanmakuShot.Of(DanmakuStyle.Rice, DanmakuTint.Blue, boss.center, angleB, SpeedB).Curving(curve).Hurting(5);
                 danmaku.Ring(in armA, arms);
                 danmaku.Ring(in armB, arms);
                 if (soundTimer <= 0f)
@@ -104,7 +104,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class NoteRingAttack : IBossAttack
+        private sealed class VariableAttack : IBossAttack
         {
             private const float Interval = 0.5f;
             private const int Rings = 8;
@@ -123,13 +123,13 @@ namespace SSW.Play
             private float timer;
             private int fired;
 
-            public NoteRingAttack(Playfield field, int tier)
+            public VariableAttack(Playfield field, int tier)
             {
                 this.field = field;
                 rings = tier > 0 ? TierRings : Rings;
             }
 
-            public string Message => ProgramBossTexts.CdNoteBanner;
+            public string Message => Mal.varbanner;
 
             public void Begin(Rect boss)
             {
@@ -154,13 +154,13 @@ namespace SSW.Play
                 DanmakuField danmaku = field.Danmaku;
                 int count = danmaku.Scaled(RingCount);
                 float offset = fired % 2 == 0 ? 0f : 180f / count;
-                DanmakuTint tint = fired % 2 == 0 ? DanmakuTint.Pink : DanmakuTint.Yellow;
-                DanmakuShot note = DanmakuShot.Of(DanmakuStyle.Note, tint, boss.center, offset + fired * 3f, RingSpeed).Hurting(5);
-                danmaku.Ring(in note, count);
+                DanmakuTint tint = fired % 2 == 0 ? DanmakuTint.Blue : DanmakuTint.Orange;
+                DanmakuShot token = DanmakuShot.Of(DanmakuStyle.Orb, tint, boss.center, offset + fired * 3f, RingSpeed).Hurting(5);
+                danmaku.Ring(in token, count);
                 if (fired % ChordEvery == ChordEvery - 1)
                 {
                     float turn = fired % 2 == 0 ? ChordCurve : -ChordCurve;
-                    DanmakuShot chord = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.White, boss.center, offset, ChordSpeed)
+                    DanmakuShot chord = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.White, boss.center, offset, ChordSpeed)
                         .Curving(turn)
                         .Accelerating(ChordAccel, ChordLimit)
                         .Hurting(5);
@@ -182,7 +182,7 @@ namespace SSW.Play
             }
         }
 
-        private sealed class TrackSkipAttack : IBossAttack
+        private sealed class ContinueAttack : IBossAttack
         {
             private const int Skips = 4;
             private const int TierSkips = 5;
@@ -199,22 +199,22 @@ namespace SSW.Play
 
             private readonly Playfield field;
             private readonly IProgramHost host;
-            private readonly CdDeck deck;
+            private readonly CodePane pane;
             private readonly int skips;
             private Vector2 departed;
             private float timer;
             private int skipped;
             private bool waiting;
 
-            public TrackSkipAttack(Playfield field, IProgramHost host, CdDeck deck, int tier)
+            public ContinueAttack(Playfield field, IProgramHost host, CodePane pane, int tier)
             {
                 this.field = field;
                 this.host = host;
-                this.deck = deck;
+                this.pane = pane;
                 skips = tier > 0 ? TierSkips : Skips;
             }
 
-            public string Message => ProgramBossTexts.CdSkipBanner;
+            public string Message => Mal.skipbanner;
 
             public void Begin(Rect boss)
             {
@@ -268,18 +268,18 @@ namespace SSW.Play
             private void Arrive(Vector2 center)
             {
                 DanmakuField danmaku = field.Danmaku;
-                DanmakuShot burst = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Cyan, center, skipped * 7.5f, ArrivalSpeed).Hurting(5);
+                DanmakuShot burst = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.White, center, skipped * 7.5f, ArrivalSpeed).Hurting(5);
                 danmaku.Ring(in burst, danmaku.Scaled(ArrivalCount));
                 DanmakuShot arrow = DanmakuShot.Of(DanmakuStyle.Arrow, DanmakuTint.White, center, danmaku.AngleTo(center), AimSpeed);
                 danmaku.Fan(in arrow, danmaku.Scaled(AimCount), AimSpread);
-                DanmakuShot echo = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Purple, departed, skipped * 13f, GhostSpeed).Hurting(5);
+                DanmakuShot echo = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Blue, departed, skipped * 13f, GhostSpeed).Hurting(5);
                 danmaku.Ring(in echo, danmaku.Scaled(GhostCount));
-                deck.SkipTrack();
+                pane.Continue();
                 field.Play(UiSound.Shockwave);
             }
         }
 
-        private sealed class PickupLaserAttack : IBossAttack
+        private sealed class SwitchAttack : IBossAttack
         {
             private const float PoseSeconds = 0.45f;
             private const float WindupGap = 0.14f;
@@ -296,29 +296,29 @@ namespace SSW.Play
             private const float TierSustain = 3.1f;
             private const float Fade = 0.25f;
             private const int Damage = 10;
-            private const float NoteInterval = 0.85f;
-            private const int NoteCount = 8;
-            private const float NoteSpeed = 48f;
+            private const float TokenInterval = 0.85f;
+            private const int TokenCount = 8;
+            private const float TokenSpeed = 48f;
 
             private readonly Playfield field;
             private readonly IProgramHost host;
             private readonly LaserWindup windup;
-            private readonly Vector2 discOffset;
+            private readonly Vector2 breakpointOffset;
             private readonly int arms;
             private readonly float width;
             private readonly float spinSpeed;
             private readonly float sustain;
             private float elapsed;
-            private float noteTimer;
-            private float noteAngle;
+            private float tokenTimer;
+            private float tokenAngle;
             private float turn;
             private bool launched;
 
-            public PickupLaserAttack(Playfield field, IProgramHost host, Vector2 discOffset, int tier)
+            public SwitchAttack(Playfield field, IProgramHost host, Vector2 breakpointOffset, int tier)
             {
                 this.field = field;
                 this.host = host;
-                this.discOffset = discOffset;
+                this.breakpointOffset = breakpointOffset;
                 windup = new LaserWindup(field);
                 arms = tier > 0 ? TierArms : Arms;
                 width = tier > 0 ? TierWidth : Width;
@@ -326,17 +326,17 @@ namespace SSW.Play
                 sustain = tier > 0 ? TierSustain : Sustain;
             }
 
-            public string Message => ProgramBossTexts.CdPickupBanner;
+            public string Message => Mal.switchbanner;
 
             public void Begin(Rect boss)
             {
                 elapsed = 0f;
-                noteTimer = NoteInterval * 0.5f;
-                noteAngle = 0f;
+                tokenTimer = TokenInterval * 0.5f;
+                tokenAngle = 0f;
                 turn = Random.value < 0.5f ? 1f : -1f;
                 launched = false;
                 windup.Reset();
-                host.SetStatus(ProgramBossTexts.CdPickupStatus);
+                host.SetStatus(Mal.switchready);
                 host.ShakeWindow(PoseSeconds);
                 host.FlashWindow(PoseSeconds);
             }
@@ -344,15 +344,15 @@ namespace SSW.Play
             public bool Tick(float deltaTime, Rect boss)
             {
                 elapsed += deltaTime;
-                Vector2 disc = boss.position + discOffset;
+                Vector2 breakpoint = boss.position + breakpointOffset;
                 if (!launched)
                 {
                     host.ShakeWindow(0.08f);
                     host.FlashWindow(0.12f);
-                    windup.Gather(disc, Accent, 46f, WindupGap, deltaTime);
+                    windup.Gather(breakpoint, Accent, 46f, WindupGap, deltaTime);
                     if (elapsed >= PoseSeconds)
                     {
-                        Launch(boss, disc);
+                        Launch(boss, breakpoint);
                     }
 
                     return false;
@@ -360,7 +360,7 @@ namespace SSW.Play
 
                 if (host.Beams.IsFiring)
                 {
-                    EmitNotes(deltaTime, disc);
+                    EmitTokens(deltaTime, breakpoint);
                 }
 
                 return !host.Beams.IsBusy;
@@ -376,15 +376,15 @@ namespace SSW.Play
             {
             }
 
-            private void Launch(Rect boss, Vector2 disc)
+            private void Launch(Rect boss, Vector2 breakpoint)
             {
                 launched = true;
                 float step = 360f / arms;
-                float start = field.Danmaku.AngleTo(disc) + step * 0.5f;
+                float start = field.Danmaku.AngleTo(breakpoint) + step * 0.5f;
                 for (int i = 0; i < arms; i++)
                 {
                     float angle = start + i * step;
-                    LaserShot arm = LaserShot.Of(DanmakuTint.Pink, disc, angle, width)
+                    LaserShot arm = LaserShot.Of(DanmakuTint.Blue, breakpoint, angle, width)
                         .Reaching(Reach)
                         .Hurting(Damage)
                         .Spinning(turn * spinSpeed)
@@ -392,34 +392,34 @@ namespace SSW.Play
                         .Marked()
                         .From(host.Owner);
                     host.Beams.Attach(in arm, boss.center);
-                    ProgramPatterns.HintSweep(field, disc, angle, turn, Accent);
+                    ProgramPatterns.HintSweep(field, breakpoint, angle, turn, Accent);
                 }
 
-                windup.Pose(disc, Accent, 64f);
-                host.SetStatus(ProgramBossTexts.CdPickupFireStatus);
+                windup.Pose(breakpoint, Accent, 64f);
+                host.SetStatus(Mal.switchfire);
                 host.ShakeWindow(0.24f);
                 host.FlashWindow(0.3f);
                 field.Play(UiSound.Warning);
             }
 
-            private void EmitNotes(float deltaTime, Vector2 disc)
+            private void EmitTokens(float deltaTime, Vector2 breakpoint)
             {
-                noteTimer -= deltaTime;
-                if (noteTimer > 0f)
+                tokenTimer -= deltaTime;
+                if (tokenTimer > 0f)
                 {
                     return;
                 }
 
-                noteTimer = NoteInterval;
-                noteAngle = Mathf.Repeat(noteAngle + 21f * turn, 360f);
+                tokenTimer = TokenInterval;
+                tokenAngle = Mathf.Repeat(tokenAngle + 21f * turn, 360f);
                 DanmakuField danmaku = field.Danmaku;
-                DanmakuShot note = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Cyan, disc, noteAngle, NoteSpeed).Hurting(5);
-                danmaku.Ring(in note, danmaku.Scaled(NoteCount));
+                DanmakuShot token = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.White, breakpoint, tokenAngle, TokenSpeed).Hurting(5);
+                danmaku.Ring(in token, danmaku.Scaled(TokenCount));
                 field.Play(UiSound.Shoot);
             }
         }
 
-        private sealed class TrackSeekAttack : IBossAttack
+        private sealed class CompileErrorAttack : IBossAttack
         {
             private const int Passes = 2;
             private const int TierPasses = 3;
@@ -437,70 +437,70 @@ namespace SSW.Play
             private const float Fade = 0.2f;
             private const int Damage = 10;
             private const float DriftShift = 24f;
-            private const float NoteInterval = 0.95f;
-            private const int NoteCount = 4;
-            private const int TierNoteCount = 5;
-            private const float NoteSpread = 70f;
-            private const float NoteSpeed = 54f;
+            private const float TokenInterval = 0.95f;
+            private const int TokenCount = 4;
+            private const int TierTokenCount = 5;
+            private const float TokenSpread = 70f;
+            private const float TokenSpeed = 54f;
 
             private readonly Playfield field;
             private readonly IProgramHost host;
-            private readonly CdDeck deck;
+            private readonly CodePane pane;
             private readonly LaserWindup windup;
-            private readonly Vector2 discOffset;
+            private readonly Vector2 breakpointOffset;
             private readonly int passes;
             private readonly float width;
             private readonly float sustain;
-            private readonly int noteCount;
+            private readonly int tokenCount;
             private float timer;
-            private float noteTimer;
+            private float tokenTimer;
             private int done;
             private bool fromLeft;
             private bool sweeping;
             private bool drifted;
 
-            public TrackSeekAttack(Playfield field, IProgramHost host, CdDeck deck, Vector2 discOffset, int tier)
+            public CompileErrorAttack(Playfield field, IProgramHost host, CodePane pane, Vector2 breakpointOffset, int tier)
             {
                 this.field = field;
                 this.host = host;
-                this.deck = deck;
-                this.discOffset = discOffset;
+                this.pane = pane;
+                this.breakpointOffset = breakpointOffset;
                 windup = new LaserWindup(field);
                 passes = tier > 0 ? TierPasses : Passes;
                 width = tier > 0 ? TierWidth : Width;
                 sustain = tier > 0 ? TierSustain : Sustain;
-                noteCount = tier > 0 ? TierNoteCount : NoteCount;
+                tokenCount = tier > 0 ? TierTokenCount : TokenCount;
             }
 
-            public string Message => ProgramBossTexts.CdSeekBanner;
+            public string Message => Mal.buildfail;
 
             public void Begin(Rect boss)
             {
-                Vector2 disc = boss.position + discOffset;
-                fromLeft = field.Player.Body.Center.x >= disc.x;
+                Vector2 breakpoint = boss.position + breakpointOffset;
+                fromLeft = field.Player.Body.Center.x >= breakpoint.x;
                 timer = PoseSeconds;
-                noteTimer = NoteInterval;
+                tokenTimer = TokenInterval;
                 done = 0;
                 sweeping = false;
                 drifted = false;
                 windup.Reset();
-                host.SetStatus(ProgramBossTexts.CdSeekStatus);
+                host.SetStatus(Mal.buildstart);
                 host.ShakeWindow(PoseSeconds);
                 host.FlashWindow(PoseSeconds);
             }
 
             public bool Tick(float deltaTime, Rect boss)
             {
-                Vector2 disc = boss.position + discOffset;
+                Vector2 breakpoint = boss.position + breakpointOffset;
                 bool busy = host.Beams.IsBusy;
                 if (sweeping && !busy)
                 {
                     sweeping = false;
                     drifted = false;
+                    pane.SetError(false);
                     if (done < passes)
                     {
-                        deck.SkipTrack();
-                        host.SetStatus(ProgramBossTexts.CdSeekStatus);
+                        host.SetStatus(Mal.buildstart);
                     }
                 }
 
@@ -509,10 +509,10 @@ namespace SSW.Play
                     timer -= deltaTime;
                     host.ShakeWindow(0.08f);
                     host.FlashWindow(0.12f);
-                    windup.Gather(disc, SeekColor, 48f, WindupGap, deltaTime);
+                    windup.Gather(breakpoint, ErrorColor, 48f, WindupGap, deltaTime);
                     if (timer <= 0f)
                     {
-                        LaunchPass(boss, disc);
+                        LaunchPass(boss, breakpoint);
                     }
                 }
 
@@ -525,7 +525,7 @@ namespace SSW.Play
                         host.DragTo(boss.center + new Vector2(driftX, 0f), sustain);
                     }
 
-                    EmitNotes(deltaTime, disc);
+                    EmitTokens(deltaTime, breakpoint);
                 }
 
                 return done >= passes && !host.Beams.IsBusy;
@@ -535,6 +535,7 @@ namespace SSW.Play
             {
                 sweeping = false;
                 drifted = false;
+                pane.SetError(false);
                 host.Beams.CancelAll();
             }
 
@@ -542,7 +543,7 @@ namespace SSW.Play
             {
             }
 
-            private void LaunchPass(Rect boss, Vector2 disc)
+            private void LaunchPass(Rect boss, Vector2 breakpoint)
             {
                 float start = fromLeft ? LeftAngle : RightAngle;
                 float end = fromLeft ? RightAngle : LeftAngle;
@@ -552,39 +553,40 @@ namespace SSW.Play
                 sweeping = true;
                 drifted = false;
                 timer = PassPause;
-                noteTimer = NoteInterval * 0.6f;
-                LaserShot beam = LaserShot.Of(DanmakuTint.Cyan, disc, start, width)
+                tokenTimer = TokenInterval * 0.6f;
+                LaserShot beam = LaserShot.Of(DanmakuTint.Red, breakpoint, start, width)
                     .Hurting(Damage)
                     .Sweeping(end)
                     .Timed(Warn, Charge, sustain, Fade)
                     .Marked()
                     .From(host.Owner);
                 host.Beams.Attach(in beam, boss.center);
-                ProgramPatterns.HintSweep(field, disc, start, turn, SeekColor);
-                windup.Pose(disc, SeekColor, 60f);
-                host.SetStatus(ProgramBossTexts.CdSeekFireStatus);
+                pane.SetError(true);
+                ProgramPatterns.HintSweep(field, breakpoint, start, turn, ErrorColor);
+                windup.Pose(breakpoint, ErrorColor, 60f);
+                host.SetStatus(Mal.cs1002);
                 host.ShakeWindow(0.2f);
                 host.FlashWindow(0.26f);
                 field.Play(UiSound.Warning);
             }
 
-            private void EmitNotes(float deltaTime, Vector2 disc)
+            private void EmitTokens(float deltaTime, Vector2 breakpoint)
             {
-                noteTimer -= deltaTime;
-                if (noteTimer > 0f)
+                tokenTimer -= deltaTime;
+                if (tokenTimer > 0f)
                 {
                     return;
                 }
 
-                noteTimer = NoteInterval;
+                tokenTimer = TokenInterval;
                 DanmakuField danmaku = field.Danmaku;
-                DanmakuShot arc = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Yellow, disc, 90f, NoteSpeed).Hurting(5);
-                danmaku.Fan(in arc, danmaku.Scaled(noteCount), NoteSpread);
+                DanmakuShot arc = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Red, breakpoint, 90f, TokenSpeed).Hurting(5);
+                danmaku.Fan(in arc, danmaku.Scaled(tokenCount), TokenSpread);
                 field.Play(UiSound.Shoot);
             }
         }
 
-        private sealed class RewindAttack : IBossAttack
+        private sealed class BreakpointAttack : IBossAttack
         {
             private const float Interval = 1.35f;
             private const int Volleys = 3;
@@ -593,30 +595,32 @@ namespace SSW.Play
             private const int TierRingCount = 20;
             private const float LaunchSpeed = 120f;
             private const float StopSeconds = 0.6f;
-            private const float RewindAt = 1.05f;
-            private const float RewindStagger = 0.035f;
-            private const float RewindSpeed = 82f;
-            private const float TierRewindSpeed = 90f;
+            private const float ResumeAt = 1.05f;
+            private const float ResumeStagger = 0.035f;
+            private const float ResumeSpeed = 82f;
+            private const float TierResumeSpeed = 90f;
             private const float FinalWait = 2.1f;
 
             private readonly Playfield field;
-            private readonly Vector2 discOffset;
+            private readonly CodePane pane;
+            private readonly Vector2 breakpointOffset;
             private readonly int volleys;
             private readonly int ringCount;
-            private readonly float rewindSpeed;
+            private readonly float resumeSpeed;
             private float timer;
             private int fired;
 
-            public RewindAttack(Playfield field, Vector2 discOffset, int tier)
+            public BreakpointAttack(Playfield field, CodePane pane, Vector2 breakpointOffset, int tier)
             {
                 this.field = field;
-                this.discOffset = discOffset;
+                this.pane = pane;
+                this.breakpointOffset = breakpointOffset;
                 volleys = tier > 0 ? TierVolleys : Volleys;
                 ringCount = tier > 0 ? TierRingCount : RingCount;
-                rewindSpeed = tier > 0 ? TierRewindSpeed : RewindSpeed;
+                resumeSpeed = tier > 0 ? TierResumeSpeed : ResumeSpeed;
             }
 
-            public string Message => ProgramBossTexts.CdRewindBanner;
+            public string Message => Mal.bpbanner;
 
             public void Begin(Rect boss)
             {
@@ -638,7 +642,7 @@ namespace SSW.Play
                 }
 
                 timer = fired == volleys - 1 ? FinalWait : Interval;
-                Rewind(boss.position + discOffset);
+                Halt(boss.position + breakpointOffset);
                 fired++;
                 return false;
             }
@@ -651,28 +655,29 @@ namespace SSW.Play
             {
             }
 
-            private void Rewind(Vector2 disc)
+            private void Halt(Vector2 breakpoint)
             {
                 DanmakuField danmaku = field.Danmaku;
                 int count = danmaku.Scaled(ringCount);
                 float step = 360f / count;
                 bool even = fired % 2 == 0;
                 float turn = even ? step : -step;
-                float start = danmaku.AngleTo(disc) + (even ? 0f : step * 0.5f);
-                DanmakuShot note = DanmakuShot.Of(DanmakuStyle.Note, even ? DanmakuTint.Pink : DanmakuTint.Cyan, disc, start, LaunchSpeed)
+                float start = danmaku.AngleTo(breakpoint) + (even ? 0f : step * 0.5f);
+                DanmakuShot token = DanmakuShot.Of(DanmakuStyle.Orb, even ? DanmakuTint.Red : DanmakuTint.Yellow, breakpoint, start, LaunchSpeed)
                     .Accelerating(-LaunchSpeed / StopSeconds, 0f)
                     .Hurting(5);
                 for (int i = 0; i < count; i++)
                 {
-                    danmaku.Fire(note.Toward(start + turn * i).Retargeting(RewindAt + RewindStagger * i, rewindSpeed));
+                    danmaku.Fire(token.Toward(start + turn * i).Retargeting(ResumeAt + ResumeStagger * i, resumeSpeed));
                 }
 
-                field.Rings.Burst(disc, Accent, 10f, 76f, 0.3f);
+                field.Rings.Burst(breakpoint, Accent, 10f, 76f, 0.3f);
+                pane.Break();
                 field.Play(UiSound.DiskSeek);
             }
         }
 
-        private sealed class EqualizerAttack : IBossAttack
+        private sealed class ArrayAttack : IBossAttack
         {
             private const float BeatInterval = 0.6f;
             private const int Beats = 7;
@@ -687,27 +692,27 @@ namespace SSW.Play
             private const float RiseSpeed = 62f;
             private const float TierRiseSpeed = 68f;
             private const float StackStep = 13f;
-            private const int NoteEvery = 2;
-            private const int NoteCount = 8;
-            private const float NoteSpeed = 48f;
+            private const int TokenEvery = 2;
+            private const int TokenCount = 8;
+            private const float TokenSpeed = 48f;
             private static readonly DanmakuTint[] Levels = { DanmakuTint.Green, DanmakuTint.Green, DanmakuTint.Yellow, DanmakuTint.Orange, DanmakuTint.Red };
 
             private readonly Playfield field;
-            private readonly Vector2 discOffset;
+            private readonly Vector2 breakpointOffset;
             private readonly int beats;
             private readonly float riseSpeed;
             private float timer;
             private int beat;
 
-            public EqualizerAttack(Playfield field, Vector2 discOffset, int tier)
+            public ArrayAttack(Playfield field, Vector2 breakpointOffset, int tier)
             {
                 this.field = field;
-                this.discOffset = discOffset;
+                this.breakpointOffset = breakpointOffset;
                 beats = tier > 0 ? TierBeats : Beats;
                 riseSpeed = tier > 0 ? TierRiseSpeed : RiseSpeed;
             }
 
-            public string Message => ProgramBossTexts.CdEqualizerBanner;
+            public string Message => Mal.arraybanner;
 
             public void Begin(Rect boss)
             {
@@ -747,11 +752,11 @@ namespace SSW.Play
                     column++;
                 }
 
-                if (beat % NoteEvery == 0)
+                if (beat % TokenEvery == 0)
                 {
-                    Vector2 disc = boss.position + discOffset;
-                    DanmakuShot note = DanmakuShot.Of(DanmakuStyle.Note, DanmakuTint.Purple, disc, beat * 11f, NoteSpeed).Hurting(5);
-                    danmaku.Ring(in note, danmaku.Scaled(NoteCount));
+                    Vector2 breakpoint = boss.position + breakpointOffset;
+                    DanmakuShot token = DanmakuShot.Of(DanmakuStyle.Orb, DanmakuTint.Blue, breakpoint, beat * 11f, TokenSpeed).Hurting(5);
+                    danmaku.Ring(in token, danmaku.Scaled(TokenCount));
                 }
 
                 field.Play(UiSound.Shoot);

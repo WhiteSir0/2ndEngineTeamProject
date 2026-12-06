@@ -89,9 +89,9 @@ namespace SSW.Shell
             PixelBuilder builder = ui.Build(panel);
             builder.Panel(new RectInt(0, 0, Width, Height), PixelPanel.Window, true);
             builder.Icon(8, 6, PixelIcons.Sound, PixelIconSize.Small);
-            builder.Label(new RectInt(28, 6, Width - 36, 16), ShellTexts.VolumeTitle, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(28, 6, Width - 36, 16), Mal.voltitle, PixelFontStyle.Bold, PixelTextAlign.Left, PixelTextVertical.Middle);
             slider = builder.Slider(new RectInt(6, 24, Width - 12, PixelSlider.PreferredHeight), 0, Steps, ToStep(volume), OnSliderChanged);
-            mute = builder.Checkbox(new RectInt(8, 54, Width - 16, 16), ShellTexts.Mute, volume <= 0f, OnMuteChanged);
+            mute = builder.Checkbox(new RectInt(8, 54, Width - 16, 16), Mal.mutebox, volume <= 0f, OnMuteChanged);
             ui.Keys.Push(this);
             ui.Sound.Play(UiSound.MenuOpen);
             ui.Tweens.Move(panel, new Vector2Int(x, y + 6), new Vector2Int(x, y), new PixelTweenSettings(0.12f, PixelEase.OutCubic).WithSteps(3));

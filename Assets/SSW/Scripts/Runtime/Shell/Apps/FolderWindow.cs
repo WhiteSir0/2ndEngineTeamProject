@@ -63,23 +63,23 @@ namespace SSW.Shell
         private void Build(IReadOnlyList<PopupMenuItem> fileExtras)
         {
             WindowMenuBar.Build(ui, window,
-                new MenuBarEntry(ShellTexts.MenuFile, () => FileMenu(fileExtras)),
-                new MenuBarEntry(ShellTexts.MenuEdit, () => new[]
+                new MenuBarEntry(Mal.menufile, () => FileMenu(fileExtras)),
+                new MenuBarEntry(Mal.menuedit, () => new[]
                 {
-                    PopupMenuItem.Command(ShellTexts.MenuCut, null, null, false),
-                    PopupMenuItem.Command(ShellTexts.MenuCopy, null, null, false),
-                    PopupMenuItem.Command(ShellTexts.MenuPaste, null, null, false),
+                    PopupMenuItem.Command(Mal.snip, null, null, false),
+                    PopupMenuItem.Command(Mal.copycat, null, null, false),
+                    PopupMenuItem.Command(Mal.pastaa, null, null, false),
                     PopupMenuItem.Separator(),
-                    PopupMenuItem.Command(ShellTexts.MenuSelectAll, null, null, false)
+                    PopupMenuItem.Command(Mal.grabeverything, null, null, false)
                 }),
-                new MenuBarEntry(ShellTexts.MenuView, () => new[]
+                new MenuBarEntry(Mal.menuview, () => new[]
                 {
-                    CheckedItem(ShellTexts.MenuLargeIcons),
-                    PopupMenuItem.Command(ShellTexts.MenuSmallIcons, null, null, false)
+                    CheckedItem(Mal.bigicons),
+                    PopupMenuItem.Command(Mal.tinyicons, null, null, false)
                 }),
-                new MenuBarEntry(ShellTexts.MenuHelp, () => new[]
+                new MenuBarEntry(Mal.menuhelp, () => new[]
                 {
-                    PopupMenuItem.Command(ShellTexts.MenuAboutUios, () => ui.MessageBoxes.Show(ShellTexts.UiosAboutTitle, ShellTexts.UiosAbout, MessageBoxIcon.Info, MessageBoxButtons.Ok))
+                    PopupMenuItem.Command(Mal.aboutuios, () => ui.MessageBoxes.Show(Mal.uiosinfo, Mal.uiosabout, MessageBoxIcon.Info, MessageBoxButtons.Ok))
                 }));
 
             PixelBuilder builder = ui.Build(window);
@@ -103,14 +103,14 @@ namespace SSW.Shell
             }
 
             builder.Panel(new RectInt(0, ClientSize.y - StatusHeight, ClientSize.x, StatusHeight), PixelPanel.ThinSunken);
-            builder.Label(new RectInt(4, ClientSize.y - StatusHeight, ClientSize.x - 8, StatusHeight), string.Format(ShellTexts.ObjectCountFormat, entries.Count), PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
+            builder.Label(new RectInt(4, ClientSize.y - StatusHeight, ClientSize.x - 8, StatusHeight), string.Format(Mal.objcount, entries.Count), PixelFontStyle.Regular, PixelTextAlign.Left, PixelTextVertical.Middle);
         }
 
         private IReadOnlyList<PopupMenuItem> FileMenu(IReadOnlyList<PopupMenuItem> extras)
         {
             List<PopupMenuItem> items = new List<PopupMenuItem>(8)
             {
-                PopupMenuItem.Command(ShellTexts.MenuOpen, () => OpenEntry(selected), null, selected >= 0),
+                PopupMenuItem.Command(Mal.menuopen, () => OpenEntry(selected), null, selected >= 0),
                 PopupMenuItem.Separator()
             };
             if (extras != null && extras.Count > 0)
@@ -119,7 +119,7 @@ namespace SSW.Shell
                 items.Add(PopupMenuItem.Separator());
             }
 
-            items.Add(PopupMenuItem.Command(ShellTexts.MenuClose, window.Close));
+            items.Add(PopupMenuItem.Command(Mal.menuclose, window.Close));
             return items;
         }
 

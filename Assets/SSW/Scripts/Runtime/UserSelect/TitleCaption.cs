@@ -19,13 +19,13 @@ namespace SSW.UserSelect
         {
             sound = ui.Sound;
             PixelPalette palette = ui.Theme.Palette;
-            shadow = CreateLabel(ui, parent, ShadowColor, PixelFontStyle.Bold, UserSelectTexts.Title);
-            title = CreateLabel(ui, parent, palette.Highlight, PixelFontStyle.Bold, UserSelectTexts.Title);
-            subtitleShadow = CreateLabel(ui, parent, ShadowColor, PixelFontStyle.Small, UserSelectTexts.Subtitle);
-            subtitle = CreateLabel(ui, parent, palette.Light, PixelFontStyle.Small, UserSelectTexts.Subtitle);
+            shadow = CreateLabel(ui, parent, ShadowColor, PixelFontStyle.Bold, Mal.whichpc);
+            title = CreateLabel(ui, parent, palette.Highlight, PixelFontStyle.Bold, Mal.whichpc);
+            subtitleShadow = CreateLabel(ui, parent, ShadowColor, PixelFontStyle.Small, Mal.subtitle);
+            subtitle = CreateLabel(ui, parent, palette.Light, PixelFontStyle.Small, Mal.subtitle);
         }
 
-        public int Length => UserSelectTexts.Title.Length;
+        public int Length => Mal.whichpc.Length;
 
         public void Layout(UserSelectLayout layout)
         {
@@ -46,7 +46,7 @@ namespace SSW.UserSelect
                 return;
             }
 
-            bool typed = count > visible && count > 0 && !char.IsWhiteSpace(UserSelectTexts.Title[count - 1]);
+            bool typed = count > visible && count > 0 && !char.IsWhiteSpace(Mal.whichpc[count - 1]);
             ShowCharacters(count);
             if (typed)
             {
