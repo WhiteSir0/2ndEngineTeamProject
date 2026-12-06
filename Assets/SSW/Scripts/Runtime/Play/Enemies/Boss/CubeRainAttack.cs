@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    public sealed class CubeRainAttack : IBossAttack
+    public sealed class CubeRainAttack
     {
         private const int CubeCount = 7;
         private const float Interval = 0.38f;
@@ -18,8 +18,6 @@ namespace SSW.Play
         {
             this.field = field;
         }
-
-        public string Message => Mal.cuberain;
 
         public void Begin(Rect boss)
         {

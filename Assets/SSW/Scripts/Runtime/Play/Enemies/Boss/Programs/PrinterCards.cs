@@ -100,7 +100,7 @@ namespace SSW.Play
                 scanInterval = tier > 0 ? TierScanInterval : ScanInterval;
                 scanWidth = tier > 0 ? TierScanWidth : ScanWidth;
                 scanGapHalf = tier > 0 ? TierScanGapHalf : ScanGapHalf;
-                Spec = new BossCardSpec(BossCardTexts.PrinterSpoolerHeader, BossCardTexts.PrinterSpoolerCleared, BossCardTexts.PrinterSpoolerDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, SpoolerAccent);
+                Spec = new BossCardSpec(BossCardTexts.PrinterSpoolerDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, SpoolerAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -269,7 +269,7 @@ namespace SSW.Play
             {
                 this.owner = owner;
                 this.bottomOffset = bottomOffset;
-                Spec = new BossCardSpec(BossCardTexts.PrinterJamChainHeader, BossCardTexts.PrinterJamChainCleared, BossCardTexts.PrinterJamChainDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, JamAccent);
+                Spec = new BossCardSpec(BossCardTexts.PrinterJamChainDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, JamAccent);
             }
 
             public BossCardSpec Spec { get; }

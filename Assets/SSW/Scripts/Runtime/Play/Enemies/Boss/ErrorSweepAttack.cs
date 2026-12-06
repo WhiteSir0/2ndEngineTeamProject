@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SSW.Play
 {
-    public sealed class ErrorSweepAttack : IBossAttack
+    public sealed class ErrorSweepAttack
     {
         private const float WarnSeconds = 0.75f;
         private const float SweepSpeed = 130f;
@@ -33,8 +33,6 @@ namespace SSW.Play
             left = new BeamView(field.Fx, "SweepLeft");
             right = new BeamView(field.Fx, "SweepRight");
         }
-
-        public string Message => Mal.errsweep;
 
         public void Begin(Rect boss)
         {

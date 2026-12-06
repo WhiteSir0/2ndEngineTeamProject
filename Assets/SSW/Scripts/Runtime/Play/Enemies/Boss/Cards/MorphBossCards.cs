@@ -36,8 +36,6 @@ namespace SSW.Play
             private int lastSides;
 
             public BossCardSpec Spec { get; } = new BossCardSpec(
-                BossCardTexts.MorphShapeShiftHeader,
-                BossCardTexts.MorphShapeShiftCleared,
                 BossCardTexts.MorphShapeShiftDeclaration,
                 0.70f,
                 0.22f,
@@ -154,8 +152,6 @@ namespace SSW.Play
             private int centerStep;
 
             public BossCardSpec Spec { get; } = new BossCardSpec(
-                BossCardTexts.MorphCloneLoopHeader,
-                BossCardTexts.MorphCloneLoopCleared,
                 BossCardTexts.MorphCloneLoopDeclaration,
                 0.34f,
                 0.22f,

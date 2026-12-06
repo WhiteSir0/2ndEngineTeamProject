@@ -25,7 +25,6 @@ namespace SSW.Play
         private const int MaxAdds = 4;
         private const float OverloadLimit = 100f;
         private const float BreakDuration = 3f;
-        private const int CardStripTop = 68;
         private const float CardDamageScale = 0.78f;
         private const float CardGlideSpeed = 340f;
         private const float CardDriftSpeed = 95f;
@@ -55,7 +54,7 @@ namespace SSW.Play
         private float hopSeconds;
         private float hopHeight;
 
-        protected SpriteBoss(Playfield field, EnemySpawner spawner, string name, string title, int maxHealth, Vector2 size)
+        protected SpriteBoss(Playfield field, EnemySpawner spawner, string name, string title, int maxHealth, Vector2 size, Sprite portrait)
         {
             Field = field;
             Spawner = spawner;
@@ -71,7 +70,7 @@ namespace SSW.Play
             banner = new BossBanner(field, title);
             declaration = new PatternDeclaration(field, PixelIcons.Boss);
             guardTag = new GuardTag(field);
-            cards = new BossCardRunner(field, this, maxHealth, CardStripTop, CardDamageScale, declaration);
+            cards = new BossCardRunner(field, this, maxHealth, CardDamageScale, portrait);
             rest = new PatternRest(field);
             Beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;
@@ -80,6 +79,7 @@ namespace SSW.Play
             float y = area.center.y + 10f;
             Body.PlaceFeet(new Vector2(x, area.yMin - 4f));
             GlideTo(new Vector2(x, y), EntrySeconds, 0f);
+            banner.Say(Mal.resting, BossMood.Calm);
             field.Play(UiSound.Alarm);
         }
 
@@ -303,14 +303,18 @@ namespace SSW.Play
             return rest.Tick(deltaTime);
         }
 
-        protected void Say(string text, BossMood mood)
+        protected void Report(BossMood mood)
         {
-            banner.Say(text, mood);
+            if (mood != BossMood.Danger)
+            {
+                banner.Say(mood == BossMood.Exposed ? Mal.breaknow : Mal.resting, mood);
+            }
         }
 
         protected void Declare(string pattern)
         {
             declaration.Show(pattern);
+            banner.Say(pattern, BossMood.Danger);
         }
 
         protected void FacePlayer()
@@ -415,7 +419,7 @@ namespace SSW.Play
             Beams.CancelAll();
             Body.Velocity = Vector2.zero;
             Guard = BossGuard.Exposed;
-            Say(Mal.breakbanner, BossMood.Exposed);
+            banner.Say(Mal.breakbanner, BossMood.Exposed);
             declaration.Dismiss();
             banner.SetOverload(1f, true);
             Field.Numbers.Show(Body.Center + new Vector2(0f, -14f), Mal.breakpop, BreakColor);
@@ -464,7 +468,8 @@ namespace SSW.Play
             banner.SetOverload(0f, false);
             Guard = BossGuard.Normal;
             Body.Velocity = Vector2.zero;
-            Say(cards.IsSurviveActive ? Mal.surviveit : Mal.fatal0e, BossMood.Danger);
+            declaration.Dismiss();
+            banner.Say(cards.IsSurviveActive ? Mal.surviveit : Mal.fatal0e, BossMood.Danger);
             OnCardStarted();
         }
 
@@ -497,7 +502,7 @@ namespace SSW.Play
         {
             Guard = BossGuard.Normal;
             Body.Velocity = Vector2.zero;
-            Say(Mal.handledbanner, BossMood.Exposed);
+            banner.Say(Mal.handledbanner, BossMood.Exposed);
             OnCardEnded();
         }
 

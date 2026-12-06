@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SSW.Play
 {
-    public sealed class ChartCrashAttack : IBossAttack
+    public sealed class ChartCrashAttack
     {
         private const int Waves = 3;
         private const int MaxBars = 32;
@@ -49,8 +49,6 @@ namespace SSW.Play
                 bars[i].gameObject.SetActive(false);
             }
         }
-
-        public string Message => Mal.chartcrash;
 
         private static float Duration => WarnSeconds + RiseSeconds + HoldSeconds + CrashSeconds;
 

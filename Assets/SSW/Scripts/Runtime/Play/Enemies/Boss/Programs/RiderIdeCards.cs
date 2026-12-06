@@ -79,7 +79,7 @@ namespace SSW.Play
             {
                 this.owner = owner;
                 beamCount = tier > 0 ? MaxBeams : 1;
-                Spec = new BossCardSpec(BossCardTexts.RiderCoroutineHeader, BossCardTexts.RiderCoroutineCleared, BossCardTexts.RiderCoroutineDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, CoroutineAccent);
+                Spec = new BossCardSpec(BossCardTexts.RiderCoroutineDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, CoroutineAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -263,7 +263,7 @@ namespace SSW.Play
             public MainThreadCard(IHittable owner, float trigger)
             {
                 this.owner = owner;
-                Spec = new BossCardSpec(BossCardTexts.RiderThreadHeader, BossCardTexts.RiderThreadCleared, BossCardTexts.RiderThreadDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, ThreadAccent);
+                Spec = new BossCardSpec(BossCardTexts.RiderThreadDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, ThreadAccent);
             }
 
             public BossCardSpec Spec { get; }

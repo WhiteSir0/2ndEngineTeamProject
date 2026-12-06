@@ -7,22 +7,20 @@ namespace SSW.Play
 {
     internal readonly struct ProgramProfile
     {
-        public ProgramProfile(string bannerTitle, int maxHealth, string entryText, string defeatText, string idleStatus, Color accent)
+        public ProgramProfile(string bannerTitle, int maxHealth, string idleStatus, Color accent, Sprite portrait)
         {
             BannerTitle = bannerTitle;
             MaxHealth = maxHealth;
-            EntryText = entryText;
-            DefeatText = defeatText;
             IdleStatus = idleStatus;
             Accent = accent;
+            Portrait = portrait;
         }
 
         public string BannerTitle { get; }
         public int MaxHealth { get; }
-        public string EntryText { get; }
-        public string DefeatText { get; }
         public string IdleStatus { get; }
         public Color Accent { get; }
+        public Sprite Portrait { get; }
     }
 
     internal abstract class ProgramBoss : IBoss, IStunImmune, IProgramHost
@@ -43,7 +41,6 @@ namespace SSW.Play
         private const float ExposedScale = 2f;
         private const float OverloadLimit = 100f;
         private const float BreakSeconds = 3f;
-        private const int CardStripTop = 68;
         private const float CardDamageScale = 0.78f;
         private const float CardGlideSpeed = 320f;
         private const float CardDriftSpeed = 90f;
@@ -110,14 +107,14 @@ namespace SSW.Play
             banner = new BossBanner(field, profile.BannerTitle);
             declaration = new PatternDeclaration(field, spec.Icon);
             guardTag = new GuardTag(field);
-            cards = new BossCardRunner(field, this, profile.MaxHealth, CardStripTop, CardDamageScale, declaration);
+            cards = new BossCardRunner(field, this, profile.MaxHealth, CardDamageScale, profile.Portrait);
             rest = new PatternRest(field);
             beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;
             float side = field.Player.Body.Center.x < area.center.x ? 1f : -1f;
             Vector2 center = new Vector2(area.center.x + side * area.width * 0.18f, area.yMin + BannerClearance + view.Size.y * 0.5f + 8f);
             topLeft = ClampTopLeft(center - (Vector2)view.Size * 0.5f);
-            banner.Say(profile.EntryText, BossMood.Danger);
+            banner.Say(profile.IdleStatus, BossMood.Calm);
             field.Play(UiSound.Alarm);
         }
 
@@ -568,6 +565,7 @@ namespace SSW.Play
             Enter(ProgramState.Card);
             view.SetTitle(ProgramTitleState.Error);
             view.SetStatus(profile.IdleStatus);
+            declaration.Dismiss();
             Say(cards.IsSurviveActive ? Mal.surviveit : Mal.fatal0e, BossMood.Danger);
         }
 
@@ -618,7 +616,7 @@ namespace SSW.Play
             cards.Abort();
             view.SetTitle(ProgramTitleState.Closed);
             view.SetStatus(Mal.illegalop);
-            Say(profile.DefeatText, BossMood.Calm);
+            Say(Mal.illegalop, BossMood.Calm);
             declaration.Dismiss();
             banner.SetOverload(0f, false);
             Field.RequestDismissEnemies(this);

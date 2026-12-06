@@ -57,8 +57,6 @@ namespace SSW.Play
             private int bigStep;
 
             public BossCardSpec Spec { get; } = new BossCardSpec(
-                BossCardTexts.PrincipalLectureHeader,
-                BossCardTexts.PrincipalLectureCleared,
                 BossCardTexts.PrincipalLectureDeclaration,
                 0.75f,
                 0.17f,
@@ -180,8 +178,6 @@ namespace SSW.Play
             private int lastMeasure;
 
             public BossCardSpec Spec { get; } = new BossCardSpec(
-                BossCardTexts.PrincipalRuleReviseHeader,
-                BossCardTexts.PrincipalRuleReviseCleared,
                 BossCardTexts.PrincipalRuleReviseDeclaration,
                 0.50f,
                 0.15f,
@@ -308,8 +304,6 @@ namespace SSW.Play
             private int bigStep;
 
             public BossCardSpec Spec { get; } = new BossCardSpec(
-                BossCardTexts.PrincipalAssemblyHeader,
-                BossCardTexts.PrincipalAssemblyCleared,
                 BossCardTexts.PrincipalAssemblyDeclaration,
                 0.28f,
                 0.14f,
@@ -426,8 +420,6 @@ namespace SSW.Play
             private int beat;
 
             public BossCardSpec Spec { get; } = new BossCardSpec(
-                BossCardTexts.PrincipalShutdownHeader,
-                BossCardTexts.PrincipalShutdownCleared,
                 BossCardTexts.PrincipalShutdownDeclaration,
                 0.10f,
                 0f,

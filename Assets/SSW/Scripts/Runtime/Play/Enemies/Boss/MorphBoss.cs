@@ -104,8 +104,8 @@ namespace SSW.Play
         private readonly SteeredLaser laser;
         private readonly ActorView mirror;
         private readonly LaserWindup windup;
-        private readonly IBossAttack cubeRain;
-        private readonly IBossAttack errorSweep;
+        private readonly CubeRainAttack cubeRain;
+        private readonly ErrorSweepAttack errorSweep;
         private MorphState state = MorphState.Relocate;
         private CopyForm form;
         private IReadOnlyList<Sprite> copyFrames;
@@ -121,7 +121,7 @@ namespace SSW.Play
         private Vector2 mirrorFeet;
 
         public MorphBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth, IReadOnlyList<WaveSpawnKind> adds)
-            : base(field, spawner, "MorphBoss", title, maxHealth, new Vector2(40f, 32f))
+            : base(field, spawner, "MorphBoss", title, maxHealth, new Vector2(40f, 32f), field.Sprites.MorphBossIdle[0])
         {
             this.adds = adds;
             chain = new BeamView(field.Fx, "MorphChain");
@@ -132,7 +132,6 @@ namespace SSW.Play
             cubeRain = new CubeRainAttack(field);
             errorSweep = new ErrorSweepAttack(field);
             SetCards(MorphBossCards.Create());
-            Say(Mal.mhhello, BossMood.Calm);
         }
 
         private enum MorphState
@@ -171,7 +170,7 @@ namespace SSW.Play
             switch (state)
             {
                 case MorphState.Relocate:
-                    Begin(MorphState.Ready, Mal.mhready, BossMood.Calm, BossGuard.Normal);
+                    Begin(MorphState.Ready, BossMood.Calm, BossGuard.Normal);
                     break;
                 case MorphState.Ready:
                     FacePlayer();
@@ -197,7 +196,7 @@ namespace SSW.Play
                     {
                         form = Resolve(chained, out copyFrames);
                         prepareDamage = 0;
-                        Begin(MorphState.Prepare, Mal.mhpaste, BossMood.Exposed, BossGuard.Exposed);
+                        Begin(MorphState.Prepare, BossMood.Exposed, BossGuard.Exposed);
                     }
 
                     break;
@@ -278,7 +277,7 @@ namespace SSW.Play
                     chain.Hide();
                     Field.Play(UiSound.Error);
                     Field.Shake(3f, 0.25f);
-                    Begin(MorphState.Fizzle, Mal.mhfizzle, BossMood.Exposed, BossGuard.Exposed);
+                    Begin(MorphState.Fizzle, BossMood.Exposed, BossGuard.Exposed);
                 }
 
                 return;
@@ -293,7 +292,6 @@ namespace SSW.Play
         protected override void OnBreakStart()
         {
             StopAll();
-            Say(Mal.mhfizzle, BossMood.Exposed);
         }
 
         protected override void OnBreakEnd()
@@ -344,18 +342,18 @@ namespace SSW.Play
             Tint = Color.white;
         }
 
-        private void Begin(MorphState next, string text, BossMood mood, BossGuard guard)
+        private void Begin(MorphState next, BossMood mood, BossGuard guard)
         {
             state = next;
             Guard = guard;
             Enter();
-            Say(text, mood);
+            Report(mood);
         }
 
         private void Relocate()
         {
             chain.Hide();
-            Begin(MorphState.Relocate, Mal.mhmove, BossMood.Calm, BossGuard.Normal);
+            Begin(MorphState.Relocate, BossMood.Calm, BossGuard.Normal);
             GlideTo(PickArenaSpot(), GlideSeconds, GlideHeight);
         }
 
@@ -377,7 +375,7 @@ namespace SSW.Play
             }
             else if (AddsAlive <= 0)
             {
-                Begin(MorphState.Split, Mal.mhsplit, BossMood.Calm, BossGuard.Normal);
+                Begin(MorphState.Split, BossMood.Calm, BossGuard.Normal);
             }
             else
             {
@@ -388,7 +386,7 @@ namespace SSW.Play
         private void BeginChain()
         {
             chained = null;
-            Begin(MorphState.Chain, Mal.mhchain, BossMood.Calm, BossGuard.Normal);
+            Begin(MorphState.Chain, BossMood.Calm, BossGuard.Normal);
             Field.Play(UiSound.Static);
         }
 
@@ -479,7 +477,7 @@ namespace SSW.Play
             auxTimer = 0.35f;
             spin = 0f;
             SpawnFakeWindow();
-            Begin(MorphState.Copy, CopyText(), BossMood.Danger, BossGuard.Normal);
+            Begin(MorphState.Copy, BossMood.Danger, BossGuard.Normal);
             Declare(CopyPattern());
             if (form == CopyForm.Cube)
             {
@@ -509,25 +507,6 @@ namespace SSW.Play
             Rect area = Field.World.Area;
             Vector2 spot = new Vector2(Random.Range(area.xMin + 24f, area.xMax - 120f), Random.Range(area.yMin + 70f, area.yMax - 80f));
             Field.Spawn(new FakeWindow(Field, spot));
-        }
-
-        private string CopyText()
-        {
-            switch (form)
-            {
-                case CopyForm.Cube:
-                    return Mal.mhcube;
-                case CopyForm.Slam:
-                    return Mal.mhslam;
-                case CopyForm.Laser:
-                    return Mal.mhlaser;
-                case CopyForm.Sweep:
-                    return Mal.mhsweep;
-                case CopyForm.Song:
-                    return Mal.mhsong;
-                default:
-                    return Mal.mhblob;
-            }
         }
 
         private string CopyPattern()
@@ -579,7 +558,7 @@ namespace SSW.Play
             Tint = Color.white;
             Field.Effects.Play(Field.Sprites.FxPoof, Body.Center, 16f);
             Field.Play(UiSound.Static);
-            Begin(MorphState.Tired, Mal.mhtired, BossMood.Exposed, BossGuard.Exposed);
+            Begin(MorphState.Tired, BossMood.Exposed, BossGuard.Exposed);
         }
 
         private bool TickLaser(float deltaTime)
@@ -631,7 +610,7 @@ namespace SSW.Play
             mirror.Place(mirrorFeet);
             Field.Effects.Play(Field.Sprites.FxPoof, mirrorFeet - new Vector2(0f, Body.Size.y * 0.5f), 16f);
             Field.Play(UiSound.Static);
-            Begin(MorphState.Mirror, Mal.mhmirror, BossMood.Danger, BossGuard.Normal);
+            Begin(MorphState.Mirror, BossMood.Danger, BossGuard.Normal);
             Declare(Mal.mhpmirror);
         }
 
@@ -697,7 +676,7 @@ namespace SSW.Play
             Tint = TridentColor;
             View.SetScale(2);
             Field.Play(UiSound.PowerUp);
-            Begin(MorphState.Trident, Mal.mhtriready, BossMood.Danger, BossGuard.Normal);
+            Begin(MorphState.Trident, BossMood.Danger, BossGuard.Normal);
             Declare(Mal.mhptri);
         }
 
@@ -746,7 +725,6 @@ namespace SSW.Play
 
             windup.Pose(center, TridentColor, 64f);
             Field.Play(UiSound.Warning);
-            Say(Mal.mhtrifire, BossMood.Danger);
         }
 
         private void EmitTridentOrbs(float deltaTime)
@@ -772,7 +750,7 @@ namespace SSW.Play
             windup.Reset();
             Tint = MarqueeExitColor;
             Field.Play(UiSound.Static);
-            Begin(MorphState.Marquee, Mal.mhselectall, BossMood.Danger, BossGuard.Normal);
+            Begin(MorphState.Marquee, BossMood.Danger, BossGuard.Normal);
             Declare(Mal.mhpall);
         }
 

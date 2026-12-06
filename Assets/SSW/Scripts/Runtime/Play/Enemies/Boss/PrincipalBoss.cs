@@ -17,7 +17,6 @@ namespace SSW.Play
         private const float PaperSpeed = 94f;
         private const int PaperDamage = 9;
         private const float ShieldVolleyInterval = 1.35f;
-        private const float ShieldLineInterval = 3.8f;
         private const float StaggerSeconds = 1.8f;
         private const float SurviveStaggerSeconds = 2.2f;
         private const float GlideSeconds = 0.6f;
@@ -58,7 +57,6 @@ namespace SSW.Play
         private const float PoofInterval = 0.15f;
         private const float OverloadLimit = 160f;
         private const float OverloadScale = 0.6f;
-        private const int CardStripTop = 4;
         private const float CardDamageScale = 0.6f;
         private const float CardWindupGlideScale = 2.2f;
         private const float RuleSafeHalfWidth = 34f;
@@ -181,8 +179,6 @@ namespace SSW.Play
         private int demerits;
         private bool violatedThisRule;
         private int stamps;
-        private int spoken;
-        private int shieldLine;
         private int shieldVolley;
         private int spiralStep;
         private int summoned;
@@ -204,7 +200,7 @@ namespace SSW.Play
             rules = new RuleWatch(field);
             stamp = new ApprovalStamp(field, blackout, OnStampBounced);
             declaration = new PatternDeclaration(field, PixelIcons.Boss);
-            cards = new BossCardRunner(field, this, maxHealth, CardStripTop, CardDamageScale, declaration);
+            cards = new BossCardRunner(field, this, maxHealth, CardDamageScale, field.Sprites.PrincipalIdle[0]);
             rest = new PatternRest(field);
             cards.SetCards(PrincipalBossCards.Create());
             beams = new BossLaserSet(field.Lasers);
@@ -216,7 +212,7 @@ namespace SSW.Play
             goal = topLeft;
             view.Place(topLeft);
             view.SetCollapse(1f);
-            view.Say(Mal.hello, BossMood.Danger);
+            view.Say(Mal.resting, BossMood.Calm);
             SpawnCores();
             field.Play(UiSound.Error);
         }
@@ -299,7 +295,7 @@ namespace SSW.Play
             field.Play(UiSound.Error);
             staggerLength = StaggerSeconds;
             Enter(PrincipalState.Stagger, BossGuard.Exposed);
-            view.Say(Mal.shielddown, BossMood.Exposed);
+            view.Say(Mal.principalhung, BossMood.Exposed);
         }
 
         public void Tick(float deltaTime)
@@ -443,7 +439,7 @@ namespace SSW.Play
             {
                 staggerLength = StaggerSeconds;
                 Enter(PrincipalState.Stagger, BossGuard.Exposed);
-                view.Say(Mal.stampback, BossMood.Exposed);
+                view.Say(Mal.principalhung, BossMood.Exposed);
             }
         }
 
@@ -543,13 +539,6 @@ namespace SSW.Play
         {
             Rect area = field.World.Area;
             goal = new Vector2(area.center.x - PrincipalView.Width * 0.5f + Mathf.Sin(age * 0.8f) * SwayWidth, area.yMin + HoverTop);
-            int line = Mathf.FloorToInt(stateTime / ShieldLineInterval);
-            if (line != shieldLine)
-            {
-                shieldLine = line;
-                view.Say(Mal.shieldtalk[(line - 1) % Mal.shieldtalk.Length], BossMood.Calm);
-            }
-
             timer -= deltaTime;
             if (timer <= 0f)
             {
@@ -575,7 +564,6 @@ namespace SSW.Play
                 player.Haste(CoreHaste, CoreHasteSeconds);
                 field.Numbers.Show(new Vector2(player.Body.Center.x, player.Body.Top - 10f), Mal.absorb, HealColor);
                 field.Play(UiSound.PowerUp);
-                view.Say(string.Format(Mal.corebroke, PrincipalCore.Describe(core.Kind)), BossMood.Danger);
                 int blast = Mathf.Max(20, Mathf.RoundToInt(maxHealth * CoreBlastRatio));
                 ApplyDirectDamage(blast, true, false);
                 if (IsDefeated)
@@ -594,7 +582,7 @@ namespace SSW.Play
             field.Shake(4.5f, 0.5f);
             staggerLength = StaggerSeconds;
             Enter(PrincipalState.Stagger, BossGuard.Exposed);
-            view.Say(Mal.shielddown, BossMood.Exposed);
+            view.Say(Mal.principalhung, BossMood.Exposed);
         }
 
         private void NextPattern()
@@ -605,8 +593,7 @@ namespace SSW.Play
                 phase = 3;
                 StopLasers();
                 Enter(PrincipalState.FinalRant, BossGuard.Normal);
-                view.Say(Mal.gohome, BossMood.Danger);
-                declaration.Show(Mal.ppfinal);
+                Declare(Mal.ppfinal);
                 goal = HighSpot(field.World.Area.center.x - PrincipalView.Width * 0.5f);
                 field.Play(UiSound.Alarm);
                 field.Shake(4f, 0.6f);
@@ -639,7 +626,7 @@ namespace SSW.Play
                 default:
                     if (phase == 3)
                     {
-                        declaration.Show(Mal.ppscan);
+                        Declare(Mal.ppscan);
                         BeginScan();
                     }
                     else
@@ -658,8 +645,7 @@ namespace SSW.Play
             violatedThisRule = false;
             board.Show(ruleNumber, currentRule);
             Enter(PrincipalState.Announce, BossGuard.Normal);
-            view.Say(string.Format(Mal.rulenow, RuleWatch.Describe(currentRule)), BossMood.Danger);
-            declaration.Show(Mal.pprule);
+            Declare(Mal.pprule);
             field.Play(UiSound.Notify);
             goal = HighSpot(topLeft.x);
         }
@@ -670,22 +656,6 @@ namespace SSW.Play
             Enter(PrincipalState.Rule, BossGuard.Normal);
             timer = 0.35f;
             auxTimer = 0.85f;
-            view.Say(RuleLine(currentRule), BossMood.Danger);
-        }
-
-        private static string RuleLine(SchoolRule rule)
-        {
-            switch (rule)
-            {
-                case SchoolRule.NoJumping:
-                    return Mal.nodashrule;
-                case SchoolRule.NoAttacking:
-                    return Mal.noshootrule;
-                case SchoolRule.KeepMoving:
-                    return Mal.nostoprule;
-                default:
-                    return Mal.nowindowrule;
-            }
         }
 
         private void TickRule(float deltaTime)
@@ -728,7 +698,7 @@ namespace SSW.Play
                 field.Combo.Add(4);
                 staggerLength = StaggerSeconds;
                 Enter(PrincipalState.Stagger, BossGuard.Exposed);
-                view.Say(Mal.goodkid, BossMood.Exposed);
+                view.Say(Mal.principalhung, BossMood.Exposed);
                 return;
             }
 
@@ -823,7 +793,6 @@ namespace SSW.Play
             }
 
             demerits = 0;
-            view.Say(Mal.callparents, BossMood.Danger);
             int alive = field.CountEnemiesAlive() - 1;
             for (int i = 0; i < ParentCount && alive < MaxAdds && adds.Count > 0; i++)
             {
@@ -840,8 +809,7 @@ namespace SSW.Play
             stamps = 0;
             auxTimer = StampPulseInterval * 0.6f;
             Enter(PrincipalState.Stamp, BossGuard.Normal);
-            view.Say(Mal.stampin, BossMood.Danger);
-            declaration.Show(Mal.ppstamp);
+            Declare(Mal.ppstamp);
             goal = HighSpot(topLeft.x);
             stamp.Begin();
         }
@@ -856,19 +824,17 @@ namespace SSW.Play
             }
 
             Enter(PrincipalState.Inkless, BossGuard.Exposed);
-            view.Say(Mal.noink, BossMood.Exposed);
+            view.Say(Mal.principalhung, BossMood.Exposed);
             field.Play(UiSound.Static);
         }
 
         private void BeginSpeech()
         {
-            spoken = 0;
             timer = 0f;
             auxTimer = 0.15f;
             spiralStep = 0;
             Enter(PrincipalState.Speech, BossGuard.Normal);
-            view.Say(Mal.speech, BossMood.Danger);
-            declaration.Show(Mal.ppspeech);
+            Declare(Mal.ppspeech);
             Rect area = field.World.Area;
             goal = HighSpot(area.center.x - PrincipalView.Width * 0.5f);
             field.Play(UiSound.Notify);
@@ -909,13 +875,6 @@ namespace SSW.Play
                 field.Play(UiSound.Shoot);
             }
 
-            int line = Mathf.FloorToInt(stateTime / (length / Mal.onemore.Length));
-            if (line > spoken && spoken < Mal.onemore.Length)
-            {
-                view.Say(Mal.onemore[spoken], BossMood.Danger);
-                spoken++;
-            }
-
             if (stateTime >= length)
             {
                 BeginGlide();
@@ -928,8 +887,7 @@ namespace SSW.Play
             auxTimer = MicBurstInterval;
             windup.Reset();
             Enter(PrincipalState.MicRing, BossGuard.Normal);
-            view.Say(Mal.mictest, BossMood.Danger);
-            declaration.Show(Mal.ppmic);
+            Declare(Mal.ppmic);
             goal = topLeft;
             field.Play(UiSound.Static);
         }
@@ -954,7 +912,7 @@ namespace SSW.Play
 
             if (volleys >= planned && !beams.IsBusy)
             {
-                RestAfterLasers(Mal.micbroke);
+                RestAfterLasers();
             }
         }
 
@@ -1000,8 +958,7 @@ namespace SSW.Play
             timer = LockPaperInterval;
             windup.Reset();
             Enter(PrincipalState.LockOn, BossGuard.Normal);
-            view.Say(Mal.lockon, BossMood.Danger);
-            declaration.Show(Mal.pplock);
+            Declare(Mal.pplock);
             goal = HighSpot(topLeft.x);
             field.Play(UiSound.Alarm);
         }
@@ -1029,7 +986,7 @@ namespace SSW.Play
 
             if (grid.Waves >= planned && !grid.IsBusy)
             {
-                RestAfterLasers(Mal.sensorhot);
+                RestAfterLasers();
             }
         }
 
@@ -1038,10 +995,6 @@ namespace SSW.Play
             LaserShot template = LaserShot.Of(DanmakuTint.Red, CardOrigin, 0f, LockWidth)
                 .Timed(LockWarn, LockCharge, LockSustain, LockFade);
             grid.Launch(in template, LockSpacing, LockLead);
-            if (grid.Waves > 1)
-            {
-                view.Say(Mal.lockfire, BossMood.Danger);
-            }
 
             windup.Pose(CardOrigin, LockColor, 60f);
             field.Play(UiSound.Warning);
@@ -1055,7 +1008,6 @@ namespace SSW.Play
             windup.Reset();
             scan.Cancel();
             Enter(PrincipalState.Scan, BossGuard.Normal);
-            view.Say(Mal.powerscan, BossMood.Danger);
             goal = HighSpot(field.World.Area.center.x - PrincipalView.Width * 0.5f);
             field.Play(UiSound.Alarm);
         }
@@ -1081,7 +1033,7 @@ namespace SSW.Play
 
             if (volleys >= ScanPasses && !scan.IsBusy)
             {
-                RestAfterLasers(Mal.poweragain);
+                RestAfterLasers();
             }
         }
 
@@ -1103,7 +1055,6 @@ namespace SSW.Play
                 .Timed(ScanWarn, ScanCharge, ScanSustain, ScanFade);
             scan.Launch(in template, x, ScanGapHalf, volleys % 2 == 1);
             windup.Pose(CardOrigin, ScanColor, 110f);
-            view.Say(Mal.powering, BossMood.Danger);
             field.Play(UiSound.Warning);
         }
 
@@ -1128,8 +1079,7 @@ namespace SSW.Play
             timer = RollCallPoseSeconds;
             rollLeftward = !rollLeftward;
             Enter(PrincipalState.RollCall, BossGuard.Normal);
-            view.Say(Mal.rollcall, BossMood.Danger);
-            declaration.Show(Mal.pproll);
+            Declare(Mal.pproll);
             goal = HighSpot(field.World.Area.center.x - PrincipalView.Width * 0.5f);
             field.Play(UiSound.Notify);
         }
@@ -1185,8 +1135,7 @@ namespace SSW.Play
             auxTimer = TimetableRingInterval * Pace;
             volleys = 0;
             Enter(PrincipalState.Timetable, BossGuard.Normal);
-            view.Say(Mal.letterhome, BossMood.Danger);
-            declaration.Show(Mal.pptimetable);
+            Declare(Mal.pptimetable);
             goal = HighSpot(field.World.Area.center.x - PrincipalView.Width * 0.5f);
             timetable = new TimetableGrid(field, field.Player.Body.Center, 1f / Pace);
             field.Spawn(timetable);
@@ -1204,7 +1153,7 @@ namespace SSW.Play
                 EndTimetable();
                 staggerLength = TimetableRestSeconds;
                 Enter(PrincipalState.Stagger, BossGuard.Exposed);
-                view.Say(Mal.endofday, BossMood.Exposed);
+                view.Say(Mal.principalhung, BossMood.Exposed);
                 return;
             }
 
@@ -1242,11 +1191,11 @@ namespace SSW.Play
             timetable = null;
         }
 
-        private void RestAfterLasers(string line)
+        private void RestAfterLasers()
         {
             staggerLength = LaserRestSeconds;
             Enter(PrincipalState.Stagger, BossGuard.Exposed);
-            view.Say(line, BossMood.Exposed);
+            view.Say(Mal.principalhung, BossMood.Exposed);
         }
 
         private void StopLasers()
@@ -1267,6 +1216,7 @@ namespace SSW.Play
         private void BeginGlide()
         {
             Enter(PrincipalState.Glide, BossGuard.Normal);
+            view.Say(Mal.resting, BossMood.Calm);
             Rect area = field.World.Area;
             float x = Random.Range(area.xMin + 8f, area.xMax - PrincipalView.Width - 8f);
             goal = HighSpot(x);
@@ -1405,7 +1355,6 @@ namespace SSW.Play
             field.Shake(6f, 0.9f);
             field.Play(UiSound.EnemyDie);
             Enter(PrincipalState.Dying, BossGuard.Normal);
-            view.Say(Mal.byeprincipal, BossMood.Calm);
         }
 
         private void Die(float deltaTime)
@@ -1508,6 +1457,7 @@ namespace SSW.Play
 
         private void StartCard()
         {
+            declaration.Dismiss();
             rules.End();
             board.Hide();
             stamp.Cancel();
@@ -1527,7 +1477,7 @@ namespace SSW.Play
                 finalPending = false;
             }
 
-            view.Say(cards.IsSurviveActive ? Mal.principalcountdown : Mal.principalcard, BossMood.Danger);
+            view.Say(cards.ActiveDeclaration, BossMood.Danger);
             goal = CardTopLeft(cards.DesiredCenter(field.World.Area));
         }
 
@@ -1554,11 +1504,17 @@ namespace SSW.Play
             {
                 staggerLength = SurviveStaggerSeconds;
                 Enter(PrincipalState.Stagger, BossGuard.Exposed);
-                view.Say(Mal.principalphew, BossMood.Exposed);
+                view.Say(Mal.principalhung, BossMood.Exposed);
                 return;
             }
 
             BeginGlide();
+        }
+
+        private void Declare(string skill)
+        {
+            declaration.Show(skill);
+            view.Say(skill, BossMood.Danger);
         }
 
         private Vector2 CardTopLeft(Vector2 center)

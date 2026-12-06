@@ -50,8 +50,6 @@ namespace SSW.Play
             private int lastPhase;
 
             public BossCardSpec Spec { get; } = new BossCardSpec(
-                BossCardTexts.BearRegistryHeader,
-                BossCardTexts.BearRegistryCleared,
                 BossCardTexts.BearRegistryDeclaration,
                 0.75f,
                 0.18f,
@@ -179,8 +177,6 @@ namespace SSW.Play
             private int dripBeat;
 
             public BossCardSpec Spec { get; } = new BossCardSpec(
-                BossCardTexts.BearHoneyLeakHeader,
-                BossCardTexts.BearHoneyLeakCleared,
                 BossCardTexts.BearHoneyLeakDeclaration,
                 0.46f,
                 0.18f,
@@ -296,8 +292,6 @@ namespace SSW.Play
             private int latticeStep;
 
             public BossCardSpec Spec { get; } = new BossCardSpec(
-                BossCardTexts.BearKernelPanicHeader,
-                BossCardTexts.BearKernelPanicCleared,
                 BossCardTexts.BearKernelPanicDeclaration,
                 0.20f,
                 0.14f,

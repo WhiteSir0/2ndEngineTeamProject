@@ -70,6 +70,7 @@ namespace SSW.Play
         private Vector2 echoDir;
         private float slashTime;
         private float slashCooldown;
+        private float parryCooldown;
         private Vector2 slashDir = Vector2.right;
         private float invulnerable;
         private float hurtStun;
@@ -136,6 +137,7 @@ namespace SSW.Play
         public bool HasShield => shieldReady;
         public bool CloneStreamActive { get => cloneStream; set => cloneStream = value; }
         public float DashCooldownRemaining => Mathf.Max(0f, dashCooldown);
+        public float ParryCooldownRemaining => Mathf.Max(0f, parryCooldown);
         public Rect Hurtbox => Body.Bounds;
         public bool IsHasted => hasteTime > 0f;
         public bool IsSlowed => slowTime > 0f;
@@ -378,6 +380,7 @@ namespace SSW.Play
             dashCooldown = 0f;
             slashTime = 0f;
             slashCooldown = 0f;
+            parryCooldown = 0f;
             fireCooldown = 0f;
             hurtStun = 0f;
             invulnerable = PlayerTuning.InvulnerableTime;
@@ -442,6 +445,15 @@ namespace SSW.Play
             dashCooldown = Mathf.Max(0f, dashCooldown - deltaTime);
             fireCooldown = Mathf.Max(0f, fireCooldown - deltaTime);
             slashCooldown = Mathf.Max(0f, slashCooldown - deltaTime);
+            if (parryCooldown > 0f)
+            {
+                parryCooldown -= deltaTime;
+                if (parryCooldown <= 0f)
+                {
+                    field.Numbers.Show(Body.Center + new Vector2(0f, -14f), Mal.parryready, ParryColor);
+                }
+            }
+
             invulnerable = Mathf.Max(0f, invulnerable - deltaTime);
             hurtStun = Mathf.Max(0f, hurtStun - deltaTime);
             hasteTime = Mathf.Max(0f, hasteTime - deltaTime);
@@ -753,6 +765,11 @@ namespace SSW.Play
 
         private void ParryProjectiles()
         {
+            if (parryCooldown > 0f)
+            {
+                return;
+            }
+
             float radius = PlayerTuning.AttackReach * Stats.SlashRadiusScale;
             Vector2 origin = Body.Center + slashDir * (radius * 0.45f);
             IReadOnlyList<IPlayActor> actors = field.Actors;
@@ -789,6 +806,7 @@ namespace SSW.Play
                 return;
             }
 
+            parryCooldown = PlayerTuning.ParryCooldown;
             slashCooldown = 0.14f;
             field.Combo.Add(3);
             field.HitStop(0.06f);

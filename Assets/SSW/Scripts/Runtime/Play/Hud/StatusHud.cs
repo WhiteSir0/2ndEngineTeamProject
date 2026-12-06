@@ -185,9 +185,7 @@ namespace SSW.Play
             }
 
             int combo = field.Combo.Count;
-            string left = combo >= 2 ? string.Format(Mal.combofmt, combo) : string.Empty;
-            string right = DeleteText(field.Selector);
-            string text = left.Length > 0 && right.Length > 0 ? left + "  |  " + right : left + right;
+            string text = Join(Join(combo >= 2 ? string.Format(Mal.combofmt, combo) : string.Empty, ParryText(field.Player)), DeleteText(field.Selector));
             if (text == shownAction)
             {
                 return;
@@ -196,6 +194,17 @@ namespace SSW.Play
             shownAction = text;
             actionLabel.SetText(text);
             actionLabel.SetColor(combo >= 10 ? ComboHot : ui.Theme.Palette.Text);
+        }
+
+        private static string Join(string left, string right)
+        {
+            return left.Length > 0 && right.Length > 0 ? left + "  |  " + right : left + right;
+        }
+
+        private static string ParryText(VirusPlayer player)
+        {
+            float cd = player.ParryCooldownRemaining;
+            return cd > 0f ? string.Format(Mal.parrywait, cd) : string.Empty;
         }
 
         private static string DeleteText(DesktopSelector selector)

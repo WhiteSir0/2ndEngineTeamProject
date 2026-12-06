@@ -11,7 +11,7 @@ namespace SSW.Play
         private readonly CodePane pane;
 
         public CodeEditorBoss(Playfield field, string title, int maxHealth, int tier)
-            : base(field, Spec(), new ProgramProfile(title, maxHealth, Mal.vshi, Mal.vsbye, Mal.vsidle, Accent))
+            : base(field, Spec(), new ProgramProfile(title, maxHealth, Mal.vsidle, Accent, field.Sprites.SingerBossIdle[0]))
         {
             pane = new CodePane(View.Builder, View.ClientSize.x);
             Vector2 breakpoint = (Vector2)View.ClientOffset + CodePane.BreakpointLocalCenter;

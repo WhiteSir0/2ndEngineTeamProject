@@ -15,7 +15,7 @@ namespace SSW.Play
         private readonly EditorScene scene;
 
         public EditorBoss(Playfield field, string title, int maxHealth, int tier)
-            : base(field, Spec(), new ProgramProfile(title, maxHealth, Mal.unityhi, Mal.unitybye, Mal.unityidle, Accent))
+            : base(field, Spec(), new ProgramProfile(title, maxHealth, Mal.unityidle, Accent, field.Sprites.MorphBossIdle[0]))
         {
             PixelBuilder builder = View.Builder;
             toolbar = new EditorToolbar(builder, View.ClientSize.x);

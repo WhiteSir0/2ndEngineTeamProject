@@ -85,7 +85,7 @@ namespace SSW.Play
 
         private readonly SteeredLaser laser;
         private readonly LaserWindup windup;
-        private readonly IBossAttack chart;
+        private readonly ChartCrashAttack chart;
         private BearState state = BearState.Relocate;
         private int cycle;
         private int sitesCalled;
@@ -101,13 +101,12 @@ namespace SSW.Play
         private float crossTurn;
 
         public BearBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth)
-            : base(field, spawner, "BearBoss", title, maxHealth, new Vector2(40f, 50f))
+            : base(field, spawner, "BearBoss", title, maxHealth, new Vector2(40f, 50f), field.Sprites.BearBossIdle[0])
         {
             laser = new SteeredLaser(field, "BearChestMirror");
             windup = new LaserWindup(field);
             chart = new ChartCrashAttack(field);
             SetCards(BearBossCards.Create());
-            Say(Mal.shhello, BossMood.Calm);
         }
 
         private enum BearState
@@ -136,7 +135,7 @@ namespace SSW.Play
             switch (state)
             {
                 case BearState.Relocate:
-                    Begin(BearState.Ready, Mal.shready, BossMood.Calm, BossGuard.Normal);
+                    Begin(BearState.Ready, BossMood.Calm, BossGuard.Normal);
                     break;
                 case BearState.Ready:
                     FacePlayer();
@@ -234,7 +233,7 @@ namespace SSW.Play
                 puff = 0f;
                 Field.Play(UiSound.Error);
                 Field.Shake(3f, 0.3f);
-                Begin(BearState.Overload, Mal.shmirror, BossMood.Exposed, BossGuard.Exposed);
+                Begin(BearState.Overload, BossMood.Exposed, BossGuard.Exposed);
             }
         }
 
@@ -242,7 +241,6 @@ namespace SSW.Play
         {
             laser.Cancel();
             chart.Cancel();
-            Say(Mal.shoverload, BossMood.Exposed);
         }
 
         protected override void OnBreakEnd()
@@ -273,17 +271,17 @@ namespace SSW.Play
             chart.Dispose();
         }
 
-        private void Begin(BearState next, string text, BossMood mood, BossGuard guard)
+        private void Begin(BearState next, BossMood mood, BossGuard guard)
         {
             state = next;
             Guard = guard;
             Enter();
-            Say(text, mood);
+            Report(mood);
         }
 
         private void Relocate()
         {
-            Begin(BearState.Relocate, Mal.shmove, BossMood.Calm, BossGuard.Normal);
+            Begin(BearState.Relocate, BossMood.Calm, BossGuard.Normal);
             GlideTo(PickArenaSpot(), GlideSeconds, GlideHeight);
         }
 
@@ -302,7 +300,7 @@ namespace SSW.Play
                     BeginChest();
                     break;
                 case 1:
-                    Begin(BearState.Chart, chart.Message, BossMood.Danger, BossGuard.Normal);
+                    Begin(BearState.Chart, BossMood.Danger, BossGuard.Normal);
                     Declare(Mal.shpchart);
                     chart.Begin(Hurtbox);
                     break;
@@ -316,7 +314,7 @@ namespace SSW.Play
                     BeginCage();
                     break;
                 default:
-                    Begin(BearState.Call, Mal.shcall, BossMood.Calm, BossGuard.Normal);
+                    Begin(BearState.Call, BossMood.Calm, BossGuard.Normal);
                     Field.Play(UiSound.Alarm);
                     break;
             }
@@ -332,7 +330,7 @@ namespace SSW.Play
                 .Timed(ChestWarnSeconds, ChestChargeSeconds, ChestSustainSeconds, ChestFadeSeconds)
                 .Marked();
             laser.Charge(in shot, ChestLockLead);
-            Begin(BearState.Charge, Mal.shcharge, BossMood.Danger, BossGuard.Normal);
+            Begin(BearState.Charge, BossMood.Danger, BossGuard.Normal);
             Declare(Mal.shpchest);
             Field.Play(UiSound.Alarm);
         }
@@ -350,7 +348,7 @@ namespace SSW.Play
                 burstTimer = 0.18f;
                 ringTimer = 0.55f;
                 windup.Pose(chest, ChestColor, 72f);
-                Begin(BearState.Fire, Mal.shfire, BossMood.Danger, BossGuard.Normal);
+                Begin(BearState.Fire, BossMood.Danger, BossGuard.Normal);
             }
             else if (!laser.IsAlive)
             {
@@ -379,7 +377,7 @@ namespace SSW.Play
             if (!laser.IsFiring)
             {
                 puff = 0f;
-                Begin(BearState.Smoke, Mal.shsmoke, BossMood.Exposed, BossGuard.Exposed);
+                Begin(BearState.Smoke, BossMood.Exposed, BossGuard.Exposed);
             }
         }
 
@@ -390,7 +388,7 @@ namespace SSW.Play
             markTimer = 0f;
             burstTimer = RainFanInterval;
             windup.Reset();
-            Begin(BearState.Rain, Mal.shrain, BossMood.Danger, BossGuard.Normal);
+            Begin(BearState.Rain, BossMood.Danger, BossGuard.Normal);
             Declare(Mal.shprain);
             Field.Play(UiSound.Alarm);
         }
@@ -420,7 +418,7 @@ namespace SSW.Play
             if (waves >= PlannedWaves && !Beams.IsBusy)
             {
                 puff = 0f;
-                Begin(BearState.Smoke, Mal.shsmoke, BossMood.Exposed, BossGuard.Exposed);
+                Begin(BearState.Smoke, BossMood.Exposed, BossGuard.Exposed);
             }
         }
 
@@ -504,7 +502,7 @@ namespace SSW.Play
             waves = 0;
             crossTurn = Random.value < 0.5f ? 1f : -1f;
             windup.Reset();
-            Begin(BearState.Cross, Mal.shcross, BossMood.Danger, BossGuard.Normal);
+            Begin(BearState.Cross, BossMood.Danger, BossGuard.Normal);
             Declare(Mal.shpcross);
             Field.Play(UiSound.Alarm);
         }
@@ -526,7 +524,7 @@ namespace SSW.Play
             if (waves >= CrossSweeps && !Beams.IsBusy)
             {
                 puff = 0f;
-                Begin(BearState.Smoke, Mal.shsmoke, BossMood.Exposed, BossGuard.Exposed);
+                Begin(BearState.Smoke, BossMood.Exposed, BossGuard.Exposed);
             }
         }
 
@@ -545,7 +543,6 @@ namespace SSW.Play
                 HintSweep(chest, angle, crossTurn);
             }
 
-            Say(crossTurn > 0f ? Mal.shcw : Mal.shccw, BossMood.Danger);
             crossTurn = -crossTurn;
             windup.Pose(chest, CrossColor, 80f);
             DanmakuField danmaku = Field.Danmaku;
@@ -559,7 +556,7 @@ namespace SSW.Play
             FacePlayer();
             waves = 0;
             windup.Reset();
-            Begin(BearState.Cage, Mal.shcage, BossMood.Danger, BossGuard.Normal);
+            Begin(BearState.Cage, BossMood.Danger, BossGuard.Normal);
             Declare(Mal.shpcage);
             Field.Play(UiSound.Alarm);
         }
@@ -586,7 +583,7 @@ namespace SSW.Play
             if (!Beams.IsBusy)
             {
                 puff = 0f;
-                Begin(BearState.Smoke, Mal.shsmoke, BossMood.Exposed, BossGuard.Exposed);
+                Begin(BearState.Smoke, BossMood.Exposed, BossGuard.Exposed);
             }
         }
 
@@ -608,7 +605,6 @@ namespace SSW.Play
             Beams.Fire(in bar);
             Beams.Fire(bar.At(new Vector2(area.xMin, y + CageHalfHeight)));
             windup.Pose(Chest, ChestColor, 64f);
-            Say(Mal.shcagefire, BossMood.Danger);
             Field.Play(UiSound.Warning);
         }
 

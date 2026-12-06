@@ -6,34 +6,31 @@ namespace SSW.Play
 {
     internal sealed class BossCardRunner
     {
-        private const float ResolvedHoldSeconds = 1.45f;
         private static readonly Color ClearColor = new Color32(0x55, 0xFF, 0xFF, 0xFF);
         private static readonly Color SurviveClearColor = new Color32(0xFF, 0xFF, 0x55, 0xFF);
 
         private readonly Playfield field;
         private readonly IPlayActor owner;
-        private readonly BossCardStrip strip;
-        private readonly PatternDeclaration declaration;
+        private readonly CardCutIn cutIn;
+        private readonly CardTitle title;
         private readonly int maxHealth;
         private readonly float activeDamageScale;
         private IBossCard[] cards = Array.Empty<IBossCard>();
         private IBossCard active;
         private RunnerState state;
         private int nextIndex;
-        private int chunkTotal;
         private int chunkRemaining;
         private float elapsed;
-        private float resolvedTimer;
         private bool midWindupRing;
 
-        public BossCardRunner(Playfield field, IPlayActor owner, int maxHealth, int stripTopOffset, float activeDamageScale, PatternDeclaration declaration)
+        public BossCardRunner(Playfield field, IPlayActor owner, int maxHealth, float activeDamageScale, Sprite portrait)
         {
             this.field = field;
             this.owner = owner;
-            this.declaration = declaration;
             this.maxHealth = maxHealth;
             this.activeDamageScale = activeDamageScale;
-            strip = new BossCardStrip(field, stripTopOffset);
+            cutIn = new CardCutIn(field, portrait);
+            title = new CardTitle(field);
         }
 
         private enum RunnerState
@@ -50,6 +47,7 @@ namespace SSW.Play
         public bool IsInvulnerable => state == RunnerState.Windup || (state == RunnerState.Running && active.Spec.IsSurvive);
         public float DamageScale => IsInvulnerable ? 0f : state == RunnerState.Running ? activeDamageScale : 1f;
         public float CardElapsed => elapsed;
+        public string ActiveDeclaration => active.Spec.Declaration;
 
         public void SetCards(IBossCard[] list)
         {
@@ -118,10 +116,8 @@ namespace SSW.Play
             active = cards[nextIndex++];
             state = RunnerState.Windup;
             elapsed = 0f;
-            resolvedTimer = 0f;
             midWindupRing = false;
-            chunkTotal = spec.IsSurvive ? 0 : Mathf.Max(1, Mathf.RoundToInt(maxHealth * spec.HealthChunkRatio));
-            chunkRemaining = chunkTotal;
+            chunkRemaining = spec.IsSurvive ? 0 : Mathf.Max(1, Mathf.RoundToInt(maxHealth * spec.HealthChunkRatio));
 
             field.RequestDismissEnemies(owner);
             field.Rings.Burst(bossCenter, spec.AccentColor, 112f, 16f, spec.WindupSeconds);
@@ -133,8 +129,8 @@ namespace SSW.Play
             }
 
             field.Play(UiSound.Error);
-            strip.ShowWindup(spec.Header, spec.Duration, spec.IsSurvive, 0f);
-            declaration.Show(spec.Declaration);
+            cutIn.Show(spec.AccentColor);
+            title.Show(spec.Declaration, spec.AccentColor, spec.Duration);
             return true;
         }
 
@@ -157,18 +153,10 @@ namespace SSW.Play
 
         public BossCardOutcome Tick(float deltaTime, Vector2 origin)
         {
-            strip.Follow(field.World.Area);
+            cutIn.Tick(deltaTime);
+            title.Tick(deltaTime);
             if (active == null)
             {
-                if (resolvedTimer > 0f)
-                {
-                    resolvedTimer -= deltaTime;
-                    if (resolvedTimer <= 0f)
-                    {
-                        strip.Hide();
-                    }
-                }
-
                 return BossCardOutcome.None;
             }
 
@@ -182,7 +170,6 @@ namespace SSW.Play
                     field.Rings.Burst(origin, spec.AccentColor, 76f, 12f, spec.WindupSeconds * 0.5f);
                 }
 
-                strip.ShowWindup(spec.Header, spec.Duration, spec.IsSurvive, elapsed);
                 if (elapsed >= spec.WindupSeconds)
                 {
                     state = RunnerState.Running;
@@ -190,7 +177,6 @@ namespace SSW.Play
                     active.Begin(field, origin);
                     field.Rings.Burst(origin, spec.AccentColor, 12f, 120f, 0.42f);
                     field.Play(spec.IsSurvive ? UiSound.Alarm : UiSound.Shockwave);
-                    strip.ShowActive(spec.Header, spec.Duration, spec.Duration, 1f, spec.IsSurvive);
                 }
 
                 return BossCardOutcome.Continued;
@@ -205,8 +191,7 @@ namespace SSW.Play
             }
 
             active.Tick(field, origin, elapsed, deltaTime);
-            float chunkRatio = spec.IsSurvive ? 1f : Mathf.Clamp01(chunkRemaining / (float)chunkTotal);
-            strip.ShowActive(spec.Header, remaining, spec.Duration, chunkRatio, spec.IsSurvive);
+            title.SetRemaining(remaining);
             return BossCardOutcome.Continued;
         }
 
@@ -214,15 +199,16 @@ namespace SSW.Play
         {
             active = null;
             state = RunnerState.Idle;
-            resolvedTimer = 0f;
-            strip.Hide();
+            cutIn.Hide();
+            title.Hide();
             field.Danmaku.CancelAll();
             field.Lasers.CancelAll();
         }
 
         public void Dispose()
         {
-            strip.Destroy();
+            cutIn.Destroy();
+            title.Destroy();
         }
 
         private bool HasPendingSurvive()
@@ -244,10 +230,9 @@ namespace SSW.Play
             active = null;
             state = RunnerState.Idle;
             elapsed = 0f;
-            resolvedTimer = ResolvedHoldSeconds;
 
             field.CancelEnemyShots();
-            strip.ShowResolved(spec.ClearedHeader);
+            title.Finish();
             bool survived = outcome == BossCardOutcome.Survived;
             string callout = survived ? Mal.dodged : Mal.handled;
             field.Numbers.Show(center + new Vector2(0f, -14f), callout, survived ? SurviveClearColor : ClearColor);

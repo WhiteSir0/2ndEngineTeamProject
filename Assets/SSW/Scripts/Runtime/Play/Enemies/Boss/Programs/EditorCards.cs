@@ -75,7 +75,7 @@ namespace SSW.Play
             {
                 this.owner = owner;
                 beamCount = tier > 0 ? MaxBeams : 1;
-                Spec = new BossCardSpec(BossCardTexts.EditorPhysicsHeader, BossCardTexts.EditorPhysicsCleared, BossCardTexts.EditorPhysicsDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, PhysicsAccent);
+                Spec = new BossCardSpec(BossCardTexts.EditorPhysicsDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, PhysicsAccent);
             }
 
             public BossCardSpec Spec { get; }
@@ -243,7 +243,7 @@ namespace SSW.Play
             public MissingReferenceCard(Playfield field, float trigger)
             {
                 scan = new ScanLine(field);
-                Spec = new BossCardSpec(BossCardTexts.EditorMissingHeader, BossCardTexts.EditorMissingCleared, BossCardTexts.EditorMissingDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, MissingAccent);
+                Spec = new BossCardSpec(BossCardTexts.EditorMissingDeclaration, trigger, HealthChunk, Duration, WindupSeconds, false, MissingAccent);
             }
 
             public BossCardSpec Spec { get; }

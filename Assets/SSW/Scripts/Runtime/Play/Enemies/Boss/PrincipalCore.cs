@@ -89,7 +89,7 @@ namespace SSW.Play
         public Rect Hurtbox => new Rect(feet.x - spriteSize.x * 0.5f + HurtInsetX, feet.y - spriteSize.y + HurtInsetTop, spriteSize.x - HurtInsetX * 2, spriteSize.y - HurtInsetTop - HurtInsetBottom);
         public BossKind Kind => kind;
 
-        public static string Describe(BossKind kind)
+        private static string Describe(BossKind kind)
         {
             switch (kind)
             {

@@ -12,7 +12,7 @@ namespace SSW.Play
         private readonly RiderPanel panel;
 
         public RiderIdeBoss(Playfield field, string title, int maxHealth, int tier)
-            : base(field, Spec(), new ProgramProfile(title, maxHealth, Mal.riderhi, Mal.riderbye, Mal.rideridle, Accent))
+            : base(field, Spec(), new ProgramProfile(title, maxHealth, Mal.rideridle, Accent, field.Sprites.BearBossIdle[0]))
         {
             panel = new RiderPanel(View.Builder, View.ClientSize.x);
             SetMoves(RiderIdeAttacks.Create(field, this, panel, tier));
