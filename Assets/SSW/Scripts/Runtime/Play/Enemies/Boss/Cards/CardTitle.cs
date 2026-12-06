@@ -14,9 +14,7 @@ namespace SSW.Play
         private const int RuleHeight = 2;
         private const int RuleExtend = 36;
         private const int RuleSegments = 4;
-        private const int TimerTop = RuleTop + RuleHeight + 1;
-        private const int TimerHeight = 10;
-        private const int Height = TimerTop + TimerHeight;
+        private const int Height = RuleTop + RuleHeight;
         private const float SlideSeconds = 0.28f;
         private const float RiseAt = 1.25f;
         private const float RiseSeconds = 0.35f;
@@ -28,14 +26,12 @@ namespace SSW.Play
         private readonly RectTransform root;
         private readonly CanvasGroup group;
         private readonly PixelLabel name;
-        private readonly PixelLabel timer;
         private readonly Image[] rule = new Image[RuleSegments];
         private TitleState state;
         private int width;
         private float time;
         private float fadeFrom;
         private Vector2Int shownAt;
-        private int shownTenth;
         private int shownFadeStep;
 
         public CardTitle(Playfield field)
@@ -49,8 +45,7 @@ namespace SSW.Play
                 rule[i] = PixelNode.CreateImage("Rule", root, new RectInt(0, RuleTop, 0, RuleHeight), theme.Ui.White, Color.white);
             }
 
-            name = CreateLabel(theme, PixelFontStyle.Bold, theme.Palette.Highlight);
-            timer = CreateLabel(theme, PixelFontStyle.Small, theme.Palette.Light);
+            name = CreateLabel(theme, theme.Palette.Highlight);
             root.gameObject.SetActive(false);
         }
 
@@ -61,38 +56,22 @@ namespace SSW.Play
             Fading
         }
 
-        public void Show(string text, Color accent, float seconds)
+        public void Show(string text, Color accent)
         {
             name.SetText(text);
             width = name.TextWidth + RuleExtend;
             PixelNode.Place(root, 0, 0, width, Height);
             PixelNode.Place(name.Box, 0, 0, width, NameHeight);
-            PixelNode.Place(timer.Box, 0, TimerTop, width, TimerHeight);
             PlaceRule(accent);
             state = TitleState.Shown;
             time = 0f;
             shownAt = new Vector2Int(int.MinValue, int.MinValue);
-            shownTenth = -1;
             shownFadeStep = 0;
             group.alpha = 1f;
             root.SetAsLastSibling();
             root.gameObject.SetActive(true);
-            SetRemaining(seconds);
             name.Relayout();
-            timer.Relayout();
             Apply();
-        }
-
-        public void SetRemaining(float seconds)
-        {
-            int tenth = BossCardTexts.TimerTenthIndex(seconds);
-            if (tenth == shownTenth)
-            {
-                return;
-            }
-
-            shownTenth = tenth;
-            timer.SetText(BossCardTexts.TimerText(tenth));
         }
 
         public void Tick(float deltaTime)
@@ -175,9 +154,9 @@ namespace SSW.Play
             }
         }
 
-        private PixelLabel CreateLabel(PixelTheme theme, PixelFontStyle font, Color color)
+        private PixelLabel CreateLabel(PixelTheme theme, Color color)
         {
-            PixelLabelStyle style = PixelLabelStyle.Of(theme, font, color, PixelTextAlign.Right, PixelTextVertical.Middle);
+            PixelLabelStyle style = PixelLabelStyle.Of(theme, PixelFontStyle.Bold, color, PixelTextAlign.Right, PixelTextVertical.Middle);
             style.ShadowColor = Color.black;
             PixelLabel label = PixelLabel.Create(root, new RectInt(0, 0, 0, 0), style, string.Empty, false);
             label.SetEmbossed(true);

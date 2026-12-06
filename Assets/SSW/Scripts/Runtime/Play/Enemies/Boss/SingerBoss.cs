@@ -110,7 +110,7 @@ namespace SSW.Play
         private StandbyScreen standby;
 
         public SingerBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth, IReadOnlyList<WaveSpawnKind> adds)
-            : base(field, spawner, "SingerBoss", title, maxHealth, new Vector2(44f, 40f), field.Sprites.SingerBossIdle[0])
+            : base(field, spawner, "SingerBoss", title, maxHealth, new Vector2(44f, 40f))
         {
             this.adds = adds;
             windup = new LaserWindup(field);

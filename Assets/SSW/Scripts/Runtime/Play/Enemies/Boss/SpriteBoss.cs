@@ -54,7 +54,7 @@ namespace SSW.Play
         private float hopSeconds;
         private float hopHeight;
 
-        protected SpriteBoss(Playfield field, EnemySpawner spawner, string name, string title, int maxHealth, Vector2 size, Sprite portrait)
+        protected SpriteBoss(Playfield field, EnemySpawner spawner, string name, string title, int maxHealth, Vector2 size)
         {
             Field = field;
             Spawner = spawner;
@@ -70,7 +70,7 @@ namespace SSW.Play
             banner = new BossBanner(field, title);
             declaration = new PatternDeclaration(field, PixelIcons.Boss);
             guardTag = new GuardTag(field);
-            cards = new BossCardRunner(field, this, maxHealth, CardDamageScale, new[] { portrait });
+            cards = new BossCardRunner(field, this, maxHealth, CardDamageScale);
             rest = new PatternRest(field);
             Beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;

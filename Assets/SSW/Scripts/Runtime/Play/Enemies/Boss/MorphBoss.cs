@@ -121,7 +121,7 @@ namespace SSW.Play
         private Vector2 mirrorFeet;
 
         public MorphBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth, IReadOnlyList<WaveSpawnKind> adds)
-            : base(field, spawner, "MorphBoss", title, maxHealth, new Vector2(40f, 32f), field.Sprites.MorphBossIdle[0])
+            : base(field, spawner, "MorphBoss", title, maxHealth, new Vector2(40f, 32f))
         {
             this.adds = adds;
             chain = new BeamView(field.Fx, "MorphChain");

@@ -101,7 +101,7 @@ namespace SSW.Play
         private float crossTurn;
 
         public BearBoss(Playfield field, EnemySpawner spawner, string title, int maxHealth)
-            : base(field, spawner, "BearBoss", title, maxHealth, new Vector2(40f, 50f), field.Sprites.BearBossIdle[0])
+            : base(field, spawner, "BearBoss", title, maxHealth, new Vector2(40f, 50f))
         {
             laser = new SteeredLaser(field, "BearChestMirror");
             windup = new LaserWindup(field);

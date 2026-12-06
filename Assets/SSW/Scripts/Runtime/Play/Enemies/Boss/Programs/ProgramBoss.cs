@@ -7,20 +7,18 @@ namespace SSW.Play
 {
     internal readonly struct ProgramProfile
     {
-        public ProgramProfile(string bannerTitle, int maxHealth, string idleStatus, Color accent, Sprite portrait)
+        public ProgramProfile(string bannerTitle, int maxHealth, string idleStatus, Color accent)
         {
             BannerTitle = bannerTitle;
             MaxHealth = maxHealth;
             IdleStatus = idleStatus;
             Accent = accent;
-            Portrait = portrait;
         }
 
         public string BannerTitle { get; }
         public int MaxHealth { get; }
         public string IdleStatus { get; }
         public Color Accent { get; }
-        public Sprite Portrait { get; }
     }
 
     internal abstract class ProgramBoss : IBoss, IStunImmune, IProgramHost
@@ -107,7 +105,7 @@ namespace SSW.Play
             banner = new BossBanner(field, profile.BannerTitle);
             declaration = new PatternDeclaration(field, spec.Icon);
             guardTag = new GuardTag(field);
-            cards = new BossCardRunner(field, this, profile.MaxHealth, CardDamageScale, new[] { profile.Portrait });
+            cards = new BossCardRunner(field, this, profile.MaxHealth, CardDamageScale);
             rest = new PatternRest(field);
             beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;

@@ -11,7 +11,7 @@ namespace SSW.Play
         private readonly PrinterQueue queue;
 
         public PrinterBoss(Playfield field, string title, int maxHealth, int tier)
-            : base(field, Spec(), new ProgramProfile(title, maxHealth, Mal.printerqueue, Accent, field.Sprites.PrincipalIdle[0]))
+            : base(field, Spec(), new ProgramProfile(title, maxHealth, Mal.printerqueue, Accent))
         {
             queue = new PrinterQueue(View.Builder, View.ClientSize.x);
             SetMoves(PrinterAttacks.Create(field, this, queue, tier));

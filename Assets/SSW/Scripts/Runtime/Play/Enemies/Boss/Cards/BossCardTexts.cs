@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace SSW.Play
 {
     internal static class BossCardTexts
@@ -24,31 +22,5 @@ namespace SSW.Play
         public const string RiderThreadDeclaration = Mal.cardopen + Mal.mainfreeze + Mal.cardclose;
         public const string PrinterSpoolerDeclaration = Mal.cardopen + Mal.spooler + Mal.cardclose;
         public const string PrinterJamChainDeclaration = Mal.cardopen + Mal.jamchain + Mal.cardclose;
-
-        private const int MaxTenths = 600;
-        private static readonly string[] TimerLabels = BuildTimerLabels();
-
-        public static int TimerTenthIndex(float seconds)
-        {
-            return Mathf.Clamp(Mathf.CeilToInt(seconds * 10f), 0, MaxTenths);
-        }
-
-        public static string TimerText(int tenthIndex)
-        {
-            return TimerLabels[Mathf.Clamp(tenthIndex, 0, MaxTenths)];
-        }
-
-        private static string[] BuildTimerLabels()
-        {
-            string[] table = new string[MaxTenths + 1];
-            for (int i = 0; i <= MaxTenths; i++)
-            {
-                int whole = i / 10;
-                int frac = i % 10;
-                table[i] = whole.ToString("00") + "." + frac.ToString();
-            }
-
-            return table;
-        }
     }
 }

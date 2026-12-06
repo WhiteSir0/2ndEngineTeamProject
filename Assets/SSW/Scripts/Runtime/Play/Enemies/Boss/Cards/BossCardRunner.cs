@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using SSW.Core.Audio;
 using UnityEngine;
 
@@ -12,7 +11,7 @@ namespace SSW.Play
 
         private readonly Playfield field;
         private readonly IPlayActor owner;
-        private readonly CardCutIn cutIn;
+        private readonly CardDim dim;
         private readonly CardTitle title;
         private readonly int maxHealth;
         private readonly float activeDamageScale;
@@ -24,13 +23,13 @@ namespace SSW.Play
         private float elapsed;
         private bool midWindupRing;
 
-        public BossCardRunner(Playfield field, IPlayActor owner, int maxHealth, float activeDamageScale, IReadOnlyList<Sprite> portraitFrames)
+        public BossCardRunner(Playfield field, IPlayActor owner, int maxHealth, float activeDamageScale)
         {
             this.field = field;
             this.owner = owner;
             this.maxHealth = maxHealth;
             this.activeDamageScale = activeDamageScale;
-            cutIn = new CardCutIn(field, portraitFrames);
+            dim = new CardDim(field);
             title = new CardTitle(field);
         }
 
@@ -130,8 +129,8 @@ namespace SSW.Play
             }
 
             field.Play(UiSound.Error);
-            cutIn.Show(spec.AccentColor);
-            title.Show(spec.Declaration, spec.AccentColor, spec.Duration);
+            dim.Show();
+            title.Show(spec.Declaration, spec.AccentColor);
             return true;
         }
 
@@ -154,7 +153,7 @@ namespace SSW.Play
 
         public BossCardOutcome Tick(float deltaTime, Vector2 origin)
         {
-            cutIn.Tick(deltaTime);
+            dim.Tick(deltaTime);
             title.Tick(deltaTime);
             if (active == null)
             {
@@ -192,7 +191,6 @@ namespace SSW.Play
             }
 
             active.Tick(field, origin, elapsed, deltaTime);
-            title.SetRemaining(remaining);
             return BossCardOutcome.Continued;
         }
 
@@ -200,7 +198,7 @@ namespace SSW.Play
         {
             active = null;
             state = RunnerState.Idle;
-            cutIn.Hide();
+            dim.Hide();
             title.Hide();
             field.Danmaku.CancelAll();
             field.Lasers.CancelAll();
@@ -208,7 +206,7 @@ namespace SSW.Play
 
         public void Dispose()
         {
-            cutIn.Destroy();
+            dim.Destroy();
             title.Destroy();
         }
 
