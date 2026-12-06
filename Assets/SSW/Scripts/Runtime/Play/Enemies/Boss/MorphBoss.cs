@@ -6,7 +6,6 @@ namespace SSW.Play
 {
     public sealed class MorphBoss : SpriteBoss
     {
-        private const float ReadySeconds = 0.4f;
         private const float SplitSeconds = 0.7f;
         private const float ChainSeconds = 0.65f;
         private const float PrepareSeconds = 1.25f;
@@ -176,7 +175,7 @@ namespace SSW.Play
                     break;
                 case MorphState.Ready:
                     FacePlayer();
-                    if (StateTime >= ReadySeconds)
+                    if (Rested(deltaTime))
                     {
                         NextPattern();
                     }

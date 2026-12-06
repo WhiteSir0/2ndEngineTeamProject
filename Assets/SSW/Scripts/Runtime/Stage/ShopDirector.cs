@@ -43,8 +43,9 @@ namespace SSW.Stage
             this.save = save;
             computer = TeacherComputers.All[computerIndex];
             loadout = new UpgradeLoadout(save.cardIds);
+            stats.EasyMode = context.Settings.Current.easyMode;
             loadout.Apply(stats);
-            arena = new StageArena(context.Ui, sprites, computerIndex, stats, loadout, Mathf.Min(StageProgress.StartingHealth(save), stats.MaxHealth));
+            arena = new StageArena(context.Ui, sprites, computerIndex, stats, loadout, StageProgress.StartingHealth(save, stats.MaxHealth));
             arena.Field.Infection.Enabled = false;
             foreach (AugmentRecord record in save.augments)
             {
@@ -198,7 +199,7 @@ namespace SSW.Stage
                 return false;
             }
 
-            arena.Player.Health.Set(Mathf.Min(save.currentHealth, stats.MaxHealth), stats.MaxHealth);
+            arena.Player.Health.Set(StageProgress.StartingHealth(save, stats.MaxHealth), stats.MaxHealth);
             return true;
         }
 

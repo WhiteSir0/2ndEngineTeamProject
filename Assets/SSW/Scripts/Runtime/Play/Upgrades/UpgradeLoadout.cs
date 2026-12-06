@@ -163,6 +163,8 @@ namespace SSW.Play
                     ApplySynergy(stats, category, tier);
                 }
             }
+
+            stats.ApplyEasyMode();
         }
 
         public static float Read(PlayerStats stats, UpgradeStat stat)

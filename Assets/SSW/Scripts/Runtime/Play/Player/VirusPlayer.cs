@@ -374,7 +374,6 @@ namespace SSW.Play
             Body.Velocity = Vector2.zero;
             Body.FreeFlight = true;
             Body.GravityScale = 0f;
-            Health.Restore();
             dashTime = 0f;
             dashCooldown = 0f;
             slashTime = 0f;
@@ -848,7 +847,7 @@ namespace SSW.Play
             }
 
             floorTimer -= PlayerTuning.FloorDamageInterval;
-            Health.Damage(Mathf.Max(1, Mathf.RoundToInt(field.FloorDamagePerSecond * PlayerTuning.FloorDamageInterval)));
+            Health.Damage(Mathf.Max(1, Mathf.RoundToInt(field.FloorDamagePerSecond * PlayerTuning.FloorDamageInterval * Stats.DamageTakenScale)));
             field.Play(UiSound.Hurt);
         }
 

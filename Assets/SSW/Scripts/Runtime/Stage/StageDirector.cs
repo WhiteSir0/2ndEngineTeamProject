@@ -5,6 +5,7 @@ using SSW.App;
 using SSW.Core.Audio;
 using SSW.Core.Save;
 using SSW.Core.Scenes;
+using SSW.Core.Settings;
 using SSW.DevTools;
 using SSW.Play;
 using SSW.PixelUI;
@@ -46,6 +47,8 @@ namespace SSW.Stage
         private List<string> checkpointCards;
         private int checkpointExp;
         private int checkpointExpLevels;
+        private int checkpointHealth;
+        private int checkpointMaxHealth;
         private Coroutine flow;
         private Coroutine bannerFlow;
         private AnalogGlitch breachGlitch;
@@ -71,11 +74,10 @@ namespace SSW.Stage
             this.save = save;
             stage = StageCatalog.Resolve(save.currentStageId);
             loadout = new UpgradeLoadout(save.cardIds);
+            stats.EasyMode = context.Settings.Current.easyMode;
             loadout.Apply(stats);
             experience = new Experience(save.exp, save.expLevels);
-            arena = new StageArena(context.Ui, sprites, stage.ComputerIndex, stats, loadout, Mathf.Min(StageProgress.StartingHealth(save), stats.MaxHealth));
-            arena.Field.Threat = StageProgress.ThreatFor(stage.ComputerIndex);
-            arena.Field.Danmaku.Density = StageProgress.DanmakuDensityFor(stage.ComputerIndex);
+            arena = new StageArena(context.Ui, sprites, stage.ComputerIndex, stats, loadout, StageProgress.StartingHealth(save, stats.MaxHealth));
             arena.Field.ExpCollected += GainExperience;
             arena.Field.EnemyDefeated += CountKill;
             arena.Player.Health.Damaged += stageRecord.AddDamage;
@@ -93,6 +95,8 @@ namespace SSW.Stage
             checkpointCards = new List<string>(save.cardIds);
             checkpointExp = save.exp;
             checkpointExpLevels = save.expLevels;
+            MarkHealthCheckpoint();
+            context.Settings.Changed += OnSettingsChanged;
             context.Ui.Keys.Push(keys);
             context.Ui.Windows.SpacePressesControls = false;
         }
@@ -159,6 +163,7 @@ namespace SSW.Stage
             StopFlow();
             StopBanner();
             context.Sound.StopMusic();
+            context.Settings.Changed -= OnSettingsChanged;
             Ui.Keys.Remove(keys);
             settingsDialog.Dispose();
             arena.Field.ExpCollected -= GainExperience;
@@ -214,6 +219,9 @@ namespace SSW.Stage
             StageWave wave = stage.Waves[index];
             skipWave = false;
             boostedMusic = false;
+            bool bossWave = wave.Kind == StageWaveKind.Boss;
+            arena.Field.Threat = StageProgress.ThreatFor(stage.ComputerIndex, bossWave);
+            arena.Field.Danmaku.Density = StageProgress.DanmakuDensityFor(stage.ComputerIndex, bossWave);
             arena.Field.FloorDamagePerSecond = 0f;
             PlayWaveMusic(wave);
             if (wave.Kind == StageWaveKind.Capture)
@@ -243,6 +251,7 @@ namespace SSW.Stage
                     checkpointCards = loadout.PermanentIds();
                     checkpointExp = experience.Current;
                     checkpointExpLevels = experience.LevelsGained;
+                    MarkHealthCheckpoint();
                     boss = CreateBoss(wave);
                     arena.Field.Spawn(boss);
                     while (!skipWave && !boss.IsFinished)
@@ -495,7 +504,7 @@ namespace SSW.Stage
             arena.Field.Selector.Recharge();
             arena.Field.SetVisible(true);
             arena.Expand(firstWave);
-            arena.ResetForRetry();
+            arena.ResetForRetry(StageProgress.ScaleHealth(checkpointHealth, checkpointMaxHealth, stats.MaxHealth));
             arena.Field.FloorDamagePerSecond = 0f;
             wavesCleared = firstWave;
             levelsEarned = 0;
@@ -507,6 +516,26 @@ namespace SSW.Stage
             shownWave = -1;
             finished = false;
             flow = host.StartCoroutine(Run(false, firstWave));
+        }
+
+        private void MarkHealthCheckpoint()
+        {
+            checkpointHealth = arena.Player.Health.Current;
+            checkpointMaxHealth = stats.MaxHealth;
+        }
+
+        private void OnSettingsChanged(GameSettings settings)
+        {
+            if (settings.easyMode == stats.EasyMode)
+            {
+                return;
+            }
+
+            int previousMax = stats.MaxHealth;
+            stats.EasyMode = settings.easyMode;
+            loadout.Apply(stats);
+            Health health = arena.Player.Health;
+            health.Set(StageProgress.ScaleHealth(health.Current, previousMax, stats.MaxHealth), stats.MaxHealth);
         }
 
         private void KeepPermanentGrowth()

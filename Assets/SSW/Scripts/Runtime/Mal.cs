@@ -89,6 +89,9 @@ namespace SSW
         public const string bootgroup = "시작";
         public const string quickboot = "빠른 부팅 사용(&Q)";
         public const string quickboottip = "BIOS 검사와 시작 화면을 짧게 줄여\n바탕 화면을 더 빨리 표시합니다.";
+        public const string diffgroup = "난이도";
+        public const string easymode = "쉬운 모드 사용(&E)";
+        public const string easytip = "체력이 2배가 되고 받는 피해가 30% 줄어듭니다.";
         public const string etcgroup = "기타";
         public const string replaytuto = "튜토리얼 다시 보기(&T)";
         public const string replaytutotip = "튜토리얼을 마친 뒤에 사용할 수 있습니다.";

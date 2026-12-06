@@ -11,6 +11,7 @@ namespace SSW.Play
         private static readonly Color SurviveClearColor = new Color32(0xFF, 0xFF, 0x55, 0xFF);
 
         private readonly Playfield field;
+        private readonly IPlayActor owner;
         private readonly BossCardStrip strip;
         private readonly PatternDeclaration declaration;
         private readonly int maxHealth;
@@ -25,9 +26,10 @@ namespace SSW.Play
         private float resolvedTimer;
         private bool midWindupRing;
 
-        public BossCardRunner(Playfield field, int maxHealth, int stripTopOffset, float activeDamageScale, PatternDeclaration declaration)
+        public BossCardRunner(Playfield field, IPlayActor owner, int maxHealth, int stripTopOffset, float activeDamageScale, PatternDeclaration declaration)
         {
             this.field = field;
+            this.owner = owner;
             this.declaration = declaration;
             this.maxHealth = maxHealth;
             this.activeDamageScale = activeDamageScale;
@@ -121,7 +123,7 @@ namespace SSW.Play
             chunkTotal = spec.IsSurvive ? 0 : Mathf.Max(1, Mathf.RoundToInt(maxHealth * spec.HealthChunkRatio));
             chunkRemaining = chunkTotal;
 
-            field.Lasers.CancelAll();
+            field.RequestDismissEnemies(owner);
             field.Rings.Burst(bossCenter, spec.AccentColor, 112f, 16f, spec.WindupSeconds);
             field.Rings.Burst(bossCenter, Color.white, 14f, 88f, 0.36f);
             field.Shake(spec.IsSurvive ? 4.5f : 3.4f, spec.IsSurvive ? 0.4f : 0.28f);
@@ -244,7 +246,7 @@ namespace SSW.Play
             elapsed = 0f;
             resolvedTimer = ResolvedHoldSeconds;
 
-            field.Lasers.CancelAll();
+            field.CancelEnemyShots();
             strip.ShowResolved(spec.ClearedHeader);
             bool survived = outcome == BossCardOutcome.Survived;
             string callout = survived ? Mal.dodged : Mal.handled;

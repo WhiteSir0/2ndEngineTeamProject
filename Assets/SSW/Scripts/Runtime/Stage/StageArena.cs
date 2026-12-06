@@ -194,11 +194,11 @@ namespace SSW.Stage
             Field.World.RefreshSurfaces();
         }
 
-        public void ResetForRetry()
+        public void ResetForRetry(int health)
         {
             CloseWaveWindows();
             Field.ClearActors();
-            Player.Health.Set(Player.Stats.MaxHealth, Player.Stats.MaxHealth);
+            Player.Health.Set(health, Player.Stats.MaxHealth);
             Player.Respawn(SpawnPoint);
             Augments.Reset();
             Weapons.Reset();

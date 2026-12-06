@@ -146,6 +146,7 @@ namespace SSW.Play
         private readonly WindowBlackout blackout = new WindowBlackout();
         private readonly ApprovalStamp stamp;
         private readonly BossCardRunner cards;
+        private readonly PatternRest rest;
         private readonly PatternDeclaration declaration;
         private readonly BossLaserSet beams;
         private readonly LaserWindup windup;
@@ -203,7 +204,8 @@ namespace SSW.Play
             rules = new RuleWatch(field);
             stamp = new ApprovalStamp(field, blackout, OnStampBounced);
             declaration = new PatternDeclaration(field, PixelIcons.Boss);
-            cards = new BossCardRunner(field, maxHealth, CardStripTop, CardDamageScale, declaration);
+            cards = new BossCardRunner(field, this, maxHealth, CardStripTop, CardDamageScale, declaration);
+            rest = new PatternRest(field);
             cards.SetCards(PrincipalBossCards.Create());
             beams = new BossLaserSet(field.Lasers);
             windup = new LaserWindup(field);
@@ -476,7 +478,7 @@ namespace SSW.Play
 
                     break;
                 case PrincipalState.Glide:
-                    if (stateTime >= GlideSeconds * Pace)
+                    if (rest.Tick(deltaTime) && stateTime >= GlideSeconds * Pace)
                     {
                         NextPattern();
                     }
@@ -1429,6 +1431,7 @@ namespace SSW.Play
             state = next;
             guard = nextGuard;
             stateTime = 0f;
+            rest.Restart();
         }
 
         private PrincipalPose Pose()

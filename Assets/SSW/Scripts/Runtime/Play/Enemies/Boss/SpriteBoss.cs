@@ -41,6 +41,7 @@ namespace SSW.Play
         private readonly PatternDeclaration declaration;
         private readonly GuardTag guardTag;
         private readonly BossCardRunner cards;
+        private readonly PatternRest rest;
         private int health;
         private int summoned;
         private float overload;
@@ -70,7 +71,8 @@ namespace SSW.Play
             banner = new BossBanner(field, title);
             declaration = new PatternDeclaration(field, PixelIcons.Boss);
             guardTag = new GuardTag(field);
-            cards = new BossCardRunner(field, maxHealth, CardStripTop, CardDamageScale, declaration);
+            cards = new BossCardRunner(field, this, maxHealth, CardStripTop, CardDamageScale, declaration);
+            rest = new PatternRest(field);
             Beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;
             float side = field.Player.Body.Center.x < area.center.x ? 1f : -1f;
@@ -293,6 +295,12 @@ namespace SSW.Play
         {
             StateTime = 0f;
             Clock.Reset();
+            rest.Restart();
+        }
+
+        protected bool Rested(float deltaTime)
+        {
+            return rest.Tick(deltaTime);
         }
 
         protected void Say(string text, BossMood mood)

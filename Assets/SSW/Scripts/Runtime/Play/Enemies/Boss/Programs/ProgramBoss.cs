@@ -29,7 +29,6 @@ namespace SSW.Play
     {
         private const float OpenSeconds = 0.75f;
         private const float TelegraphSeconds = 0.6f;
-        private const float RestSeconds = 0.7f;
         private const float DragSeconds = 0.75f;
         private const float TeleportWarnSeconds = 0.45f;
         private const float GhostSeconds = 0.32f;
@@ -72,6 +71,7 @@ namespace SSW.Play
         private readonly PatternDeclaration declaration;
         private readonly GuardTag guardTag;
         private readonly BossCardRunner cards;
+        private readonly PatternRest rest;
         private readonly BossLaserSet beams;
         private ProgramMove[] moves = Array.Empty<ProgramMove>();
         private ProgramState state = ProgramState.Opening;
@@ -110,7 +110,8 @@ namespace SSW.Play
             banner = new BossBanner(field, profile.BannerTitle);
             declaration = new PatternDeclaration(field, spec.Icon);
             guardTag = new GuardTag(field);
-            cards = new BossCardRunner(field, profile.MaxHealth, CardStripTop, CardDamageScale, declaration);
+            cards = new BossCardRunner(field, this, profile.MaxHealth, CardStripTop, CardDamageScale, declaration);
+            rest = new PatternRest(field);
             beams = new BossLaserSet(field.Lasers);
             Rect area = field.World.Area;
             float side = field.Player.Body.Center.x < area.center.x ? 1f : -1f;
@@ -433,7 +434,7 @@ namespace SSW.Play
 
                     break;
                 case ProgramState.Resting:
-                    if (stateTime >= RestSeconds)
+                    if (rest.Tick(deltaTime))
                     {
                         moveIndex = (moveIndex + 1) % moves.Length;
                         Relocate();
@@ -697,6 +698,7 @@ namespace SSW.Play
         {
             state = next;
             stateTime = 0f;
+            rest.Restart();
         }
 
         private static bool Blink(float time)

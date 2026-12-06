@@ -16,6 +16,7 @@ namespace SSW.Core.Settings
         public bool crtFilter = true;
         public bool screenShake = true;
         public bool quickBoot;
+        public bool easyMode;
 
         public GameSettings Clone()
         {
@@ -37,7 +38,8 @@ namespace SSW.Core.Settings
                 && fullscreen == other.fullscreen
                 && crtFilter == other.crtFilter
                 && screenShake == other.screenShake
-                && quickBoot == other.quickBoot;
+                && quickBoot == other.quickBoot
+                && easyMode == other.easyMode;
         }
 
         private static float ClampVolume(float volume, float fallback)

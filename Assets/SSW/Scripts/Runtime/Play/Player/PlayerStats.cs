@@ -13,6 +13,8 @@ namespace SSW.Play
         private const float SwingBeats = 0.6f;
         private const float PixelsPerJumpUnit = 18.375f;
         private const float MaxDamageReduction = 80f;
+        private const int EasyHealthScale = 2;
+        private const float EasyDamageScale = 0.7f;
 
         public PlayerStats()
         {
@@ -43,6 +45,7 @@ namespace SSW.Play
         public int SystemOverloadTier { get; set; }
         public float InfectionSpeedScale { get; set; } = 1f;
         public int DeleteCharges { get; set; }
+        public bool EasyMode { get; set; }
 
         public float AttacksPerSecond => AttackSpeed + AttackSpeedBonus;
         public float AttackInterval => 1f / AttacksPerSecond;
@@ -50,6 +53,7 @@ namespace SSW.Play
         public float FireInterval => 1f / Mathf.Max(0.5f, FireRate);
         public float SwingSeconds => SwingBeats / AttacksPerSecond;
         public float JumpSpeed => Mathf.Sqrt(2f * PlatformWorld.Gravity * JumpHeight * PixelsPerJumpUnit);
+        public float DamageTakenScale => EasyMode ? EasyDamageScale : 1f;
 
         public void Reset()
         {
@@ -77,10 +81,19 @@ namespace SSW.Play
             DeleteCharges = 0;
         }
 
+        public void ApplyEasyMode()
+        {
+            if (EasyMode)
+            {
+                MaxHealth *= EasyHealthScale;
+            }
+        }
+
         public int Reduce(int rawDamage)
         {
             float reduction = Mathf.Clamp(DamageReduction, 0f, MaxDamageReduction);
-            return Mathf.Max(1, Mathf.RoundToInt(rawDamage - rawDamage * reduction / 100f - Defense));
+            float taken = rawDamage - rawDamage * reduction / 100f - Defense;
+            return Mathf.Max(1, Mathf.RoundToInt(taken * DamageTakenScale));
         }
 
         public int Scaled(float factor)

@@ -9,8 +9,10 @@ namespace SSW.Stage
     {
         private static readonly float[] HealthScales = { 1.1f, 1.35f, 1.6f, 1.9f };
         private static readonly float[] DamageScales = { 1.15f, 1.35f, 1.55f, 1.8f };
-        private static readonly float[] Tempos = { 1.1f, 1.18f, 1.26f, 1.34f };
-        private static readonly float[] DanmakuDensities = { 1f, 1.2f, 1.45f, 1.7f };
+        private static readonly float[] BossTempos = { 1.1f, 1.18f, 1.26f, 1.34f };
+        private static readonly float[] MobTempos = { 1f, 1.05f, 1.1f, 1.15f };
+        private static readonly float[] BossDensities = { 1f, 1.2f, 1.45f, 1.7f };
+        private static readonly float[] MobDensities = { 0.75f, 0.85f, 1f, 1.15f };
 
         public static SaveData Clear(SaveData data, string stageId, int levelsEarned, int currentHealth, int maxHealth)
         {
@@ -26,9 +28,21 @@ namespace SSW.Stage
             return data;
         }
 
-        public static int StartingHealth(SaveData data)
+        public static int StartingHealth(SaveData data, int maxHealth)
         {
-            return data.currentHealth > 0 ? data.currentHealth : data.maxHealth;
+            int current = data.currentHealth > 0 ? data.currentHealth : data.maxHealth;
+            return ScaleHealth(current, data.maxHealth, maxHealth);
+        }
+
+        public static int ScaleHealth(int health, int fromMax, int toMax)
+        {
+            if (fromMax <= 0 || fromMax == toMax)
+            {
+                return Math.Clamp(health, 0, toMax);
+            }
+
+            int scaled = (int)Math.Round(health * (double)toMax / fromMax);
+            return Math.Clamp(scaled, health > 0 ? 1 : 0, toMax);
         }
 
         public static void KeepGrowth(SaveData data, IEnumerable<string> cardIds, int exp, int expLevels)
@@ -38,15 +52,22 @@ namespace SSW.Stage
             data.expLevels = expLevels;
         }
 
-        public static float DanmakuDensityFor(int computerIndex)
+        public static float DanmakuDensityFor(int computerIndex, bool bossWave)
         {
-            return DanmakuDensities[Math.Clamp(computerIndex, 0, DanmakuDensities.Length - 1)];
+            float[] densities = bossWave ? BossDensities : MobDensities;
+            return densities[Level(computerIndex)];
         }
 
-        public static EnemyThreat ThreatFor(int computerIndex)
+        public static EnemyThreat ThreatFor(int computerIndex, bool bossWave)
         {
-            int index = Math.Clamp(computerIndex, 0, HealthScales.Length - 1);
-            return new EnemyThreat(HealthScales[index], DamageScales[index], Tempos[index]);
+            int level = Level(computerIndex);
+            float tempo = bossWave ? BossTempos[level] : MobTempos[level];
+            return new EnemyThreat(HealthScales[level], DamageScales[level], tempo);
+        }
+
+        private static int Level(int computerIndex)
+        {
+            return Math.Clamp(computerIndex, 0, HealthScales.Length - 1);
         }
     }
 }

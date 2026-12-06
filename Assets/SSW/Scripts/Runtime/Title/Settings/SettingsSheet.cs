@@ -10,7 +10,7 @@ namespace SSW.Title.Settings
     internal sealed class SettingsSheet
     {
         private const int ClientWidth = 312;
-        private const int ClientHeight = 270;
+        private const int ClientHeight = 296;
         private const int Margin = 6;
         private const int ButtonWidth = 72;
         private const int ButtonHeight = 22;

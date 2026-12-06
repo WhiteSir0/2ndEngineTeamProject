@@ -24,6 +24,7 @@ namespace SSW.Title.Settings
         private readonly SettingsDraft draft;
         private readonly Action changed;
         private readonly PixelCheckbox quickBoot;
+        private readonly PixelCheckbox easyMode;
 
         public GameSettingsPage(PixelUi ui, PixelBuilder page, Vector2Int size, SettingsDraft draft, Action changed, Action restoreDefaults)
         {
@@ -41,7 +42,12 @@ namespace SSW.Title.Settings
             quickBoot = startupRows.Checkbox(new RectInt(0, 0, rowWidth, CheckboxHeight), Mal.quickboot, draft.QuickBoot, OnQuickBootChanged);
             startupRows.Label(new RectInt(DescriptionIndent, DescriptionTop, rowWidth - DescriptionIndent, descriptionHeight), Mal.quickboottip, PixelFontStyle.Small);
 
-            int extraTop = StartupTop + startupHeight + GroupGap;
+            int difficultyTop = StartupTop + startupHeight + GroupGap;
+            PixelGroupBox difficulty = page.GroupBox(new RectInt(0, difficultyTop, size.x, GroupChrome + CheckboxHeight), Mal.diffgroup);
+            PixelBuilder difficultyRows = page.In(difficulty.Content);
+            easyMode = difficultyRows.WithTooltip(difficultyRows.Checkbox(new RectInt(0, 0, rowWidth, CheckboxHeight), Mal.easymode, draft.EasyMode, OnEasyModeChanged), Mal.easytip);
+
+            int extraTop = difficultyTop + GroupChrome + CheckboxHeight + GroupGap;
             PixelGroupBox extra = page.GroupBox(new RectInt(0, extraTop, size.x, GroupChrome + ButtonHeight), Mal.etcgroup);
             PixelBuilder extraRows = page.In(extra.Content);
             PixelLabelStyle regular = ui.Kit.Text();
@@ -57,11 +63,18 @@ namespace SSW.Title.Settings
         public void Refresh()
         {
             quickBoot.SetIsOn(draft.QuickBoot, false);
+            easyMode.SetIsOn(draft.EasyMode, false);
         }
 
         private void OnQuickBootChanged(bool value)
         {
             draft.SetQuickBoot(value);
+            changed();
+        }
+
+        private void OnEasyModeChanged(bool value)
+        {
+            draft.SetEasyMode(value);
             changed();
         }
 

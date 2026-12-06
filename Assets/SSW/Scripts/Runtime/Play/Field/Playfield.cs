@@ -488,6 +488,24 @@ namespace SSW.Play
             dismissRequested = true;
         }
 
+        public bool HasEnemyShots()
+        {
+            return Danmaku.Count > 0 || Lasers.Count > 0 || CountActive<IParryable>() > 0;
+        }
+
+        public void CancelEnemyShots()
+        {
+            Danmaku.CancelAll();
+            Lasers.CancelAll();
+            foreach (IPlayActor actor in actors)
+            {
+                if (actor is IParryable shot && shot.CanParry)
+                {
+                    shot.Consume();
+                }
+            }
+        }
+
         public static bool IsOnWindow(PlatformBody body)
         {
             return body.Grounded && (body.Carrier is WindowPlatform || body.Carrier is IWindowPart);

@@ -218,6 +218,7 @@ namespace SSW.Tutorial
         {
             stage.Field.ClearActors();
             stage.Player.Respawn(stage.SpawnPoint);
+            stage.Player.Health.Restore();
             StartWave();
             recovering = false;
         }

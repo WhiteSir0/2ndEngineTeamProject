@@ -6,7 +6,6 @@ namespace SSW.Play
 {
     public sealed class SingerBoss : SpriteBoss
     {
-        private const float ReadySeconds = 0.45f;
         private const float EncoreSeconds = 0.7f;
         private const int EncoreAdds = 2;
         private const float SongSeconds = 4.2f;
@@ -150,7 +149,7 @@ namespace SSW.Play
                     {
                         BeginPound();
                     }
-                    else if (StateTime >= ReadySeconds)
+                    else if (Rested(deltaTime))
                     {
                         NextPattern();
                     }

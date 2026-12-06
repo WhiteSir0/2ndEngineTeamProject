@@ -32,6 +32,20 @@ namespace SSW.Tests.Play
         }
 
         [Test]
+        public void EasyMode_DoublesHealthAndCutsDamageTaken()
+        {
+            PlayerStats stats = new PlayerStats { EasyMode = true };
+            new UpgradeLoadout(new string[0]).Apply(stats);
+
+            Assert.That(stats.MaxHealth, Is.EqualTo(PlayerStats.BaseMaxHealth * 2));
+            Assert.That(stats.Reduce(23), Is.EqualTo(14));
+            stats.EasyMode = false;
+            new UpgradeLoadout(new string[0]).Apply(stats);
+            Assert.That(stats.MaxHealth, Is.EqualTo(PlayerStats.BaseMaxHealth));
+            Assert.That(stats.Reduce(23), Is.EqualTo(20));
+        }
+
+        [Test]
         public void Overclock_SpeedsUpTheSwingWithoutChangingTheBaseStat()
         {
             PlayerStats stats = new PlayerStats { AttackSpeedBonus = 0.3f };

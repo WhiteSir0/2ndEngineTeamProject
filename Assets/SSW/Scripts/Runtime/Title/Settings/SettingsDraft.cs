@@ -21,6 +21,7 @@ namespace SSW.Title.Settings
         public bool CrtFilter => working.crtFilter;
         public bool ScreenShake => working.screenShake;
         public bool QuickBoot => working.quickBoot;
+        public bool EasyMode => working.easyMode;
 
         public GameSettings CommitSnapshot()
         {
@@ -92,6 +93,11 @@ namespace SSW.Title.Settings
         public void SetQuickBoot(bool value)
         {
             working.quickBoot = value;
+        }
+
+        public void SetEasyMode(bool value)
+        {
+            working.easyMode = value;
         }
 
         public void ResetToDefaults()

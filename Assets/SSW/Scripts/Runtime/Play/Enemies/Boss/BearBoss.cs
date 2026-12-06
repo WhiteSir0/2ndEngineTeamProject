@@ -6,7 +6,6 @@ namespace SSW.Play
 {
     public sealed class BearBoss : SpriteBoss
     {
-        private const float ReadySeconds = 0.45f;
         private const float ChestWidth = 36f;
         private const float ChestWarnSeconds = 0.8f;
         private const float ChestChargeSeconds = 1.4f;
@@ -141,7 +140,7 @@ namespace SSW.Play
                     break;
                 case BearState.Ready:
                     FacePlayer();
-                    if (StateTime >= ReadySeconds)
+                    if (Rested(deltaTime))
                     {
                         NextPattern();
                     }
