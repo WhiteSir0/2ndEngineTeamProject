@@ -1,0 +1,12 @@
+{
+  "sprites": [
+    {
+      "file": "cursors.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    }
+  ]
+}

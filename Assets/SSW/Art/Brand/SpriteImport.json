@@ -1,0 +1,89 @@
+{
+  "sprites": [
+    {
+      "file": "brand.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    },
+    {
+      "file": "crt_scanline.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "crt_vignette.png",
+      "ppu": 16,
+      "filter": "bilinear",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "noise_00.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "noise_01.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "noise_02.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "noise_03.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "shutdown_safe.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "splash_bar.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    },
+    {
+      "file": "splash_bg.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "startmenu_banner_bg.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false
+    },
+    {
+      "file": "wallpaper_tile.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "repeat",
+      "readable": false
+    }
+  ]
+}

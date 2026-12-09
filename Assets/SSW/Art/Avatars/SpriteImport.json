@@ -1,0 +1,12 @@
+{
+  "sprites": [
+    {
+      "file": "avatars.png",
+      "ppu": 16,
+      "filter": "point",
+      "wrap": "clamp",
+      "readable": false,
+      "sheet": true
+    }
+  ]
+}
